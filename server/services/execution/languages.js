@@ -39,7 +39,10 @@ const LANGUAGES = [
   { id: 'powershell', label: 'PowerShell', monaco: 'powershell', oanor: 'powershell', ext: 'ps1',  aliases: ['powershell', 'pwsh'] },
   { id: 'sql',        label: 'SQL',        monaco: 'sql',        oanor: 'sql',        ext: 'sql',  aliases: ['sql', 'sqlite', 'sqlite3'] },
   { id: 'algo',       label: 'Pseudo-code', monaco: 'pseudocode', oanor: 'algo',      ext: 'algo', sample: '// Pseudo-code\nDébut\n  Afficher("Bonjour")\nFin\n', aliases: ['algo', 'pseudocode', 'pseudo-code', 'pseudo_code'] },
-  { id: 'analyse',    label: 'Étude de cas', monaco: 'plaintext', oanor: 'analyse',   ext: 'txt',  sample: '# Grille d\'analyse\n', aliases: ['analyse'] }
+  { id: 'analyse',    label: 'Étude de cas', monaco: 'plaintext', oanor: 'analyse',   ext: 'txt',  sample: '# Grille d\'analyse\n', aliases: ['analyse'] },
+  // Terminal simulé (W0.6) : moteur local déterministe, jamais envoyé au fournisseur (`oanor` n'est qu'un repère).
+  // Ne jamais réutiliser l'id « shell » : les 108 exercices shell actuels partent au serveur.
+  { id: 'shell-sim',  label: 'Terminal simulé', monaco: 'shell', oanor: 'shell-sim', ext: 'sh', sample: '# Terminal simulé\nwhoami\n', aliases: ['shell-sim'] }
 ];
 
 const BY_ID = new Map(LANGUAGES.map(l => [l.id, l]));
@@ -56,7 +59,8 @@ function isSupported(id) {
 
 function listLanguages() {
   return LANGUAGES
-    .filter(l => l.id !== 'analyse')
+    // « analyse » et « shell-sim » ne sont pas des langages d'atelier : ils ne servent qu'aux exercices qui les déclarent.
+    .filter(l => l.id !== 'analyse' && l.id !== 'shell-sim')
     .map(l => ({ id: l.id, label: l.label, monaco: l.monaco, ext: l.ext }));
 }
 
@@ -78,6 +82,7 @@ function matchDeclared(declared) {
   const languages = [];
   let matched = 0;
   for (const lang of LANGUAGES) {
+    if (lang.id === 'shell-sim') continue;
     const found = lang.aliases.find(a => announced.has(a));
     if (!found) continue;
     matched++;

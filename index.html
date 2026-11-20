@@ -2099,12 +2099,20 @@
             }
         })();
 
-        // Carte « Reprendre » & barres de progression .card__progress — lit localStorage / rd-progress
+        // Carte « Reprendre » & barres de progression .card__progress — lit la progression locale
+        // (window.Progress, clé cours-progress-v1) et le résumé serveur reçu via rd:progress-loaded.
         function refreshPortalProgress(event) {
             try {
                 var rdProgress = (event && event.detail) || null;
-                if (!rdProgress) {
-                    try { rdProgress = JSON.parse(localStorage.getItem('rd-progress') || 'null'); } catch (e) {}
+                // Le serveur renvoie { chapters: [{ course_id, chapter_num, mastery_checked }] } : le regrouper par cours.
+                if (rdProgress && Array.isArray(rdProgress.chapters) && !rdProgress.courses) {
+                    var grouped = {};
+                    rdProgress.chapters.forEach(function (row) {
+                        if (!row || !row.course_id || !row.mastery_checked) return;
+                        var entry = grouped[row.course_id] || (grouped[row.course_id] = { completedChapters: [] });
+                        entry.completedChapters.push(row.chapter_num);
+                    });
+                    rdProgress = { courses: grouped };
                 }
                 var best = null;
                 document.querySelectorAll('.portal-card').forEach(function (card) {

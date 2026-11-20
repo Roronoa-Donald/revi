@@ -21,14 +21,31 @@
  *     Afficher(carre(t[0]))             (ou Écrire)
  *   Fin
  *
- * Instructions : affectation <- := =, Si/Alors/Sinon/FinSi, Pour/De/A/Pas/Faire/FinPour
+ * Notation du cours (Vague 0, décisions D-SI, D-ECRIRE, D-BASE) :
+ *   - symboles Unicode : ← (affectation), × ÷ − – (opérateurs), ≤ ≥ ≠ ;
+ *   - Écrire concatène ses arguments (« Écrire "Aire = ", aire » -> « Aire = 15 ») ;
+ *     Afficher(...) garde la jointure par espace (héritage du catalogue) ;
+ *     « Écrire "-" (sans saut de ligne) » supprime le retour à la ligne ;
+ *   - Si c Alors instruction (une seule ligne) se ferme tout seul, sans FinSi ;
+ *     un Sinon placé sur la ligne suivante se rattache au Si en ligne le plus
+ *     proche encore sans Sinon (règle Pascal) ; « Sinon Si » / « SinonSi » = un
+ *     seul FinSi pour toute la chaîne ; un FinSi immédiat après un Si en ligne
+ *     est toléré hors de tout Si en bloc ;
+ *   - Selon expr Faire / v1[, v2] : instr / Sinon [:] instr / FinSelon (sans chute) ;
+ *   - Échanger a et b ; Procédure nom(p) ... FinProcédure (n'est pas une expression) ;
+ *   - tableaux Tableau T[lo..hi] ou T[n] (base 0 par défaut) ; Tableau T[1..L, 1..C] ;
+ *     accès T[i, j] ou T[i][j] ; les messages d'erreur citent les vraies bornes ;
+ *   - « Début » et « Fin » ne sont des mots-clés qu'en début de ligne et sans
+ *     affectation derrière (début ← 1 ; fin ← n sont des variables).
+ *
+ * Instructions : affectation <- := = ←, Si/Alors/Sinon/FinSi, Pour/De/A/Pas/Faire/FinPour
  * (bornes incluses), TantQue (ou Tant que)/FinTantQue, Répéter/Jusqu'à,
  * SortirDeBoucle, Retourner (ou Renvoyer), fonctions récursives.
  * Opérateurs : + - * / (réel), DIV (entier, vers -infini), MOD et % (reste
  * conforme à la relation dividende = quotient DIV × diviseur + reste),
  * comparaisons = == != <> < <= > >=, ET OU NON, & et + pour concaténer.
  * Prédéfinis : Longueur(x) (chaîne ou tableau), Formater(x, d) (d décimales,
- * séparateur point), Abs(x). Indices à partir de 0.
+ * séparateur point), Abs(x). Chaînes indexées à partir de 0.
  *
  * Garde-fous (le pseudo-code ne touche jamais au système : aucun fichier,
  * réseau, horloge ni bibliothèque — uniquement des nombres, chaînes, tableaux) :
@@ -83,8 +100,21 @@
     'VRAI', 'FAUX', 'TRUE', 'FALSE',
     'ET', 'OU', 'NON', 'MOD', 'DIV',
     'FONCTION', 'FINFONCTION', 'RETOURNER', 'RENVOYER',
-    'SORTIRDEBOUCLE'
+    'SORTIRDEBOUCLE',
+    'SINONSI', 'SELON', 'FINSELON', 'PROCEDURE', 'FINPROCEDURE', 'ECHANGER'
   ]);
+
+  // Symboles Unicode du cours -> jetons internes
+  var UNICODE_SYMBOLS = {
+    '\u2190': { type: 'ASSIGN', value: '<-' },   // ←
+    '\u00D7': { type: 'OPERATOR', value: '*' },  // ×
+    '\u00F7': { type: 'OPERATOR', value: '/' },  // ÷ (division réelle)
+    '\u2212': { type: 'OPERATOR', value: '-' },  // − (signe moins)
+    '\u2013': { type: 'OPERATOR', value: '-' },  // – (demi-cadratin)
+    '\u2264': { type: 'OPERATOR', value: '<=' }, // ≤
+    '\u2265': { type: 'OPERATOR', value: '>=' }, // ≥
+    '\u2260': { type: 'OPERATOR', value: '!=' }  // ≠
+  };
 
   function normalizeKeyword(str) {
     return str
@@ -93,12 +123,28 @@
       .replace(/[\u0300-\u036f]/g, '');
   }
 
+  var LETTER_RE = /[\p{L}_]/u;
+  var MARK_RE = /\p{M}/u;
+
+  /** Lettre Unicode (les symboles × ÷ − ← ≤ ≥ ≠ n'en sont pas). */
   function isLetterChar(ch) {
-    return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_' || ch >= '\u00C0';
+    if (ch === null || ch === undefined) return false;
+    if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_') return true;
+    return ch > '\u007f' && LETTER_RE.test(ch);
   }
 
   function isIdentChar(ch) {
-    return isLetterChar(ch) || (ch >= '0' && ch <= '9');
+    if (ch === null || ch === undefined) return false;
+    return isLetterChar(ch) || (ch >= '0' && ch <= '9') || (ch > '\u007f' && MARK_RE.test(ch));
+  }
+
+  /** Vrai si, après `rest`, l'élément suivant prolonge une expression (variable nommée début, fin…). */
+  function followsOperand(rest) {
+    var m = /^[ \t]*(\S)/.exec(rest);
+    if (!m) return false;
+    var c = m[1];
+    if (c === '/') return false; // commentaire // ou /* */
+    return '\u2190<>=:[,+-*\u00D7\u00F7\u2212\u2013\u2264\u2265\u2260)]&%^'.indexOf(c) !== -1;
   }
 
   function Lexer(source) {
@@ -137,7 +183,8 @@
       var ch = this.currentChar();
 
       // Espaces horizontaux
-      if (ch === ' ' || ch === '\t' || ch === '\r') {
+      // (y compris espace insécable, BOM et espaces typographiques issus d'un copier-coller depuis une page de cours)
+      if (ch === ' ' || ch === '\t' || ch === '\r' || /[\u00A0\u1680\u2000-\u200B\u202F\u205F\u3000\uFEFF]/.test(ch)) {
         this.advance();
         continue;
       }
@@ -205,7 +252,7 @@
       }
 
       // « Jusqu'à » : l'apostrophe et le « à » qui suivent Jusqu sont absorbés.
-      if (ch === "'" && tokens.length > 0) {
+      if ((ch === "'" || ch === '\u2019') && tokens.length > 0) {
         var lastTok = tokens[tokens.length - 1];
         var nextCh = this.peekChar();
         if (lastTok.type === TOKEN_TYPES.KEYWORD && lastTok.value === 'JUSQU' &&
@@ -217,8 +264,9 @@
       }
 
       // Chaînes de caractères ("..." ou '...')
-      if (ch === '"' || ch === "'") {
-        var quote = ch;
+      if (ch === '"' || ch === "'" || ch === '\u201C' || ch === '\u00AB') {
+        // “ ” et « » : guillemets typographiques (copier-coller), fermés par leur pendant
+        var quote = ch === '\u201C' ? '\u201D' : (ch === '\u00AB' ? '\u00BB' : ch);
         this.advance();
         var strVal = '';
         while (this.pos < this.length && this.currentChar() !== quote) {
@@ -239,6 +287,22 @@
           throw new Error('Erreur lexicale à la ligne ' + startL + ', colonne ' + startC + ' : chaîne de caractères non fermée.');
         }
         tokens.push({ type: TOKEN_TYPES.STRING, value: strVal, line: startL, col: startC });
+        continue;
+      }
+
+      // Symboles Unicode du cours : ← × ÷ − – ≤ ≥ ≠
+      if (Object.prototype.hasOwnProperty.call(UNICODE_SYMBOLS, ch)) {
+        var sym = UNICODE_SYMBOLS[ch];
+        this.advance();
+        tokens.push({ type: sym.type === 'ASSIGN' ? TOKEN_TYPES.ASSIGN : TOKEN_TYPES.OPERATOR, value: sym.value, line: startL, col: startC });
+        continue;
+      }
+
+      // Intervalle d'indices : 1..n (jeton « .. »)
+      if (ch === '.' && this.peekChar() === '.') {
+        this.advance();
+        this.advance();
+        tokens.push({ type: TOKEN_TYPES.PUNCTUATION, value: '..', line: startL, col: startC });
         continue;
       }
 
@@ -292,7 +356,28 @@
         }
 
         var normalized = normalizeKeyword(idStr);
-        if (normalized === 'VRAI' || normalized === 'TRUE') {
+        var atLineStart = tokens.length === 0 || tokens[tokens.length - 1].type === TOKEN_TYPES.NEWLINE;
+        var restOfSource = this.source.slice(this.pos, this.pos + 48);
+        var isBlockWord = false;
+        if (normalized === 'DEBUT') {
+          // « Début » : mot-clé en début de ligne, sauf s'il porte une affectation (début ← 1).
+          isBlockWord = atLineStart && !followsOperand(restOfSource);
+          var prevTok = tokens.length ? tokens[tokens.length - 1] : null;
+          var afterHeader = prevTok && (prevTok.type === TOKEN_TYPES.IDENTIFIER ||
+            (prevTok.type === TOKEN_TYPES.KEYWORD && (prevTok.value === 'ALGO' || prevTok.value === 'ALGORITHME')));
+          if (!isBlockWord && !atLineStart && afterHeader && /^[ \t]*(\r?\n|$|\/\/)/.test(restOfSource)) {
+            isBlockWord = true; // « Algorithme Nom Début » ou « algo Début » (dialecte historique) sur une même ligne
+          }
+        } else if (normalized === 'FIN') {
+          // « Fin » : mot-clé en début de ligne ou suivi de Si/Pour/Tant que/Fonction/Selon/Procédure.
+          var nextWordMatch = /^[ \t]+(\p{L}+)/u.exec(restOfSource);
+          var nextWord = nextWordMatch ? normalizeKeyword(nextWordMatch[1]) : '';
+          var closesBlock = ['SI', 'POUR', 'TANT', 'TANTQUE', 'FONCTION', 'SELON', 'PROCEDURE'].indexOf(nextWord) !== -1;
+          isBlockWord = (atLineStart || closesBlock) && !followsOperand(restOfSource);
+        }
+        if ((normalized === 'DEBUT' || normalized === 'FIN') && !isBlockWord) {
+          tokens.push({ type: TOKEN_TYPES.IDENTIFIER, value: idStr, line: startL, col: startC });
+        } else if (normalized === 'VRAI' || normalized === 'TRUE') {
           tokens.push({ type: TOKEN_TYPES.BOOLEAN, value: true, line: startL, col: startC });
         } else if (normalized === 'FAUX' || normalized === 'FALSE') {
           tokens.push({ type: TOKEN_TYPES.BOOLEAN, value: false, line: startL, col: startC });
@@ -317,7 +402,7 @@
         continue;
       }
 
-      throw new Error('Caractère inattendu "' + ch + '" à la ligne ' + startL + ', colonne ' + startC);
+      throw new Error('Erreur lexicale à la ligne ' + startL + ', colonne ' + startC + ' : caractère inattendu "' + ch + '".');
     }
 
     tokens.push({ type: TOKEN_TYPES.EOF, value: '', line: this.line, col: this.col });
@@ -331,6 +416,7 @@
   function Parser(tokens) {
     this.tokens = tokens;
     this.pos = 0;
+    this.blockIfDepth = 0; // nombre de Si en bloc ouverts (sert à la tolérance du FinSi après un Si en ligne)
   }
 
   Parser.prototype.peek = function (offset) {
@@ -408,10 +494,20 @@
     var nameTok = this.peek();
     var name = this.parseName('tableau');
     var dims = [];
+    var self = this;
+    function parseOneDim() {
+      var first = self.parseExpression();
+      if (self.match(TOKEN_TYPES.PUNCTUATION, '..')) {
+        dims.push({ lo: first, hi: self.parseExpression() });
+      } else {
+        dims.push({ lo: null, hi: first }); // [n] : n cases, indices 0..n-1
+      }
+    }
     do {
       this.expect(TOKEN_TYPES.PUNCTUATION, '[',
         'Erreur de syntaxe à la ligne ' + nameTok.line + ' : taille attendue entre crochets après ' + name + '.');
-      dims.push(this.parseExpression());
+      parseOneDim();
+      while (this.match(TOKEN_TYPES.PUNCTUATION, ',')) parseOneDim();
       this.expect(TOKEN_TYPES.PUNCTUATION, ']');
     } while (this.peek().type === TOKEN_TYPES.PUNCTUATION && this.peek().value === '[');
     if (dims.length > 2) {
@@ -456,7 +552,7 @@
         }
         continue;
       }
-      if (this.peek().type === TOKEN_TYPES.KEYWORD && this.peek().value === 'FONCTION') {
+      if (this.peek().type === TOKEN_TYPES.KEYWORD && (this.peek().value === 'FONCTION' || this.peek().value === 'PROCEDURE')) {
         functions.push(this.parseFunctionDeclaration());
         this.skipNewlines();
         continue;
@@ -477,6 +573,14 @@
       this.skipNewlines();
       this.expect(TOKEN_TYPES.KEYWORD, 'FIN', 'Erreur de syntaxe : mot-clé "Fin" attendu à la fin de l’algorithme.');
     }
+    this.skipNewlines();
+    if (this.peek().type !== TOKEN_TYPES.EOF) {
+      var stray = this.peek();
+      var strayMsg = stray.type === TOKEN_TYPES.KEYWORD && stray.value === 'FINSI'
+        ? 'FinSi sans Si ouvert (un Si en ligne se ferme tout seul)'
+        : '« ' + (stray.raw || stray.value) + ' » ne ferme aucun bloc ouvert';
+      throw new Error('Erreur de syntaxe à la ligne ' + stray.line + ', colonne ' + stray.col + ' : ' + strayMsg + '.');
+    }
 
     return {
       type: 'Program',
@@ -488,8 +592,9 @@
 
   /** Déclaration de fonction : `Fonction nom(p1 : Type, ...) : TypeRetour` ... `FinFonction`. */
   Parser.prototype.parseFunctionDeclaration = function () {
-    var fnTok = this.expect(TOKEN_TYPES.KEYWORD, 'FONCTION');
-    var name = this.parseName('fonction');
+    var isProcedure = this.peek().type === TOKEN_TYPES.KEYWORD && this.peek().value === 'PROCEDURE';
+    var fnTok = this.expect(TOKEN_TYPES.KEYWORD, isProcedure ? 'PROCEDURE' : 'FONCTION');
+    var name = this.parseName(isProcedure ? 'procédure' : 'fonction');
     var params = [];
     this.expect(TOKEN_TYPES.PUNCTUATION, '(',
       'Erreur de syntaxe à la ligne ' + fnTok.line + ' : liste de paramètres attendue entre parenthèses après ' + name + '.');
@@ -506,12 +611,13 @@
     this.match(TOKEN_TYPES.KEYWORD, 'DEBUT'); // Début optionnel dans le corps
     var body = this.parseStatements();
     this.skipNewlines();
-    if (!this.match(TOKEN_TYPES.KEYWORD, 'FINFONCTION')) {
+    var endWord = isProcedure ? 'PROCEDURE' : 'FONCTION';
+    if (!this.match(TOKEN_TYPES.KEYWORD, 'FIN' + endWord)) {
       this.expect(TOKEN_TYPES.KEYWORD, 'FIN',
-        'Erreur de syntaxe : "FinFonction" attendu pour fermer la fonction ' + name + '.');
-      this.expect(TOKEN_TYPES.KEYWORD, 'FONCTION');
+        'Erreur de syntaxe : "Fin' + (isProcedure ? 'Procédure' : 'Fonction') + '" attendu pour fermer ' + (isProcedure ? 'la procédure ' : 'la fonction ') + name + '.');
+      this.expect(TOKEN_TYPES.KEYWORD, endWord);
     }
-    return { type: 'FunctionDeclaration', name: name, params: params, body: body, line: fnTok.line };
+    return { type: 'FunctionDeclaration', name: name, params: params, body: body, isProcedure: isProcedure, line: fnTok.line };
   };
 
   Parser.prototype.parseStatements = function () {
@@ -521,13 +627,13 @@
     while (this.pos < this.tokens.length) {
       var tok = this.peek();
       if (tok.type === TOKEN_TYPES.EOF) break;
-      if (tok.type === TOKEN_TYPES.KEYWORD && ['FIN', 'FINSI', 'SINON', 'FINPOUR', 'FINTANTQUE', 'JUSQU', 'JUSQUA', 'FINFONCTION'].indexOf(tok.value) !== -1) {
+      if (tok.type === TOKEN_TYPES.KEYWORD && ['FIN', 'FINSI', 'SINON', 'SINONSI', 'FINPOUR', 'FINTANTQUE', 'JUSQU', 'JUSQUA', 'FINFONCTION', 'FINSELON', 'FINPROCEDURE'].indexOf(tok.value) !== -1) {
         break;
       }
       // Deux mots : "FIN SI", "FIN POUR", "FIN TANT QUE", "FIN FONCTION"
       if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'FIN') {
         var next = this.peek(1);
-        if (next && next.type === TOKEN_TYPES.KEYWORD && ['SI', 'POUR', 'TANT', 'FONCTION'].indexOf(next.value) !== -1) {
+        if (next && next.type === TOKEN_TYPES.KEYWORD && ['SI', 'POUR', 'TANT', 'FONCTION', 'SELON', 'PROCEDURE'].indexOf(next.value) !== -1) {
           break;
         }
       }
@@ -548,7 +654,7 @@
       return this.parseTableauDeclaration();
     }
 
-    // Afficher(...) / Ecrire(...)
+    // Afficher(...) / Écrire ... ; Écrire concatène, Afficher joint par des espaces
     if (tok.type === TOKEN_TYPES.KEYWORD && (tok.value === 'AFFICHER' || tok.value === 'ECRIRE')) {
       this.pos++;
       var hasParen = Boolean(this.match(TOKEN_TYPES.PUNCTUATION, '('));
@@ -562,7 +668,22 @@
         }
       }
       if (hasParen) this.expect(TOKEN_TYPES.PUNCTUATION, ')');
-      return { type: 'PrintStatement', args: args, line: tok.line };
+      var newline = !this.matchNoNewlineNote();
+      return { type: 'PrintStatement', args: args, keyword: tok.value, newline: newline, line: tok.line };
+    }
+
+    // Échanger a et b
+    if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'ECHANGER') {
+      this.pos++;
+      var swapA = this.parseReadTarget();
+      this.expect(TOKEN_TYPES.KEYWORD, 'ET', 'Erreur de syntaxe à la ligne ' + tok.line + ' : « Échanger a et b » attendu (mot « et » entre les deux éléments).');
+      var swapB = this.parseReadTarget();
+      return { type: 'SwapStatement', a: swapA, b: swapB, line: tok.line };
+    }
+
+    // Selon expr Faire ... FinSelon
+    if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'SELON') {
+      return this.parseSelon();
     }
 
     // Lire(x, y) ou Lire t[i] — cibles : variables simples ou éléments de tableau
@@ -577,27 +698,10 @@
       return { type: 'ReadStatement', targets: targets, line: tok.line };
     }
 
-    // Si ... Alors ... [Sinon ...] FinSi
+    // Si ... Alors ... [Sinon ...] FinSi   |   Si ... Alors instruction  (en ligne)
     if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'SI') {
       this.pos++;
-      var condition = this.parseExpression();
-      this.expect(TOKEN_TYPES.KEYWORD, 'ALORS');
-      this.skipNewlines();
-      var thenBranch = this.parseStatements();
-      var elseBranch = null;
-
-      this.skipNewlines();
-      if (this.match(TOKEN_TYPES.KEYWORD, 'SINON')) {
-        this.skipNewlines();
-        elseBranch = this.parseStatements();
-      }
-
-      this.skipNewlines();
-      if (!this.match(TOKEN_TYPES.KEYWORD, 'FINSI')) {
-        this.expect(TOKEN_TYPES.KEYWORD, 'FIN');
-        this.expect(TOKEN_TYPES.KEYWORD, 'SI');
-      }
-      return { type: 'IfStatement', condition: condition, thenBranch: thenBranch, elseBranch: elseBranch, line: tok.line };
+      return this.parseIfAfterSi(false, tok.line);
     }
 
     // Pour <var> De <start> A <end> [Pas <step>] Faire ... FinPour
@@ -676,7 +780,10 @@
     // Retourner / Renvoyer <expr>
     if (tok.type === TOKEN_TYPES.KEYWORD && (tok.value === 'RETOURNER' || tok.value === 'RENVOYER')) {
       this.pos++;
-      var retValue = this.parseExpression();
+      var nextAfterReturn = this.peek();
+      var bareReturn = nextAfterReturn.type === TOKEN_TYPES.NEWLINE || nextAfterReturn.type === TOKEN_TYPES.EOF ||
+        (nextAfterReturn.type === TOKEN_TYPES.PUNCTUATION && nextAfterReturn.value === ';');
+      var retValue = bareReturn ? null : this.parseExpression();
       return { type: 'ReturnStatement', value: retValue, line: tok.line };
     }
 
@@ -685,11 +792,7 @@
       var nextTok = this.peek(1);
       if (nextTok.type === TOKEN_TYPES.PUNCTUATION && nextTok.value === '[') {
         this.pos++;
-        var indices = [];
-        while (this.match(TOKEN_TYPES.PUNCTUATION, '[')) {
-          indices.push(this.parseExpression());
-          this.expect(TOKEN_TYPES.PUNCTUATION, ']');
-        }
+        var indices = this.parseIndexList();
         var afterTok = this.peek();
         if (afterTok.type === TOKEN_TYPES.ASSIGN || (afterTok.type === TOKEN_TYPES.OPERATOR && afterTok.value === '=')) {
           this.pos++;
@@ -719,13 +822,201 @@
     var name = tok.value;
     var indices = null;
     if (this.peek().type === TOKEN_TYPES.PUNCTUATION && this.peek().value === '[') {
-      indices = [];
-      while (this.match(TOKEN_TYPES.PUNCTUATION, '[')) {
-        indices.push(this.parseExpression());
-        this.expect(TOKEN_TYPES.PUNCTUATION, ']');
-      }
+      indices = this.parseIndexList();
     }
     return { name: name, indices: indices };
+  };
+
+  /** Indices : [i], [i][j] ou [i, j] — renvoie la liste aplatie des expressions. */
+  Parser.prototype.parseIndexList = function () {
+    var indices = [];
+    while (this.match(TOKEN_TYPES.PUNCTUATION, '[')) {
+      indices.push(this.parseExpression());
+      while (this.match(TOKEN_TYPES.PUNCTUATION, ',')) {
+        indices.push(this.parseExpression());
+      }
+      this.expect(TOKEN_TYPES.PUNCTUATION, ']');
+    }
+    return indices;
+  };
+
+  /** Reconnaît « (sans saut de ligne) » après un Écrire ; renvoie vrai si consommé. */
+  Parser.prototype.matchNoNewlineNote = function () {
+    var open = this.peek();
+    if (!(open.type === TOKEN_TYPES.PUNCTUATION && open.value === '(')) return false;
+    var words = ['SANS', 'SAUT', 'DE', 'LIGNE'];
+    for (var w = 0; w < words.length; w++) {
+      var t = this.peek(1 + w);
+      if (!((t.type === TOKEN_TYPES.IDENTIFIER || t.type === TOKEN_TYPES.KEYWORD) && normalizeKeyword(t.value) === words[w])) return false;
+    }
+    var close = this.peek(5);
+    if (!(close.type === TOKEN_TYPES.PUNCTUATION && close.value === ')')) return false;
+    this.pos += 6;
+    return true;
+  };
+
+  /** Prochain jeton, hors retours à la ligne, est-il Sinon / SinonSi ? (n'avance pas) */
+  Parser.prototype.peekElse = function () {
+    var i = this.pos;
+    while (this.tokens[i] && (this.tokens[i].type === TOKEN_TYPES.NEWLINE ||
+           (this.tokens[i].type === TOKEN_TYPES.PUNCTUATION && this.tokens[i].value === ';'))) i++;
+    var t = this.tokens[i];
+    return Boolean(t && t.type === TOKEN_TYPES.KEYWORD && (t.value === 'SINON' || t.value === 'SINONSI'));
+  };
+
+  Parser.prototype.matchFinSi = function () {
+    if (this.match(TOKEN_TYPES.KEYWORD, 'FINSI')) return true;
+    var a = this.peek(), b = this.peek(1);
+    if (a.type === TOKEN_TYPES.KEYWORD && a.value === 'FIN' && b.type === TOKEN_TYPES.KEYWORD && b.value === 'SI') {
+      this.pos += 2;
+      return true;
+    }
+    return false;
+  };
+
+  /**
+   * Après « Si » : condition, Alors, puis bloc (retour à la ligne après Alors, fermé par FinSi)
+   * ou instruction unique en ligne (le Si se ferme seul).
+   * sharedFinSi : le Si fait partie d'une chaîne « Sinon Si » dont le FinSi appartient au Si de tête.
+   */
+  Parser.prototype.parseIfAfterSi = function (sharedFinSi, line) {
+    var condition = this.parseExpression();
+    this.expect(TOKEN_TYPES.KEYWORD, 'ALORS');
+    var after = this.peek();
+    var inline = !(after.type === TOKEN_TYPES.NEWLINE || after.type === TOKEN_TYPES.EOF ||
+                   (after.type === TOKEN_TYPES.PUNCTUATION && after.value === ';'));
+    var thenBranch, elseBranch = null;
+
+    if (!inline) {
+      this.blockIfDepth++;
+      this.skipNewlines();
+      thenBranch = this.parseStatements();
+      this.skipNewlines();
+      if (this.peekElse()) {
+        this.skipNewlines();
+        elseBranch = this.parseElse(true);
+      }
+      this.blockIfDepth--;
+      if (!sharedFinSi) {
+        this.skipNewlines();
+        if (!this.matchFinSi()) {
+          var cur = this.peek();
+          throw new Error('Erreur de syntaxe à la ligne ' + cur.line + ', colonne ' + cur.col + ' : FinSi attendu pour fermer le Si de la ligne ' + line + ', obtenu "' + cur.value + '".');
+        }
+      }
+    } else {
+      thenBranch = [this.parseStatement()];
+      if (this.peekElse()) {
+        this.skipNewlines();
+        // Dans une chaîne SinonSi, le FinSi appartient au Si de tête (sharedFinSi) : le Sinon ne le consomme pas.
+        elseBranch = this.parseElse(sharedFinSi);
+      }
+      if (this.blockIfDepth === 0) {
+        // FinSi immédiat toléré après un Si en ligne (jamais à l'intérieur d'un Si en bloc)
+        var save = this.pos;
+        this.skipNewlines();
+        if (!this.matchFinSi()) this.pos = save;
+      }
+    }
+    return { type: 'IfStatement', condition: condition, thenBranch: thenBranch, elseBranch: elseBranch, line: line };
+  };
+
+  /** Branche Sinon / SinonSi / Sinon Si ; le jeton courant est Sinon ou SinonSi. */
+  Parser.prototype.parseElse = function (parentIsBlock) {
+    var t = this.tokens[this.pos++];
+    var siTok = null;
+    if (t.value === 'SINONSI') {
+      siTok = t;
+    } else if (this.peek().type === TOKEN_TYPES.KEYWORD && this.peek().value === 'SI') {
+      siTok = this.tokens[this.pos++];
+    }
+    if (siTok) {
+      return [this.parseIfAfterSi(parentIsBlock, siTok.line)];
+    }
+    var next = this.peek();
+    if (next.type === TOKEN_TYPES.NEWLINE || next.type === TOKEN_TYPES.EOF) {
+      this.skipNewlines();
+      // Sinon en bloc dont le FinSi est encore dû : un Si en ligne imbriqué ne doit pas l'avaler.
+      if (!parentIsBlock) this.blockIfDepth++;
+      var block = this.parseStatements();
+      if (!parentIsBlock) this.blockIfDepth--;
+      if (!parentIsBlock) {
+        this.skipNewlines();
+        if (!this.matchFinSi()) {
+          var cur = this.peek();
+          throw new Error('Erreur de syntaxe à la ligne ' + cur.line + ', colonne ' + cur.col + ' : FinSi attendu pour fermer le Sinon de la ligne ' + t.line + ', obtenu "' + cur.value + '".');
+        }
+      }
+      return block;
+    }
+    return [this.parseStatement()]; // Sinon instruction (en ligne)
+  };
+
+  /** Selon expr [Faire] / v1[, v2] : instr / Sinon [:] instr / FinSelon */
+  Parser.prototype.parseSelon = function () {
+    var selTok = this.expect(TOKEN_TYPES.KEYWORD, 'SELON');
+    var subject = this.parseExpression();
+    this.match(TOKEN_TYPES.KEYWORD, 'FAIRE');
+    this.skipNewlines();
+    var cases = [];
+    var elseBody = null;
+    while (true) {
+      this.skipNewlines();
+      var t = this.peek();
+      if (t.type === TOKEN_TYPES.EOF) {
+        throw new Error('Erreur de syntaxe à la ligne ' + selTok.line + ' : FinSelon attendu pour fermer le Selon.');
+      }
+      if (t.type === TOKEN_TYPES.KEYWORD && t.value === 'FINSELON') { this.pos++; break; }
+      if (t.type === TOKEN_TYPES.KEYWORD && t.value === 'FIN' && this.peek(1).type === TOKEN_TYPES.KEYWORD && this.peek(1).value === 'SELON') {
+        this.pos += 2;
+        break;
+      }
+      if (t.type === TOKEN_TYPES.KEYWORD && t.value === 'SINON') {
+        this.pos++;
+        this.match(TOKEN_TYPES.PUNCTUATION, ':');
+        elseBody = this.parseCaseBody();
+        continue;
+      }
+      var values = [this.parseExpression()];
+      while (this.match(TOKEN_TYPES.PUNCTUATION, ',')) values.push(this.parseExpression());
+      this.expect(TOKEN_TYPES.PUNCTUATION, ':',
+        'Erreur de syntaxe à la ligne ' + t.line + ' : « : » attendu après la ou les valeurs du cas.');
+      cases.push({ values: values, body: this.parseCaseBody(), line: t.line });
+    }
+    return { type: 'SelonStatement', subject: subject, cases: cases, elseBody: elseBody, line: selTok.line };
+  };
+
+  /** Une ligne est-elle une étiquette de cas (« v1, v2 : ») ? Les instructions n'ont pas de « : » seul. */
+  Parser.prototype.atCaseLabel = function () {
+    var i = this.pos, depth = 0;
+    var first = this.tokens[i];
+    if (!first || first.type === TOKEN_TYPES.NEWLINE || first.type === TOKEN_TYPES.EOF) return false;
+    if (first.type === TOKEN_TYPES.KEYWORD && ['SINON', 'FINSELON', 'FIN'].indexOf(first.value) !== -1) return true;
+    if (first.type === TOKEN_TYPES.KEYWORD && first.value !== 'VRAI' && first.value !== 'FAUX') return false;
+    for (; this.tokens[i] && this.tokens[i].type !== TOKEN_TYPES.NEWLINE && this.tokens[i].type !== TOKEN_TYPES.EOF; i++) {
+      var tk = this.tokens[i];
+      if (tk.type === TOKEN_TYPES.PUNCTUATION) {
+        if (tk.value === '(' || tk.value === '[') depth++;
+        else if (tk.value === ')' || tk.value === ']') depth--;
+        else if (tk.value === ':' && depth === 0) return true;
+      }
+    }
+    return false;
+  };
+
+  /** Corps d'un cas : instruction en ligne, ou bloc jusqu'à la prochaine étiquette. */
+  Parser.prototype.parseCaseBody = function () {
+    var next = this.peek();
+    if (!(next.type === TOKEN_TYPES.NEWLINE || next.type === TOKEN_TYPES.EOF)) {
+      return [this.parseStatement()];
+    }
+    var body = [];
+    this.skipNewlines();
+    while (this.peek().type !== TOKEN_TYPES.EOF && !this.atCaseLabel()) {
+      body.push(this.parseStatement());
+      this.skipNewlines();
+    }
+    return body;
   };
 
   Parser.prototype.parseExpression = function () {
@@ -835,11 +1126,7 @@
 
       // Indexation : t[i] ou m[i][j]
       if (this.peek().type === TOKEN_TYPES.PUNCTUATION && this.peek().value === '[') {
-        var indices = [];
-        while (this.match(TOKEN_TYPES.PUNCTUATION, '[')) {
-          indices.push(this.parseExpression());
-          this.expect(TOKEN_TYPES.PUNCTUATION, ']');
-        }
+        var indices = this.parseIndexList();
         return { type: 'IndexExpression', name: tok.value, indices: indices, line: tok.line };
       }
 
@@ -955,11 +1242,23 @@
 
   Interpreter.prototype.declareArray = function (stmt) {
     var sizes = [];
+    var bases = [];
     var total = 1;
     for (var i = 0; i < stmt.dims.length; i++) {
-      var size = this.evalExpression(stmt.dims[i]);
-      if (typeof size !== 'number' || !Number.isInteger(size)) {
-        throw new Error('La taille du tableau ' + stmt.name + ' doit être un entier (ligne ' + stmt.line + ').');
+      var dim = stmt.dims[i];
+      var lo = 0, size;
+      if (dim.lo) {
+        lo = this.evalExpression(dim.lo);
+        var hi = this.evalExpression(dim.hi);
+        if (typeof lo !== 'number' || !Number.isInteger(lo) || typeof hi !== 'number' || !Number.isInteger(hi)) {
+          throw new Error('Les bornes du tableau ' + stmt.name + ' doivent être des entiers (ligne ' + stmt.line + ').');
+        }
+        size = hi - lo + 1;
+      } else {
+        size = this.evalExpression(dim.hi);
+        if (typeof size !== 'number' || !Number.isInteger(size)) {
+          throw new Error('La taille du tableau ' + stmt.name + ' doit être un entier (ligne ' + stmt.line + ').');
+        }
       }
       if (size < 0) {
         throw new Error('La taille du tableau ' + stmt.name + ' ne peut pas être négative (ligne ' + stmt.line + ').');
@@ -968,19 +1267,25 @@
         throw new Error('Dimension trop grande pour le tableau ' + stmt.name + ' : ' + size + ' (maximum ' + MAX_DIMENSION + ').');
       }
       sizes.push(size);
+      bases.push(lo);
       total *= size;
     }
     if (total > MAX_ARRAY_CELLS) {
       throw new Error('Tableau ' + stmt.name + ' trop grand : ' + total + ' cases (maximum ' + MAX_ARRAY_CELLS + ').');
     }
+    function withBase(arr, base) {
+      Object.defineProperty(arr, 'base', { value: base, enumerable: false });
+      return arr;
+    }
     var value;
     if (sizes.length === 1) {
-      value = new Array(sizes[0]).fill(0);
+      value = withBase(new Array(sizes[0]).fill(0), bases[0]);
     } else {
       value = [];
       for (var r = 0; r < sizes[0]; r++) {
-        value.push(new Array(sizes[1]).fill(0));
+        value.push(withBase(new Array(sizes[1]).fill(0), bases[1]));
       }
+      withBase(value, bases[0]);
     }
     this.scopes[this.scopes.length - 1][stmt.name.toLowerCase()] = value;
   };
@@ -993,9 +1298,11 @@
       if (typeof index !== 'number' || !Number.isInteger(index)) {
         throw new Error('L’indice de ' + name + ' doit être un entier (ligne ' + (node ? node.line : '?') + ').');
       }
+      var base = 0;
       if (Array.isArray(current)) {
-        if (index < 0 || index >= current.length) {
-          throw new Error('Indice ' + index + ' hors des limites du tableau ' + name + ' (0 à ' + (current.length - 1) + ') à la ligne ' + (node ? node.line : '?') + '.');
+        base = current.base || 0;
+        if (index < base || index >= base + current.length) {
+          throw new Error('Indice ' + index + ' hors des limites du tableau ' + name + ' (' + base + ' à ' + (base + current.length - 1) + ') à la ligne ' + (node ? node.line : '?') + '.');
         }
       } else if (typeof current === 'string') {
         if (index < 0 || index >= current.length) {
@@ -1005,9 +1312,9 @@
         throw new Error('Seuls un tableau ou une chaîne s’indexent : ' + name + ' (ligne ' + (node ? node.line : '?') + ').');
       }
       if (i === indices.length - 1) {
-        return { container: current, index: index, isString: typeof current === 'string' };
+        return { container: current, index: index - base, isString: typeof current === 'string' };
       }
-      current = current[index];
+      current = current[index - base];
     }
     return null;
   };
@@ -1026,6 +1333,16 @@
       throw new Error('Un tableau entier ne s’affecte pas à une case : copiez élément par élément (ligne ' + (node ? node.line : '?') + ').');
     }
     spot.container[spot.index] = value;
+  };
+
+  /** Lit une cible {name, indices|null} (variable ou case de tableau). */
+  Interpreter.prototype.readTarget = function (target, node) {
+    return target.indices ? this.readIndex(target.name, target.indices, node) : this.getVariable(target.name, node);
+  };
+
+  Interpreter.prototype.writeTarget = function (target, value, node) {
+    if (target.indices) this.writeIndex(target.name, target.indices, value, node);
+    else this.setVariable(target.name, value);
   };
 
   // ---------- Instructions ----------
@@ -1047,7 +1364,29 @@
           }
           parts.push(printed);
         }
-        this.appendOutput(parts.join(' ') + '\n');
+        // Écrire concatène ; Afficher (héritage du catalogue) joint par des espaces.
+        this.appendOutput(parts.join(stmt.keyword === 'ECRIRE' ? '' : ' ') + (stmt.newline === false ? '' : '\n'));
+        break;
+
+      case 'SwapStatement':
+        var swapValA = this.readTarget(stmt.a, stmt);
+        var swapValB = this.readTarget(stmt.b, stmt);
+        this.writeTarget(stmt.a, swapValB, stmt);
+        this.writeTarget(stmt.b, swapValA, stmt);
+        break;
+
+      case 'SelonStatement':
+        var subject = this.evalExpression(stmt.subject);
+        var chosen = null;
+        for (var ci = 0; ci < stmt.cases.length && chosen === null; ci++) {
+          for (var cv = 0; cv < stmt.cases[ci].values.length; cv++) {
+            if (this.evalExpression(stmt.cases[ci].values[cv]) === subject) { chosen = stmt.cases[ci].body; break; }
+          }
+        }
+        if (chosen === null) chosen = stmt.elseBody;
+        if (chosen) {
+          for (var cb = 0; cb < chosen.length; cb++) this.execStatement(chosen[cb]);
+        }
         break;
 
       case 'ReadStatement':
@@ -1151,10 +1490,11 @@
         if (this.scopes.length === 1) {
           throw new Error('Retourner n’a de sens que dans une fonction (ligne ' + stmt.line + ').');
         }
-        throw new ReturnSignal(this.evalExpression(stmt.value));
+        throw new ReturnSignal(stmt.value ? this.evalExpression(stmt.value) : undefined);
 
       case 'ExpressionStatement':
-        this.evalExpression(stmt.expression);
+        if (stmt.expression.type === 'CallExpression') this.evalCall(stmt.expression, true);
+        else this.evalExpression(stmt.expression);
         break;
 
       default:
@@ -1196,6 +1536,8 @@
       if (err instanceof ReturnSignal) {
         result = err.value;
         fellThrough = false;
+      } else if (err instanceof BreakSignal) {
+        throw new Error('SortirDeBoucle utilisé hors d’une boucle dans ' + fn.name + ' (ligne ' + (node ? node.line : '?') + ').');
       } else {
         throw err;
       }
@@ -1203,8 +1545,12 @@
       this.scopes.pop();
       this.callDepth--;
     }
+    if (fn.isProcedure) return undefined;
     if (fellThrough) {
       throw new Error('La fonction ' + fn.name + ' ne renvoie aucune valeur : une instruction Retourner manque (ligne ' + fn.line + ').');
+    }
+    if (result === undefined) {
+      throw new Error('La fonction ' + fn.name + ' doit renvoyer une valeur : Retourner sans valeur n’est permis que dans une procédure (ligne ' + fn.line + ').');
     }
     return result;
   };
@@ -1239,6 +1585,26 @@
     return undefined;
   };
 
+  /** Appel de fonction ou de procédure. asStatement : appel en tant qu'instruction (procédure admise). */
+  Interpreter.prototype.evalCall = function (expr, asStatement) {
+    var args = [];
+    for (var a = 0; a < expr.args.length; a++) {
+      args.push(this.evalExpression(expr.args[a]));
+    }
+    var userFn = this.functions[expr.name.toLowerCase()];
+    if (userFn) {
+      if (userFn.isProcedure && !asStatement) {
+        throw new Error('La procédure ' + userFn.name + ' ne renvoie pas de valeur : elle s’appelle seule sur sa ligne, pas dans une expression (ligne ' + expr.line + ').');
+      }
+      return this.callFunction(expr.name, args, expr);
+    }
+    var key = normalizeKeyword(expr.name);
+    if (key !== 'LONGUEUR' && key !== 'FORMATER' && key !== 'ABS') {
+      throw new Error('Fonction inconnue : "' + expr.name + '" (ligne ' + expr.line + ').');
+    }
+    return this.callBuiltin(expr.name, args, expr);
+  };
+
   // ---------- Expressions ----------
 
   Interpreter.prototype.evalExpression = function (expr) {
@@ -1252,22 +1618,8 @@
       case 'IndexExpression':
         return this.readIndex(expr.name, expr.indices, expr);
 
-      case 'CallExpression': {
-        var args = [];
-        for (var a = 0; a < expr.args.length; a++) {
-          args.push(this.evalExpression(expr.args[a]));
-        }
-        var userResult = this.callFunction(expr.name, args, expr);
-        if (userResult !== undefined || this.functions[expr.name.toLowerCase()]) {
-          return userResult;
-        }
-        var builtin = this.callBuiltin(expr.name, args, expr);
-        if (builtin === undefined && normalizeKeyword(expr.name) !== 'LONGUEUR' &&
-            normalizeKeyword(expr.name) !== 'FORMATER' && normalizeKeyword(expr.name) !== 'ABS') {
-          throw new Error('Fonction inconnue : "' + expr.name + '" (ligne ' + expr.line + ').');
-        }
-        return builtin;
-      }
+      case 'CallExpression':
+        return this.evalCall(expr, false);
 
       case 'UnaryExpression':
         var arg = this.evalExpression(expr.argument);
@@ -1376,7 +1728,7 @@
       }));
     } catch (err) {
       var elapsedErr = (Date.now() - startTime) / 1000;
-      var msg = err && err.message ? err.message : String(err);
+      var msg = err instanceof BreakSignal ? 'SortirDeBoucle utilisé hors d’une boucle.' : (err && err.message ? err.message : String(err));
       var isSyntax = msg.indexOf('Erreur de syntaxe') !== -1 || msg.indexOf('Erreur lexicale') !== -1;
 
       return Promise.resolve(createResult({

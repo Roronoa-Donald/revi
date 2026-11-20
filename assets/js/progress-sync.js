@@ -197,6 +197,17 @@
       .catch(function () { return null; });
   }
 
+  /** `rd:progress-loaded` sur document ET window (l'évènement sur document ne remonte pas jusqu'à window). */
+  function emitProgressLoaded(summary) {
+    if (typeof CustomEvent !== 'function') return;
+    if (typeof document !== 'undefined' && document.dispatchEvent) {
+      document.dispatchEvent(new CustomEvent('rd:progress-loaded', { detail: summary }));
+    }
+    if (typeof window !== 'undefined' && window.dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('rd:progress-loaded', { detail: summary }));
+    }
+  }
+
   function fetchProgress(courseId) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
     var url = '/api/progress' + (courseId ? '?course=' + encodeURIComponent(courseId) : '');
@@ -206,9 +217,7 @@
         if (summary) {
           remoteSummary = summary;
           applySummaryToDom(summary);
-          if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
-            document.dispatchEvent(new CustomEvent('rd:progress-loaded', { detail: summary }));
-          }
+          emitProgressLoaded(summary);
         }
         return summary;
       })
@@ -235,9 +244,7 @@
       if (res && res.progress) {
         remoteSummary = res.progress;
         applySummaryToDom(res.progress);
-        if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
-          document.dispatchEvent(new CustomEvent('rd:progress-loaded', { detail: res.progress }));
-        }
+        emitProgressLoaded(res.progress);
         return res.progress;
       }
       return fetchProgress(detectCourseIdFromPath());

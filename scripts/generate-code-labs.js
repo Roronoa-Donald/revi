@@ -233,11 +233,17 @@ function transformChapter(html, courseId, chapter) {
     return ensureAssets(out);
   }
 
+  // Gabarit V2 (A.3 : exercices APRÈS le QCM) : le chapitre porte un marqueur, la section est insérée avant lui.
+  const v2Marker = '<!-- labs-anchor -->';
   const anchor = /  <h2>\d+\.\s*QCM/;
-  if (!anchor.test(out)) {
-    throw new Error(`${courseId}/${chapter} : ancre QCM introuvable`);
+  if (out.includes(v2Marker)) {
+    out = out.replace(v2Marker, match => renderSection(courseId, chapter) + match);
+  } else {
+    if (!anchor.test(out)) {
+      throw new Error(`${courseId}/${chapter} : ancre QCM introuvable`);
+    }
+    out = out.replace(anchor, match => renderSection(courseId, chapter) + match);
   }
-  out = out.replace(anchor, match => renderSection(courseId, chapter) + match);
 
   out = renumber(out);
   out = ensureAssets(out);

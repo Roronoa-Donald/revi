@@ -1043,6 +1043,9 @@ function normalizeNotionsTo8(ch) {
  * Corps d'une page de chapitre, au gabarit complet.
  */
 function chapter(course, ch) {
+  // Gabarit V2 (W0.8, opt-in) : seuls les chapitres portant template: 2 l'utilisent.
+  if (ch && ch.template === 2) return require('./chapter-template').renderChapterV2(course, ch);
+
   const out = [];
   const usesVous = true;
   const notions8 = normalizeNotionsTo8(ch);

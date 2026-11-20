@@ -1,0 +1,440 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Linter « le cours dicte l'exercice » (W0.5, STEP2_PLAN/01_SOCLE_TECHNIQUE.md §4).
+ *
+ * Règle : pour un exercice du chapitre k d'un cours ayant un registre notions.json, tout élément
+ * extrait de la consigne, du starter, de la solution et des indices doit avoir une notion de
+ * chapitre <= k. Sinon : constat { course, exercise, chapter, source, kind, item, taughtAt }.
+ *
+ * Modes (D-LINT) : chapitre `migrated` => constat bloquant (exit 1) ; ailleurs rapport seul (exit 0),
+ * sauf --strict (exit 1). Registre invalide, exception expirée/orpheline/sans raison => exit 1.
+ *
+ * Lecture seule : le linter n'écrit que le fichier passé à --out.
+ *
+ * Usage : node scripts/lint-course-dictates-exercise.js [--course <id>] [--fixture <dossier>]
+ *                 [--report] [--json] [--strict] [--out <fichier>]
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const notions = require('./lib/notions-registry');
+const bash = require('./lib/lint/bash');
+const pseudo = require('./lib/lint/pseudo');
+const python = require('./lib/lint/python');
+
+const ROOT = path.resolve(__dirname, '..');
+
+// Langage d'exercice (catalogue) -> langage du registre.
+const LANG_OF = { shell: 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python' };
+const FORBIDDEN_NAMES = { python: 'Python', pascal: 'Pascal' };
+const TEXT_SOURCES = [
+  { source: 'brief', pick: (ex) => ex.brief },
+  { source: 'goal', pick: (ex) => ex.goal },
+  { source: 'hint', pick: (ex) => (Array.isArray(ex.hints) ? ex.hints.join('\n') : ex.hints) },
+  { source: 'takeaway', pick: (ex) => ex.takeaway }
+];
+const CODE_SOURCES = [
+  { source: 'starter', pick: (ex) => ex.starter },
+  { source: 'solution', pick: (ex) => ex.solution }
+];
+
+function decodeHtml(s) {
+  return String(s)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&#10;/g, '\n').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+}
+
+/** Découpe un texte de consigne : spans (<code>, <pre>, backticks) et prose restante. */
+const NEGATION_BEFORE = /(?:\bsans|\bni|\binterdit(?:e|s)?|\bpas\s+d[eu'’]|\bn['’]?utilis\w*\s+pas|\bne\s+pas\s+utiliser)\s+(?:l[ae']\s*|les\s+|d[eu]\s+|d['’]\s*)?(?:(?:fonctions?|commandes?|instructions?|boucles?|modules?|m[ée]thodes?)\s+)?$/i;
+
+/** Un span cité pour être INTERDIT (« sans <code>sum()</code> ») n'est pas du contenu exigé de l'élève. */
+function isNegated(source, offset) {
+  return NEGATION_BEFORE.test(source.slice(Math.max(0, offset - 40), offset).replace(/<[^>]+>/g, ''));
+}
+
+function textParts(raw) {
+  const spans = [];
+  const source = String(raw ?? '');
+  let rest = source.replace(/<(pre|code)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_m, _tag, inner, offset) => {
+    if (!isNegated(source, offset)) spans.push(decodeHtml(inner));
+    return ' ';
+  });
+  rest = rest.replace(/`([^`]+)`/g, (_m, inner, offset) => {
+    if (!isNegated(rest, offset)) spans.push(inner);
+    return ' ';
+  });
+  return { spans, prose: decodeHtml(rest) };
+}
+
+function registryFile(root, course) {
+  return path.join(root, 'server', 'content', course, 'notions.json');
+}
+
+/** Cours ayant un registre (sous-dossiers de server/content portant un notions.json), triés. */
+function registryCourses(root) {
+  const dir = path.join(root, 'server', 'content');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && fs.existsSync(path.join(dir, d.name, 'notions.json')))
+    .map((d) => d.name)
+    .sort();
+}
+
+function readRegistry(root, course) {
+  const file = registryFile(root, course);
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function isMigrated(reg, chapter) {
+  return Boolean(reg && reg.migrated && chapter != null && reg.migrated[String(chapter)] === true);
+}
+
+function defaultExercises(root) {
+  if (root !== ROOT) return [];
+  return require('../server/exercises').listExercises();
+}
+
+/** Regroupe les exercices non contrôlés par langage (langage sans extracteur ou cours sans registre). */
+function uncoveredOf(exercises) {
+  const byLang = new Map();
+  for (const ex of exercises) {
+    const key = ex.language;
+    if (!byLang.has(key)) byLang.set(key, { language: key, exercises: 0, courses: new Set() });
+    const entry = byLang.get(key);
+    entry.exercises += 1;
+    entry.courses.add(ex.course);
+  }
+  return [...byLang.values()]
+    .map((e) => ({ language: e.language, exercises: e.exercises, courses: [...e.courses].sort() }))
+    .sort((a, b) => a.language.localeCompare(b.language));
+}
+
+/** Unités à analyser pour un exercice : code (starter, solution) et spans/prose de consigne. */
+function unitsOf(ex, lang) {
+  const units = [];
+  for (const { source, pick } of CODE_SOURCES) {
+    const raw = pick(ex);
+    if (typeof raw === 'string' && raw.trim()) units.push({ exercise: ex.id, source, kind: 'code', text: raw });
+  }
+  for (const { source, pick } of TEXT_SOURCES) {
+    const raw = pick(ex);
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    const parts = textParts(raw);
+    parts.spans.forEach((text) => units.push({ exercise: ex.id, source, kind: 'span', text }));
+    if (lang === 'bash' && parts.prose.trim()) units.push({ exercise: ex.id, source, kind: 'prose', text: parts.prose });
+  }
+  return units;
+}
+
+/** Éléments bruts d'une unité, selon le langage du registre. */
+function elementsOf(unit, lang, index, pyResults) {
+  if (lang === 'bash') {
+    if (unit.kind === 'code') return { elements: bash.extractBashCode(unit.text) };
+    if (unit.kind === 'span') return { elements: bash.extractBashSpan(unit.text) };
+    return { elements: bash.extractBashProse(unit.text) };
+  }
+  if (lang === 'pseudo') {
+    return { elements: pseudo.extractPseudo(unit.text, { isPhrase: (p) => index.lookup(p) !== null }) };
+  }
+  const res = pyResults.get(unit.uid);
+  if (!res) return { elements: [] };
+  if (!res.ok) return { elements: [], parseError: res.error };
+  return { elements: res.elements };
+}
+
+/** Candidats à vérifier pour un élément : une option « -la » se décompose en « -l » et « -a » si tous sont connus. */
+function candidatesOf(el, index) {
+  if (el.kind !== 'option') return [{ item: el.item, kind: el.kind, entry: index.lookup(el.item) }];
+  const whole = index.lookup(el.item);
+  if (whole || !/^-[A-Za-z]{2,}$/.test(el.flag)) return [{ item: el.item, kind: 'option', entry: whole }];
+  const letters = [...el.flag.slice(1)].map((l) => {
+    const item = el.cmd + ' -' + l;
+    return { item, kind: 'option', entry: index.lookup(item) };
+  });
+  return letters.every((c) => c.entry) ? letters : [{ item: el.item, kind: 'option', entry: null }];
+}
+
+/**
+ * Lint d'un cours (registre + exercices de ce cours).
+ * @param {string} course
+ * @param {{registry?: object, exercises?: Array, root?: string, now?: Date, python?: string}} [opts]
+ * @returns {{course, lang, findings, uncovered, errors, unparsed, exceptions, checked}}
+ */
+function lintCourse(course, opts = {}) {
+  const root = opts.root || ROOT;
+  const now = opts.now || new Date();
+  const errors = [];
+  const allExercises = opts.exercises || defaultExercises(root);
+  const exercises = allExercises.filter((e) => e.course === course);
+  const result = {
+    course, lang: null, findings: [], uncovered: [], errors, unparsed: [],
+    exceptions: { applied: 0, unused: [] }, checked: 0
+  };
+
+  let reg = opts.registry;
+  if (reg === undefined) {
+    try {
+      reg = readRegistry(root, course);
+    } catch (err) {
+      errors.push(course + ' : registre illisible (' + err.message + ')');
+      reg = null;
+    }
+  }
+  if (!reg) {
+    if (!errors.length) errors.push(course + " : registre absent (server/content/" + course + '/notions.json)');
+    result.uncovered = uncoveredOf(exercises);
+    return result;
+  }
+
+  const exerciseIds = new Set(exercises.map((e) => e.id));
+  for (const message of notions.validateRegistry(reg, { now, exerciseIds })) errors.push(course + ' : ' + message);
+  if (!Array.isArray(reg.notions)) return result;
+
+  const lang = reg.lang;
+  result.lang = lang || null;
+  if (!['bash', 'pseudo', 'python'].includes(lang)) {
+    errors.push(course + " : langage de registre « " + lang + ' » sans extracteur');
+    result.uncovered = uncoveredOf(exercises);
+    return result;
+  }
+
+  const index = notions.buildIndex(reg, { ci: lang === 'pseudo' });
+  const linted = exercises.filter((e) => LANG_OF[e.language] === lang);
+  result.uncovered = uncoveredOf(exercises.filter((e) => LANG_OF[e.language] !== lang));
+  result.checked = linted.length;
+
+  // Unités : identifiant unique (utile au lot Python).
+  const units = [];
+  for (const ex of linted) {
+    unitsOf(ex, lang).forEach((u, i) => units.push({ ...u, uid: ex.id + '#' + i, ex }));
+  }
+
+  let pyResults = new Map();
+  if (lang === 'python') {
+    const batch = units.map((u) => ({ id: u.uid, code: u.text }));
+    const run = python.extractPython(batch, { python: opts.python });
+    pyResults = run.results;
+    if (run.fatal) errors.push(course + ' : ' + run.fatal);
+  }
+
+  const exceptions = Array.isArray(reg.exceptions) ? reg.exceptions : [];
+  const usedExceptions = new Set();
+  const seen = new Set();
+  const forbiddenLangs = (reg.forbidden && Array.isArray(reg.forbidden.languages)) ? reg.forbidden.languages : [];
+
+  for (const unit of units) {
+    const ex = unit.ex;
+    const migrated = isMigrated(reg, ex.chapter);
+    const { elements, parseError } = elementsOf(unit, lang, index, pyResults);
+    if (parseError) {
+      const message = ex.id + ' (' + unit.source + ') : ' + parseError;
+      if (migrated && unit.kind === 'code') errors.push(course + ' : non analysable, ' + message);
+      else result.unparsed.push({ exercise: ex.id, source: unit.source, message: parseError });
+    }
+    for (const el of elements) {
+      for (const cand of candidatesOf(el, index)) {
+        if (cand.entry && cand.entry.chapter <= ex.chapter) continue;
+        const exc = exceptions.find((e) => e && e.exercise === ex.id && e.item === cand.item);
+        if (exc) {
+          usedExceptions.add(exc);
+          continue;
+        }
+        const dedupKey = ex.id + '|' + unit.source + '|' + cand.item;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+        result.findings.push({
+          course,
+          exercise: ex.id,
+          chapter: ex.chapter,
+          source: unit.source,
+          kind: cand.kind,
+          item: cand.item,
+          // Chapitre sentinelle déclaré (review.sentinelChapter) = notion absente des leçons réelles : « jamais enseigné ».
+          taughtAt: cand.entry && cand.entry.chapter !== (reg.review && reg.review.sentinelChapter) ? cand.entry.chapter : null,
+          blocking: migrated
+        });
+      }
+    }
+  }
+
+  // Exercices dans une langue interdite (registre « forbidden »).
+  for (const ex of linted) {
+    if (!forbiddenLangs.includes(ex.language)) continue;
+    result.findings.push({
+      course, exercise: ex.id, chapter: ex.chapter, source: 'language', kind: 'langage-interdit',
+      item: ex.language, taughtAt: null, blocking: isMigrated(reg, ex.chapter)
+    });
+  }
+
+  if (forbiddenLangs.length) result.findings.push(...forbiddenPageFindings(root, course, reg, forbiddenLangs));
+
+  for (const exc of exceptions) {
+    if (exc && !usedExceptions.has(exc)) result.exceptions.unused.push({ exercise: exc.exercise, item: exc.item });
+  }
+  result.exceptions.applied = usedExceptions.size;
+  return result;
+}
+
+function htmlFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (d.name.startsWith('.') || d.name === 'node_modules') continue;
+    const full = path.join(dir, d.name);
+    if (d.isDirectory()) out.push(...htmlFiles(full));
+    else if (d.isFile() && /\.html$/i.test(d.name)) out.push(full);
+  }
+  return out.sort();
+}
+
+/** Pages du cours qui mentionnent ou embarquent un langage interdit (hors <script>). */
+function forbiddenPageFindings(root, course, reg, forbiddenLangs) {
+  const out = [];
+  const seen = new Set();
+  const courseDir = path.join(root, course);
+  for (const file of htmlFiles(courseDir)) {
+    const rel = path.relative(root, file).split(path.sep).join('/');
+    const chapterMatch = path.basename(file).match(/^chapitre(\d+)\.html$/i);
+    const chapter = chapterMatch ? Number(chapterMatch[1]) : null;
+    const text = fs.readFileSync(file, 'utf8').replace(/<script\b[\s\S]*?<\/script>/gi, (m) => m.replace(/[^\n]/g, ' '));
+    const lines = text.split('\n');
+    lines.forEach((line, i) => {
+      for (const lang of forbiddenLangs) {
+        const name = FORBIDDEN_NAMES[lang] || lang;
+        const patterns = [
+          { re: new RegExp('data-language\\s*=\\s*["\']' + lang + '["\']', 'gi'), item: 'data-language="' + lang + '"' },
+          { re: new RegExp('\\b' + name + '\\b', 'g'), item: 'mention ' + name }
+        ];
+        for (const { re, item } of patterns) {
+          for (const _m of line.matchAll(re)) {
+            const key = rel + '|' + (i + 1) + '|' + item;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({
+              course, exercise: null, chapter, source: 'page', kind: 'langage-interdit', item,
+              file: rel, line: i + 1, language: lang, taughtAt: null, blocking: isMigrated(reg, chapter)
+            });
+          }
+        }
+      }
+    });
+  }
+  return out;
+}
+
+/**
+ * Lint de tous les cours ayant un registre (ou des cours donnés).
+ * La couverture (uncovered) est calculée sur tout le catalogue.
+ */
+function lintAll(opts = {}) {
+  const root = opts.root || ROOT;
+  const exercises = opts.exercises || defaultExercises(root);
+  const registered = registryCourses(root);
+  const courses = opts.courses || registered;
+  const per = courses.map((course) => lintCourse(course, { ...opts, root, exercises }));
+
+  const regLang = new Map(registered.map((c) => {
+    let lang = null;
+    try { lang = (readRegistry(root, c) || {}).lang || null; } catch (_err) { lang = null; }
+    return [c, lang];
+  }));
+  const notLinted = exercises.filter((e) => !(regLang.has(e.course) && regLang.get(e.course) === LANG_OF[e.language]));
+  const catalogueCourses = [...new Set(exercises.map((e) => e.course))];
+  return {
+    courses: per,
+    findings: per.flatMap((r) => r.findings),
+    errors: per.flatMap((r) => r.errors),
+    unparsed: per.flatMap((r) => r.unparsed.map((u) => ({ course: r.course, ...u }))),
+    uncovered: uncoveredOf(notLinted),
+    unregistered: catalogueCourses.filter((c) => !regLang.has(c)).sort(),
+    checked: per.reduce((n, r) => n + r.checked, 0)
+  };
+}
+
+/** Code de sortie : 1 si erreur, constat bloquant (chapitre migré), ou --strict avec constat ; sinon 0. */
+function exitCodeOf(result, { strict = false } = {}) {
+  if (result.errors.length) return 1;
+  if (result.findings.some((f) => f.blocking)) return 1;
+  if (strict && result.findings.length) return 1;
+  return 0;
+}
+
+function formatReport(result, strict) {
+  const lines = ['Linter « le cours dicte l\'exercice » (W0.5)', ''];
+  for (const r of result.courses) {
+    const blocking = r.findings.filter((f) => f.blocking).length;
+    lines.push('== ' + r.course + ' (' + (r.lang || '?') + ') : ' + r.checked + ' exercice(s) contrôlé(s), ' +
+      r.findings.length + ' constat(s) dont ' + blocking + ' bloquant(s), ' + r.errors.length + ' erreur(s)');
+    for (const f of r.findings) {
+      const where = f.exercise ? f.exercise + ' ' + f.source : f.file + ':' + f.line;
+      const taught = f.taughtAt ? 'enseigné au Ch.' + f.taughtAt : 'jamais enseigné';
+      lines.push('  ' + (f.blocking ? '[BLOQUANT] ' : '') + '[ch.' + (f.chapter ?? '-') + '] ' + where + ' : ' +
+        f.kind + ' ' + f.item + (f.kind === 'langage-interdit' ? '' : ' (' + taught + ')'));
+    }
+    for (const e of r.errors) lines.push('  ERREUR : ' + e);
+    if (r.exceptions.unused.length) lines.push('  exceptions non utilisées : ' + r.exceptions.unused.length);
+  }
+  lines.push('', '== Non couverts (exercices non contrôlés, par langage) :');
+  for (const u of result.uncovered) lines.push('  ' + u.language + ' : ' + u.exercises + ' exercice(s) (' + u.courses.join(', ') + ')');
+  if (result.unregistered.length) lines.push('== Cours sans registre : ' + result.unregistered.join(', '));
+  if (result.errors.length) lines.push('', 'Erreurs globales : ' + result.errors.length);
+  lines.push('', 'Constats : ' + result.findings.length + ' ; exercices contrôlés : ' + result.checked +
+    ' ; code de sortie : ' + exitCodeOf(result, { strict }));
+  return lines.join('\n') + '\n';
+}
+
+function parseArgs(argv) {
+  const args = { course: null, fixture: null, json: false, report: false, strict: false, out: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--course') args.course = argv[++i];
+    else if (a === '--fixture') args.fixture = argv[++i];
+    else if (a === '--out') args.out = argv[++i];
+    else if (a === '--json') args.json = true;
+    else if (a === '--report') args.report = true;
+    else if (a === '--strict') args.strict = true;
+    else throw new Error('option inconnue : ' + a);
+  }
+  return args;
+}
+
+function main(argv) {
+  let args;
+  try {
+    args = parseArgs(argv);
+  } catch (err) {
+    process.stderr.write(err.message + '\n');
+    return 2;
+  }
+  const root = args.fixture ? path.resolve(args.fixture) : ROOT;
+  let exercises;
+  if (args.fixture) {
+    const file = path.join(root, 'exercises.json');
+    exercises = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  }
+  const result = lintAll({ root, exercises, courses: args.course ? [args.course] : undefined });
+  if (args.out) {
+    const target = path.resolve(args.out);
+    const previousReport = (() => {
+      try { return Array.isArray(JSON.parse(fs.readFileSync(target, 'utf8')).findings); } catch (_e) { return false; }
+    })();
+    if (path.extname(target) !== '.json' || (fs.existsSync(target) && !previousReport)) {
+      process.stderr.write('--out : fichier .json inexistant (ou ancien rapport du linter) exigé ; refus d\'écraser ' + target + '\n');
+      return 2;
+    }
+    fs.writeFileSync(target, JSON.stringify(result, null, 2) + '\n');
+  }
+  process.stdout.write(args.json ? JSON.stringify(result, null, 2) + '\n' : formatReport(result, args.strict));
+  return exitCodeOf(result, { strict: args.strict });
+}
+
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
+
+module.exports = { lintCourse, lintAll, exitCodeOf, registryCourses, formatReport, LANG_OF, main };

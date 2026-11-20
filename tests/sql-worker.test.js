@@ -15,6 +15,7 @@ const projectFiles = [
   'assets/js/engines/javascript-worker.js',
   'assets/js/engines/pseudo-code-engine.js',
   'assets/js/engines/server-engine.js',
+  'assets/js/engines/shell-sim-engine.js',
   'assets/js/engines/sql-wasm-engine.js',
   'assets/js/engines/sql-worker.js',
   'assets/js/engines/worker-runner.js',
@@ -25,7 +26,7 @@ const projectFiles = [
   'server/courses.js',
   'tests/sql-worker.test.js'
 ];
-const newFiles = new Set(['assets/js/engines/sql-worker.js', 'tests/sql-worker.test.js']);
+const newFiles = new Set(['assets/js/engines/shell-sim-engine.js', 'assets/js/engines/sql-worker.js', 'tests/sql-worker.test.js']);
 const dependencyFiles = [
   'node_modules/playwright-core/package.json',
   'node_modules/playwright-core/index.js',

@@ -1,0 +1,57 @@
+# Audit d’Architecture — Vue d’Ensemble et Topologie Système (`ARCHITECTURE_OVERVIEW`)
+
+> **Navigation** : [← README Principal](../README.md) · [03 — Architecture Fonctionnelle](../03_FUNCTIONAL_ARCHITECTURE.md) · **Vue d’ensemble** · [Audit Frontend](FRONTEND_AUDIT.md) · [Audit Backend & API](BACKEND_AUDIT.md) · [Modèle de Données & Stockage](DATA_MODEL_AUDIT.md) · [Pipeline de Contenu](CONTENT_PIPELINE_AUDIT.md) · [Authentification & Sécurité](AUTH_AND_SECURITY_AUDIT.md)
+
+---
+
+## 1. Synthèse Exécutive de l’Architecture Logicielle (Validée Niveau 3 — `V1-Tech`)
+
+La plateforme repose sur une architecture **hybride de génération statique HTML + API Fastify (Node.js) + PostgreSQL**, conçue pour fonctionner simultanément :
+1. **En serveur Node.js monolithique stateful** (`npm start` / Render via [`server.js`](file:///home/rd/Desktop/proba/server.js) + [`render.yaml`](file:///home/rd/Desktop/proba/render.yaml)) ;
+2. **En déploiement Serverless + Edge CDN sur Vercel** ([`vercel.json`](file:///home/rd/Desktop/proba/vercel.json), [`middleware.js`](file:///home/rd/Desktop/proba/middleware.js), [`api/index.js`](file:///home/rd/Desktop/proba/api/index.js) et [`scripts/build.js`](file:///home/rd/Desktop/proba/scripts/build.js)).
+
+L’audit de Niveau 3 (`val_tech.md`) démontre que **cette dualité d’exécution n’a jamais été stabilisée architecturalement** :
+- Le backend conserve des **états critiques en mémoire vive de processus (`Map` JS)** qui sont perdus ou désynchronisés sur Vercel Serverless (**`ARCH-001`**).
+- La politique de contrôle d’accès et de routage est **tripliquée et divergente** entre Node (`server/middleware/access-control.js`), Vercel Edge (`middleware.js`) et le navigateur (`public/js/auth-check.js`) (**`ARCH-002`**).
+- La chaîne d’événements et de stockage `localStorage` du suivi de progression est **rompue en quatre endroits** entre `code-lab.js`, `progress-sync.js`, `delight.js` et `index.html` (**`ARCH-003`**).
+- L’architecture d’exécution de code repose à **80,0 % (`336 / 420` exercices de code)** sur un serveur Piston/Oanor externe non provisionné par défaut (retournant **HTTP 503**) et, pour Python dans le navigateur, sur un moteur **Skulpt** incapable d’exécuter **31 / 54 (57,4 %)** des corrigés officiels (**`MON-001`**).
+
+---
+
+## 2. Table des Constats Architecturaux Validés (`ARCH-001` à `ARCH-008`)
+
+| ID Canonique | Anciens IDs | Titre du constat | Gravité | Statut Niveau 3 | Emplacement principal (`fichier:ligne`) |
+|---|---|---|---|---|---|
+| **`ARCH-001`** | `ARCH-E01`, `REV-T2-01` | États critiques conservés en RAM processus sur Vercel Serverless et `budget.syncFromDb()` code mort jamais appelé | **ÉLEVÉE** | **CONFIRMÉ** | [`server/services/execution/budget.js:17-122`](file:///home/rd/Desktop/proba/server/services/execution/budget.js#L17-L122), [`server/routes/execute.js:17`](file:///home/rd/Desktop/proba/server/routes/execute.js#L17), [`server/routes/exercises.js:27,44-89`](file:///home/rd/Desktop/proba/server/routes/exercises.js#L27-L89), [`server/services/ai-pool/index.js:23-34,152-171`](file:///home/rd/Desktop/proba/server/services/ai-pool/index.js#L23-L171) |
+| **`ARCH-002`** | `ARCH-E02`, `QA-E03` | Dérive du contrôle d’accès et du routage entre `server.js`, `middleware.js` et `public/js/auth-check.js` (`%20`, `/epreuves/`, `preparation-web`, `queryString`) | **ÉLEVÉE** | **PARTIELLEMENT CONFIRMÉ** | [`public/js/auth-check.js:22,37-67,188`](file:///home/rd/Desktop/proba/public/js/auth-check.js#L22-L188), [`server.js:168,182,252-274`](file:///home/rd/Desktop/proba/server.js#L168-L274), [`middleware.js:202-247`](file:///home/rd/Desktop/proba/middleware.js#L202-L247) |
+| **`ARCH-003`** | `ARCH-E03`, `UX-E14`, `QA-E02`, `REV-T2-04` | Rupture complète de la chaîne de progression (`rd-progress` vs `rd:progress:v1`, `document` vs `window`, `code-lab.js` muet sur `rd:exercise-attempt`, `delight.js` inerte) | **CRITIQUE** | **CONFIRMÉ** | [`index.html:2044,2107-2153`](file:///home/rd/Desktop/proba/index.html#L2044-L2153), [`assets/js/progress-sync.js:17,126,210,239,370`](file:///home/rd/Desktop/proba/assets/js/progress-sync.js#L17-L370), [`assets/js/code-lab.js:1761-1798`](file:///home/rd/Desktop/proba/assets/js/code-lab.js#L1761-L1798) |
+| **`ARCH-004`** | `ARCH-E04` | Double écouteur `[data-mark-done]` déclenchant deux requêtes concurrentes `POST /api/progress/chapter` par clic | **MOYENNE** | **CONFIRMÉ** | [`assets/js/cours.js:453-465`](file:///home/rd/Desktop/proba/assets/js/cours.js#L453-L465), [`scripts/templates/cours.js:453-468`](file:///home/rd/Desktop/proba/scripts/templates/cours.js#L453-L468), [`assets/js/progress-sync.js:368,373-383`](file:///home/rd/Desktop/proba/assets/js/progress-sync.js#L368-L383) |
+| **`ARCH-005`** | `ARCH-E05` | Repli erroné vers la RAM locale lorsque PostgreSQL retourne 0 ligne valide (`if (result.rows.length > 0)`) | **MOYENNE** | **CONFIRMÉ** | [`server/db.js:1009,1119-1141,1153,1265,1364-1421,1494,1720-1740`](file:///home/rd/Desktop/proba/server/db.js#L1009-L1740) |
+| **`ARCH-006`** | `ARCH-E06`, `REV-T1-06` | Écritures DB `updateSessionVerified` non throttlées (`/api/verify` ×2–3/page et `preparation.js:50`), asymétrie routes FedaPay racine et divergence `PISTON_URL` Vercel vs Render | **MOYENNE** | **PARTIELLEMENT CONFIRMÉ** | [`server/routes/auth.js:283`](file:///home/rd/Desktop/proba/server/routes/auth.js#L283), [`server/routes/preparation.js:50`](file:///home/rd/Desktop/proba/server/routes/preparation.js#L50), [`vercel.json:13,16-19`](file:///home/rd/Desktop/proba/vercel.json#L13-L19), [`render.yaml:24`](file:///home/rd/Desktop/proba/render.yaml#L24) |
+| **`ARCH-007`** | `ARCH-E07` | Migrations SQL au démarrage sans `pg_advisory_lock`, `MIGRATE_FAIL_OPEN=1` sur Preview et TLS DB `rejectUnauthorized: false` | **MOYENNE** | **CONFIRMÉ** | [`server/db.js:18,27-65`](file:///home/rd/Desktop/proba/server/db.js#L18-L65), [`vercel.json:12`](file:///home/rd/Desktop/proba/vercel.json#L12), [`scripts/migrate.js:28,46`](file:///home/rd/Desktop/proba/scripts/migrate.js#L28-L46) |
+| **`ARCH-008`** | `ARCH-E08`, `REV-T3-01` | Contrat `/api/course-info` retournant l’objet cours dans `name`, création admin sans `level`, dossier racine `_auth/` obsolète (`1 000 F`) et scripts morts | **MOYENNE** | **CONFIRMÉ** | [`server/routes/auth.js:126-131`](file:///home/rd/Desktop/proba/server/routes/auth.js#L126-L131), [`server/routes/admin.js:211`](file:///home/rd/Desktop/proba/server/routes/admin.js#L211), [`_auth/js/auth-check.js:126,130`](file:///home/rd/Desktop/proba/_auth/js/auth-check.js#L126-L130) |
+
+---
+
+## 3. Matrice de Parité Multi-Environnements (Mode Node `server.js` vs Mode Vercel `middleware.js` + `api/index.js` vs Client `auth-check.js`)
+
+| Dimension / Route | Mode Node / Render (`server.js` + `access-control.js`) | Mode Vercel Edge + Serverless (`middleware.js` + `vercel.json`) | Garde Client (`public/js/auth-check.js`) | Verdict de Parité |
+|---|---|---|---|---|
+| **Cours avec espaces (`/Cyber%20securite%20B2/...`)** | `decodeURIComponent` appelé (`access-control.js:68`) ; mais `GET /Cyber%20securite%20B2` sans `/` renvoie **404** (`QA-007`). | `decodeURIComponent` appelé (`middleware.js:203`). | **Aucun `decodeURIComponent`** (`auth-check.js:22`) : `COURSE_THEMES['Cyber%20securite%20B2']` vaut `undefined`, cassant la détection du cours. | ❌ **Désynchronisé (`ARCH-002`)** |
+| **Module `/epreuves/` (`epreuves/index.html` & PDF)** | Protégé dès la racine (`/epreuves/index.html` requiert niveau B2 + abonnement). | Présent dans `dist/epreuves/` (`scripts/build.js:21-22`) et protégé par `middleware.js:206`. | `if (parts.length < 2) return false;` (`:24`) court-circuite `/epreuves/`, et le bouton « Retour au sommaire » boucle sur `/epreuves/index.html` (`:188`). | ❌ **Désynchronisé (`ARCH-002`, `UX-023`)** |
+| **Module `/preparation-web/`** | Protégé par niveau B2 + abonnement + cookie `preparation_token` (`access-control.js:75-79`). | Protégé par `middleware.js:216` (JWT `auth_token` + `preparation_token`). | **Absent de `COURSE_THEMES` et de `isProtectedPage()`** : aucune garde dans `auth-check.js`. | ❌ **Désynchronisé (`ARCH-002`)** |
+| **Fichiers bruts `.pptx` / `.md` dans les dossiers de cours** | Servis par `server.js` si non bloqués par `access-control.js` (qui ne bloque que `.html`, `.pdf` et `/qcm/i`). | Copiés dans `dist/` (`9 .pptx`, `1 .md`) et **non filtrés par `middleware.js:219`** (qui ne teste que `.html` et `.pdf`). | Non applicable (téléchargement direct). | ❌ **Fuite publique (`SEC-004`, `DATA-009`)** |
+| **Vérification de révocation de session (`jti`) & ban utilisateur** | Vérifiée en PostgreSQL sur `/api/verify` (avec repli RAM si DB indisponible). | **`middleware.js` vérifie uniquement la signature HMAC du JWT** (aucun accès DB en Edge : un JWT révoqué accède aux HTML/PDF pendant 30 j). | Dépend de `/api/verify`. | ❌ **Fenêtre de 30 j en Edge (`SEC-001`)** |
+| **En-têtes de sécurité HTTP (`CSP`, `HSTS`)** | Émis par `@fastify/helmet` (`server/app.js:44-70`) uniquement sur les réponses Fastify (`/api/*`). | `vercel.json:21-56` définit `X-Frame-Options` et `X-Content-Type-Options`, mais **omet `Content-Security-Policy` et `Strict-Transport-Security`** sur les 1 472 fichiers statiques. | Non applicable. | ❌ **Absence de CSP/HSTS statique (`SEC-011`)** |
+| **Accès à `/api/index.js` et `/_auth/activate.html`** | `GET /api/index.js` renvoie le **code source JS en 200 OK** (`SEC-011`) ; `GET /_auth/activate.html` renvoie **404** (`QA-007`). | `/api/*` est routé vers la fonction serverless ; `/_auth/activate.html` est servi depuis `dist/_auth/`. | Non applicable. | ❌ **Fuite source & 404 local (`SEC-011`, `QA-007`)** |
+
+---
+
+## 4. Responsabilités Mal Séparées et Couplages Critiques
+
+1. **Couplage Worker Serverless ↔ Fichiers Front-End hors `server/**` (`MON-003` / `REV-T1-05`)** :
+   - Le worker backend [`server/services/execution/local-worker.js:8-10`](file:///home/rd/Desktop/proba/server/services/execution/local-worker.js#L8-L10) importe directement `../../../assets/js/engines/sql-wasm-engine` et `../../../assets/js/engines/pseudo-code-engine`, et [`sql-wasm-engine.js:29`](file:///home/rd/Desktop/proba/assets/js/engines/sql-wasm-engine.js#L29) résout dynamiquement `../../../b1-sql/assets/vendor/sqljs/sql-wasm.js` (qui charge `sql-wasm.wasm` dans un dossier de cours B1 spécifique !). Or [`vercel.json:8`](file:///home/rd/Desktop/proba/vercel.json#L8) ne déclare que `"includeFiles": "server/**"`.
+2. **Mélange entre données de cours, logique de rendu HTML et règles de navigation (`scripts/course-kit.js` & `server/content/*`)** :
+   - Les modules `server/content/<course>/` contiennent à la fois des structures déclaratives (`sections`, `questions`, `flashcards`) et des chaînes HTML brutes pré-assemblées dans `pages/accueil.js` ou `pages/examens-exercices.js`, utilisant des classes CSS (`.grid-2`, `.card--compact`, `.box--standard`) absentes de `scripts/templates/cours.css` (**`UX-006`**) et des clés d’onglets (`active: 'examens'`) incompatibles avec `course-kit.js:363` (`key: 'examen'`, **`REV-T3-03`**).
+3. **Absence de couche de persistance unifiée pour les quotas et tentatives (`ARCH-001`, `EVAL-008`)** :
+   - Au lieu d’utiliser PostgreSQL comme source de vérité atomique, `budget.js` (quotas d’exécution), `exercises.js` (`attemptStore`), `execute.js` (`anonIpState`), `qcm.js` (`memActiveExamByUserCourse`) et `ai-pool/index.js` (`memoryState`) maintiennent chacun leur propre cache en mémoire vive sans protocole de cohérence inter-instances.

@@ -762,7 +762,7 @@ function exercices(course) {
     '    octal="$octal$v"',
     '  done',
     '  echo "$nom : $type $octal"',
-    '  if [ "${droits:8:1}" = "w" ]; then',
+    '  if [ "${droits:7:1}" = "w" ]; then',
     '    a_risque=$((a_risque + 1))',
     '    echo "  a risque : ecriture possible pour les autres"',
     '  fi',

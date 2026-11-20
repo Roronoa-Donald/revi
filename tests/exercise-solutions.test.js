@@ -62,6 +62,8 @@ const JAVA = findTool([
 ]);
 const DOTNET = findTool([process.env.DOTNET_BIN, 'dotnet', '/usr/local/bin/dotnet']);
 const SqlWasmEngine = require('../assets/js/engines/sql-wasm-engine');
+const ShellSimEngine = require('../assets/js/engines/shell-sim-engine');
+const { checkState } = require('../server/exercises/state-check');
 
 /** Outil disponible pour un langage donné, ou null. */
 function toolFor(language) {
@@ -75,6 +77,7 @@ function toolFor(language) {
   if (language === 'csharp') return DOTNET && { kind: 'csharp', bin: DOTNET };
   if (language === 'sql') return { kind: 'sql' };
   if (language === 'algo') return { kind: 'algo' };
+  if (language === 'shell-sim') return { kind: 'shellsim' };
   if (language === 'analyse') return { kind: 'analyse' };
   return null;
 }
@@ -143,6 +146,15 @@ function prepare(language, code) {
   }
   if (tool.kind === 'algo') {
     return prepareAlgo(code);
+  }
+  if (tool.kind === 'shellsim') {
+    // Terminal simulé : exécution par le moteur lui-même ; l'état final est exposé pour les tests « par état ».
+    return {
+      run: async stdin => {
+        const r = await ShellSimEngine.execute(code, stdin || '', {});
+        return { ok: r.status === 'success', stdout: r.stdout || '', stderr: r.stderr || '', state: r };
+      }
+    };
   }
   if (tool.kind === 'sql') {
     return prepareSql(code);
@@ -329,6 +341,10 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
           matchOutputs(run.stdout, testCase.expected, testCase, exercise),
           `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
         );
+        if (testCase.state && run.state) {
+          const verdict = checkState(run.state, testCase.state);
+          assert.deepEqual(verdict, { ok: true, failures: [] }, `${exercise.id} : test par état refusé`);
+        }
         checks++;
       });
     }
@@ -390,4 +406,17 @@ test('corrigés : le code de départ se termine normalement (pas d’erreur bloq
       }
     });
   }
+});
+
+test('couverture des preuves : langages dont les solutions n\'ont PAS été exécutées sont listés (non vérifié)', t => {
+  const notRun = new Map();
+  const run = new Map();
+  for (const exercise of CATALOGUE) {
+    const bucket = toolFor(exercise.language) ? run : notRun;
+    bucket.set(exercise.language, (bucket.get(exercise.language) || 0) + 1);
+  }
+  const fmt = m => [...m.entries()].sort().map(([k, v]) => `${k}:${v}`).join(' ') || '(aucun)';
+  t.diagnostic(`solutions exécutées par langage : ${fmt(run)}`);
+  t.diagnostic(`NON VÉRIFIÉ (outil absent) : ${fmt(notRun)}`);
+  assert.ok(run.size > 0);
 });

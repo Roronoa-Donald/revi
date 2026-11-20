@@ -1,0 +1,17 @@
+# Audit du cours : linux — Administration Linux B2 (B2) — Audit de la Progression Pédagogique
+> **Navigation Cours `linux`** : [← Inventaire des 71 cours](../COURSES_INVENTORY.md) · [Matrice de statut](../COURSE_STATUS_MATRIX.md) · [1. Vue d’ensemble](OVERVIEW.md) · **2. Progression** · [3. Leçons & QCM](LESSON_BY_LESSON_AUDIT.md) · [4. Exercices](EXERCISES_AUDIT.md) · [5. Alignement Langage](LANGUAGE_ALIGNMENT.md) · [6. Supports Sources](SOURCE_DOCUMENT_ALIGNMENT.md)
+
+---
+
+## PROGRESSION_AUDIT
+
+- **Cohérence niveau B2 vs contenu réel (Rupture majeure)** :
+  - L’encart d’ouverture du chapitre 1 (`server/content/linux/chapitres-1-3.js:38-46`) proclame explicitement que les acquis B1 (`/b1-linux/`) — « hiérarchie FHS (`/etc`, `/var`, `/home`), commandes de manipulation (`ls`, `cp`, `mv`, `rm`), droits `chmod`/`chown`, comptes (`/etc/passwd`, `useradd`) et premiers scripts shell » — constituent un **« Socle supposé maîtrisé »**, et promet des « Nouveaux approfondissements B2 (ce cours) : gestion souple des volumes logiques **LVM** (`pvcreate`, `vgcreate`, `lvcreate`, `lvextend`), configuration réseau avancée (`nmcli`, `ip route`), création d’unités et timers **systemd**, filtrage avancé des journaux (`journalctl`), et durcissement **OpenSSH** / `fail2ban` ».
+  - **Contradiction interne immédiate** : dès la ligne 49 du même chapitre 1, et sur l’intégralité des chapitres 1, 2 et 3 (`server/content/linux/chapitres-1-3.js:49-504`), le cours recommence intégralement à zéro sur `pwd`, `ls`, `cd`, FHS, chemins absolus/relatifs, `mkdir -p`, `cp -r`, `mv`, `rm`, `ln -s`, `find`, `grep`, `rwx`, `chmod`, `chown`, `chgrp`, `/etc/passwd`, `/etc/shadow`, `useradd`, `groupadd` — exactement ce que couvre déjà `b1-linux` (`server/content/b1-linux/chapitres-1-3.js` et `chapitres-4-6.js`).
+  - Quant aux « Nouveaux approfondissements B2 » annoncés : LVM + `nmcli` n’occupent que 14 lignes à la fin du chapitre 4 (`server/content/linux/chapitres-4-6.js:87-100`), et `systemd` `.service`/`.timer`, `journalctl`, `sshd_config`, `fail2ban` n’occupent que 20 lignes à la fin du chapitre 6 (`server/content/linux/chapitres-4-6.js:402-421`). Aucune des 58 questions QCM, aucune des 36 cartes de révision, aucune entrée du mémo (`formules.html`) et aucun des 18 exercices notés ne vérifient LVM, `nmcli`, la syntaxe d’une unité systemd, `sshd_config` ou `fail2ban`.
+- **Sauts de complexité et rupture leçon → exercices** :
+  - Dès `lx2-c1-e1`, l’apprenant doit écrire un script Bash avec boucle `for ((i=0; i<n; i++))` et `read -r` — or **les boucles `for`, `read -r`, `case` et les variables Bash ne sont enseignées qu’au chapitre 5** (`server/content/linux/chapitres-4-6.js:188-238`) ! Le chapitre 1 se contente d’un encart de 3 lignes en fin de section 1 pour expliquer la boucle de lecture des exercices (`server/content/linux/chapitres-1-3.js:56-68`).
+  - Aux chapitres 3 et 4, les exercices `lx2-c3-e1`, `lx2-c3-e2`, `lx2-c4-e1` et `lx2-c4-e3` utilisent dans leurs solutions officielles `cut -c`, `cut -d`, `printf '%s'` et `awk -F'.'`, **qui ne sont enseignés nulle part dans les 6 chapitres ni dans `formules.html`**.
+- **Prérequis non posés** : la manipulation de sous-chaînes Bash `${var:offset:len}`, l’expansion arithmétique `$((...))` complète, `declare -A` (tableaux associatifs utilisés dans `exercices.html`), `elif` (utilisé dans `exercices.html`) et `awk`/`cut`/`printf` manquent au cours avant leur usage dans les exercices et corrigés.
+
+---

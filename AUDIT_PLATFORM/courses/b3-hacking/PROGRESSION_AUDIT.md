@@ -1,0 +1,23 @@
+# Audit Pédagogique, Exercices, Alignement Langage & Supports Sources — `b3-hacking` — Audit de la Progression Pédagogique
+> **Navigation Cours `b3-hacking`** : [← Inventaire des 71 cours](../COURSES_INVENTORY.md) · [Matrice de statut](../COURSE_STATUS_MATRIX.md) · [1. Vue d’ensemble](OVERVIEW.md) · **2. Progression** · [3. Leçons & QCM](LESSON_BY_LESSON_AUDIT.md) · [4. Exercices](EXERCISES_AUDIT.md) · [5. Alignement Langage](LANGUAGE_ALIGNMENT.md) · [6. Supports Sources](SOURCE_DOCUMENT_ALIGNMENT.md)
+
+---
+
+## SECTION 2: PROGRESSION_AUDIT
+
+### 1. Séquencement des 6 chapitres
+La progression épouse fidèlement la méthodologie standard d'un test d'intrusion (PTES) et les 5 phases canoniques du programme **Certified Ethical Hacker (CEH)** présentées dans le support de M. ESSOTINA L. Gédéon :
+1. **Chapitre 1 (Cadrage & Méthodologie)** : Cadre pénal (art. 323-1 à 323-7 du Code pénal), mandat / Rules of Engagement, profils d'acteurs (White/Grey/Black Hat, Red/Blue/Purple Team), méthodologies (PTES, OSSTMM, OWASP WSTG, NIST SP 800-115), 5 phases du CEH vs 7 phases de la Cyber Kill Chain, et calcul mathématique du score CVSS v3.1 Base Metrics.
+2. **Chapitre 2 (Phase 1 — Reconnaissance / Footprinting)** : OSINT passif (Whois/RIR, theHarvester, Wayback Machine), Google Dorking (`site:`, `filetype:`, `intitle:`), Shodan/Censys, cartographie DNS (A, MX, NS, TXT, transfert de zone `AXFR`), sécurité anti-spoofing (SPF `-all` vs `~all` vs `+all`, DKIM, DMARC `p=none/quarantine/reject`), énumération de sous-domaines et gestion des DNS wildcards.
+3. **Chapitre 3 (Phase 2 — Scanning & Enumeration)** : Drapeaux TCP (RFC 9293 / RFC 793 historique), poignée de main 3-way, techniques de balayage Nmap (`-sS` SYN Stealth, `-sT` Connect, `-sU` UDP, `-sA` ACK pour détecter un pare-feu stateful, `-sF`/`-sN`/`-sX`), OS fingerprinting (`-O`) et détection de versions (`-sV`), énumération SMB (ports 139/445, sessions nulles) et SNMP (UDP 161, communautés `public`/`private` RO/RW), et Nmap Scripting Engine (`--script vuln`).
+4. **Chapitre 4 (Phase 3a — Exploitation Web / OWASP Top 10)** : Broken Access Control (A01) et IDOR, injections SQL (UNION-based, Blind booléenne, Time-based Blind avec `SLEEP`, requêtes préparées PDO), XSS (stockée, réfléchie, DOM-based, `HttpOnly`/CSP) et CSRF (`SameSite`), SSRF (vers `169.254.169.254`), Path Traversal / LFI et empoisonnement de journaux (*log poisoning* vers RCE), outils Burp Suite / `sqlmap` / `ffuf`.
+5. **Chapitre 5 (Phase 3b — Exploitation Système, PrivEsc & Pivoting)** : Architecture mémoire et Stack Buffer Overflow 32/64 bits (tampon, EBP sauvegardé, écrasement d'EIP/RIP, NOP sled, protections Stack Canary, DEP/NX, ASLR), Metasploit (payloads stagés `/` vs inline `_`, Meterpreter), élévation de privilèges Linux (binaires SUID `find / -perm -4000`, GTFOBins, `sudo -l` `NOPASSWD` sur `vim`/`less`) et Windows (Unquoted Service Paths, `SeImpersonatePrivilege`), pivoting réseau (tunnels SSH `-L`/`-R`/`-D` et Chisel).
+6. **Chapitre 6 (Phases 4 & 5 — Maintien de l'accès, Post-Exploitation & Rapport)** : Persistance Linux (`cron`, `systemd`, `authorized_keys`) et Windows (`Run`/`RunOnce`, `schtasks`), détection de web shells PHP obfusqués (`eval`, `base64_decode`, `system`), anti-forensics (*timestomping*, nettoyage éthique des implants), détection défensive Blue Team (SIEM, EDR, règles Sigma et YARA) et rédaction du rapport de pentest (synthèse exécutive managériale, fiches techniques PoC, plan de remédiation par horizons).
+
+### 2. Articulation Théorie → Exercices
+- **Aucun saut conceptuel** : Toutes les notions évaluées dans les 18 exercices sont explicitement traitées dans le chapitre correspondant :
+  - Les formules exactes de CVSS v3.1 (sous-score d'exploitabilité $8,22 \times AV \times AC \times PR \times UI$, $ISS = 1 - (1-C)(1-I)(1-A)$, impact $6,42 \times ISS$ en portée inchangée) sont données au Chapitre 1 ([chapitre1.js:103-125](file:///home/rd/Desktop/proba/server/content/b3-hacking/chapitre1.js#L103-L125)) et appliquées dans `hk3-c1-e2` avec tous les poids fournis dans l'énoncé.
+  - Le calcul d'offset d'un débordement de pile 32 bits ($\text{offset EIP} = \text{taille tampon} + 4\text{ octets d'EBP sauvegardé}$) est enseigné au Chapitre 5 ([chapitre5.js:33-52](file:///home/rd/Desktop/proba/server/content/b3-hacking/chapitre5.js#L33-L52)) et appliqué directement dans `hk3-c5-e3` ($250 + 4 = 254$).
+- **Écart de modalité pratique** : Si la compréhension analytique (lecture de rapports Nmap, de logs HTTP d'injection SQL, de sorties `find -perm -4000`, de `sudo -l`, de zones DNS SPF/DMARC) est très bien exercée, l'étudiant n'écrit jamais lui-même de script d'automatisation Python ni de ligne de commande `nmap`/`sqlmap`/`find` complète dans un terminal.
+
+---

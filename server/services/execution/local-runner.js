@@ -10,6 +10,7 @@ const ANALYSE_FORMAT = '# Format REVI-ANALYSE:1';
 const ANALYSE_ESCAPE = '\\=';
 const ALGO_LANGUAGE_IDS = new Set(['algo', 'pseudocode', 'pseudo-code', 'pseudo_code']);
 const SQL_LANGUAGE_IDS = new Set(['sql', 'sqlite', 'sqlite3']);
+const SHELLSIM_LANGUAGE_IDS = new Set(['shell-sim']);
 
 function capOutput(str, maxBytes = MAX_OUTPUT_BYTES) {
   const value = String(str || '');
@@ -21,7 +22,7 @@ function capOutput(str, maxBytes = MAX_OUTPUT_BYTES) {
 
 function canHandle(languageId) {
   const norm = String(languageId || '').toLowerCase().trim();
-  return norm === 'analyse' || ALGO_LANGUAGE_IDS.has(norm) || SQL_LANGUAGE_IDS.has(norm);
+  return norm === 'analyse' || ALGO_LANGUAGE_IDS.has(norm) || SQL_LANGUAGE_IDS.has(norm) || SHELLSIM_LANGUAGE_IDS.has(norm);
 }
 
 function unavailable(language) {
@@ -105,7 +106,11 @@ function runInWorker(kind, code, stdin, timeoutMs) {
           stdout: capOutput(res.stdout),
           stderr: capOutput(res.stderr),
           compile_error: capOutput(res.compileError),
-          exit_code: typeof res.exitCode === 'number' ? res.exitCode : (ok ? 0 : 1)
+          exit_code: typeof res.exitCode === 'number' ? res.exitCode : (ok ? 0 : 1),
+          // État final d'un moteur à état (terminal simulé) pour les tests « par état » côté serveur uniquement.
+          ...(res.fsState && typeof res.fsState === 'object'
+            ? { state: { cwd: res.cwd, cmdLog: res.cmdLog, fsState: res.fsState } }
+            : {})
         }
       });
     });
@@ -146,6 +151,10 @@ function runPseudoCode(code, stdin, options = {}) {
 
 function runSql(code, stdin, options = {}) {
   return runInWorker('sql', code, stdin, options.timeoutMs);
+}
+
+function runShellSim(code, stdin, options = {}) {
+  return runInWorker('shellsim', code, stdin, options.timeoutMs);
 }
 
 function matchAnalyseHeader(trimmed) {
@@ -282,6 +291,7 @@ function run(payload) {
   if (language === 'analyse') return runAnalyse(payload.code, payload.stdin);
   if (ALGO_LANGUAGE_IDS.has(language)) return runPseudoCode(payload.code, payload.stdin, options);
   if (SQL_LANGUAGE_IDS.has(language)) return runSql(payload.code, payload.stdin, options);
+  if (SHELLSIM_LANGUAGE_IDS.has(language)) return runShellSim(payload.code, payload.stdin, options);
   return unavailable(language);
 }
 
@@ -294,5 +304,6 @@ module.exports = {
   runJavaScript,
   runPseudoCode,
   runSql,
+  runShellSim,
   runAnalyse
 };

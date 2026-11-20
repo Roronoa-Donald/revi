@@ -214,6 +214,8 @@
         .then(function () { return loadScript('/assets/js/engines/pseudo-code-engine.js'); })
         .then(function () { return loadScript('/assets/js/engines/sql-wasm-engine.js'); })
         .then(function () { return loadScript('/assets/js/engines/server-engine.js'); })
+        // Le terminal simulé est facultatif : son absence ne doit jamais faire tomber les autres moteurs (le routeur gère ShellSimEngine absent).
+        .then(function () { return loadScript('/assets/js/engines/shell-sim-engine.js').catch(function () { return null; }); })
         .then(function () { return loadScript('/assets/js/execution-router.js'); })
         .then(function () {
           routerInstance = new window.ExecutionRouter();
@@ -286,79 +288,148 @@
   // Monaco
   // ========================
 
+  var GRAMMAR_SRC = '/assets/js/pseudo-grammar.js';
   var monacoPromise = null;
-  var themeReady = false;
+  var grammarPromise = null;
   var pseudoCodeRegistered = false;
+  var themesDefined = false;
+  var themeWatcher = null;
+  var staticLabs = []; // labs en lecture seule, repeints au changement de thème
 
-  /** Langage Monaco pour un identifiant de l'atelier (pseudo-code et étude de cas). */
+  /** Identifiant Monaco d'un langage de l'atelier (table dans pseudo-grammar.js). */
   function monacoLanguage(language) {
+    var PG = window.PseudoGrammar;
+    if (PG && PG.monacoLanguageId) return PG.monacoLanguageId(language);
+    // Repli sans grammaire partagée : seuls les alias utilisés par les cours.
     var norm = String(language || '').toLowerCase().trim();
     if (norm === 'algo' || norm === 'pseudocode' || norm === 'pseudo-code') return 'pseudocode';
+    if (norm === 'bash' || norm === 'sh' || norm === 'zsh') return 'shell';
     if (norm === 'analyse') return 'plaintext';
     return norm;
   }
 
-  /** Coloration du pseudo-code français : mots-clés, chaînes, nombres, commentaires. */
-  function registerPseudoCodeLanguage(monaco) {
-    if (pseudoCodeRegistered) return;
-    if (!monaco || !monaco.languages || !monaco.languages.register || !monaco.languages.setMonarchTokensProvider) return;
-    pseudoCodeRegistered = true;
-    monaco.languages.register({ id: 'pseudocode' });
+  var LANGUAGE_LABELS = {
+    python: 'Python', javascript: 'JavaScript', c: 'C', cpp: 'C++', csharp: 'C#', java: 'Java',
+    php: 'PHP', shell: 'Bash', bash: 'Bash', powershell: 'PowerShell', sql: 'SQL',
+    pseudocode: 'Pseudo-code', algo: 'Pseudo-code', 'pseudo-code': 'Pseudo-code', analyse: 'texte'
+  };
+
+  /** Libellé du langage pour l'aria-label de l'éditeur (« Éditeur de code Bash »…). */
+  function languageLabel(language) {
+    var norm = String(language || '').toLowerCase().trim();
+    return Object.prototype.hasOwnProperty.call(LANGUAGE_LABELS, norm) ? LANGUAGE_LABELS[norm] : norm;
+  }
+
+  /** Charge pseudo-grammar.js une seule fois. Échec : résout null (repli ASCII, avertissement). */
+  function loadPseudoGrammar() {
+    if (window.PseudoGrammar) return Promise.resolve(window.PseudoGrammar);
+    if (grammarPromise) return grammarPromise;
+    grammarPromise = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = GRAMMAR_SRC;
+      script.async = true;
+      script.onload = function () {
+        if (window.PseudoGrammar) return resolve(window.PseudoGrammar);
+        console.warn('[code-lab] grammaire pseudo-code absente : coloration minimale.');
+        resolve(null);
+      };
+      script.onerror = function () {
+        console.warn('[code-lab] pseudo-grammar.js indisponible : coloration minimale.');
+        resolve(null);
+      };
+      document.head.appendChild(script);
+    });
+    return grammarPromise;
+  }
+
+  /** Repli sans grammaire partagée : coloration ASCII minimale (sans contexte Début/Fin). */
+  function registerFallbackLanguage(monaco) {
     monaco.languages.setMonarchTokensProvider('pseudocode', {
       ignoreCase: true,
+      keywords: ['algorithme', 'variable', 'variables', 'debut', 'fin', 'si', 'alors', 'sinon', 'finsi',
+        'pour', 'de', 'faire', 'finpour', 'tant', 'que', 'fintantque', 'lire', 'ecrire', 'afficher',
+        'entier', 'reel', 'chaine', 'booleen', 'tableau', 'fonction', 'procedure', 'retourner'],
       tokenizer: {
         root: [
           [/\/\/.*/, 'comment'],
-          [/\/\*[\s\S]*?\*\//, 'comment'],
-          [/["'][^"'\n]*["']/, 'string'],
-          [/\b(\d+\.?\d*)\b/, 'number'],
-          [/\b(algorithme|algo|variables?|var|debut|fin|tableau|fonction|finfonction|retourner|renvoyer|si|alors|sinon|finsi|pour|de|a|à|pas|faire|finpour|tantque|tant|que|fintantque|repeter|répéter|jusqua|jusqu|lire|afficher|ecrire|écrire|et|ou|non|mod|div|vrai|faux|sortirdeboucle|entier|reel|réel|chaine|chaîne|booleen|booléen|caractere|caractère)\b/, 'keyword'],
-          [/(<-|:=|==|!=|<>|<=|>=|[=<>+\-*/%&])/, 'operator'],
-          [/[a-zA-Z_\u00C0-\u024F][\w\u00C0-\u024F]*/, 'identifier']
+          [/"[^"]*"/, 'string'],
+          [/[A-Za-z_][A-Za-z0-9_]*/, { cases: { '@keywords': 'keyword', '@default': 'identifier' } }],
+          [/[0-9]+(\.[0-9]+)?/, 'number'],
+          [/<-|:=|==|!=|<>|<=|>=|\.\.|[=<>+\-*\/%&]/, 'operator']
         ]
       }
     });
   }
 
-  function defineTheme(monaco) {
-    if (themeReady) return;
-    themeReady = true;
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  /** État de ligne du tokenizer Monaco (commentaire /* *\/ ouvert ou non). */
+  function PseudoLineState(inBlockComment) {
+    this.inBlockComment = !!inBlockComment;
+  }
+  PseudoLineState.prototype.clone = function () { return new PseudoLineState(this.inBlockComment); };
+  PseudoLineState.prototype.equals = function (other) {
+    return !!other && other.inBlockComment === this.inBlockComment;
+  };
 
-    monaco.editor.defineTheme('latte', {
-      base: dark ? 'vs-dark' : 'vs',
-      inherit: true,
-      rules: [
-        { token: 'comment', foreground: dark ? '7d7871' : '6b6560', fontStyle: 'italic' },
-        { token: 'keyword', foreground: dark ? '7491ff' : '1d4ed8' },
-        { token: 'string', foreground: dark ? '6ee7b7' : '047857' },
-        { token: 'number', foreground: dark ? 'fbbf24' : 'a16207' },
-        { token: 'type', foreground: dark ? 'd3b8ff' : '6d28d9' }
-      ],
-      colors: dark ? {
-        'editor.background': '#141210',
-        'editorLineNumber.foreground': '#78716c',
-        'editorLineNumber.activeForeground': '#7491ff',
-        'editor.lineHighlightBackground': '#1c1917',
-        'editorCursor.foreground': '#7491ff',
-        'editor.selectionBackground': '#2b3a6b'
-      } : {
-        'editor.background': '#ffffff',
-        'editor.foreground': '#141414',
-        'editorLineNumber.foreground': '#a8a29e',
-        'editorLineNumber.activeForeground': '#3556d9',
-        'editor.selectionBackground': '#dbe4ff',
-        'editor.inactiveSelectionBackground': '#eef2ff',
-        'editor.lineHighlightBackground': '#f7f4ef',
-        'editorCursor.foreground': '#3556d9',
-        'editorIndentGuide.background1': '#f0ebe2',
-        'editorIndentGuide.activeBackground1': '#d6cfc2',
-        'editorWidget.background': '#faf7f2',
-        'editorWidget.border': '#e7e1d7',
-        'scrollbarSlider.background': '#d6cfc280',
-        'scrollbarSlider.hoverBackground': '#d6cfc2',
-        'scrollbarSlider.activeBackground': '#a8a29e'
+  /** Coloration du pseudo-code : même lexer que le cours (PseudoGrammar.tokenizeLine). */
+  function registerPseudoCodeLanguage(monaco, PG) {
+    if (pseudoCodeRegistered) return;
+    if (!monaco || !monaco.languages || !monaco.languages.register ||
+        !monaco.languages.setTokensProvider || !monaco.languages.setMonarchTokensProvider) return;
+    pseudoCodeRegistered = true;
+    monaco.languages.register({ id: 'pseudocode' });
+    if (!PG) {
+      registerFallbackLanguage(monaco);
+      return;
+    }
+    monaco.languages.setTokensProvider('pseudocode', {
+      getInitialState: function () { return new PseudoLineState(false); },
+      tokenize: function (line, state) {
+        var inner = { inBlockComment: state.inBlockComment };
+        var parts = PG.tokenizeLine(line, inner);
+        var tokens = [];
+        var pos = 0;
+        parts.forEach(function (part) {
+          tokens.push({ startIndex: pos, scopes: PG.MONACO_TOKEN[part.type] || '' });
+          pos += part.text.length;
+        });
+        if (!tokens.length) tokens.push({ startIndex: 0, scopes: '' });
+        return { tokens: tokens, endState: new PseudoLineState(inner.inBlockComment) };
       }
+    });
+  }
+
+  function currentThemeName() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'latte-dark' : 'latte-light';
+  }
+
+  /** Deux thèmes : latte-light et latte-dark (définitions dans pseudo-grammar.js). */
+  function defineThemes(monaco, PG) {
+    if (themesDefined) return;
+    themesDefined = true;
+    ['light', 'dark'].forEach(function (key) {
+      var def = PG && PG.THEMES ? PG.THEMES[key] : null;
+      monaco.editor.defineTheme('latte-' + key, def
+        ? { base: def.base, inherit: true, rules: def.rules, colors: def.colors }
+        : { base: key === 'dark' ? 'vs-dark' : 'vs', inherit: true, rules: [], colors: {} });
+    });
+  }
+
+  /** Suit data-theme de <html> : Monaco et les blocs statiques changent avec la page. */
+  function watchTheme() {
+    if (themeWatcher || typeof MutationObserver === 'undefined') return;
+    themeWatcher = new MutationObserver(function () {
+      if (window.monaco && window.monaco.editor) window.monaco.editor.setTheme(currentThemeName());
+      staticLabs.forEach(function (lab) { lab.paintStatic(); });
+    });
+    themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  function prepareMonaco(monaco) {
+    return loadPseudoGrammar().then(function (PG) {
+      defineThemes(monaco, PG);
+      registerPseudoCodeLanguage(monaco, PG);
+      watchTheme();
+      return monaco;
     });
   }
 
@@ -367,7 +438,7 @@
     if (monacoPromise) return monacoPromise;
 
     monacoPromise = new Promise(function (resolve, reject) {
-      if (window.monaco && window.monaco.editor) { registerPseudoCodeLanguage(window.monaco); return resolve(window.monaco); }
+      if (window.monaco && window.monaco.editor) return resolve(window.monaco);
 
       function boot() {
         if (!window.require || !window.require.config) {
@@ -376,8 +447,6 @@
         window.require.config({ paths: { vs: MONACO_BASE } });
         window.require(['vs/editor/editor.main'], function () {
           if (!window.monaco || !window.monaco.editor) return reject(new Error('éditeur absent'));
-          defineTheme(window.monaco);
-          registerPseudoCodeLanguage(window.monaco);
           resolve(window.monaco);
         }, function (error) {
           reject(error || new Error('module éditeur introuvable'));
@@ -392,7 +461,7 @@
       script.onload = boot;
       script.onerror = function () { reject(new Error('loader.js introuvable')); };
       document.head.appendChild(script);
-    });
+    }).then(prepareMonaco);
 
     return monacoPromise;
   }
@@ -453,7 +522,10 @@
         preamble.push(raw);
         continue;
       }
-      if (!escapedAnswer && trimmed.startsWith('#')) {
+      if (!escapedAnswer && /^#\s*@widget:/.test(trimmed)) {
+        // Directive de composant (W0.7) : ni donnée affichée, ni réponse ; le champ texte reste la source de vérité.
+        currentCase.widgetLine = trimmed.replace(/^#\s*/, '');
+      } else if (!escapedAnswer && trimmed.startsWith('#')) {
         var d = trimmed.replace(/^#\s*(?:donn[eé]es?\s*:\s*)?/i, '').trim();
         if (d && !d.toLowerCase().startsWith('complétez') && !d.toLowerCase().startsWith('grille')) {
           currentCase.dataLines.push(d);
@@ -480,6 +552,10 @@
     this.previewMode = root.getAttribute('data-preview') || '';
     this.language = root.getAttribute('data-language') || 'python';
     this.isAnalyse = this.language === 'analyse';
+    // Jamais d'éditeur Monaco en lecture seule : un lab data-readonly affiche son code statiquement.
+    this.readonly = root.hasAttribute('data-readonly');
+    this.staticEl = null;
+    this.nohlBadge = null;
     this.height = parseInt(root.getAttribute('data-height'), 10) || 300;
     this.withPicker = root.getAttribute('data-languages') === '1';
     this.starter = readStarter(root);
@@ -552,6 +628,7 @@
       }
       return this.formatAnalyseCode();
     }
+    if (this.readonly) return this.starter;
     if (this.editor) return this.editor.getValue();
     if (this.fallback) return this.fallback.value;
     return '';
@@ -1266,6 +1343,21 @@
       });
     });
 
+    // Composants sans code (W0.7) : ordre, association, menu fermé. Le champ texte reste la source de vérité
+    // (repli si le script est absent) ; la correction serveur est inchangée.
+    if (this.analyseCases.some(function (c) { return c.widgetLine; })) {
+      loadScript('/assets/js/lab-widgets.js').then(function () {
+        if (!window.LabWidgets) return;
+        self.analyseCases.forEach(function (c, idx) {
+          if (!c.widgetLine) return;
+          var directive = window.LabWidgets.parseDirective(c.widgetLine);
+          var field = self.editorWrap.querySelector('.lab__case-input[data-case-idx="' + idx + '"]');
+          if (!directive || directive.error || !field) return;
+          window.LabWidgets.mount(field.parentNode, field, directive.type, directive.spec);
+        });
+      }).catch(function () { /* le champ texte reste utilisable */ });
+    }
+
     if (typeof window.renderMathInElement === 'function') {
       try {
         window.renderMathInElement(this.editorWrap, {
@@ -1499,6 +1591,14 @@
       return;
     }
 
+    if (this.readonly) {
+      // La grammaire n'est chargée que par le chemin Monaco : l'attendre ici, sinon le code reste monochrome.
+      this.paintStatic();
+      loadPseudoGrammar().then(function () { self.paintStatic(); });
+      this.setStatus('idle', 'Lecture seule : le code est affiché sans éditeur.');
+      return;
+    }
+
     withTimeout(loadMonaco(), MONACO_TIMEOUT_MS).then(function (monaco) {
       self.editorWrap.innerHTML = '';
       var host = document.createElement('div');
@@ -1509,7 +1609,7 @@
       self.editor = monaco.editor.create(host, {
         value: self.loadDraft(),
         language: monacoLanguage(self.language),
-        theme: 'latte',
+        theme: currentThemeName(),
         automaticLayout: true,
         fontSize: 13,
         lineHeight: 21,
@@ -1527,7 +1627,7 @@
         tabCompletion: 'off',
         occurrencesHighlight: 'off',
         scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
-        ariaLabel: 'Éditeur de code Python',
+        ariaLabel: 'Éditeur de code ' + languageLabel(self.language),
         // L'atelier n'exécute jamais à la frappe : le quota est partagé.
         tabFocusMode: false
       });
@@ -1542,11 +1642,81 @@
         if (!self.running) self.run();
       });
 
+      self.refreshHighlightBadge();
       self.setStatus('idle', 'Prêt — Ctrl + Entrée pour exécuter');
     }).catch(function () {
       self.paintFallback('L’éditeur enrichi n’a pas pu être chargé. Vous pouvez coder dans cette zone : tout le reste fonctionne.');
       self.setStatus('idle', 'Prêt');
     });
+  };
+
+  function tokenRule(palette, token) {
+    if (!palette || !token) return null;
+    for (var i = 0; i < palette.rules.length; i++) {
+      if (palette.rules[i].token === token) return palette.rules[i];
+    }
+    return null;
+  }
+
+  /** Lab en lecture seule : code colorisé dans un <pre>, sans Monaco (couleurs du thème courant). */
+  Lab.prototype.paintStatic = function () {
+    if (!this.editorWrap) return;
+    var PG = window.PseudoGrammar;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var palette = PG && PG.THEMES ? PG.THEMES[dark ? 'dark' : 'light'] : null;
+    var colored = Boolean(palette) && monacoLanguage(this.language) === 'pseudocode';
+    var pre = document.createElement('pre');
+    pre.className = 'lab__static';
+    pre.tabIndex = 0;
+    pre.setAttribute('role', 'region');
+    pre.setAttribute('aria-label', 'Code en lecture seule, ' + languageLabel(this.language));
+    pre.style.height = this.height + 'px';
+    if (palette) {
+      pre.style.background = palette.colors['editor.background'];
+      pre.style.color = palette.colors['editor.foreground'];
+    }
+    var state = { inBlockComment: false };
+    var code = String(this.starter || '').replace(/\n$/, '');
+    code.split('\n').forEach(function (line, index) {
+      if (index > 0) pre.appendChild(document.createTextNode('\n'));
+      var parts = colored ? PG.tokenizeLine(line, state) : [{ type: 'identifier', text: line }];
+      parts.forEach(function (part) {
+        var rule = colored ? tokenRule(palette, PG.MONACO_TOKEN[part.type]) : null;
+        if (!rule) {
+          pre.appendChild(document.createTextNode(part.text));
+          return;
+        }
+        var span = document.createElement('span');
+        span.textContent = part.text;
+        span.style.color = '#' + rule.foreground;
+        if (rule.fontStyle) span.style.fontStyle = rule.fontStyle;
+        pre.appendChild(span);
+      });
+    });
+    this.editorWrap.innerHTML = '';
+    this.editorWrap.appendChild(pre);
+    this.staticEl = pre;
+    if (staticLabs.indexOf(this) === -1) staticLabs.push(this);
+    watchTheme();
+  };
+
+  /** Pastille « Sans coloration » quand le langage n'a pas de grammaire Monaco. */
+  Lab.prototype.refreshHighlightBadge = function () {
+    var monaco = window.monaco;
+    if (!monaco || !monaco.languages || !monaco.languages.getLanguages) return;
+    var id = monacoLanguage(this.language);
+    var known = monaco.languages.getLanguages().some(function (entry) { return entry.id === id; });
+    if (!known) console.warn('[code-lab] langage sans coloration : ' + this.language);
+    if (!this.nohlBadge) {
+      var badge = document.createElement('span');
+      badge.className = 'lab__badge-provenance';
+      badge.setAttribute('data-mode', 'no-highlight');
+      badge.textContent = 'Sans coloration';
+      badge.title = 'Ce langage n’a pas de coloration syntaxique dans l’éditeur.';
+      if (this.bar && this.controls) this.bar.insertBefore(badge, this.controls.status);
+      this.nohlBadge = badge;
+    }
+    this.nohlBadge.hidden = known;
   };
 
   Lab.prototype.setEditorLanguage = function (language) {
@@ -1572,6 +1742,7 @@
     this.saveDraft();
     if (this.editor && window.monaco) {
       window.monaco.editor.setModelLanguage(this.editor.getModel(), monacoLanguage(language));
+      this.refreshHighlightBadge();
     }
     this.setCode(this.loadDraft());
     this.updateProvenanceBadge();
@@ -1786,6 +1957,8 @@
             self.failuresCount += 1;
           }
           self.saveAttemptState();
+          // progress-sync.js écoute rd:exercise-attempt (miroir local ; le serveur reste la source de vérité).
+          if (!self.isAnalyse) self.emitAttempt(report, allPassed);
         }
         self.refreshRevealState();
 
@@ -1802,6 +1975,24 @@
           : 'Impossible de joindre le serveur de correction.');
       })
       .then(function () { self.setBusy(false); });
+  };
+
+  /** Notifie la plateforme d'une tentative corrigée par le serveur (bulle jusqu'à document et window). */
+  Lab.prototype.emitAttempt = function (report, solved) {
+    if (!this.exerciseId || typeof CustomEvent !== 'function') return;
+    try {
+      this.root.dispatchEvent(new CustomEvent('rd:exercise-attempt', {
+        bubbles: true,
+        detail: {
+          exerciseId: this.exerciseId,
+          solved: Boolean(solved),
+          attemptsCount: this.failuresCount + (this.solved ? 1 : 0),
+          bestPassed: Number(report.passed) || 0,
+          totalTests: Number(report.total) || 0,
+          lastCode: this.getCode()
+        }
+      }));
+    } catch (_) {}
   };
 
   Lab.prototype.renderReport = function (report) {

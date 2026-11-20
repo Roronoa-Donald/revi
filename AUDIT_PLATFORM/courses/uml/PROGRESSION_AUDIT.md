@@ -1,0 +1,9 @@
+# Audit du cours : `uml` — UML B2 — Modélisation Objet, Diagrammes Structurels & Comportementaux (B2) — Audit de la Progression Pédagogique
+> **Navigation Cours `uml`** : [← Inventaire des 71 cours](../COURSES_INVENTORY.md) · [Matrice de statut](../COURSE_STATUS_MATRIX.md) · [1. Vue d’ensemble](OVERVIEW.md) · **2. Progression** · [3. Leçons & QCM](LESSON_BY_LESSON_AUDIT.md) · [4. Exercices](EXERCISES_AUDIT.md) · [5. Alignement Langage](LANGUAGE_ALIGNMENT.md) · [6. Supports Sources](SOURCE_DOCUMENT_ALIGNMENT.md)
+
+---
+
+## PROGRESSION_AUDIT
+1. **Progression pédagogique exemplaire sur les 6 chapitres** : Le découpage suit un fil conducteur très cohérent : Ch. 1 Panorama UML 2.5, MOF & OCL/ECB → Ch. 2 Cas d'utilisation (`«include»`, `«extend»`, acteurs) → Ch. 3 Diagramme de classes (visibilités, multiplicités, classe d'association, agrégation vs composition) → Ch. 4 Diagramme de séquence (lignes de vie, messages synchrones/asynchrones, fragments `alt`/`opt`/`loop`/`par`) → Ch. 5 Diagramme d'activités (jetons, décisions/gardes, `fork`/`join`, *swimlanes*) → Ch. 6 Machines à états (*Statecharts*), Composants (*lollipop*/*socket*) et Déploiement.
+2. **Qualité remarquable des QCM et Flashcards** : 48 QCM (8 par chapitre) sans aucun biais de longueur (0/48 strict, 0/48 ex-aequo, distribution exacte `[2,2,2,2]` sur chaque chapitre) et 36 flashcards pertinentes.
+3. **Double échappement HTML (`&amp;amp;`) et fichiers historiques orphelins** : Le titre dans [server/content/uml.js](file:///home/rd/Desktop/proba/server/content/uml.js#L31) contient `&amp;`, produisant `&amp;amp;` dans `uml/index.html` et `uml/chapitres/simulateur-examen.html`. Par ailleurs, 7 fichiers de l'ancienne version manuelle subsistent dans `uml/assets/` (`assets/css/style.css`, `assets/img/favicon.svg`, `assets/js/download.js`, `assets/js/exercise-solutions-svg.js`, `assets/js/exercises.js`, `assets/js/gamification.js`, `assets/js/main.js`).

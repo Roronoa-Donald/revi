@@ -10,7 +10,8 @@
       require('./engines/worker-runner'),
       require('./engines/pseudo-code-engine'),
       require('./engines/sql-wasm-engine'),
-      require('./engines/server-engine')
+      require('./engines/server-engine'),
+      require('./engines/shell-sim-engine')
     );
   } else {
     root.ExecutionRouter = factory(
@@ -18,7 +19,8 @@
       root.WorkerRunner,
       root.PseudoCodeEngine,
       root.SqlWasmEngine,
-      root.ServerEngine
+      root.ServerEngine,
+      root.ShellSimEngine
     );
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (
@@ -26,7 +28,8 @@
   WorkerRunner,
   PseudoCodeEngine,
   SqlWasmEngine,
-  ServerEngine
+  ServerEngine,
+  ShellSimEngine
 ) {
   'use strict';
 
@@ -79,6 +82,10 @@
       workerUrl: '/assets/js/engines/sql-worker.js',
       provider: 'SQLite 3 (WebAssembly)',
       type: 'sql'
+    },
+    'shell-sim': {
+      provider: 'Terminal simulé (Navigateur)',
+      type: 'shellsim'
     }
   };
 
@@ -165,7 +172,7 @@
       }));
     }
     var canRunLocally = isSql || (browserConfig && !opts.forceServer && !isFetchMocked && (
-      browserConfig.type === 'pseudo' || (isBrowserEnv && browserConfig.type === 'worker' && isWorkerAvailable)
+      browserConfig.type === 'pseudo' || (browserConfig.type === 'shellsim' && Boolean(ShellSimEngine)) || (isBrowserEnv && browserConfig.type === 'worker' && isWorkerAvailable)
     ));
 
     if (canRunLocally) {
@@ -174,6 +181,11 @@
       // Cas A : Pseudo-code
       if (browserConfig.type === 'pseudo' && PseudoCodeEngine) {
         return PseudoCodeEngine.execute(code, stdin, opts);
+      }
+
+      // Cas A bis : terminal simulé (liste blanche, déterministe, sans E/S réelle)
+      if (browserConfig.type === 'shellsim' && ShellSimEngine) {
+        return ShellSimEngine.execute(code, stdin, opts);
       }
 
       if ((browserConfig.type === 'worker' || isSql) && WorkerRunner) {
