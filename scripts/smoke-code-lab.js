@@ -53,7 +53,10 @@ const PAGES = [
   { url: '/b1-robotique/atelier.html', labs: 1, marker: 'zone libre : simulez votre logique robotique' },
   { url: '/b1-robotique/chapitres/chapitre1.html', labs: 3, marker: 'cas 1' },
   { url: '/b1-linux/atelier.html', labs: 1, marker: 'inventaire d’un répertoire simulé' },
-  { url: '/b1-linux/chapitres/chapitre1.html', labs: 3, marker: '« absolu » ou « relatif' },
+  // Pilote Vague 1 : Ch.1 reconstruit (9 ateliers : grilles d'analyse + terminal simulé) ; lx-c1-e1..e3 sont désormais au Ch.2.
+  { url: '/b1-linux/chapitres/chapitre1.html', labs: 9, marker: 'cas 1' },
+  { url: '/b1-linux/chapitres/chapitre2.html', labs: 6, marker: '« absolu » ou « relatif' },
+  { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'Algorithme Rectangle' },
   { url: '/b1-git/atelier.html', labs: 1, marker: 'journal de commits' },
   { url: '/b1-git/chapitres/chapitre1.html', labs: 3, marker: 'répondre aux status' },
   { url: '/b1-cyber/atelier.html', labs: 1, marker: 'cas d\'application libre' },

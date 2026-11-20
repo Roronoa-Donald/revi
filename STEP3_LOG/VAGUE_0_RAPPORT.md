@@ -91,3 +91,8 @@ Agents : haiku-implementer (W0.3, W0.5, W0.6a, W0.7a, W0.8), sonnet-reviewer (10
 ---
 
 **Je m'arrête ici. J'attends votre accord écrit pour lancer le pilote (Vague 1), et vos décisions sur D1 et D2.**
+
+## Erratum (20 novembre 2026, pilote Vague 1)
+
+La mesure « starters qui valident un test : **0 mesuré** » (algo/sql) était **fausse** : le test `tests/catalogue-hygiene.test.js` n'exécutait en réalité aucun starter (mauvaise signature d'appel, `catch` silencieux), donc il ne pouvait rien détecter. Corrigé pendant le pilote : le test exécute maintenant les starters (garde-fou : plus de 1000 exécutions) et mesure **15 starters qui valident un test** (analyse 2, algo 6, sql 7), ce qui **confirme** les chiffres du plan (6 algo, 7 sql). La liste `KNOWN_STARTER_VALIDATES` ne peut que rétrécir. Aucun de ces 15 n'est dans les deux chapitres pilotes. Le chiffre « 71 exemples = tests cachés = 0 au sens strict » (entrée + sortie identiques) reste exact ; `leak_check.js` en compte 71 au sens « sortie identique seulement », sans lien avec ce défaut.
+

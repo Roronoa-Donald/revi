@@ -133,3 +133,15 @@ test('une mutation de la permutation est interceptée par les tests cachés (alg
   const execution = await runTests(exercise, mutant, { execute: provider });
   assert.equal(execution.stop?.reason, 'wrong_output');
 });
+
+test('exigence reportée : le quotient plancher et la convention de remise sont inscrits au plan de la Vague 2 (Ch.2 algo)', () => {
+  // Pilote Vague 1 : le Ch.1 algo n'enseigne plus DIV ; l'ancienne garantie (quotient plancher, remise arrondie vers le bas)
+  // est reportée au chapitre où la division entière est enseignée. Ce test empêche de la perdre : elle doit rester dans le plan
+  // tant que le Ch.2 n'est pas reconstruit, puis être remplacée par une assertion sur la page du Ch.2.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const plan = fs.readFileSync(path.join(__dirname, '../STEP2_PLAN/04_PLAN_PAR_VAGUES.md'), 'utf8');
+  assert.match(plan, /quotient plancher/);
+  assert.match(plan, /arrondit la remise vers le bas avant de la soustraire/);
+  assert.match(plan, /bornes 59\/60\/3600/);
+});

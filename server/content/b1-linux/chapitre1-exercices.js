@@ -129,7 +129,7 @@ const exercises = [
     examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ ls\ndocs film.avi' }],
     tests: [
       { label: 'Sortie des trois commandes', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos' },
-      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos', state: { expectCmds: ['whoami', 'pwd', 'ls'] } }
+      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'ls'] } }
     ],
     solution: 'whoami\npwd\nls\n',
     takeaway: 'whoami dit qui l’on est, pwd où l’on est, ls ce qui s’y trouve : trois questions, trois commandes.'
@@ -157,7 +157,7 @@ const exercises = [
     examples: [{ stdin: '', expected: 'awa@debian:~$ echo Salut\nSalut\nawa@debian:~$ uname\nLinux' }],
     tests: [
       { label: 'Sortie exacte', stdin: '', expected: 'Bonjour Linux\n6.1.0-18-amd64' },
-      { label: 'Commandes tapées', stdin: '', expected: 'Bonjour Linux\n6.1.0-18-amd64', state: { expectCmds: ['echo Bonjour Linux', 'uname -r'] } }
+      { label: 'Commandes tapées', stdin: '', expected: 'Bonjour Linux\n6.1.0-18-amd64', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['echo Bonjour Linux', 'uname -r'] } }
     ],
     solution: 'echo Bonjour Linux\nuname -r\n',
     takeaway: 'echo écrit un texte, uname -r donne la version du noyau : une option précise ce que la commande affiche.'
@@ -247,7 +247,7 @@ const exercises = [
     examples: [{ stdin: '', expected: 'tom\n/home/tom\n5.10.0-9-amd64\ndocs film.avi' }],
     tests: [
       { label: 'Sortie de la fiche', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos' },
-      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos', state: { expectCmds: ['whoami', 'pwd', 'uname -r', 'ls'] } }
+      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'uname -r', 'ls'] } }
     ],
     solution: 'whoami\npwd\nuname -r\nls\n',
     takeaway: 'Pour décrire une machine inconnue, on enchaîne les commandes dont on connaît le rôle, dans l’ordre demandé.'

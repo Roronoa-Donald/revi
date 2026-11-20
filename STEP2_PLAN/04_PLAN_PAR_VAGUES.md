@@ -90,6 +90,13 @@ Cahier des charges `b1-algo` Ch.1 (à confirmer avec le propriétaire, voir `05`
 
 ## 5. Vague 2 — Cours déjà analysés en profondeur (C1-C6)
 
+> **À reprendre depuis le pilote (Vague 1, 2026-11-20), à inscrire dans les chapitres concernés :**
+> - **`b1-algo` Ch.2 (division entière et reste, `DIV`/`MOD`)** : l'ancien `algo-c1-e3` « Découper une durée » (`H h M min S s`, quotient plancher, 4 tests dont les bornes 59/60/3600) a été retiré du Ch.1 (division entière non enseignée au Ch.1). Il doit être réintroduit au Ch.2 avec un **nouvel identifiant** et l'encadré « quotient plancher (`-7 DIV 4`) » ; l'ancien contrôle `-7 // 4` de `tests/chapitres1-lot3d.test.js` a été remplacé, pas déplacé.
+> - **`b1-algo` Ch.2 (pourcentages)** : l'ancien `algo-c1-e2` « Repas et commandes » avec **remise en pourcentage** (total plein, remise `DIV 100`, convention « on arrondit la remise vers le bas avant de la soustraire », 3 tests : 0 %, 1 unité, 50 %) a été remplacé au Ch.1 par un total + frais fixes. La version remise est à reprendre au Ch.2 (nouvel identifiant).
+> - **`b1-linux` Ch.2** : `lx-c1-e1..e3` y sont déplacés (identifiants conservés, `idChapter: 1`) ; la « convention simplifiée de l'atelier sur les chemins » est déjà insérée en section du Ch.2 ; à réécrire au gabarit V2 avec leur contrat.
+> - **`b1-linux` Ch.6** : le « pas à pas `read -r` / `echo` » de l'ancien Ch.1 (test F34) est à ré-enseigner avec la lecture d'entrée.
+> - **Progression existante** : `algo-c1-e1..e3` gardent leur identifiant mais l'énoncé a changé ; décision du propriétaire sur l'invalidation de `solved`/`last_code` stockés par `(user, exercise_id)` (voir `STEP3_LOG/PILOTE/`).
+
 | Cours | Format principal (`02`) | Chapitres restants | Exercices actuels | État Décision 1 (`00` §3.3) | Chantiers spécifiques |
 |---|---|---:|---:|---|---|
 | `b1-linux` | Terminal simulé | 5 (Ch.2-6) | 15 | 15/18 violations | `shell-sim` étendu (`cd cp mv rm mkdir rmdir touch cat head tail ln -s find chmod chown chgrp useradd groupadd usermod`) ; chemins déplacés au Ch.2 ; scripts Bash (`read if case for`) au Ch.6 ; bug `droits:7:1` ; `pages.js:643,690` (`printf`, `declare -A`) |

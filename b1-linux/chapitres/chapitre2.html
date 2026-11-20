@@ -104,7 +104,15 @@
 
 <section class="sec">
 
-<h2>2. Convention simplifiée de l’atelier sur les chemins</h2>
+<h2>2. Se repérer dans l’arborescence : chemins et répertoires standard</h2>
+
+<p>Avant d’écrire la moindre commande, il faut savoir <em>où</em> l’on est. Le système de fichiers de Linux est un <strong>arbre</strong> qui part d’une racine unique, notée <code>/</code>. Chaque fichier ou répertoire s’y désigne par un <strong>chemin</strong> :</p><ul><li>un chemin <strong>absolu</strong> commence par <code>/</code> et se lit depuis la racine : <code>/home/user/docs</code> ;</li><li>un chemin <strong>relatif</strong> ne commence pas par <code>/</code> et se lit depuis le <strong>répertoire courant</strong> (celui où vous êtes, affiché par <code>pwd</code>) : depuis <code>/home/user/docs</code>, le chemin <code>cours/linux</code> désigne <code>/home/user/docs/cours/linux</code> ;</li><li><code>.</code> désigne le répertoire courant et <code>..</code> son parent : depuis <code>/var/log</code>, <code>../cache</code> mène à <code>/var/cache</code>.</li></ul><p>Quelques répertoires standard, à reconnaître au premier regard (le chapitre 2 les détaille) :</p><ul><li><code>/home</code> : répertoires personnels des utilisateurs ; <code>/root</code> : répertoire personnel de l’administrateur ;</li><li><code>/etc</code> : fichiers de configuration ; <code>/var</code> : données qui changent (journaux, files d’attente) ; <code>/tmp</code> : fichiers temporaires ;</li><li><code>/bin</code> : binaires essentiels (les commandes de base) ; <code>/usr</code> : applications et bibliothèques ; <code>/dev</code> : fichiers représentant les périphériques.</li></ul><p>Trois commandes suffisent pour commencer : <code>mkdir chemin</code> crée un répertoire, <code>touch chemin</code> crée un fichier vide et <code>ls</code> liste le contenu du répertoire courant.</p>
+
+</section>
+
+<section class="sec">
+
+<h2>3. Convention simplifiée de l’atelier sur les chemins</h2>
 
 <p>Dans l’atelier sur les chemins uniquement, « résoudre » un chemin relatif signifie afficher la concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, <code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>
 
@@ -112,7 +120,7 @@
 
 <section class="sec">
 
-<h2>3. Tout est fichier</h2>
+<h2>4. Tout est fichier</h2>
 
 <p>Dans les systèmes Linux, <strong>tout est fichier</strong> : contrairement à Windows, un fichier Linux peut être un fichier de données, un périphérique, une partition, un programme en cours d’exécution ou un répertoire. C’est pourquoi les disques vivent dans <code>/dev</code> (devices) : <code>sda</code> pour un disque SCSI, <code>hda</code> pour un disque IDE.</p>
 <p>Un fichier est décrit par des propriétés appelées <strong>métadonnées</strong> : sous Linux, l’<strong>inode</strong>. Les données, elles, sont placées dans d’autres blocs du support de stockage. Droits, propriétaire et taille figurent dans l’inode. Le nom est une entrée de répertoire associée à un inode : deux liens physiques de noms différents peuvent partager le même inode et désigner ainsi le même fichier.</p>
@@ -125,7 +133,7 @@
 
 <section class="sec">
 
-<h2>4. Systèmes de fichiers : ext et compagnie</h2>
+<h2>5. Systèmes de fichiers : ext et compagnie</h2>
 
 <p>Un <strong>système de fichiers</strong> (File System, FS) définit l’organisation des données sur un support de stockage : comment sont gérés et organisés les fichiers par l’OS. Les principaux sous Linux :</p>
 <table>
@@ -143,7 +151,7 @@
 
 <section class="sec">
 
-<h2>5. Partitions, montage et occupation</h2>
+<h2>6. Partitions, montage et occupation</h2>
 
 <p>À l’installation, un disque n’est ni <strong>partitionné</strong> ni <strong>formaté</strong> : partitionner, c’est définir un ou plusieurs espaces sur le disque ; formater, c’est préparer une partition à recevoir des données avec un système de fichiers défini.</p>
 <p>Avec une table de partitions <strong>MBR</strong>, il existe quatre entrées au maximum. L’une d’elles peut désigner une partition étendue contenant des partitions logiques :</p>
@@ -162,11 +170,21 @@
 
 </section>
 
+<section class="sec">
+
+<h2>7. Avant les ateliers : la structure minimale d’un script Bash</h2>
+
+<div class="box box--tech"><div class="box__title">Premier script : pas à pas</div><p>Un script contient des commandes pour le shell Bash. Commencez par lire une seule ligne puis l’afficher :</p><pre><code>#!/bin/bash
+read -r prenom
+echo "Bonjour $prenom"</code></pre><p>La première ligne choisit l’interpréteur. <code>read -r prenom</code> lit une ligne et <code>echo</code> affiche une phrase. Si l’entrée est <code>Awa</code>, la sortie est <code>Bonjour Awa</code>. Essayez de remplacer le prénom avant de poursuivre.</p></div><details><summary>Pour plus tard : repères sur les conditions, boucles et tableaux (chapitre 6)</summary><div class="box box--tech"><div class="box__title">Lire et écrire un court script Bash (approfondi au chapitre 6, §4)</div><p>Vous venez de voir que le <strong>shell</strong> interprète les commandes. Dans les ateliers interactifs de ce cours, vos réponses sont écrites dans un script shell Bash. Voici les huit éléments dont vous aurez besoin :</p><ul><li><code>#!/bin/bash</code> (le <em>shebang</em>, en ligne 1) indique au système d’utiliser l’interpréteur Bash ;</li><li><code>read -r ma_variable</code> lit une ligne de texte sur l’entrée standard et la range dans <code>ma_variable</code> ; <code>echo "$ma_variable"</code> affiche son contenu ;</li><li><code>if [ "$x" = "valeur" ]; then ... else ... fi</code> teste une condition ; <code>case "$x" in motif) ... ;; *) ... ;; esac</code> distingue plusieurs cas (<code>*</code> attrape tous les autres) ;</li><li><code>for ((i=0; i&lt;n; i++)); do ... done</code> répète <code>n</code> fois ; <code>while read -r ligne; do ... done</code> lit l’entrée ligne par ligne jusqu’à sa fin ;</li><li><code>"${chemin:0:1}"</code> extrait le premier caractère de <code>chemin</code> (0 = position de départ, 1 = longueur) ;</li><li><code>"$cwd/$chemin"</code> colle deux variables avec un <code>/</code> entre elles ;</li><li>un <strong>tableau</strong> garde plusieurs valeurs : <code>liste=()</code> le crée vide, <code>liste+=("a")</code> ajoute un élément, <code>"${liste[@]}"</code> donne tous les éléments et <code>${#liste[@]}</code> leur nombre ;</li><li>un script lit ses données au clavier ou sur l’entrée standard : c’est ce que les tests des ateliers lui envoient.</li></ul></div></details>
+
+</section>
+
   <section class="sec">
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>6. Exercices de code</h2>
+  <h2>8. Exercices de code</h2>
   <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
   et la validation fait tourner des jeux de tests indépendants :
   réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
@@ -449,7 +467,7 @@ doc
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>7. QCM — niveau examen</h2>
+  <h2>9. QCM — niveau examen</h2>
 
   <div class="qcm">
     <div class="q">
@@ -548,7 +566,7 @@ doc
 
 <section class="sec">
 
-<h2>8. Erreurs classiques — récapitulatif</h2>
+<h2>10. Erreurs classiques — récapitulatif</h2>
 
   <div class="box box--pitfall">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
@@ -565,7 +583,7 @@ doc
 
 <section class="sec">
 
-<h2>9. Méthodologie de résolution</h2>
+<h2>11. Méthodologie de résolution</h2>
 
   <div class="box box--method">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Lire une arborescence sans se perdre</div>
@@ -582,7 +600,7 @@ doc
 
 <section class="sec">
 
-<h2>10. Révision active</h2>
+<h2>12. Révision active</h2>
 
   <div class="box box--revision">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
@@ -612,7 +630,7 @@ doc
 
 <section class="sec">
 
-<h2>11. Test de maîtrise</h2>
+<h2>13. Test de maîtrise</h2>
 
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>

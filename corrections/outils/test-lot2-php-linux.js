@@ -163,18 +163,29 @@ test('F68 — réponse visible sur mobile et ordinateur', async context => {
 });
 
 test('F92 — frise, exercice, QCM et corrigé cohérents à la source et dans les pages', () => {
+  // Chapitre 1 reconstruit au gabarit V2 (pilote Vague 1) : mêmes exigences (dates 1985/1989/1992 exactes, sources officielles,
+  // pas de « System V 1980 », QCM et corrigé d'examen cohérents), portées sur les blocs du gabarit au lieu des anciennes sections.
   const chapters = require(path.join(root, 'server/content/b1-linux/chapitres-1-3'));
   const chapter = only(chapters.filter(item => item.n === 1), 'Chapitre Linux 1');
-  const section = only(chapter.sections.filter(item => item.title.includes('D’UNIX à Linux')), 'Section historique');
-  const sourceDocument = parse5.parseFragment(section.html);
+  const block = only(chapter.blocks.filter(item => item.title.includes('D’UNIX à Linux')), 'Bloc historique');
+  const sourceDocument = parse5.parseFragment(block.explanation);
   const generatedDocument = parseFile(linuxChapterPath);
-  const sourceEntries = chronology(sourceDocument);
-  const generatedEntries = chronology(generatedDocument);
-  assertChronology(sourceEntries);
-  assertChronology(generatedEntries);
-  assert.deepEqual(generatedEntries, sourceEntries, 'La frise générée diffère de sa source');
-  assert.doesNotMatch(chapter.summary.join(' '), /System V.{0,40}1980/i);
-  assert.doesNotMatch(normalized(generatedDocument), /System V.{0,40}1980/i);
+  const sourceText = normalized(sourceDocument);
+  const generatedText = normalized(generatedDocument);
+  for (const text of [sourceText, generatedText]) {
+    assert.match(text, /1969.*1973.*1984.*1991/);
+    assert.match(text, /1983 \(manuel UNIX System V\).*1985 \(la FSF\).*1989 \(première version de la GPL, publiée en février\).*1992 \(le noyau Linux passe sous GPL\)/);
+    assert.doesNotMatch(text, /1985 \([^)]*GPL/);
+    assert.doesNotMatch(text, /System V.{0,40}1980/i);
+  }
+  assert.doesNotMatch(JSON.stringify(chapter.memo), /System V.{0,40}1980/i);
+  // Garde d'origine rétablie : la ligne 1991 (naissance du noyau) ne cite pas la GPL, adoptée en 1992 seulement.
+  for (const document of [sourceDocument, generatedDocument]) {
+    const rows = findAll(document, node => node.tagName === 'tr').map(normalized);
+    const row1991 = only(rows.filter(text => text.includes('Linus Torvalds, étudiant finlandais')), 'Ligne 1991');
+    assert.match(row1991, /^1991/);
+    assert.doesNotMatch(row1991, /GPL/);
+  }
 
   const officialUrls = [
     'https://www.fsf.org/bulletin/2024/fall/tracing-the-fsfs-footsteps',
@@ -186,23 +197,17 @@ test('F92 — frise, exercice, QCM et corrigé cohérents à la source et dans l
     for (const url of officialUrls) assert.ok(links.includes(url), `Source officielle absente : ${url}`);
   }
 
-  const sourceMethod = only(chapter.method.filter(item => item.includes('Reconstruire la frise')), 'Exercice source');
-  const generatedMethod = only(findAll(generatedDocument, node => node.tagName === 'li' &&
-    normalized(node).includes('Reconstruire la frise')), 'Exercice généré');
-  const methodText = normalized(parse5.parseFragment(sourceMethod));
-  assert.equal(normalized(generatedMethod), methodText);
-  assert.match(methodText, /1983.*1985.*1989.*1991.*1992/);
-
-  const sourceQuestion = only(chapter.questions.filter(item => item.stem.startsWith('Qui a créé le noyau Linux')), 'QCM source');
+  const sourceQuestion = only(chapter.questions.filter(item => item.stem.startsWith('Un journaliste écrit')), 'QCM source');
   const generatedQuestion = only(findAll(generatedDocument, node => hasClass(node, 'q') &&
     normalized(node).includes(sourceQuestion.stem)), 'QCM généré');
   const generatedExplanation = normalized(only(findAll(generatedQuestion, node => hasClass(node, 'q__exp')), 'Explication du QCM'));
-  assert.equal(generatedExplanation, normalized(parse5.parseFragment(sourceQuestion.exp)));
   assert.match(generatedExplanation, /1991.*GPL en 1992/);
+  assert.ok(generatedExplanation.includes(normalized(parse5.parseFragment(sourceQuestion.exp))), 'Explication générée différente de la source');
   const correctButton = only(findAll(generatedQuestion, node => node.tagName === 'button' &&
     attribute(node, 'data-correct') === '1'), 'Bonne réponse du QCM');
-  assert.equal(normalized(correctButton), sourceQuestion.opts[sourceQuestion.correct]);
-  assert.equal(normalized(correctButton), 'Linus Torvalds, 1991');
+  assert.equal(normalized(correctButton), sourceQuestion.opts[sourceQuestion.answer]);
+  // La bonne réponse est aussi vérifiée contre le FAIT, pas seulement contre sa source : Torvalds (1991) et Stallman (GNU, 1984).
+  assert.match(normalized(correctButton), /Torvalds \(1991\).*Stallman.*GNU en 1984/);
 
   const course = require(path.join(root, 'server/content/b1-linux'));
   const kit = require(path.join(root, 'scripts/course-kit'));
@@ -231,19 +236,17 @@ test('F92 — frise et corrigés visibles dans Chromium', async context => {
     const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
     await page.route(/^https?:/, route => route.abort());
     await page.goto(pathToFileURL(linuxChapterPath).href);
-    const timeline = page.locator('pre').filter({ hasText: 'Stallman fonde la FSF' });
+    // Frise reconstruite au gabarit V2 : tableau des quatre dates + phrase « pour situer » (1985, 1989, 1992).
+    const timeline = page.locator('table').filter({ hasText: 'Linus Torvalds, étudiant finlandais' });
     assert.equal(await timeline.count(), 1);
     assert.equal(await timeline.isVisible(), true);
-    const lines = (await timeline.innerText()).split('\n');
-    const event1985 = lines.find(line => line.trimStart().startsWith('1985'));
-    const event1989 = lines.find(line => line.trimStart().startsWith('1989'));
-    const event1992 = lines.find(line => line.trimStart().startsWith('1992'));
-    assert.match(event1985 || '', /FSF/);
-    assert.doesNotMatch(event1985, /GPL/);
-    assert.match(event1989 || '', /première version.*GPL.*février/);
-    assert.match(event1992 || '', /Linux.*GPL/);
+    const situate = (await page.locator('p').filter({ hasText: 'Pour situer' }).first().innerText()).replace(/\s+/g, ' ');
+    assert.match(situate, /1985 \(la FSF\)/);
+    assert.doesNotMatch(situate, /1985 \([^)]*GPL/);
+    assert.match(situate, /1989 \(première version de la GPL, publiée en février\)/);
+    assert.match(situate, /1992 \(le noyau Linux passe sous GPL\)/);
 
-    const question = page.locator('.q').filter({ hasText: 'Qui a créé le noyau Linux, et quand ?' });
+    const question = page.locator('.q').filter({ hasText: 'Un journaliste écrit' });
     assert.equal(await question.count(), 1);
     await question.locator('button[data-correct="1"]').click();
     const explanation = question.locator('.q__exp');

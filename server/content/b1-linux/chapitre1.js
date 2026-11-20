@@ -90,7 +90,9 @@ const chapter = {
         '    <tr><td><strong>1991</strong></td><td>Linus Torvalds, étudiant finlandais, crée le <strong>noyau Linux</strong></td><td>la <strong>pièce manquante</strong></td></tr>\n' +
         '  </table>' +
         '<p>Le <strong>noyau</strong> est le cœur du système : c’est lui qui gère la mémoire, le processeur, les périphériques et les fichiers. ' +
-        'Pour situer : 1974 (branche BSD à Berkeley), 1983 (manuel UNIX System V), 1985 (la FSF), 1989 (première GPL), 1992 (le noyau Linux passe sous GPL).</p>',
+        'Pour situer : 1974 (branche BSD à Berkeley), 1983 (<a href="https://bitsavers.computerhistory.org/pdf/att/unix/System_V_Release_1/301-905_UNIX_System_V_Release_1_Users_Manual_Jan83.pdf">manuel UNIX System V</a>), '+
+        '1985 (<a href="https://www.fsf.org/bulletin/2024/fall/tracing-the-fsfs-footsteps">la FSF</a>), '+
+        '1989 (<a href="https://www.gnu.org/licenses/old-licenses/gpl-1.0.html">première version de la GPL</a>, publiée en février), 1992 (le noyau Linux passe sous GPL). La GPL est une licence de logiciel : le bloc suivant l’explique.</p>',
       analogy:
         'la voiture. Le projet GNU a fabriqué <strong>tout sauf le moteur</strong> : carrosserie, volant, tableau de bord (les outils, dont le compilateur <code>gcc</code>). ' +
         'Linus Torvalds a fabriqué <strong>le moteur</strong> (le noyau). Mis ensemble : une voiture complète, <strong>GNU/Linux</strong>. Le nom « Linux » seul désigne le moteur.',
@@ -242,9 +244,9 @@ const chapter = {
       answer: 2,
       exp: 'Une application ne parle jamais directement au matériel : elle demande au système, qui contrôle les droits puis lit le disque.',
       refutations: {
-        '0': 'Faux : une application ne parle jamais directement au matériel (exemple résolu du bloc 1).',
+        '0': 'Faux : une application ne parle jamais directement au matériel (exemple résolu du bloc « À quoi sert un système d’exploitation »).',
         '1': 'Faux : le processeur exécute des instructions ; il n’est pas l’intermédiaire entre le disque et le clavier.',
-        '3': 'Faux : le shell lit les commandes tapées ; c’est le noyau qui lit le disque (bloc 4).'
+        '3': 'Faux : le shell lit les commandes tapées ; c’est le noyau qui lit le disque (bloc « Distributions et couches d’un système »).'
       },
       notions: ['concept.os']
     },
@@ -274,7 +276,7 @@ const chapter = {
         'Le noyau Linux est de Torvalds (1991) ; Stallman a lancé GNU en 1984.'
       ],
       answer: 3,
-      exp: 'Le noyau Linux est de Torvalds (1991) ; Stallman a lancé le projet GNU, les outils, en 1984.',
+      exp: 'Le noyau Linux est de Torvalds (1991, passé sous GPL en 1992) ; Stallman a lancé le projet GNU, les outils, en 1984.',
       refutations: {
         '0': 'Faux : 1969 est la naissance d’UNIX, pas de Linux.',
         '1': 'Faux : Thompson a créé UNIX (1969) ; 1973 est sa réécriture en C.',
@@ -294,13 +296,13 @@ const chapter = {
       exp: 'Écrit en C, un langage de haut niveau, UNIX n’est plus attaché à une machine : il peut être porté ailleurs.',
       refutations: {
         '0': 'Faux : la gratuité n’a rien à voir avec le langage d’écriture.',
-        '2': 'Faux : la GPL date de 1989 (bloc 2).',
+        '2': 'Faux : la GPL date de 1989 (bloc « D’UNIX à Linux »).',
         '3': 'Faux : le shell n’est pas un langage d’écriture du système, c’est la couche qui lit les commandes.'
       },
       notions: ['concept.dates']
     },
     {
-      stem: 'Une société prend un logiciel libre, le modifie et le vend sans donner le code source. Quelle liberté est violée ?',
+      stem: 'Une société prend un logiciel publié sous licence GPL, le modifie et le vend sans donner le code source. Quelle liberté est violée ?',
       opts: [
         'La liberté 1 (étudier et adapter), car l’accès au code source est refusé.',
         'La liberté 0 (utiliser), car l’acheteur ne peut plus lancer le programme.',
@@ -346,7 +348,7 @@ const chapter = {
       refutations: {
         '0': 'Faux : c’est la condition des trois autres, donc la plus fondamentale.',
         '1': 'Faux : il y a quatre libertés, de 0 à 3.',
-        '3': 'Faux : le numéro 0 traduit que c’est la base (mémo du bloc 3).'
+        '3': 'Faux : le numéro 0 traduit que c’est la base (mémo du bloc « Logiciel libre et licences »).'
       },
       notions: ['concept.libertes']
     },
@@ -363,7 +365,7 @@ const chapter = {
       refutations: {
         '0': 'Faux : le shell lit la commande avant le noyau.',
         '2': 'Faux : le matériel n’initie jamais une commande, et cet ordre ignore les bibliothèques.',
-        '3': 'Faux : une application ne s’adresse jamais directement au matériel (bloc 1).'
+        '3': 'Faux : une application ne s’adresse jamais directement au matériel (bloc « À quoi sert un système d’exploitation »).'
       },
       notions: ['concept.couches']
     },

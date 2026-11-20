@@ -198,11 +198,11 @@ const exercises = [
       format: 'Éditeur pseudo-code',
       context: 'Un restaurant calcule le total d’une commande : le prix de chaque repas multiplié par la quantité, plus des frais de livraison fixes.',
       given: 'Le programme reçoit trois entiers, un par ligne : le prix d’un repas, la quantité commandée, puis les frais de livraison.',
-      expected: 'Écrivez l’algorithme complet, de l’en-tête à Fin : lisez les trois valeurs, calculez le total et écrivez-le.',
+      expected: 'Complétez le corps de l’algorithme, entre Début et Fin : lisez les trois valeurs, calculez le total et écrivez-le.',
       example: 'Pour un prix 2500, une quantité 3 et des frais 300, le total est 7800 (3 × 2500 + 300) : le programme écrit 7800. Ce cas voisin n’est pas celui évalué.',
       success: 'Une seule ligne : le total, pour toute commande entière.',
       hints: [
-        'Trois variables pour les données, une quatrième pour le total ; déclarez-les avant Début.',
+        'Les quatre variables sont déjà déclarées dans le départ : lisez les trois données avec Lire, rangez le calcul dans total avec ←.',
         'Le total se calcule en une affectation : prix × quantité + frais.'
       ]
     },
@@ -256,16 +256,16 @@ const exercises = [
     title: 'Permuter deux valeurs',
     language: 'algo',
     contract: {
-      level: 'autonome',
+      level: 'semi-guidé',
       notions: ['kw.algorithme', 'kw.variables', 'kw.lire', 'kw.ecrire'],
       format: 'Éditeur pseudo-code',
       context: 'Un classement a mis deux scores dans le mauvais ordre : il faut permuter leur contenu avant de les afficher.',
       given: 'Le programme reçoit deux entiers, un par ligne : a puis b.',
-      expected: 'Écrivez l’algorithme complet : lisez a et b, permutez leur contenu à l’aide d’une troisième variable, puis écrivez a et b, chacun sur sa ligne.',
+      expected: 'Complétez le corps de l’algorithme, entre Début et Fin : lisez a et b, permutez leur contenu à l’aide d’une troisième variable, puis écrivez a et b, chacun sur sa ligne.',
       example: 'Pour a = 1 et b = 2, le programme écrit 2 puis 1. Ce cas voisin n’est pas celui évalué.',
       success: 'Deux lignes : l’ancienne valeur de b, puis l’ancienne valeur de a, pour toutes valeurs entières.',
       hints: [
-        'Relisez le cas de permutation de l’exercice de trace : une valeur est perdue si elle n’est pas copiée d’abord.',
+        'Relisez l’encadré « piège » de la table de trace dans le cours : une valeur est perdue si elle n’est pas copiée d’abord.',
         'Une variable intermédiaire garde la valeur de a pendant que a reçoit celle de b.'
       ]
     },

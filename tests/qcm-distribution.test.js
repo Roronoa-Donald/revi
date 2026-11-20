@@ -13,6 +13,7 @@ function extractCourseQcmIndices(courseDir) {
   const counts = [0, 0, 0, 0];
   let maxArity = 0;
   let total = 0;
+  let fourOptions = 0; // questions à 4 options : seule base valable pour la lettre D (arité mixte, pilote Vague 1)
 
   for (const name of fs.readdirSync(chapDir).sort()) {
     if (!/^chapitre\d+\.html$/.test(name)) continue;
@@ -22,6 +23,7 @@ function extractCourseQcmIndices(courseDir) {
       const opts = [...m[0].matchAll(/<button\b[^>]*class="[^"]*\bopt\b[^"]*"[^>]*>/g)];
       if (opts.length !== 3 && opts.length !== 4) continue;
       if (opts.length > maxArity) maxArity = opts.length;
+      if (opts.length === 4) fourOptions++;
       const correctIdx = opts.findIndex((o) => /data-correct="1"/.test(o[0]));
       if (correctIdx >= 0 && correctIdx < opts.length) {
         counts[correctIdx]++;
@@ -29,17 +31,18 @@ function extractCourseQcmIndices(courseDir) {
       }
     }
   }
-  return { counts, maxArity, total };
+  return { counts, maxArity, total, fourOptions };
 }
 
 describe('Distribution équilibrée des QCM (cours B1 autonomes + absence data-correct en examen)', () => {
   for (const course of HANDWRITTEN_B1) {
     it(`${course} : aucune option A/B/C/D ne dépasse 45 % des bonnes réponses (et >= 10 % chacune)`, () => {
-      const { counts, maxArity, total } = extractCourseQcmIndices(course);
+      const { counts, maxArity, total, fourOptions } = extractCourseQcmIndices(course);
       assert.ok(total >= 30, `${course} : trop peu de questions QCM extraites (${total})`);
       assert.ok(maxArity === 3 || maxArity === 4, `${course} : arité inattendue (${maxArity})`);
       for (let i = 0; i < maxArity; i++) {
-        const ratio = counts[i] / total;
+        // La lettre D n'existe que dans les questions à 4 options : on la rapporte à elles seules (mêmes seuils 15 % / 45 %).
+        const ratio = counts[i] / (i === 3 ? fourOptions : total);
         assert.ok(
           ratio <= 0.45 && ratio >= 0.15,
           `${course} : déséquilibre QCM [A=${counts[0]}, B=${counts[1]}, C=${counts[2]}, D=${counts[3]}] sur ${total} (indice ${i} = ${(ratio * 100).toFixed(1)} %)`

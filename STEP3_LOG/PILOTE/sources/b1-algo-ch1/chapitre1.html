@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 1 — Introduction à l'algorithmique | Algorithmique B1</title>
+<meta name="description" content="Chapitre 1 du cours d'algorithmique B1 : définition, première séquence d'instructions, du problème à l'algorithme, pseudo-code du cours (Écrire, variables, affectation, Lire) et table de trace. Théorie, exemples, exercices corrigés, QCM dont chaque mauvaise réponse est expliquée.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/cours.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/assets/css/code-lab.css">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+<script src="/assets/js/theme.js"></script>
+</head>
+<body data-chapter="1">
+
+<header class="alnav" role="banner"><div class="alnav__in">
+  <a class="alnav__home" href="/" title="Accueil — Tous les portails" aria-label="Accueil — Tous les portails"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-house"></use></svg> <span>Portail</span></a>
+  <span class="alnav__sep" aria-hidden="true">/</span>
+  <a class="alnav__brand" href="../index.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-code"></use></svg> Algo B1</a>
+  <nav class="alnav__links" aria-label="Navigation du cours">
+    <a href="../sommaire.html">Sommaire</a>
+    <a href="chapitre1.html" class="is-active">Chapitres</a>
+    <a href="cartes.html">Cartes</a>
+    <a href="formules.html">Formules</a>
+    <a href="../exercices/exercices.html">Exercices</a>
+    <a href="../atelier.html">Atelier</a>
+    <a href="simulateur-examen.html">Simulateur</a>
+  </nav>
+  <div class="alnav__actions">
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer le thème clair ou sombre" title="Changer de thème">
+      <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main class="alwrap">
+  <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 1</p>
+  <h1>Chapitre 1 — Introduction à l'algorithmique</h1>
+  <div class="chapmeta">
+    <span class="tag">Module 1</span>
+    <span class="tag tag--time">≈ 2 h de travail</span>
+    <span class="tag tag--time">Gratuit</span>
+  </div>
+
+  <div class="box box--situation">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
+    <p>Vous devez expliquer à quelqu'un qui n'a jamais préparé de thé comment infuser une tasse de thé pas à pas,
+    sans jamais laisser place à l'interprétation : quelle quantité d'eau verser, à quelle température chauffer,
+    combien de minutes laisser infuser. C'est exactement l'algorithmique : décrire une méthode de résolution
+    de façon <em>précise</em>, <em>finie</em> et <em>non ambiguë</em>, avant de la traduire dans un langage de programmation.</p>
+  </div>
+
+  <div class="box box--objectifs">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
+    <p>Objectifs visés à l’issue de ce chapitre :</p>
+    <ol>
+      <li>Définir un algorithme et ses quatre propriétés (finitude, non-ambiguïté, effectivité, généralité) ;</li>
+      <li>écrire un premier algorithme qui affiche un message (<code>Algorithme</code>, <code>Début</code>, <code>Fin</code>, <code>Écrire</code>) ;</li>
+      <li>déclarer des variables, choisir un identificateur valide et ranger une valeur avec <code>←</code> ;</li>
+      <li>faire lire une donnée avec <code>Lire</code> et écrire un algorithme complet : entrée, traitement, sortie ;</li>
+      <li>dérouler un algorithme à la main dans une table de trace.</li>
+    </ol>
+  </div>
+
+
+  <h2>1. Qu'est-ce qu'un algorithme ?</h2>
+  <p><strong>Définition.</strong> Un algorithme est une suite <em>finie</em> et <em>ordonnée</em> d'instructions
+  <em>non ambiguës</em> qui, appliquée à des données d'entrée (<em>inputs</em>), produit un résultat attendu
+  (<em>output</em>) en un temps fini.</p>
+
+  <div class="box box--intuition">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
+    <p>Une recette est un algorithme : des ingrédients (les données d'entrée), des étapes ordonnées (les instructions),
+    une tasse de thé prête (la sortie). Une consigne qui dit « chauffer un certain temps » est ambiguë ;
+    « porter l'eau à 90 °C puis infuser 3 minutes » est non ambiguë.</p>
+  </div>
+
+  <p>Un algorithme se juge sur quatre propriétés :</p>
+  <table>
+    <tr><th>Propriété</th><th>Ce qu'elle signifie</th></tr>
+    <tr><td>Fini</td><td>Il se termine obligatoirement après un nombre fini d'étapes.</td></tr>
+    <tr><td>Non ambigu</td><td>Chaque instruction n'admet qu'une seule interprétation possible.</td></tr>
+    <tr><td>Effectif</td><td>Chaque étape est concrètement réalisable par l'exécutant.</td></tr>
+    <tr><td>Général</td><td>Il résout toute une classe de problèmes (ex. l'aire de <em>n'importe quel</em> rectangle), pas un seul cas particulier.</td></tr>
+  </table>
+  <p>Une recette écrite en français reste ambiguë. Pour qu'un ordinateur l'exécute, on l'écrit dans une notation précise,
+  le <strong>pseudo-code</strong>. C'est la notation de tout ce cours ; elle s'apprend instruction par instruction, dans l'ordre
+  des sections qui suivent. Plus tard, trois structures permettront de construire n'importe quel algorithme : la <strong>séquence</strong>
+  (des instructions l'une après l'autre : ce chapitre), le <strong>test alternatif</strong> (chapitre 3) et la <strong>boucle</strong> (chapitres 4 et 5).</p>
+
+  <h2>2. Un premier algorithme : l'en-tête, Début, Fin et Écrire</h2>
+  <p>Un algorithme commence par son <strong>en-tête</strong> (le mot <code>Algorithme</code> suivi de son nom), puis son corps, placé entre
+  <code>Début</code> et <code>Fin</code>. L'instruction <code>Écrire</code> affiche quelque chose à l'écran.</p>
+
+  <div class="pseudo"><b>Pseudo-code — Un message</b><br>
+  Algorithme Bonjour<br>
+  Début<br>
+  &nbsp;&nbsp;Écrire "Bonjour"<br>
+  Fin
+  </div>
+  <div class="out">Bonjour</div>
+
+  <p>Ce qui est entre guillemets est un <strong>texte</strong> : il s'affiche tel quel, espaces comprises. Plusieurs éléments séparés par une
+  virgule s'affichent les uns à la suite des autres sur la même ligne ; chaque nouvelle instruction <code>Écrire</code> commence une nouvelle ligne.
+  Sans guillemets, une expression comme <code>2 + 3</code> est un <strong>calcul</strong> : c'est son résultat qui s'affiche.</p>
+
+  <div class="pseudo"><b>Pseudo-code — Texte ou calcul ?</b><br>
+  Algorithme Essai<br>
+  Début<br>
+  &nbsp;&nbsp;Écrire "Salut ", "Tom"<br>
+  &nbsp;&nbsp;Écrire "4 + 1"<br>
+  &nbsp;&nbsp;Écrire 4 + 1<br>
+  Fin
+  </div>
+  <div class="out">Salut Tom
+4 + 1
+5</div>
+
+  <h2>3. Les variables : des boîtes qui portent un nom</h2>
+  <p>Pour retenir une valeur pendant que l'algorithme travaille, on utilise une <strong>variable</strong>. Imaginez une boîte avec une étiquette :
+  l'étiquette est son nom, le contenu est sa valeur. On peut vider la boîte et y mettre autre chose : la valeur change au cours de l'exécution.
+  Une <strong>constante</strong>, au contraire, garde la même valeur du début à la fin (comme π).</p>
+  <ul>
+    <li><strong>Identificateur :</strong> le nom d'une variable ou de l'algorithme. Il est formé de lettres, de chiffres et du tiret bas <code>_</code> uniquement, sans espace ni tiret <code>-</code>, et ne commence jamais par un chiffre : <code>longueur_1</code> est valide, <code>1longueur</code>, <code>ma longueur</code> et <code>longueur-1</code> ne le sont pas.</li>
+    <li><strong>Type :</strong> la nature de ce que la boîte contient. Pour l'instant, retenez trois types, détaillés au chapitre 2 : <code>Entier</code> (nombre sans virgule : <code>5</code>, <code>-12</code>), <code>Réel</code> (<code>3.14</code>) et <code>Chaîne</code> (du texte).</li>
+    <li><strong>Déclaration :</strong> avant <code>Début</code>, la ligne <code>Variable nom1, nom2 : Type</code> crée les boîtes. Exemple : <code>Variable longueur, largeur : Entier</code> crée deux boîtes pour des nombres entiers.</li>
+  </ul>
+
+  <h2>4. L'affectation ← : ranger une valeur dans une boîte</h2>
+  <p>La flèche <code>←</code> (<strong>affectation</strong>) calcule d'abord ce qui est à sa <em>droite</em>, puis range le résultat dans la variable à sa <em>gauche</em>.
+  Ce qui était dans la boîte est remplacé : l'ancienne valeur est perdue.</p>
+
+  <div class="pseudo"><b>Pseudo-code — Ranger et recalculer</b><br>
+  Algorithme Boites<br>
+  Variable a, b : Entier<br>
+  Début<br>
+  &nbsp;&nbsp;a ← 2<br>
+  &nbsp;&nbsp;b ← a + 6<br>
+  &nbsp;&nbsp;a ← b × 3<br>
+  &nbsp;&nbsp;Écrire a<br>
+  &nbsp;&nbsp;Écrire b<br>
+  Fin
+  </div>
+  <div class="out">24
+8</div>
+  <p>Lecture pas à pas : <code>a</code> reçoit 2 ; <code>b</code> reçoit 2 + 6 = 8 ; puis <code>a</code> reçoit 8 × 3 = 24, l'ancien 2 disparaît.
+  Une affectation comme <code>c ← c + 1</code> a un sens : on lit d'abord l'ancienne valeur de <code>c</code>, on lui ajoute 1, puis on range le résultat dans <code>c</code>.</p>
+  <p><strong>Au clavier.</strong> Dans l'éditeur, la flèche <code>←</code> peut aussi se taper <code>&lt;-</code> et le signe <code>×</code> se tape <code>*</code> : les deux écritures sont acceptées. Les parenthèses se lisent comme en mathématiques : <code>2 × (3 + 4)</code> calcule d'abord 3 + 4, soit 14. Une ligne qui commence par <code>//</code> est un commentaire : l'ordinateur l'ignore, elle sert de repère à celui qui lit (les points de départ des exercices en contiennent).</p>
+
+  <h2>5. Lire une donnée : l'algorithme complet</h2>
+  <p><code>Lire x</code> attend que l'utilisateur saisisse une valeur au clavier et la range dans la variable <code>x</code>, qui doit avoir été déclarée.
+  Avec <code>Lire</code>, <code>←</code> et <code>Écrire</code>, un algorithme suit toujours le même fil : <strong>entrée</strong> (ce qu'on lit),
+  <strong>traitement</strong> (ce qu'on calcule), <strong>sortie</strong> (ce qu'on écrit).</p>
+
+  <div class="pseudo"><b>Pseudo-code — Aire d'un rectangle</b><br>
+  Algorithme AireRectangle<br>
+  Variable longueur, largeur, aire : Entier<br>
+  Début<br>
+  &nbsp;&nbsp;Écrire "Longueur ?"<br>
+  &nbsp;&nbsp;Lire longueur<br>
+  &nbsp;&nbsp;Écrire "Largeur ?"<br>
+  &nbsp;&nbsp;Lire largeur<br>
+  &nbsp;&nbsp;aire ← longueur × largeur<br>
+  &nbsp;&nbsp;Écrire "Aire = ", aire<br>
+  Fin
+  </div>
+  <p>Si l'utilisateur saisit 5 puis 3, l'écran affiche :</p>
+  <div class="out">Longueur ?
+Largeur ?
+Aire = 15</div>
+  <p>Cet algorithme est <em>général</em> : il donne l'aire de n'importe quel rectangle, pas seulement celui de 5 sur 3.</p>
+
+  <h2>6. La table de trace : dérouler un algorithme à la main</h2>
+  <p><strong>Définition.</strong> Dérouler un algorithme instruction par instruction en notant, dans une colonne par variable, la valeur après chaque ligne s'appelle construire sa
+  <strong>table de trace</strong>. Une variable qui n'a pas encore reçu de valeur se note <code>?</code>. Suivons un algorithme séquentiel lorsque l'utilisateur saisit 5 puis 3.</p>
+
+  <div class="pseudo"><b>Pseudo-code séquentiel</b><br>
+  Variable a, b, somme, doubleSomme : Entier<br>
+  Début<br>
+  &nbsp;&nbsp;1. Lire a &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<em>(l'utilisateur saisit 5)</em><br>
+  &nbsp;&nbsp;2. Lire b &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<em>(l'utilisateur saisit 3)</em><br>
+  &nbsp;&nbsp;3. somme ← a + b<br>
+  &nbsp;&nbsp;4. doubleSomme ← somme × 2<br>
+  &nbsp;&nbsp;5. Écrire doubleSomme<br>
+  Fin</div>
+
+  <table>
+    <tr><th>Étape exécutée</th><th>a</th><th>b</th><th>somme</th><th>doubleSomme</th><th>Affichage écran</th></tr>
+    <tr><td>Après ligne 1 (<code>Lire a</code>)</td><td>5</td><td>?</td><td>?</td><td>?</td><td>—</td></tr>
+    <tr><td>Après ligne 2 (<code>Lire b</code>)</td><td>5</td><td>3</td><td>?</td><td>?</td><td>—</td></tr>
+    <tr><td>Après ligne 3 (<code>somme ← a + b</code>)</td><td>5</td><td>3</td><td>8</td><td>?</td><td>—</td></tr>
+    <tr><td>Après ligne 4 (<code>doubleSomme ← somme × 2</code>)</td><td>5</td><td>3</td><td>8</td><td>16</td><td>—</td></tr>
+    <tr><td>Après ligne 5 (<code>Écrire doubleSomme</code>)</td><td>5</td><td>3</td><td>8</td><td>16</td><td><code>16</code></td></tr>
+  </table>
+  <div class="out">16</div>
+
+  <div class="box box--pitfall">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège : une valeur écrasée est perdue</div>
+    <p>Vouloir échanger le contenu de deux boîtes avec <code>x ← y</code> puis <code>y ← x</code> échoue : la trace le montre. Avec x = 1 et y = 2 au départ :</p>
+    <table>
+      <tr><th>Étape exécutée</th><th>x</th><th>y</th></tr>
+      <tr><td>Départ</td><td>1</td><td>2</td></tr>
+      <tr><td>Après <code>x ← y</code></td><td>2</td><td>2</td></tr>
+      <tr><td>Après <code>y ← x</code></td><td>2</td><td>2</td></tr>
+    </table>
+    <p>Le 1 a disparu dès la première affectation. Pour permuter, il faut garder une copie dans une troisième variable avant d'écraser :
+    <code>copie ← x</code>, puis <code>x ← y</code>, puis <code>y ← copie</code> (départ x = 1, y = 2 : on obtient x = 2 et y = 1).</p>
+  </div>
+
+<!-- code-labs:start -->
+  <div id="exercices">
+  <h2>7. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c1-e1" data-lab
+     data-exercise="algo-c1-e1"
+     data-language="algo"
+     data-height="300"
+     data-stdin="5&#10;3">
+  <script type="text/plain" data-lab-starter>Algorithme Rectangle
+Variable longueur, largeur, aire, perimetre : Entier
+Début
+  Lire longueur
+  Lire largeur
+  // À compléter : ranger l'aire dans aire, le périmètre dans perimetre, puis écrire aire et perimetre.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Le rectangle de la cantine</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez l’aire sur une première ligne puis le périmètre sur la seconde, avec les variables déclarées dans le code de départ.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> La cantine veut carreler une salle rectangulaire et a besoin de son aire et de son périmètre.</p>
+<p><strong>Donnée.</strong> Le programme reçoit la longueur puis la largeur (entiers, en mètres), une valeur par ligne.</p>
+<p><strong>Attendu.</strong> Calculez l’aire sur une première ligne puis le périmètre sur la seconde, avec les variables déclarées dans le code de départ.</p>
+<p><strong>Exemple.</strong> Pour une longueur 5 et une largeur 3, l’aire est 15 (5 × 3) et le périmètre 16 (2 × (5 + 3)) : le programme écrit 15 puis 16. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Deux lignes : l’aire, puis le périmètre, pour toute longueur et toute largeur entières.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
+3</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>15
+16</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>L’aire est le produit des deux dimensions ; le périmètre est le double de leur somme.</li>
+        <li>Chaque résultat se range dans sa variable avec ←, puis s’écrit sur sa propre ligne.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e2" data-lab
+     data-exercise="algo-c1-e2"
+     data-language="algo"
+     data-height="300"
+     data-stdin="2500&#10;3&#10;300">
+  <script type="text/plain" data-lab-starter>Algorithme Commande
+Variable prix, quantite, frais, total : Entier
+Début
+  // À compléter : lire les trois valeurs, calculer le total, l'écrire.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Repas et commandes</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez le corps de l’algorithme, entre Début et Fin : lisez les trois valeurs, calculez le total et écrivez-le.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un restaurant calcule le total d’une commande : le prix de chaque repas multiplié par la quantité, plus des frais de livraison fixes.</p>
+<p><strong>Donnée.</strong> Le programme reçoit trois entiers, un par ligne : le prix d’un repas, la quantité commandée, puis les frais de livraison.</p>
+<p><strong>Attendu.</strong> Complétez le corps de l’algorithme, entre Début et Fin : lisez les trois valeurs, calculez le total et écrivez-le.</p>
+<p><strong>Exemple.</strong> Pour un prix 2500, une quantité 3 et des frais 300, le total est 7800 (3 × 2500 + 300) : le programme écrit 7800. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Une seule ligne : le total, pour toute commande entière.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2500
+3
+300</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>7800</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Les quatre variables sont déjà déclarées dans le départ : lisez les trois données avec Lire, rangez le calcul dans total avec ←.</li>
+        <li>Le total se calcule en une affectation : prix × quantité + frais.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e3" data-lab
+     data-exercise="algo-c1-e3"
+     data-language="algo"
+     data-height="300"
+     data-stdin="1&#10;2">
+  <script type="text/plain" data-lab-starter>Algorithme Permutation
+// À compléter : déclarer les variables, lire a et b, les permuter, écrire a puis b.
+Début
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Permuter deux valeurs</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez le corps de l’algorithme, entre Début et Fin : lisez a et b, permutez leur contenu à l’aide d’une troisième variable, puis écrivez a et b, chacun sur sa ligne.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un classement a mis deux scores dans le mauvais ordre : il faut permuter leur contenu avant de les afficher.</p>
+<p><strong>Donnée.</strong> Le programme reçoit deux entiers, un par ligne : a puis b.</p>
+<p><strong>Attendu.</strong> Complétez le corps de l’algorithme, entre Début et Fin : lisez a et b, permutez leur contenu à l’aide d’une troisième variable, puis écrivez a et b, chacun sur sa ligne.</p>
+<p><strong>Exemple.</strong> Pour a = 1 et b = 2, le programme écrit 2 puis 1. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Deux lignes : l’ancienne valeur de b, puis l’ancienne valeur de a, pour toutes valeurs entières.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>1
+2</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>2
+1</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez l’encadré « piège » de la table de trace dans le cours : une valeur est perdue si elle n’est pas copiée d’abord.</li>
+        <li>Une variable intermédiaire garde la valeur de a pendant que a reçoit celle de b.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e4" data-lab
+     data-exercise="algo-c1-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « (1) manger (2) cuisiner (3) acheter », l’ordre est : 3 2 1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c1-e4) — Remettre en ordre
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Une recette de thé]
+# Données : Remettez les étapes dans l’ordre.
+# @widget:order {"items":["Verser l’eau chaude sur le sachet","Retirer le sachet et servir","Faire chauffer l’eau","Laisser infuser trois minutes","Mettre le sachet dans la tasse"]}
+A_COMPLETER
+
+[Cas 2 — Un algorithme]
+# Données : Remettez les lignes dans l’ordre d’écriture de l’algorithme.
+# @widget:order {"items":["Fin","Écrire \"Bonjour\"","Algorithme Salut","Début"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Remettre une recette et un algorithme en ordre</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c1-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, déplacez les lignes avec les boutons jusqu’à obtenir l’ordre d’exécution.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une suite d’instructions n’est un algorithme que si ses étapes sont dans le bon ordre. Vous remettez deux listes en ordre : une recette, puis un petit algorithme.</p>
+<p><strong>Donnée.</strong> Cas 1 : cinq étapes d’une recette de thé, mélangées. Cas 2 : quatre lignes d’un algorithme qui écrit « Bonjour », mélangées.</p>
+<p><strong>Attendu.</strong> Pour chaque cas, déplacez les lignes avec les boutons jusqu’à obtenir l’ordre d’exécution.</p>
+<p><strong>Exemple.</strong> Pour « (1) manger (2) cuisiner (3) acheter », l’ordre est 3, 2, 1. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la recette se déroule du chauffage de l’eau jusqu’au service. Cas 2 : l’en-tête, le début, l’instruction, puis la fin.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « (1) manger (2) cuisiner (3) acheter », l’ordre est : 3 2 1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Cas 1 : demandez-vous ce qu’il faut avoir fait avant chaque étape (impossible de verser l’eau avant de l’avoir chauffée).</li>
+        <li>Cas 2 : un algorithme commence par son nom, puis son début, et se termine par sa fin ; l’instruction se place entre les deux.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e5" data-lab
+     data-exercise="algo-c1-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour Écrire &quot;Salut &quot;, &quot;Tom&quot;, l’écran affiche : Salut Tom.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c1-e5) — Qu’affiche cet algorithme ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Deux textes]
+# Données : Écrire "Bonjour ", "Awa"
+# Données : Saisissez l’affichage.
+A_COMPLETER
+
+[Cas 2 — Un texte qui ressemble à un calcul]
+# Données : Écrire "2 + 3"
+# Données : Saisissez l’affichage.
+A_COMPLETER
+
+[Cas 3 — Un vrai calcul]
+# Données : Écrire 2 + 3
+# Données : Saisissez l’affichage.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Qu’affiche cet algorithme ?</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c1-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez exactement ce qui apparaît à l’écran.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire un algorithme, il faut savoir lire ce que Écrire produit : un texte entre guillemets s’affiche tel quel, un calcul s’affiche par son résultat.</p>
+<p><strong>Donnée.</strong> Trois algorithmes d’une instruction chacun :</p>
+<pre>Cas 1 : Écrire "Bonjour ", "Awa"
+Cas 2 : Écrire "2 + 3"
+Cas 3 : Écrire 2 + 3</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez exactement ce qui apparaît à l’écran.</p>
+<p><strong>Exemple.</strong> Pour Écrire "Salut ", "Tom", l’écran affiche : Salut Tom. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Trois affichages exacts ; attention aux espaces à l’intérieur des guillemets.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour Écrire "Salut ", "Tom", l’écran affiche : Salut Tom.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Ce qui est entre guillemets est recopié sans changement, espaces comprises.</li>
+        <li>Sans guillemets, 2 + 3 est un calcul : l’écran affiche son résultat.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e6" data-lab
+     data-exercise="algo-c1-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour x ← 2 puis y ← x × 3, les valeurs finales de x puis de y sont : 2 6.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c1-e6) — Que valent les variables ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Deux boîtes]
+# Données : a ← 5 ; b ← a + 2 ; a ← b × 2
+# Données : Valeurs finales de a puis de b.
+A_COMPLETER
+
+[Cas 2 — Une boîte qui se met à jour]
+# Données : n ← 3 ; n ← n + 1 ; n ← n × n
+# Données : Valeur finale de n.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Que valent les variables ?</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c1-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez les valeurs finales de a puis de b, séparées par une espace. Cas 2 : saisissez la valeur finale de n.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une variable est une boîte nommée : la flèche ← range dans la boîte de gauche le résultat du calcul de droite. Vous suivez à la main la valeur des boîtes.</p>
+<p><strong>Donnée.</strong> Deux suites d’instructions, exécutées de haut en bas :</p>
+<pre>Cas 1 : a ← 5 ; puis b ← a + 2 ; puis a ← b × 2
+Cas 2 : n ← 3 ; puis n ← n + 1 ; puis n ← n × n</pre>
+<p><strong>Attendu.</strong> Cas 1 : saisissez les valeurs finales de a puis de b, séparées par une espace. Cas 2 : saisissez la valeur finale de n.</p>
+<p><strong>Exemple.</strong> Pour x ← 2 puis y ← x × 3, les valeurs finales de x puis y sont : 2 6. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : deux nombres ; cas 2 : un nombre.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour x ← 2 puis y ← x × 3, les valeurs finales de x puis de y sont : 2 6.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Exécutez une ligne à la fois et notez les boîtes après chaque ligne.</li>
+        <li>Dans n ← n + 1, on lit d’abord n, on calcule, puis on range le résultat dans n : l’ancienne valeur est remplacée.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e7" data-lab
+     data-exercise="algo-c1-e7"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour x ← 1 ; y ← 2 ; x ← y, les valeurs finales de x puis de y sont : 2 2.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c1-e7) — Table de trace
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Permutation sans copie]
+# Données : a ← 4 ; b ← 9 ; a ← b ; b ← a
+# Données : Valeurs finales de a puis de b.
+A_COMPLETER
+
+[Cas 2 — Permutation avec copie]
+# Données : a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp
+# Données : Valeurs finales de a puis de b.
+A_COMPLETER
+
+[Cas 3 — Avec des valeurs lues]
+# Données : Lire a (4) ; Lire b (7) ; somme ← a + b ; double ← somme × 2
+# Données : Valeur finale de double.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Table de trace : une permutation qui échoue</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c1-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : valeurs finales de a puis de b. Cas 2 : valeurs finales de a puis de b. Cas 3 : valeur finale de double. Séparez les nombres par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Pour permuter le contenu de deux boîtes, il faut en garder une copie : sans cela, une valeur est perdue. La table de trace le montre.</p>
+<p><strong>Donnée.</strong> Trois suites d’instructions :</p>
+<pre>Cas 1 : a ← 4 ; b ← 9 ; a ← b ; b ← a
+Cas 2 : a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp
+Cas 3 : Lire a (l’utilisateur saisit 4) ; Lire b (il saisit 7) ; somme ← a + b ; double ← somme × 2</pre>
+<p><strong>Attendu.</strong> Cas 1 : valeurs finales de a puis de b. Cas 2 : valeurs finales de a puis de b. Cas 3 : valeur finale de double. Séparez les nombres par une espace.</p>
+<p><strong>Exemple.</strong> Pour x ← 1 ; y ← 2 ; x ← y, les valeurs finales de x puis y sont : 2 2. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : deux nombres égaux ; cas 2 : les deux valeurs permutées ; cas 3 : un nombre.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour x ← 1 ; y ← 2 ; x ← y, les valeurs finales de x puis de y sont : 2 2.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Faites une table : une colonne par variable, une ligne par instruction.</li>
+        <li>Dans a ← b, la valeur de a est remplacée : que contient alors a quand on exécute b ← a ?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e8" data-lab
+     data-exercise="algo-c1-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="5">
+  <script type="text/plain" data-lab-starter>Algorithme Double
+Variable n, d : Entier
+Début
+  Lire n
+  // À compléter : ranger le double de n dans d, puis écrire d.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Le double d’un nombre</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez le corps : rangez le double de n dans d avec ←, puis écrivez d avec Écrire.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Votre premier algorithme complet : il demande un nombre, calcule son double, puis l’écrit.</p>
+<p><strong>Donnée.</strong> Le programme reçoit un entier n. Les variables n et d sont déjà déclarées et n est déjà lu dans le code de départ.</p>
+<p><strong>Attendu.</strong> Complétez le corps : rangez le double de n dans d avec ←, puis écrivez d avec Écrire.</p>
+<p><strong>Exemple.</strong> Pour n = 5, le programme écrit 10. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le programme écrit le double de n pour n = 7, n = 0 et n = -4.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>5</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>10</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Le double de n est n × 2 : le résultat se range dans d avec la flèche.</li>
+        <li>Après le calcul, une seule instruction Écrire suffit.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c1-e9" data-lab
+     data-exercise="algo-c1-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, les valeurs finales de p puis de q sont : 8 4.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c1-e9) — Reconstituer une table de trace
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois variables]
+# Données : Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y
+# Données : Valeurs finales de x, y puis z.
+A_COMPLETER
+
+[Cas 2 — Une rotation]
+# Données : Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a
+# Données : Valeurs finales de a, b puis c.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Reconstituer une table de trace</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c1-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : valeurs finales de x, y puis z. Cas 2 : valeurs finales de a, b puis c. Séparez les nombres par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un collègue vous donne deux algorithmes sans leur résultat. Vous construisez la table de trace pour le trouver, sans exécuter de machine.</p>
+<p><strong>Donnée.</strong> Deux algorithmes avec leurs valeurs lues :</p>
+<pre>Cas 1 : Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y
+Cas 2 : Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a</pre>
+<p><strong>Attendu.</strong> Cas 1 : valeurs finales de x, y puis z. Cas 2 : valeurs finales de a, b puis c. Séparez les nombres par une espace.</p>
+<p><strong>Exemple.</strong> Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, les valeurs finales de p puis q sont : 8 4. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Deux réponses de trois nombres chacune.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, les valeurs finales de p puis de q sont : 8 4.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Une colonne par variable, une ligne par instruction ; une variable non encore affectée se note ?.</li>
+        <li>Dans x ← y − 5, on utilise la valeur de y calculée à la ligne précédente.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+  </div>
+  <!-- code-labs:end -->
+  <h2>8. QCM — niveau examen</h2>
+  <div class="qcm">
+    <div class="q" id="algo1-q1">
+      <p class="q__stem">Quelle propriété garantit qu’un algorithme finit toujours par s’arrêter ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La finitude</button>
+        <button class="opt">La généralité</button>
+        <button class="opt">L’efficacité d’exécution</button>
+        <button class="opt">L’absence d’ambiguïté</button>
+      </div>
+      <div class="q__exp">
+        <div>Un algorithme fini se termine après un nombre fini d’étapes : c’est ce que dit la finitude.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">B</span> La généralité dit qu’un algorithme résout toute une classe de problèmes (tous les rectangles), pas qu’il s’arrête.</li>
+        <li><span class="q__refut-label">C</span> Cette propriété ne fait pas partie des quatre propriétés du cours : un algorithme lent mais fini reste un algorithme.</li>
+        <li><span class="q__refut-label">D</span> La non-ambiguïté garantit une seule lecture possible de chaque instruction ; elle ne dit rien sur l’arrêt.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q2">
+      <p class="q__stem">La consigne « cuire jusqu’à ce que ce soit cuit » enfreint quelle propriété ?</p>
+      <div class="opts">
+        <button class="opt">La finitude</button>
+        <button class="opt">La généralité</button>
+        <button class="opt" data-correct="1">La non-ambiguïté</button>
+        <button class="opt">L’effectivité</button>
+      </div>
+      <div class="q__exp">
+        <div>« Cuit » ne se mesure pas : deux cuisiniers l’interprètent différemment, la consigne est ambiguë.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> On peut très bien finir par arrêter la cuisson ; le défaut n’est pas l’arrêt mais le sens de « cuit ».</li>
+        <li><span class="q__refut-label">B</span> La consigne s’applique à tout plat ; ce n’est pas un manque de généralité.</li>
+        <li><span class="q__refut-label">D</span> Cuire est réalisable par un cuisinier : c’est le critère d’arrêt qui est flou, pas la faisabilité de l’étape.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q3">
+      <p class="q__stem">Dans la notation du cours, quelle écriture range le résultat d’un calcul dans une variable ?</p>
+      <div class="opts">
+        <button class="opt">Le mot Écrire</button>
+        <button class="opt" data-correct="1">La flèche ←</button>
+        <button class="opt">Le mot Variable</button>
+        <button class="opt">Le mot Début</button>
+      </div>
+      <div class="q__exp">
+        <div>La flèche ← range la valeur de ce qui est à droite dans la boîte nommée à gauche : on l’appelle l’affectation.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Écrire affiche une valeur à l’écran ; elle ne change le contenu d’aucune variable.</li>
+        <li><span class="q__refut-label">C</span> Variable sert à déclarer des boîtes avant Début ; elle ne leur donne pas de valeur.</li>
+        <li><span class="q__refut-label">D</span> Début marque l’ouverture du corps de l’algorithme ; ce n’est pas une instruction qui range une valeur.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q4">
+      <p class="q__stem">Qu’affiche l’instruction Écrire "2 + 3" ?</p>
+      <div class="opts">
+        <button class="opt">5</button>
+        <button class="opt">Rien : il manque une variable</button>
+        <button class="opt">Une erreur, car 2 + 3 est un calcul</button>
+        <button class="opt" data-correct="1">2 + 3</button>
+      </div>
+      <div class="q__exp">
+        <div>Ce qui est entre guillemets est un texte : il s’affiche tel quel, sans calcul.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> 5 s’afficherait pour Écrire 2 + 3 sans guillemets ; les guillemets transforment l’expression en simple texte.</li>
+        <li><span class="q__refut-label">B</span> Écrire n’a pas besoin de variable : un texte entre guillemets est une valeur comme une autre.</li>
+        <li><span class="q__refut-label">C</span> Aucune erreur : un texte contenant un signe plus reste un texte, il n’est pas calculé.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q5">
+      <p class="q__stem">Lequel de ces noms est un identificateur valide ?</p>
+      <div class="opts">
+        <button class="opt">1longueur</button>
+        <button class="opt">ma longueur</button>
+        <button class="opt">longueur-1</button>
+        <button class="opt" data-correct="1">longueur_1</button>
+      </div>
+      <div class="q__exp">
+        <div>Un identificateur est formé de lettres, de chiffres et du tiret bas, et ne commence jamais par un chiffre.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Il commence par un chiffre, ce qui est interdit.</li>
+        <li><span class="q__refut-label">B</span> Il contient une espace : on y lirait deux noms au lieu d’un seul.</li>
+        <li><span class="q__refut-label">C</span> Le tiret - est interdit dans un nom ; seul le tiret bas _ est permis.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q6">
+      <p class="q__stem">Après a ← 4 ; b ← 9 ; a ← b ; b ← a, que contiennent a et b ?</p>
+      <div class="opts">
+        <button class="opt">a vaut 9 et b vaut 4</button>
+        <button class="opt">a vaut 4 et b vaut 9</button>
+        <button class="opt" data-correct="1">a vaut 9 et b vaut 9</button>
+        <button class="opt">a vaut 4 et b vaut 4</button>
+      </div>
+      <div class="q__exp">
+        <div>a ← b recopie 9 dans a : l’ancien 4 est perdu. Puis b ← a recopie ce 9 dans b.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Ce serait une permutation réussie, mais il n’y a pas de copie intermédiaire : le 4 est écrasé dès a ← b.</li>
+        <li><span class="q__refut-label">B</span> Ce sont les valeurs de départ : les deux dernières instructions les ont modifiées.</li>
+        <li><span class="q__refut-label">D</span> Il faudrait que b soit recopié dans a avant d’être modifié ; or a ← b donne 9 à a, pas 4.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q7">
+      <p class="q__stem">Que fait l’instruction Lire n ?</p>
+      <div class="opts">
+        <button class="opt">Elle affiche la valeur de n à l’écran</button>
+        <button class="opt">Elle déclare une nouvelle variable n</button>
+        <button class="opt">Elle calcule n à partir des autres variables</button>
+        <button class="opt" data-correct="1">Elle range dans n la valeur saisie par l’utilisateur</button>
+      </div>
+      <div class="q__exp">
+        <div>Lire attend une saisie au clavier et range la valeur dans la variable nommée.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faire apparaître une valeur à l’écran est le rôle de Écrire ; Lire va dans le sens inverse, du clavier vers la variable.</li>
+        <li><span class="q__refut-label">B</span> La déclaration se fait avant Début avec le mot Variable ; n doit déjà exister pour être lu.</li>
+        <li><span class="q__refut-label">C</span> Le calcul d’une valeur à partir d’autres variables se fait avec la flèche ← ; Lire attend une saisie, il ne calcule rien.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q8">
+      <p class="q__stem">Que déclare la ligne Variable a, b : Entier ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Deux boîtes a et b destinées à contenir des nombres entiers</button>
+        <button class="opt">Une seule boîte contenant les deux valeurs a et b</button>
+        <button class="opt">Deux constantes dont la valeur ne changera jamais</button>
+        <button class="opt">Deux textes qui s’afficheront à l’écran</button>
+      </div>
+      <div class="q__exp">
+        <div>Variable réserve une boîte par nom ; le type Entier précise qu’elle contiendra un nombre sans virgule.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">B</span> Chaque nom désigne sa propre boîte : a et b sont deux variables distinctes.</li>
+        <li><span class="q__refut-label">C</span> Une variable se distingue justement d’une constante par une valeur qui peut changer en cours d’exécution.</li>
+        <li><span class="q__refut-label">D</span> Déclarer ne produit aucun affichage : seule l’instruction Écrire affiche quelque chose.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q9">
+      <p class="q__stem">À quoi sert une table de trace ?</p>
+      <div class="opts">
+        <button class="opt">À compiler le programme pour l’exécuter plus vite</button>
+        <button class="opt" data-correct="1">À suivre la valeur de chaque variable, instruction par instruction</button>
+        <button class="opt">À vérifier que les noms des variables respectent bien les règles d’écriture</button>
+        <button class="opt">À réduire la mémoire utilisée par l’algorithme</button>
+      </div>
+      <div class="q__exp">
+        <div>On déroule l’algorithme à la main et on note, ligne après ligne, la valeur de chaque variable pour repérer une erreur.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> La trace se fait à la main, sur papier : elle n’exécute ni ne compile rien.</li>
+        <li><span class="q__refut-label">C</span> La validité d’un nom se contrôle avec les règles d’écriture des identificateurs, pas avec une trace.</li>
+        <li><span class="q__refut-label">D</span> La trace ne modifie pas l’algorithme ni sa mémoire ; elle sert à vérifier son résultat.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="algo1-q10">
+      <p class="q__stem">Quel énoncé décrit un algorithme général ?</p>
+      <div class="opts">
+        <button class="opt">Écrire l’aire du rectangle de 5 m sur 3 m</button>
+        <button class="opt">Écrire 15, puis écrire 16</button>
+        <button class="opt" data-correct="1">Lire deux dimensions et écrire l’aire du rectangle correspondant, quelles qu’elles soient</button>
+        <button class="opt">Écrire l’aire d’un rectangle quelconque, en attendant que quelqu’un veuille bien l’indiquer plus tard</button>
+      </div>
+      <div class="q__exp">
+        <div>Un algorithme général reçoit ses données en entrée et résout toute la classe de problèmes, pas un seul cas.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Les dimensions sont figées dans l’énoncé : il ne résout qu’un seul rectangle.</li>
+        <li><span class="q__refut-label">B</span> Il écrit toujours les mêmes deux nombres, quelles que soient les dimensions : aucun calcul n’est décrit.</li>
+        <li><span class="q__refut-label">D</span> « En attendant que quelqu’un l’indique » ne précise ni quelle donnée lire ni quel calcul faire : l’énoncé est ambigu.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2>9. Erreurs classiques — récapitulatif</h2>
+  <div class="box box--pitfall">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
+    <ul>
+      <li>Confondre algorithme et programme (l'algorithme est indépendant du langage).</li>
+      <li>Oublier une entrée ou une sortie : un calcul que rien n'écrit ne montre rien.</li>
+      <li>Oublier les guillemets (<code>Écrire Bonjour</code> cherche une variable) ou en mettre trop (<code>Écrire "2 + 3"</code> n'affiche pas 5).</li>
+      <li>Lire une affectation à l'envers : la flèche range vers la gauche, <code>b ← a</code> change <code>b</code>, pas <code>a</code>.</li>
+      <li>Écraser une valeur dont on a encore besoin, sans copie préalable.</li>
+      <li>Utiliser une variable non déclarée, ou un identificateur invalide.</li>
+      <li>Ne pas vérifier l'algorithme avec une table de trace sur un petit exemple.</li>
+    </ul>
+  </div>
+
+  <h2>10. Méthodologie de résolution</h2>
+  <div class="box box--method">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Du problème à l'algorithme</div>
+    <ol>
+      <li><strong>Identifier les entrées</strong> et leur type.</li>
+      <li><strong>Identifier la sortie</strong> attendue.</li>
+      <li><strong>Décomposer</strong> : quelles étapes mènent de l'entrée à la sortie ?</li>
+      <li><strong>Écrire le pseudo-code</strong> avec les variables nécessaires.</li>
+      <li><strong>Dérouler</strong> sur un petit exemple (table de trace).</li>
+    </ol>
+  </div>
+
+  <h2>11. Révision active</h2>
+  <div class="box box--revision">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
+    <ul>
+      <li>Algorithme = suite finie d'instructions non ambiguës, entrée → sortie.</li>
+      <li>Un algorithme s'écrit entre <code>Début</code> et <code>Fin</code>, sous un en-tête <code>Algorithme Nom</code>.</li>
+      <li><code>Écrire</code> affiche : un texte entre guillemets tel quel, un calcul par son résultat.</li>
+      <li>Une variable est une boîte nommée, déclarée avant <code>Début</code> ; <code>←</code> y range le résultat du calcul de droite.</li>
+      <li><code>Lire</code> range dans une variable la valeur saisie au clavier.</li>
+      <li>La table de trace valide l'algorithme avant de le coder.</li>
+    </ul>
+    <h3>Checklist de maîtrise</h3>
+    <ul class="check">
+      <li>Je définis un algorithme avec ses quatre propriétés.</li>
+      <li>J'écris un algorithme qui affiche un texte puis un calcul.</li>
+      <li>Je déclare des variables avec un identificateur valide et je leur affecte une valeur.</li>
+      <li>J'écris un algorithme complet : lire, calculer, écrire.</li>
+      <li>Je déroule un algorithme à la main dans une table de trace, sans erreur.</li>
+    </ul>
+    <h3>Les notions à connaître absolument</h3>
+    <ol>
+      <li>définition d'un algorithme et ses quatre propriétés</li><li>en-tête, <code>Début</code>, <code>Fin</code></li><li><code>Écrire</code> (texte ou calcul)</li>
+      <li>variable et identificateur</li><li>affectation <code>←</code></li><li><code>Lire</code></li>
+      <li>table de trace</li>
+    </ol>
+    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
+       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
+  </div>
+
+  <h2>12. Test de maîtrise</h2>
+  <div class="box box--tech">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
+    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
+    <div class="bands">
+      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2.</div>
+      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices de code des niveaux 1-2.</div>
+      <div class="bandrow bandrow--good">70–94 % — Base correcte : refaites une table de trace complète.</div>
+      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 2.</div>
+    </div>
+    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
+  </div>
+
+  <div class="chnav">
+    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+    <a class="btn btn--primary" href="chapitre2.html">Chapitre 2 — Variables, types et affectation <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+  </div>
+
+  <p class="disclaimer">Ce cours vise un niveau de préparation correspondant à un objectif de maîtrise 19/20.
+  Votre note réelle dépend aussi de votre travail et de l'évaluation. Sources : supports B1 (INF-1002) et sujets
+  d'examen 2024-2025.</p>
+</main>
+
+<script src="/assets/vendor/katex/katex.min.js" defer></script>
+<script src="/assets/vendor/katex/auto-render.min.js" defer></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    function initMath() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(initMath, 50);
+      }
+    }
+    initMath();
+  });
+</script>
+<script src="../assets/js/cours.js"></script>
+<script src="/assets/js/code-lab.js" defer></script>
+</body>
+</html>

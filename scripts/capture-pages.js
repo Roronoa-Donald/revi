@@ -24,10 +24,67 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'STEP3_LOG', 'captures'));
 const TEST_CHAPTER_DIR = path.join(os.tmpdir(), 'rd-test-chapter-captures');
 
+// `action` : interaction jouée avant la capture ; `shot` : sélecteur de l'élément cadré (sinon page entière).
+const ACTIONS = {
+  // QCM répondu : une MAUVAISE réponse à la question 1, la BONNE à la question 2 ; les explications et réfutations doivent apparaître.
+  async qcm(page) {
+    const qs = page.locator('.q');
+    await qs.nth(0).locator('.opt:not([data-correct="1"])').first().click();
+    await qs.nth(1).locator('.opt[data-correct="1"]').first().click();
+    await page.waitForTimeout(400);
+    const state = await page.evaluate(() => ({
+      wrong: document.querySelectorAll('.opt.is-wrong').length,
+      correct: document.querySelectorAll('.opt.is-correct').length,
+      explanations: [...document.querySelectorAll('.q__exp')].filter(e => e.offsetParent !== null && e.textContent.trim().length > 10).length
+    }));
+    const problems = [];
+    if (state.wrong < 1) problems.push('aucune mauvaise réponse marquée');
+    if (state.correct < 2) problems.push('bonnes réponses non marquées (' + state.correct + ')');
+    if (state.explanations < 2) problems.push('explications non visibles (' + state.explanations + ')');
+    // Contraste texte/fond de l'explication (WCAG AA = 4,5:1) : un fond clair fixe sous un texte clair en sombre était illisible (~1,1:1).
+    const ratio = await page.evaluate(() => {
+      const chan = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      const lum = css => { const [r, g, b] = css.match(/[\d.]+/g).slice(0, 3).map(Number); return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b); };
+      const solid = el => {
+        for (let e = el, over = null; e; e = e.parentElement) {
+          const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || [];
+          const a = m.length > 3 ? +m[3] : 1;
+          if (a > 0.95) return over ? over(m) : 'rgb(' + m.slice(0, 3).join(',') + ')';
+          if (a > 0) { const prev = over; over = base => { const mixed = [0, 1, 2].map(i => Math.round(m[i] * a + base[i] * (1 - a))); return prev ? prev(mixed) : 'rgb(' + mixed.join(',') + ')'; }; }
+        }
+        return 'rgb(255,255,255)';
+      };
+      const el = [...document.querySelectorAll('.q__exp')].find(e => e.offsetParent !== null);
+      const a = lum(getComputedStyle(el).color), b = lum(solid(el));
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    if (ratio < 4.5) problems.push('contraste de l’explication insuffisant (' + ratio.toFixed(2) + ':1)');
+    return problems;
+  },
+  // Terminal simulé : une commande hors programme (rm) doit être refusée avec l'aide pédagogique, sans état interne affiché.
+  async terminal(page) {
+    const lab = page.locator('[data-exercise="lx-c1-e6"]');
+    await lab.scrollIntoViewIfNeeded();
+    await lab.locator('.monaco-editor').first().click();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('whoami\nrm -rf cours');
+    await lab.getByRole('button', { name: /Exécuter/ }).first().click();
+    await page.waitForTimeout(1800);
+    const text = (await lab.innerText()).replace(/\s+/g, ' ');
+    const problems = [];
+    if (!/commande introuvable/.test(text)) problems.push('refus « commande introuvable » absent');
+    if (!/n.a pas été vue dans ce cours/.test(text)) problems.push('aide « pas été vue dans ce cours » absente');
+    if (/fsState|cmdLog/.test(text)) problems.push('état interne affiché');
+    return problems;
+  }
+};
 const PAGES = [
   { name: 'test-chapitre', url: '/__test-chapter/index.html', labs: 0 },
-  { name: 'b1-algo-ch1', url: '/b1-algo/chapitres/chapitre1.html', labs: 3 },
-  { name: 'b1-linux-ch1', url: '/b1-linux/chapitres/chapitre1.html', labs: 3 }
+  { name: 'b1-algo-ch1', url: '/b1-algo/chapitres/chapitre1.html', labs: 9 },
+  { name: 'b1-linux-ch1', url: '/b1-linux/chapitres/chapitre1.html', labs: 9 },
+  { name: 'b1-algo-ch1-qcm-repondu', url: '/b1-algo/chapitres/chapitre1.html', labs: 9, action: 'qcm', shot: '.qcm' },
+  { name: 'b1-linux-ch1-qcm-repondu', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch1-terminal-commande-refusee', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'terminal', shot: '[data-exercise="lx-c1-e6"]' }
 ];
 const VIEWPORTS = [
   { label: '1100', width: 1100, height: 900 },
@@ -106,8 +163,10 @@ async function main() {
             theme: document.documentElement.getAttribute('data-theme')
           }));
           const file = spec.name + '-' + theme + '-' + vp.label + '.png';
-          await page.screenshot({ path: path.join(OUT, file), fullPage: true });
           const problems = [];
+          if (spec.action) problems.push(...await ACTIONS[spec.action](page).catch(e => ['action en échec : ' + String(e).split('\n')[0]]));
+          if (spec.shot) await page.locator(spec.shot).first().screenshot({ path: path.join(OUT, file) });
+          else await page.screenshot({ path: path.join(OUT, file), fullPage: true });
           if (errors.length) problems.push('erreurs : ' + errors.slice(0, 3).join(' | '));
           if (vp.width === 390 && metrics.overflow > 0) problems.push('débordement horizontal de ' + metrics.overflow + ' px');
           if (spec.labs > 0 && metrics.labs < spec.labs) problems.push('labs attendus ' + spec.labs + ', trouvés ' + metrics.labs);

@@ -367,9 +367,24 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
           for (const notion of registry.notions) {
             if (notion.kind === 'command' && notion.chapter <= exercise.chapter) for (const m of notion.match) taught.add(String(m).split(/\s+/)[0]);
           }
+          const typedCommands = [];
+          const shownOutputs = [];
+          const users = new Set();
           for (const line of example.expected.split('\n')) {
-            const typed = /^[^@\s]+@[^:\s]+:[^$]*\$ (.+)$/.exec(line);
-            if (typed) assert.ok(taught.has(typed[1].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[1]} » n'est pas enseignée à ce chapitre`);
+            const typed = /^([^@\s]+)@[^:\s]+:[^$]*\$ (.+)$/.exec(line);
+            if (typed) {
+              users.add(typed[1]);
+              typedCommands.push(typed[2].trim());
+              assert.ok(taught.has(typed[2].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[2]} » n'est pas enseignée à ce chapitre`);
+            } else if (line.length) shownOutputs.push(line);
+          }
+          // Quand l'exemple montre la machine du simulateur (utilisateur awa), la séance est REJOUÉE : la sortie montrée doit
+          // être exactement celle que le terminal produit (l'exemple ne peut pas mentir sur le comportement des commandes).
+          if (users.size === 1 && users.has('awa')) {
+            const sim = await require('../server/services/execution/local-runner').runShellSim(typedCommands.join('\n'), '');
+            assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
+            const replay = { stdout: sim.data.stdout };
+            assert.equal(normalizeOutput(replay.stdout), normalizeOutput(shownOutputs.join('\n')), `${exercise.id} : l'exemple montré diffère du comportement du terminal : rejeu ${JSON.stringify(normalizeOutput(replay.stdout))}, montré ${JSON.stringify(normalizeOutput(shownOutputs.join('\n')))}`);
           }
           checks++;
           return;
