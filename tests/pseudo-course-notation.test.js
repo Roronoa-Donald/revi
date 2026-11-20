@@ -112,3 +112,31 @@ test('non-régression dialecte historique : « algo Début » sur une seule lign
   assert.equal(r.status, 'success');
   assert.equal(r.stdout, '42\n');
 });
+
+// Revue W0.2 R-01/R-02 : formes d'en-tête et « ; » du dialecte historique, acceptées par l'ancien moteur.
+test('non-régression dialecte historique : en-têtes avec chaîne, commentaire, « ; », NBSP', async () => {
+  const forms = [
+    ['Algorithme "Mon test" Début\nÉcrire 1\nFin', '1'],
+    ['Algo X Début /* c */\nÉcrire 2\nFin', '2'],
+    ['Algo X Début ;\nÉcrire 3\nFin', '3'],
+    ['Algorithme X; Début\nÉcrire 4\nFin', '4'],
+    ['Algo X Début  \nÉcrire 5\nFin', '5'],
+    ['Début\n Écrire 7; Fin', '7'],
+    ['Variable début : Entier\nDébut\n début ← 10\n Écrire début\nFin', '10']
+  ];
+  for (const [code, out] of forms) {
+    const r = await engine.execute(code, '');
+    assert.equal(r.status, 'success', code + ' -> ' + (r.stderr || r.compileError));
+    assert.equal(r.stdout.trim(), out, code);
+  }
+});
+
+test('« Début » en milieu de ligne après une instruction reste une erreur (jamais un bloc silencieux)', async () => {
+  for (const code of [
+    'Algo X\nVariable x, y : Entier\nDébut\n x ← y Début\nFin',
+    'Algo X\nDébut\n Écrire 1 Début\nFin'
+  ]) {
+    const r = await engine.execute(code, '');
+    assert.notEqual(r.status, 'success', code);
+  }
+});

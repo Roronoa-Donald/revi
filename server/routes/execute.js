@@ -130,7 +130,8 @@ async function executeRoutes(fastify) {
         options: body.options,
         compiler: body.compiler
       });
-      return reply.send({ ...result, quota: budget.snapshot(key) });
+      const { state: _internalState, ...publicResult } = result; // l'état d'un moteur à état reste côté serveur
+      return reply.send({ ...publicResult, quota: budget.snapshot(key) });
     } catch (error) {
       fastify.log.error({ code: error && error.code }, 'Échec d’exécution');
       const { statusCode, message, code } = execution.errorToHttp(error);

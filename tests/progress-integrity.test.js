@@ -178,7 +178,7 @@ describe('Tâche 2.1 : Contrat /api/verify <-> progress-sync.js <-> cours.js', (
 });
 
 describe('Tâche 2.2 : Intégrité DB progression, exams locaux et validation stricte toDbUserId', () => {
-  test('POST /api/progress/sync ignore solved/bestPassed/solutionRevealed client mais persiste lastCode et exams dans user_practice_exams', async (t) => {
+  test('POST /api/progress/sync ignore solved/bestPassed/solutionRevealed client mais persiste lastCode et ignore les exams déclarés (D1)', async (t) => {
     db.clearMemoryStoresForTest();
     const app = buildApp({ logger: false });
     t.after(async () => {
@@ -217,7 +217,8 @@ describe('Tâche 2.2 : Intégrité DB progression, exams locaux et validation st
     assert.equal(syncRes.statusCode, 200);
     const body = syncRes.json();
     assert.equal(body.ok, true);
-    assert.equal(body.synced.exams, 1);
+    assert.equal(body.synced.exams, 0);
+    assert.equal(body.ignored.exams, 1);
 
     const attempt = await db.getExerciseAttempt(505, 'py-c1-e1');
     assert.ok(attempt, 'Le brouillon exercice doit être enregistré');
@@ -229,10 +230,7 @@ describe('Tâche 2.2 : Intégrité DB progression, exams locaux et validation st
 
     // Examens locaux stockés séparément sans polluer qcm_exam_sessions
     assert.equal(body.progress.exams.length, 0, 'qcm_exam_sessions certifiés ne doivent pas être pollués');
-    assert.ok(Array.isArray(body.progress.practiceExams), 'practiceExams doit être exposé dans le résumé');
-    assert.equal(body.progress.practiceExams.length, 1);
-    assert.equal(body.progress.practiceExams[0].course_id, 'b1-python');
-    assert.equal(body.progress.practiceExams[0].score, 17);
+    assert.equal(body.progress.practiceExams, undefined, 'D1 : un score déclaré par le client n\'est ni stocké ni exposé');
   });
 
   test('toDbUserId rejette strictement toute valeur non numérique entière positive en mode PostgreSQL (ou invalide)', () => {

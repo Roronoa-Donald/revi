@@ -361,7 +361,10 @@ function normalizeResponse(response, providerOverride) {
     permalink: safePermalink,
     userMessage: '',
     warnings,
-    raw: null
+    raw: null,
+    // État final d'un moteur à état (terminal simulé, fournisseur local seulement) : interne, jamais renvoyé au client
+    // (routes/execute.js le retire) ; sert aux tests « par état » de runner.js.
+    ...(providerName === 'local' && data.state && typeof data.state === 'object' ? { state: data.state } : {})
   };
 }
 

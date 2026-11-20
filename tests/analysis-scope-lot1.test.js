@@ -26,7 +26,18 @@ test('la portée formative est indiquée pour chaque chapitre d’études de cas
   let checkedExercises = 0;
   for (const exercises of chapters.values()) {
     if (!exercises.some(exercise => exercise.language === 'analyse')) continue;
-    assert.ok(exercises.every(exercise => exercise.language === 'analyse'), 'Traiter explicitement les chapitres mixtes');
+    if (!exercises.every(exercise => exercise.language === 'analyse')) {
+      // Chapitre mixte (pilote Vague 1 : code ou terminal simulé + grilles d'analyse) : pas d'avis global de chapitre ; chaque grille porte
+      // son badge « Formative » et son propre avis, et aucun exercice de code ne les porte.
+      const html = renderSection(exercises[0].course, exercises[0].chapter);
+      for (const exercise of exercises) {
+        const isGrid = exercise.language === 'analyse';
+        assert.equal(html.includes(`id="${exercise.id}-formative-notice"`), isGrid, `${exercise.id} : avis formatif ${isGrid ? 'absent' : 'inattendu'}`);
+        if (isGrid) checkedExercises++;
+      }
+      assert.ok(!html.includes(notice), 'un chapitre mixte ne reprend pas l’avis global des chapitres d’analyse');
+      continue;
+    }
     const { course, chapter } = exercises[0];
     const generated = textContent(parse5.parseFragment(renderSection(course, chapter)));
     assert.ok(generated.includes(notice), `${course}, chapitre ${chapter} : avis absent de la source`);

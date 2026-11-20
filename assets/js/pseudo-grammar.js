@@ -241,6 +241,7 @@
     bash: 'shell',
     sh: 'shell',
     zsh: 'shell',
+    'shell-sim': 'shell',
     pwsh: 'powershell',
     js: 'javascript',
     py: 'python',

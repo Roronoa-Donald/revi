@@ -2,8 +2,7 @@
  * Chapitres 1 à 3 du cours de Linux B1.
  *
  * Chaque chapitre fournit la matière que `kit.chapter` met en page. Aucun titre
- * <h2> ici : la numérotation est ajoutée au rendu. Les ateliers de code (trois
- * exercices Bash par chapitre) sont injectés avant le QCM par
+ * <h2> ici : la numérotation est ajoutée au rendu. Les ateliers de code sont injectés par
  * `scripts/generate-code-labs.js` à partir de `server/exercises/b1-linux.js`.
  */
 'use strict';
@@ -12,201 +11,8 @@ const { box } = require('../../../scripts/course-kit');
 
 module.exports = [
   /* ==================== Chapitre 1 ==================== */
-  {
-    n: 1,
-    title: 'Le système GNU/Linux : histoire, licence, architecture',
-    short: 'Le système',
-    toc: 'D’UNIX à Linux, les quatre libertés du logiciel libre, distributions, architecture en couches.',
-    time: '≈ 2 h de travail',
-    free: true,
-
-    situation:
-      'On vous confie une machine pour la première fois : avant même d’ouvrir un terminal, il faut savoir ' +
-      'ce qu’est un système d’exploitation, d’où vient Linux et pourquoi il est partout — serveurs web, ' +
-      'supercalculateurs, box internet, Android. Ce chapitre pose le vocabulaire qui servira dans les ' +
-      'cinq suivants : noyau, distribution, licence GPL, architecture logique.',
-
-    objectives: [
-      'rappeler les grandes dates d’UNIX et de GNU/Linux, de 1969 à 1992&nbsp;;',
-      'citer les quatre libertés de la licence GPL et les distinguer d’une licence BSD ;',
-      'décrire l’architecture logique d’un système UNIX, du matériel aux applications ;',
-      'expliquer ce qu’est une distribution et citer les principales.'
-    ],
-
-    sections: [
-      {
-        title: 'Un système d’exploitation, à quoi ça sert',
-        html: [
-          '<p>Un <strong>système d’exploitation</strong> (OS, Operating System) est un ensemble de ' +
-          'programmes qui gère l’ordinateur et ses périphériques : il sert d’interface entre le matériel ' +
-          '(hardware) et les logiciels (software). Windows, macOS et Linux sont trois systèmes ' +
-          'd’exploitation concurrents qui remplissent le même rôle.</p>',
-          '<table>\n' +
-          '    <tr><th>Rôle de l’OS</th><th>Exemple concret</th></tr>\n' +
-          '    <tr><td>gestion de la mémoire</td><td>deux programmes tournent en même temps sans s’écraser</td></tr>\n' +
-          '    <tr><td>gestion des accès aux périphériques</td><td>l’imprimante, le clavier, le disque sont partagés</td></tr>\n' +
-          '    <tr><td>gestion des données sur le disque</td><td>les fichiers ont un nom, un emplacement, des droits</td></tr>\n' +
-          '    <tr><td>gestion des programmes</td><td>le processeur est partagé entre les tâches (multitâche)</td></tr>\n' +
-          '    <tr><td>gestion de la sécurité</td><td>chaque utilisateur n’accède qu’à ce qui lui est permis</td></tr>\n' +
-          '  </table>',
-          box('mnemo', 'Mnémotechnique — « le chef d’orchestre »', 'pin',
-            '    <p>L’OS ne fait rien d’utile pour l’utilisateur final : il orchestre. Toute action — ouvrir ' +
-            'un fichier, imprimer, se connecter — passe par lui. C’est pourquoi l’administrer, comme on ' +
-            'va l’apprendre, c’est contrôler toute la machine.</p>')
-        ].join('\n')
-      },
-      {
-        title: 'D’UNIX à Linux : les dates à connaître',
-        html: [
-          '<p>L’histoire commence bien avant Linux :</p>',
-          '<pre><code>1969   UNIX naît aux laboratoires Bell (AT&amp;T), écrit en assembleur\n' +
-          '       par Ken Thompson et Dennis Ritchie.\n' +
-          '1973   UNIX est réécrit en langage C (de Ritchie) : version 4, et devient,\n' +
-          '       en principe, portable.\n' +
-          '1974   Berkeley (Californie) reçoit la version 4 : naissance de la branche\n' +
-          '       BSD, divergente de la branche AT&amp;T.\n' +
-          '1983   UNIX System V Release 1 d’AT&amp;T est documenté dans un manuel utilisateur.\n' +
-          '1984   Richard M. Stallman lance le projet GNU (« Gnu is not Unix ») :\n' +
-          '       un système d’exploitation entièrement libre.\n' +
-          '1985   Stallman fonde la FSF (Free Software Foundation).\n' +
-          '1989   La première version de la GPL (GNU General Public License) paraît en février.\n' +
-          '1991   Linus Torvalds, étudiant finlandais, crée le noyau Linux — contraction\n' +
-          '       de « Linus » et « UNIX ».\n' +
-          '1992   Le noyau Linux adopte la licence GPL.</code></pre>',
-          '<p>Sources (consultées le 30 octobre 2026)&nbsp;: ' +
-          '<a href="https://www.fsf.org/bulletin/2024/fall/tracing-the-fsfs-footsteps">histoire de la FSF et de Linux</a>&nbsp;; ' +
-          '<a href="https://www.gnu.org/licenses/old-licenses/gpl-1.0.html">texte de la GPL version 1</a>&nbsp;; ' +
-          '<a href="https://bitsavers.computerhistory.org/pdf/att/unix/System_V_Release_1/301-905_UNIX_System_V_Release_1_Users_Manual_Jan83.pdf">manuel AT&amp;T de janvier 1983</a>.</p>',
-          '<p>Le noyau de Torvalds comble la pièce manquante du projet GNU : les outils (compilateur ' +
-          '<code>gcc</code>, shell <code>bash</code>) existaient déjà. L’ensemble forme un système UNIX ' +
-          'complet et libre : <strong>GNU/Linux</strong>.</p>',
-          box('tech', 'Deux branches d’UNIX à retenir', 'terminal',
-            '    <p><strong>AT&amp;T</strong> (System V) d’un côté, <strong>BSD</strong> (Berkeley Software ' +
-            'Distribution) de l’autre : les systèmes UNIX modernes descendent de l’une ou l’autre, ou des ' +
-            'deux. Cette double filiation explique les variantes de commandes entre systèmes.</p>')
-        ].join('\n')
-      },
-      {
-        title: 'Le logiciel libre et la licence GPL',
-        html: [
-          '<p>Un <strong>logiciel libre</strong> garantit quatre libertés — numérotées de 0 à 3, comme les ' +
-          'indices d’un tableau :</p>',
-          '<table>\n' +
-          '    <tr><th>Liberté</th><th>Contenu</th></tr>\n' +
-          '    <tr><td>0</td><td>utiliser le logiciel quel que soit l’usage</td></tr>\n' +
-          '    <tr><td>1</td><td>étudier le fonctionnement du programme et l’adapter à son besoin</td></tr>\n' +
-          '    <tr><td>2</td><td>redistribuer des copies pour aider son voisin</td></tr>\n' +
-          '    <tr><td>3</td><td>améliorer le programme et diffuser les améliorations à la communauté</td></tr>\n' +
-          '  </table>',
-          '<p>La <strong>GPL</strong> (General Public License) ajoute le <strong>copyleft</strong> : quiconque ' +
-          'redistribue le logiciel — modifié ou non — doit le faire sous les mêmes conditions. Le code source ' +
-          'et les libertés sont inséparables. Une licence <strong>BSD</strong>, à l’inverse, autorise la ' +
-          'création de versions propriétaires.</p>',
-          box('pitfall', 'Piège — libre ne veut pas dire gratuit', 'warning',
-            '    <p>« Libre » se définit par les quatre libertés, pas par le prix (free as in freedom, pas ' +
-          'free as in beer). Un logiciel libre peut être distribué gratuitement ou vendu ; la définition ' +
-          'porte sur les libertés accordées aux utilisateurs.</p>')
-        ].join('\n')
-      },
-      {
-        title: 'Distributions et architecture logique',
-        html: [
-          '<p>Un <strong>noyau</strong> seul ne suffit pas. Une <strong>distribution</strong> assemble le ' +
-          'noyau, les utilitaires, les commandes et les applications pour former un système complet et ' +
-          'installable. Exemples : <strong>Debian</strong> (dont Ubuntu dérive), ' +
-          '<strong>Red Hat Enterprise Linux</strong>, <strong>Slackware</strong> et <strong>openSUSE</strong>. ' +
-          'Les conditions de distribution et de support varient.</p>',
-          '<p>L’architecture logique d’un système UNIX s’organise en couches, du bas vers le haut :</p>',
-          '<pre><code>applications et commandes de l’utilisateur\n' +
-          'shell            interprète les commandes, lance les programmes\n' +
-          'bibliothèques    (glibc…) traduisent les appels pour le noyau\n' +
-          'noyau (kernel)   gère mémoire, processeur, périphériques, fichiers\n' +
-          'matériel         CPU, RAM, disques, cartes réseau</code></pre>',
-          '<p>Le <strong>shell</strong> est la couche que l’on manipule en TP : il lit la commande, la ' +
-          'comprend et la transmet au système. <code>bash</code> (Bourne Again Shell) est un shell courant ; ' +
-          'd’autres existent. C’est Bash que l’on programme dans l’atelier de ce cours.</p>'
-        ].join('\n')
-      },
-      {
-        "title": "Se repérer dans l’arborescence : chemins et répertoires standard",
-        "html": "<p>Avant d’écrire la moindre commande, il faut savoir <em>où</em> l’on est. Le système de fichiers de Linux est un <strong>arbre</strong> qui part d’une racine unique, notée <code>/</code>. Chaque fichier ou répertoire s’y désigne par un <strong>chemin</strong> :</p><ul><li>un chemin <strong>absolu</strong> commence par <code>/</code> et se lit depuis la racine : <code>/home/user/docs</code> ;</li><li>un chemin <strong>relatif</strong> ne commence pas par <code>/</code> et se lit depuis le <strong>répertoire courant</strong> (celui où vous êtes, affiché par <code>pwd</code>) : depuis <code>/home/user/docs</code>, le chemin <code>cours/linux</code> désigne <code>/home/user/docs/cours/linux</code> ;</li><li><code>.</code> désigne le répertoire courant et <code>..</code> son parent : depuis <code>/var/log</code>, <code>../cache</code> mène à <code>/var/cache</code>.</li></ul><p>Quelques répertoires standard, à reconnaître au premier regard (le chapitre 2 les détaille) :</p><ul><li><code>/home</code> : répertoires personnels des utilisateurs ; <code>/root</code> : répertoire personnel de l’administrateur ;</li><li><code>/etc</code> : fichiers de configuration ; <code>/var</code> : données qui changent (journaux, files d’attente) ; <code>/tmp</code> : fichiers temporaires ;</li><li><code>/bin</code> : binaires essentiels (les commandes de base) ; <code>/usr</code> : applications et bibliothèques ; <code>/dev</code> : fichiers représentant les périphériques.</li></ul><p>Trois commandes suffisent pour commencer : <code>mkdir chemin</code> crée un répertoire, <code>touch chemin</code> crée un fichier vide et <code>ls</code> liste le contenu du répertoire courant.</p>"
-      },
-      {
-        title: 'Convention simplifiée de la première activité',
-        html: '<p>Dans le premier atelier uniquement, « résoudre » un chemin relatif signifie afficher la ' +
-          'concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, ' +
-          '<code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, ' +
-          'et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une ' +
-          'normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage ' +
-          'réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>'
-      },
-      {
-        "title": "Avant les ateliers : la structure minimale d’un script Bash",
-        "html": "<div class=\"box box--tech\"><div class=\"box__title\">Premier script : pas à pas</div><p>Un script contient des commandes pour le shell Bash. Commencez par lire une seule ligne puis l’afficher :</p><pre><code>#!/bin/bash\nread -r prenom\necho \"Bonjour $prenom\"</code></pre><p>La première ligne choisit l’interpréteur. <code>read -r prenom</code> lit une ligne et <code>echo</code> affiche une phrase. Si l’entrée est <code>Awa</code>, la sortie est <code>Bonjour Awa</code>. Essayez de remplacer le prénom avant de poursuivre.</p></div><details><summary>Pour plus tard : repères sur les conditions, boucles et tableaux (chapitre 6)</summary><div class=\"box box--tech\"><div class=\"box__title\">Lire et écrire un court script Bash (approfondi au chapitre 6, §4)</div><p>Vous venez de voir que le <strong>shell</strong> interprète les commandes. Dans les ateliers interactifs de ce cours, vos réponses sont écrites dans un script shell Bash. Voici les huit éléments dont vous aurez besoin :</p><ul><li><code>#!/bin/bash</code> (le <em>shebang</em>, en ligne 1) indique au système d’utiliser l’interpréteur Bash ;</li><li><code>read -r ma_variable</code> lit une ligne de texte sur l’entrée standard et la range dans <code>ma_variable</code> ; <code>echo \"$ma_variable\"</code> affiche son contenu ;</li><li><code>if [ \"$x\" = \"valeur\" ]; then ... else ... fi</code> teste une condition ; <code>case \"$x\" in motif) ... ;; *) ... ;; esac</code> distingue plusieurs cas (<code>*</code> attrape tous les autres) ;</li><li><code>for ((i=0; i&lt;n; i++)); do ... done</code> répète <code>n</code> fois ; <code>while read -r ligne; do ... done</code> lit l’entrée ligne par ligne jusqu’à sa fin ;</li><li><code>\"${chemin:0:1}\"</code> extrait le premier caractère de <code>chemin</code> (0 = position de départ, 1 = longueur) ;</li><li><code>\"$cwd/$chemin\"</code> colle deux variables avec un <code>/</code> entre elles ;</li><li>un <strong>tableau</strong> garde plusieurs valeurs : <code>liste=()</code> le crée vide, <code>liste+=(\"a\")</code> ajoute un élément, <code>\"${liste[@]}\"</code> donne tous les éléments et <code>${#liste[@]}</code> leur nombre ;</li><li>un script lit ses données au clavier ou sur l’entrée standard : c’est ce que les tests des ateliers lui envoient.</li></ul></div></details>"
-      }
-    ],
-
-    questions: [
-      { stem: 'Qui a créé le noyau Linux, et quand ?', opts: ['Ken Thompson, 1969', 'Linus Torvalds, 1991', 'Richard Stallman, 1984'], correct: 1, exp: 'Linus Torvalds, étudiant finlandais, a créé le noyau en 1991&nbsp;; le noyau passe sous licence GPL en 1992.' },
-      { stem: 'En quel langage UNIX a-t-il été réécrit en 1973 ?', opts: ['En langage C', 'En assembleur', 'En Pascal'], correct: 0, exp: 'Dennis Ritchie a réécrit UNIX en C pour sa version 4, ce qui l’a rendu portable en principe.' },
-      { stem: 'Que signifie l’acronyme GNU ?', opts: ['GNU Network Utility', 'General New Unix', 'Gnu is not Unix'], correct: 2, exp: '« Gnu is not Unix » : un acronyme récursif, signature du projet de Stallman (1984).' },
-      { stem: 'Combien de libertés la licence GPL garantit-elle ?', opts: ['Trois, numérotées 1 à 3', 'Cinq, numérotées 0 à 4', 'Quatre, numérotées 0 à 3'], correct: 2, exp: 'Libertés 0 (utiliser), 1 (étudier), 2 (redistribuer), 3 (améliorer) — comme les indices d’un tableau.' },
-      { stem: 'Quelle différence entre licence GPL et licence BSD ?', opts: ["La GPL est une licence payante réservée aux entreprises","La GPL interdit les versions propriétaires (copyleft), la BSD l’autorise","Aucune : GPL et BSD protègent les logiciels de la même façon"], correct: 1, exp: 'Le copyleft de la GPL impose les mêmes conditions à toute redistribution ; la BSD permet des versions propriétaires.' },
-      { stem: 'Dans l’architecture logique, que fait le shell ?', opts: ["Il interprète les commandes de l’utilisateur","Il gère la mémoire vive et les processus","Il remplace le noyau lors des démarrages"], correct: 0, exp: 'Le shell lit la commande, l’interprète et transmet les demandes au système via les bibliothèques et le noyau.' },
-      { stem: 'Qu’est-ce qu’une distribution Linux ?', opts: ["Une version payante de Linux vendue par des sociétés","Un simple gestionnaire de téléchargement de logiciels","Un assemblage complet : noyau, utilitaires, commandes, applications"], correct: 2, exp: 'Une distribution forme après installation un système complet ; Debian, RedHat et Slackware en sont des exemples.' },
-      { stem: 'Quel shell utilise l’atelier de ce cours ?', opts: ['bash', 'csh', 'ksh'], correct: 0, exp: 'Les scripts de cet atelier utilisent Bash ; d’autres shells existent et aucun n’est imposé à toutes les distributions.' }
-    ],
-
-    pitfalls: [
-      '<strong>Confondre Linux et UNIX</strong> : Linux est un noyau né en 1991 ; UNIX date de 1969.',
-      '<strong>Attribuer GNU à Torvalds</strong> : le projet GNU est de Stallman (1984) ; le noyau, de Torvalds.',
-      '<strong>Décaler les libertés</strong> : elles vont de 0 à 3, pas de 1 à 4.',
-      '<strong>Libre = gratuit</strong> : la définition porte sur les libertés, pas sur le prix.',
-      '<strong>Oublier le copyleft</strong> : la GPL impose les mêmes conditions à toute redistribution.'
-    ],
-
-    methodTitle: 'Réviser l’histoire du système',
-    method: [
-      '<strong>Reconstruire la frise</strong> 1969, 1973, 1974, 1983, 1984, 1985, 1989, 1991, 1992 avec une phrase par date.',
-      '<strong>Associer un nom à chaque étape</strong> : Thompson et Ritchie, Stallman, Torvalds.',
-      '<strong>Réciter les quatre libertés</strong> dans l’ordre, avec un exemple chacune.',
-      '<strong>Dessiner l’architecture</strong> en couches de mémoire, sans regarder le cours.',
-      '<strong>Citer trois distributions</strong> et leur famille (Debian, RedHat, Slackware).'
-    ],
-
-    summary: [
-      'Un OS gère mémoire, périphériques, données, programmes et sécurité ; il interface matériel et logiciels.',
-      'UNIX : 1969 (Bell), réécrit en C en 1973, branche BSD dès 1974, System V Release 1 documenté en 1983.',
-      'GNU (Stallman, 1984) fournit les outils libres ; le noyau Linux (Torvalds, 1991) complète le système.',
-      'La FSF naît en 1985&nbsp;; la première GPL paraît en 1989, et le noyau Linux l’adopte en 1992.',
-      'La GPL garantit les libertés 0 à 3 et impose le copyleft ; la BSD tolère le propriétaire.',
-      'Une distribution assemble noyau, utilitaires et applications ; cet atelier utilise Bash.'
-    ],
-
-    checklist: [
-      'Je situe 1969, 1984, 1985, 1989, 1991 et 1992 sur une frise et nomme les acteurs.',
-      'Je récite les quatre libertés de la GPL avec leur numéro.',
-      'Je dessine l’architecture en couches, du matériel aux applications.',
-      'J’explique ce qu’est une distribution avec trois exemples.',
-      'Je distingue un chemin absolu d’un chemin relatif et je situe /home, /etc, /var, /tmp, /bin, /usr, /root, /dev.'
-    ],
-
-    notions: ['système d’exploitation', 'UNIX', 'GNU', 'GPL', 'copyleft', 'liberté 0-1-2-3', 'noyau', 'distribution', 'shell'],
-
-    mastery: [
-      { cls: 'low', text: '&lt; 50 % — Réécris la frise historique de mémoire, sans le cours.' },
-      { cls: 'mid', text: '50–69 % — Récitez les quatre libertés avec un exemple concret chacune.' },
-      { cls: 'good', text: '70–94 % — Solide : dessinez l’architecture en couches et nommez chaque couche.' },
-      { cls: 'top', text: '≥ 95 % — Maîtrise : passez au chapitre 2, l’arborescence du système de fichiers.' }
-    ],
-
-    flashcards: [
-      { q: 'Qui a créé UNIX, quand et où ?', a: 'Ken Thompson et Dennis Ritchie, en 1969, aux laboratoires Bell (AT&T) ; réécrit en C en 1973.' },
-      { q: 'Les quatre libertés du logiciel libre ?', a: '0 : utiliser ; 1 : étudier et adapter ; 2 : redistribuer ; 3 : améliorer et diffuser.' },
-      { q: 'Que garantit le copyleft de la GPL ?', a: 'Toute redistribution, modifiée ou non, se fait sous les mêmes conditions ; code source et libertés sont inséparables.' },
-      { q: 'Qu’est-ce qu’une distribution Linux ?', a: 'Un assemblage complet (noyau, utilitaires, commandes, applications) qui forme un système installable : Debian, RedHat, Slackware…' }
-    ]
-  },
+  // Reconstruit au gabarit V2 (pilote Vague 1) : voir ./chapitre1.js (leçon, QCM) et ./chapitre1-exercices.js (exercices).
+  require('./chapitre1'),
 
   /* ==================== Chapitre 2 ==================== */
   {
@@ -257,6 +63,15 @@ module.exports = [
             '<code>/var</code> <strong>les journaux qui varient</strong>, <code>/root</code> la maison de ' +
             'root — qui n’est pas dans /home.</p>')
         ].join('\n')
+      },
+      {
+        title: 'Convention simplifiée de l’atelier sur les chemins',
+        html: '<p>Dans l’atelier sur les chemins uniquement, « résoudre » un chemin relatif signifie afficher la ' +
+          'concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, ' +
+          '<code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, ' +
+          'et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une ' +
+          'normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage ' +
+          'réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>'
       },
       {
         title: 'Tout est fichier',

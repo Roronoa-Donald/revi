@@ -89,7 +89,10 @@ async function main() {
           page.on('pageerror', e => errors.push(String(e)));
           page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
           page.on('requestfailed', r => errors.push('requête échouée : ' + r.url()));
-          await page.goto(base + spec.url, { waitUntil: 'load' });
+          // Revue W0.9 R-04 : une ressource ou une page en 404/500 est une anomalie (le message console « Failed to load resource » est filtré).
+          page.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push('HTTP ' + r.status() + ' : ' + r.url()); });
+          const nav = await page.goto(base + spec.url, { waitUntil: 'load' });
+          if (!nav || !nav.ok()) errors.push('page principale en erreur : ' + (nav ? nav.status() : 'aucune réponse'));
           await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
           if (spec.labs > 0) {
             await page.waitForSelector('.monaco-editor', { timeout: 25000 }).catch(() => {});

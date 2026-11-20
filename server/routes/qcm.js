@@ -23,6 +23,50 @@ const { COURSES } = require('../courses');
 const { resolveActiveUser, requireActiveUser, requireCourseAccess } = require('../utils/auth');
 const db = require('../db');
 
+/**
+ * Notation serveur d'un jeu de réponses (EVAL-001 / EVAL-017).
+ * - chaque élément doit être un objet ; l'indice de question et l'option choisie doivent être des entiers ;
+ * - une question n'est comptée qu'UNE fois : la première réponse valide gagne, les doublons sont ignorés
+ *   (donc score <= total et pourcentage <= 100 quoi que le client envoie) ;
+ * - plus de réponses que de questions : refus 400 (flux aberrant).
+ * Renvoie { error } ou { score, results }.
+ */
+function gradeAnswers(answers, questions, { revealExplanation }) {
+  const total = questions.length;
+  if (answers.length > total) {
+    return { error: 'Trop de réponses : au plus une par question est attendue.' };
+  }
+  const seen = new Set();
+  let score = 0;
+  const results = answers.map((ans) => {
+    if (ans === null || typeof ans !== 'object' || Array.isArray(ans)) {
+      return { index: null, valid: false, correct: false };
+    }
+    const rawIdx = ans.questionIndex != null ? ans.questionIndex : ans.index;
+    const rawSel = ans.selectedOption != null ? ans.selectedOption : ans.selected;
+    const qIdx = typeof rawIdx === 'number' || typeof rawIdx === 'string' ? Number(rawIdx) : NaN;
+    const sel = typeof rawSel === 'number' || typeof rawSel === 'string' ? Number(rawSel) : NaN;
+    if (!Number.isInteger(qIdx) || qIdx < 0 || qIdx >= total) {
+      return { index: Number.isFinite(qIdx) ? qIdx : null, valid: false, correct: false };
+    }
+    if (seen.has(qIdx)) {
+      return { index: qIdx, valid: false, correct: false, duplicate: true };
+    }
+    seen.add(qIdx);
+    const q = questions[qIdx];
+    const correctIdx = typeof q.correct === 'number' ? q.correct : q.answer;
+    const isCorrect = Number.isInteger(sel) && sel === correctIdx;
+    if (isCorrect) score++;
+    return {
+      index: qIdx,
+      valid: true,
+      correct: isCorrect,
+      explanation: revealExplanation(q, isCorrect)
+    };
+  });
+  return { score, results };
+}
+
 // Caches en mémoire (contenu statique des chapitres et questions d'examen)
 const chapterCache = new Map();
 const examQuestionCache = new Map();
@@ -347,27 +391,12 @@ async function qcmRoutes(fastify) {
       }
 
       const total = questions.length;
-      let score = 0;
-
-      const results = answers.map((ans) => {
-        const qIdx = Number(ans.questionIndex != null ? ans.questionIndex : ans.index);
-        const sel = Number(ans.selectedOption != null ? ans.selectedOption : ans.selected);
-        if (isNaN(qIdx) || qIdx < 0 || qIdx >= total) {
-          return { index: qIdx, valid: false, correct: false };
-        }
-        const q = questions[qIdx];
-        const correctIdx = typeof q.correct === 'number' ? q.correct : q.answer;
-        const isCorrect = (sel === correctIdx);
-        if (isCorrect) score++;
-
-        return {
-          index: qIdx,
-          valid: true,
-          correct: isCorrect,
-          // En session d'examen sommatif, aucune explication n'est divulguée
-          explanation: null
-        };
+      const graded = gradeAnswers(answers, questions, {
+        // En session d'examen sommatif, aucune explication n'est divulguée
+        revealExplanation: () => null
       });
+      if (graded.error) return reply.code(400).send({ error: graded.error });
+      const { score, results } = graded;
 
       const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
       const passed = percentage >= 70;
@@ -437,27 +466,12 @@ async function qcmRoutes(fastify) {
     }
 
     const total = questions.length;
-    let score = 0;
     const isExam = mode === 'exam';
-
-    const results = answers.map((ans) => {
-      const qIdx = Number(ans.questionIndex != null ? ans.questionIndex : ans.index);
-      const sel = Number(ans.selectedOption != null ? ans.selectedOption : ans.selected);
-      if (isNaN(qIdx) || qIdx < 0 || qIdx >= total) {
-        return { index: qIdx, valid: false, correct: false };
-      }
-      const q = questions[qIdx];
-      const correctIdx = typeof q.correct === 'number' ? q.correct : q.answer;
-      const isCorrect = (sel === correctIdx);
-      if (isCorrect) score++;
-
-      return {
-        index: qIdx,
-        valid: true,
-        correct: isCorrect,
-        explanation: (!isExam || isCorrect) ? (q.exp || q.explanation || null) : null
-      };
+    const graded = gradeAnswers(answers, questions, {
+      revealExplanation: (q, isCorrect) => ((!isExam || isCorrect) ? (q.exp || q.explanation || null) : null)
     });
+    if (graded.error) return reply.code(400).send({ error: graded.error });
+    const { score, results } = graded;
 
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
     return {

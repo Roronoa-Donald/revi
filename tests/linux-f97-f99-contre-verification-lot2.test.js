@@ -29,6 +29,9 @@ if (process.env.REVI_LOT1_ISOLATED !== '1') {
     argumentsBubblewrap.push(
       '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
       '--dir', '/work', '--dir', '/work/server', '--dir', '/work/server/services', '--dir', '/work/tests',
+      '--dir', '/work/server/content', '--dir', '/work/server/content/lib',
+      '--ro-bind', path.join(root, 'server/content/b1-linux'), '/work/server/content/b1-linux',
+      '--ro-bind', path.join(root, 'server/content/lib'), '/work/server/content/lib',
       '--ro-bind', path.join(root, 'server/exercises'), '/work/server/exercises',
       '--ro-bind', path.join(root, 'server/services/execution'), '/work/server/services/execution',
       '--ro-bind', path.join(root, 'tests/lot1-sandbox.js'), '/work/tests/lot1-sandbox.js',

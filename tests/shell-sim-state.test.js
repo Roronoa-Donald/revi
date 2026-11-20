@@ -83,8 +83,11 @@ test('R-02 : le worker serveur renvoie l\'état final exploitable par checkState
   const verdict = checkState({ stdout: out.data.stdout, cwd: out.data.state.cwd, cmdLog: out.data.state.cmdLog, fsState: out.data.state.fsState }, PILOT[2].spec);
   assert.deepEqual(verdict, { ok: true, failures: [] });
   const exec = require('../server/services/execution');
+  // Vague 1 : la réponse normalisée porte l'état (interne, pour runner.js) ; c'est la route qui le retire
+  // (voir le test HTTP « /api/execute ne renvoie jamais l'état interne »).
   const normalized = exec.normalizeResponse(out, 'local');
-  assert.equal(JSON.stringify(normalized).includes('fsState'), false);
+  assert.ok(normalized.state && Array.isArray(normalized.state.cmdLog));
+  assert.equal(exec.normalizeResponse(out, 'piston').state, undefined, 'seul le fournisseur local transmet un état');
 });
 
 test('R-03 : shell-sim n\'apparaît pas dans la liste des langages d\'atelier mais reste exécutable', () => {
@@ -92,4 +95,63 @@ test('R-03 : shell-sim n\'apparaît pas dans la liste des langages d\'atelier ma
   assert.equal(languages.listLanguages().some((l) => l.id === 'shell-sim'), false);
   assert.equal(languages.matchDeclared(['python', 'shell-sim']).languages.some((l) => l.id === 'shell-sim'), false);
   assert.ok(languages.getLanguage('shell-sim'));
+});
+
+// Revue W0.1 R-06 : une spec vide, mal orthographiée ou mal formée ne doit jamais « réussir ».
+test('checkState refuse une spec vide, inconnue ou mal formée', () => {
+  const { checkState } = require('../server/exercises/state-check');
+  const res = { stdout: 'a', cwd: '/home/awa', cmdLog: ['pwd'], fsState: {} };
+  assert.equal(checkState(res, {}).ok, false);
+  assert.equal(checkState(res, null).ok, false);
+  assert.equal(checkState(res, { expectStdoutt: 'a' }).ok, false);
+  assert.equal(checkState(res, { expectStdout: 'a', extra: 1 }).ok, false);
+  assert.equal(checkState(res, { expectFs: [{ exists: true }] }).ok, false, 'path manquant');
+  assert.equal(checkState(res, { expectCmds: 'pwd' }).ok, false);
+  assert.equal(checkState(res, { expectStdout: 'a' }).ok, true);
+});
+
+// Vague 1 : shell-sim branché sur runner.runTests (tests « par état »).
+test('runTests : un test par état exige les commandes tapées, pas seulement la bonne sortie', async () => {
+  const { runTests } = require('../server/exercises/runner');
+  const execution = require('../server/services/execution');
+  const exercise = {
+    id: 'fixture-shellsim', language: 'shell-sim', examples: [],
+    tests: [{ label: 'identité', stdin: '', expected: 'awa',
+      state: { expectCmds: ['whoami'] } }]
+  };
+  const deps = { execute: (payload) => execution.execute(payload) };
+  const good = await runTests(exercise, 'whoami\n', deps);
+  assert.equal(good.passed, 1, JSON.stringify(good));
+  // Même sortie « awa » obtenue sans taper whoami : refusé, avec un message qui n'expose pas la spec.
+  const memory = await runTests(exercise, 'echo awa\n', deps);
+  assert.equal(memory.passed, 0);
+  assert.equal(memory.stop.reason, 'wrong_output');
+  assert.match(memory.stop.userMessage, /de mémoire/);
+  assert.doesNotMatch(JSON.stringify(memory.stop), /expectCmds/);
+});
+
+test('/api/execute ne renvoie jamais l\'état interne d\'un moteur à état (réponse HTTP réelle)', async () => {
+  const jwt = require('jsonwebtoken');
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-shell-sim';
+  const db = require('../server/db');
+  const { buildApp } = require('../server/app');
+  const app = buildApp({ logger: false });
+  const origSession = db.getSessionByJti;
+  const origUser = db.getUserById;
+  db.getSessionByJti = async () => ({ jti: 'jti-ss', user_id: 91, is_valid: true });
+  db.getUserById = async () => ({ id: 91, is_active: true, level: 'b3', subscription_status: 'active' });
+  const cookies = { auth_token: jwt.sign({ userId: 91, jti: 'jti-ss' }, process.env.JWT_SECRET) };
+  try {
+    const res = await app.inject({ method: 'POST', url: '/api/execute', cookies, payload: { language: 'shell-sim', code: 'whoami\n', stdin: '' } });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.equal(body.stdout.trim(), 'awa');
+    assert.equal(Object.prototype.hasOwnProperty.call(body, 'state'), false);
+    assert.equal(res.body.includes('fsState'), false);
+    assert.equal(res.body.includes('cmdLog'), false);
+  } finally {
+    db.getSessionByJti = origSession;
+    db.getUserById = origUser;
+    await app.close();
+  }
 });

@@ -16,13 +16,18 @@
  * (visibles), `tests` (cachés), `hints` (en mots), `solution` (serveur seul).
  */
 
+// Chapitre 1 (pilote Vague 1, gabarit V2) : lx-c1-e4 à lx-c1-e12, source unique dans le dossier de contenu.
+const chapitre1 = require('../content/b1-linux/chapitre1-exercices').map(({ contract, ...entry }) => entry);
+
 module.exports = [
+  ...chapitre1,
   // ═══════════════════════════════════════════════════════════════════════
   // Module 1 — L'arborescence et le shell
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c1-e1',
-    chapter: 1,
+    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
     title: 'Chemins absolus ou relatifs',
@@ -68,7 +73,8 @@ done
   },
   {
     id: 'lx-c1-e2',
-    chapter: 1,
+    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
     title: 'Fonctions d\'une arborescence',
@@ -120,7 +126,8 @@ done
   },
   {
     id: 'lx-c1-e3',
-    chapter: 1,
+    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'Arborescence artificielle',

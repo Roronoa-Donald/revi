@@ -104,7 +104,15 @@
 
 <section class="sec">
 
-<h2>2. Tout est fichier</h2>
+<h2>2. Convention simplifiée de l’atelier sur les chemins</h2>
+
+<p>Dans l’atelier sur les chemins uniquement, « résoudre » un chemin relatif signifie afficher la concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, <code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>
+
+</section>
+
+<section class="sec">
+
+<h2>3. Tout est fichier</h2>
 
 <p>Dans les systèmes Linux, <strong>tout est fichier</strong> : contrairement à Windows, un fichier Linux peut être un fichier de données, un périphérique, une partition, un programme en cours d’exécution ou un répertoire. C’est pourquoi les disques vivent dans <code>/dev</code> (devices) : <code>sda</code> pour un disque SCSI, <code>hda</code> pour un disque IDE.</p>
 <p>Un fichier est décrit par des propriétés appelées <strong>métadonnées</strong> : sous Linux, l’<strong>inode</strong>. Les données, elles, sont placées dans d’autres blocs du support de stockage. Droits, propriétaire et taille figurent dans l’inode. Le nom est une entrée de répertoire associée à un inode : deux liens physiques de noms différents peuvent partager le même inode et désigner ainsi le même fichier.</p>
@@ -117,7 +125,7 @@
 
 <section class="sec">
 
-<h2>3. Systèmes de fichiers : ext et compagnie</h2>
+<h2>4. Systèmes de fichiers : ext et compagnie</h2>
 
 <p>Un <strong>système de fichiers</strong> (File System, FS) définit l’organisation des données sur un support de stockage : comment sont gérés et organisés les fichiers par l’OS. Les principaux sous Linux :</p>
 <table>
@@ -135,7 +143,7 @@
 
 <section class="sec">
 
-<h2>4. Partitions, montage et occupation</h2>
+<h2>5. Partitions, montage et occupation</h2>
 
 <p>À l’installation, un disque n’est ni <strong>partitionné</strong> ni <strong>formaté</strong> : partitionner, c’est définir un ou plusieurs espaces sur le disque ; formater, c’est préparer une partition à recevoir des données avec un système de fichiers défini.</p>
 <p>Avec une table de partitions <strong>MBR</strong>, il existe quatre entrées au maximum. L’une d’elles peut désigner une partition étendue contenant des partitions logiques :</p>
@@ -158,12 +166,151 @@
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
+  <h2>6. Exercices de code</h2>
   <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
   et la validation fait tourner des jeux de tests indépendants :
   réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
   <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
   s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+<div class="lab" id="lx-c1-e1" data-lab
+     data-exercise="lx-c1-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="/home/user/docs&#10;3&#10;/etc/passwd&#10;cours/linux&#10;./notes.txt&#10;">
+  <script type="text/plain" data-lab-starter>read -r cwd
+read -r n
+for ((i=0; i<n; i++)); do
+  read -r chemin
+  # À compléter : afficher « absolu » ou « relatif → chemin résolu ».
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Chemins absolus ou relatifs</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Classifier des chemins et résoudre un chemin relatif depuis un répertoire courant.</p>
+    <div class="lab__brief"><p>Le script lit d'abord le <strong>répertoire courant</strong> (une ligne), puis <strong>n chemins</strong> (une ligne chacun). Pour chaque chemin, il affiche <code>absolu</code> s'il commence par <code>/</code>, sinon <code>relatif</code> suivi, après « <code> → </code> », de sa résolution depuis le répertoire courant : <code>/home/user/docs</code> + <code>cours/linux</code> donnent <code>relatif → /home/user/docs/cours/linux</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/home/user/docs
+3
+/etc/passwd
+cours/linux
+./notes.txt
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>absolu
+relatif → /home/user/docs/cours/linux
+relatif → /home/user/docs/./notes.txt</pre></div>
+    </div>
+    <p class="lab__note">Seul le premier caractère décide ; ./notes.txt reste relatif.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un chemin est absolu exactement quand son premier caractère est « / » : test ${chemin:0:1} = "/".</li>
+        <li>Un chemin relatif se résout en le collant au répertoire courant : <code>"$cwd/$chemin"</code>.</li>
+        <li>Premier caractère « / » → affichez « absolu » ; sinon « relatif → » suivi du répertoire courant, d'un slash et du chemin tel quel, sans normaliser « ./ ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e2" data-lab
+     data-exercise="lx-c1-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="/tmp&#10;/home&#10;/donnees&#10;">
+  <script type="text/plain" data-lab-starter>while read -r chemin; do
+  case "$chemin" in
+    # À compléter : un motif par répertoire, avec son rôle.
+  esac
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Fonctions d'une arborescence</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Associer chaque répertoire standard à son rôle et retrouver le rôle d'un chemin demandé.</p>
+    <div class="lab__brief"><p>Le script lit <strong>une requête par ligne</strong> (jusqu'à la fin de l'entrée) : un chemin standard (<code>/home</code>, <code>/tmp</code>, <code>/etc</code>, <code>/var</code>, <code>/bin</code>, <code>/usr</code>, <code>/root</code>, <code>/dev</code>). Pour chacune il affiche son rôle exactement comme ci-dessous ; un chemin inconnu donne <code>inconnu</code>.</p>
+<p>Rôles attendus : /home → <code>repertoires personnels</code> ; /tmp → <code>fichiers temporaires</code> ; /etc → <code>configuration</code> ; /var → <code>donnees variables</code> ; /bin → <code>binaires essentiels</code> ; /usr → <code>applications et librairies</code> ; /root → <code>repertoire de root</code> ; /dev → <code>fichiers de peripheriques</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/tmp
+/home
+/donnees
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>fichiers temporaires
+repertoires personnels
+inconnu</pre></div>
+    </div>
+    <p class="lab__note">Les rôles, dans l'ordre des requêtes.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Le case de bash : "*) ... ;;" pour l'inconnu, en dernier motif.</li>
+        <li>Chaque branche affiche exactement la chaîne demandée : pas d'accent dans les sorties attendues.</li>
+        <li>Lisez une requête par ligne jusqu'à la fin de l'entrée ; chaque chemin standard affiche son rôle exact, sans accent, et toute autre valeur affiche « inconnu ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e3" data-lab
+     data-exercise="lx-c1-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="6&#10;mkdir /home/user&#10;touch /etc/passwd&#10;ls&#10;mkdir /var/log&#10;touch /var/log/syslog&#10;ls&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r op chemin
+  # À compléter : mémoriser chaque création, répondre au ls.
+done
+# À compléter : afficher le bilan.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Arborescence artificielle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Maintenir une arborescence simulée : créer, lister et compter les éléments par type.</p>
+    <div class="lab__brief"><p>Le script gère une arborescence en texte. Il lit <strong>n lignes</strong> d'opérations : <code>mkdir chemin</code>, <code>touch chemin</code> (création), ou <code>ls</code> (lister). À chaque <code>ls</code> il affiche les chemins créés, dans l'ordre de création, sous la forme <code>repertoire: chemin</code> ou <code>fichier: chemin</code> selon le type. La dernière ligne affiche le bilan : <code>bilan : R repertoire(s) F fichier(s)</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
+mkdir /home/user
+touch /etc/passwd
+ls
+mkdir /var/log
+touch /var/log/syslog
+ls
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>repertoire: /home/user
+fichier: /etc/passwd
+repertoire: /home/user
+fichier: /etc/passwd
+repertoire: /var/log
+fichier: /var/log/syslog
+bilan : 2 repertoire(s) 2 fichier(s)</pre></div>
+    </div>
+    <p class="lab__note">Chaque ls rejoue toute la création depuis le début.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Deux tableaux (ou deux chaînes) suffisent : un pour les répertoires, un pour les fichiers, remplis dans l'ordre.</li>
+        <li>Pour ls, parcourir les deux tableaux dans l'ordre de création ; le bilan compte les éléments de chacun.</li>
+        <li>mkdir et touch enregistrent le chemin dans le tableau de son type ; ls reliste répertoires puis fichiers dans l'ordre de création ; la fin affiche « bilan : R repertoire(s) F fichier(s) ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="lx-c2-e1" data-lab
      data-exercise="lx-c2-e1"
      data-language="shell"
@@ -176,7 +323,7 @@ for ((i=0; i<n; i++)); do
 done
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Lire une ligne ls -l</h3>
+    <h3 class="lab__title">Exercice 4 — Lire une ligne ls -l</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
@@ -217,7 +364,7 @@ for ((i=0; i<n; i++)); do
 done
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Compter les permissions</h3>
+    <h3 class="lab__title">Exercice 5 — Compter les permissions</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
@@ -269,7 +416,7 @@ read -r depart
 # À compléter : suivre la chaîne jusqu'au fichier final.
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Liens symboliques simulés</h3>
+    <h3 class="lab__title">Exercice 6 — Liens symboliques simulés</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
@@ -302,7 +449,7 @@ doc
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+  <h2>7. QCM — niveau examen</h2>
 
   <div class="qcm">
     <div class="q">
@@ -401,7 +548,7 @@ doc
 
 <section class="sec">
 
-<h2>7. Erreurs classiques — récapitulatif</h2>
+<h2>8. Erreurs classiques — récapitulatif</h2>
 
   <div class="box box--pitfall">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
@@ -418,7 +565,7 @@ doc
 
 <section class="sec">
 
-<h2>8. Méthodologie de résolution</h2>
+<h2>9. Méthodologie de résolution</h2>
 
   <div class="box box--method">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Lire une arborescence sans se perdre</div>
@@ -435,7 +582,7 @@ doc
 
 <section class="sec">
 
-<h2>9. Révision active</h2>
+<h2>10. Révision active</h2>
 
   <div class="box box--revision">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
@@ -465,7 +612,7 @@ doc
 
 <section class="sec">
 
-<h2>10. Test de maîtrise</h2>
+<h2>11. Test de maîtrise</h2>
 
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chapitre 1 — Le système GNU/Linux : histoire, licence, architecture | Linux B1</title>
-<meta name="description" content="Chapitre 1 du cours de Linux B1 : D’UNIX à Linux, les quatre libertés du logiciel libre, distributions, architecture en couches. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta name="description" content="Chapitre 1 du cours de Linux B1 : D’UNIX à Linux, les quatre libertés du logiciel libre, distributions, couches d’un système, premiers pas dans le terminal. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-linux/chapitres/chapitre1.html">
 <meta property="og:title" content="Chapitre 1 — Le système GNU/Linux : histoire, licence, architecture | Linux B1">
-<meta property="og:description" content="Chapitre 1 du cours de Linux B1 : D’UNIX à Linux, les quatre libertés du logiciel libre, distributions, architecture en couches. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta property="og:description" content="Chapitre 1 du cours de Linux B1 : D’UNIX à Linux, les quatre libertés du logiciel libre, distributions, couches d’un système, premiers pas dans le terminal. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -51,461 +51,846 @@
 </div></header>
 
 <main id="content" class="lxwrap">
-<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 1</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 1</span>
-    <span class="tag tag--time">≈ 2 h de travail</span>
-    <span class="tag tag--free">Accès libre</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 1</p>
 
 <h1>Chapitre 1 — Le système GNU/Linux : histoire, licence, architecture</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>On vous confie une machine pour la première fois : avant même d’ouvrir un terminal, il faut savoir ce qu’est un système d’exploitation, d’où vient Linux et pourquoi il est partout — serveurs web, supercalculateurs, box internet, Android. Ce chapitre pose le vocabulaire qui servira dans les cinq suivants : noyau, distribution, licence GPL, architecture logique.</p>
-  </div></div>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Lundi, vous arrivez en stage. On vous donne un ordinateur et on vous dit : « La plupart de nos serveurs tournent sous Linux. » Avant de taper la moindre commande, vous devez comprendre trois choses : <em>qu’est-ce que Linux exactement</em>, <em>pourquoi on peut l’utiliser librement</em>, et <em>que se passe-t-il quand on tape une commande</em>.</p><p>Ce chapitre ne suppose que de savoir utiliser un ordinateur (ouvrir un fichier, un navigateur). Le Ch.2 (arborescence) réutilise <code>pwd</code> et <code>ls</code> vus ici.</p></div>
+<p>Aucun prérequis.</p>
+</section>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>rappeler les grandes dates d’UNIX et de GNU/Linux, de 1969 à 1992&nbsp;;</li>
-      <li>citer les quatre libertés de la licence GPL et les distinguer d’une licence BSD ;</li>
-      <li>décrire l’architecture logique d’un système UNIX, du matériel aux applications ;</li>
-      <li>expliquer ce qu’est une distribution et citer les principales.</li>
-    </ol>
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>expliquer</strong> le rôle d’un système d’exploitation avec vos propres mots ; <span class="tpl-covers">Évalué par : q1, q2, lx-c1-e10</span></li>
+  <li><strong>placer</strong> 1969, 1973, 1984 et 1991 sur une frise et dire qui a fait quoi ; <span class="tpl-covers">Évalué par : q3, q4, lx-c1-e4, lx-c1-e5</span></li>
+  <li><strong>distinguer</strong> les quatre libertés du logiciel libre et <strong>choisir</strong> entre GPL et BSD sur un cas concret ; <span class="tpl-covers">Évalué par : q5, q6, q7, lx-c1-e8, lx-c1-e9</span></li>
+  <li><strong>ordonner</strong> les cinq couches d’un système, du matériel aux applications ; <span class="tpl-covers">Évalué par : q8, lx-c1-e10</span></li>
+  <li><strong>taper</strong> cinq commandes de découverte (<code>whoami</code>, <code>pwd</code>, <code>echo</code>, <code>uname</code>, <code>ls</code>) et lire leur résultat. <span class="tpl-covers">Évalué par : q9, q10, lx-c1-e6, lx-c1-e7, lx-c1-e11</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. À quoi sert un système d’exploitation</h2>
+<div class="tpl-explain"><p>Un ordinateur, c’est du matériel (processeur, mémoire, disque, clavier) et des programmes (navigateur, traitement de texte). Entre les deux, il faut un <strong>système d’exploitation</strong> (OS) : un ensemble de programmes qui <strong>partage</strong> le matériel entre tous les programmes et <strong>protège</strong> chacun des autres. Windows, macOS et Linux sont trois systèmes d’exploitation.</p><table>
+    <tr><th>Ce que fait l’OS</th><th>Dans le restaurant</th><th>Exemple sur votre machine</th></tr>
+    <tr><td>partage la mémoire</td><td>chaque client a sa table</td><td>deux programmes tournent sans s’écraser</td></tr>
+    <tr><td>gère les périphériques</td><td>un seul chef pour les fourneaux</td><td>l’imprimante est utilisée à tour de rôle</td></tr>
+    <tr><td>range les données</td><td>le garde-manger étiqueté</td><td>un fichier a un nom, un emplacement, des droits</td></tr>
+    <tr><td>partage le processeur</td><td>le chef prépare plusieurs plats en alternant</td><td>vous écoutez de la musique en écrivant</td></tr>
+    <tr><td>protège</td><td>le personnel n’entre pas dans la caisse</td><td>chaque utilisateur n’accède qu’à ses fichiers</td></tr>
+  </table><p>Règle à retenir : <strong>une application ne parle jamais directement au matériel</strong>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le restaurant. Les clients (vos programmes) veulent manger. Ils ne vont pas eux-mêmes en cuisine : ils passent par un serveur, qui transmet au chef, qui seul utilise les fourneaux (le matériel). Si chaque client entrait en cuisine, ce serait le chaos : l’un utiliserait un fourneau déjà pris, l’autre goûterait le plat d’un voisin. L’OS joue le rôle de l’organisation du restaurant : il décide <strong>qui</strong> utilise <strong>quoi</strong> et <strong>quand</strong>.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — j’ouvre un fichier</h3>
+  <ol>
+      <li><span class="tpl-step__label">L’application demande</span> <span class="tpl-step__state">Avant : <code>double-clic sur rapport.txt</code> · Après : <code>l’éditeur demande le contenu au système</code></span></li>
+      <li><span class="tpl-step__label">Le système contrôle</span> <span class="tpl-step__state">Avant : <code>demande reçue</code> · Après : <code>droit de lecture de l’utilisateur vérifié</code></span></li>
+      <li><span class="tpl-step__label">Le disque est lu</span> <span class="tpl-step__state">Avant : <code>droit accepté</code> · Après : <code>le système demande les bonnes cases au disque</code></span></li>
+      <li><span class="tpl-step__label">Le texte remonte</span> <span class="tpl-step__state">Avant : <code>cases lues</code> · Après : <code>le système rend le texte à l’éditeur, qui l’affiche</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>« J’ai changé d’ordinateur, donc de système » : l’élève confond la machine et son système d’exploitation.</span></p>
+  <p><strong>Correction :</strong> <span>L’ordinateur (matériel) et l’OS sont deux choses séparées ; un même PC peut faire tourner Windows <strong>ou</strong> Linux.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « L’OS ne cuisine pas, il organise la cuisine. » À la question « à quoi sert l’OS ? », répondez : « à partager et protéger le matériel ».</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. D’UNIX à Linux : une histoire en quatre dates</h2>
+<div class="tpl-explain"><p>Linux ne vient pas de nulle part. On retient <strong>quatre dates</strong> ; les autres servent à situer :</p><table>
+    <tr><th>Date</th><th>Événement</th><th>À retenir</th></tr>
+    <tr><td><strong>1969</strong></td><td>UNIX naît aux laboratoires Bell (AT&amp;T), écrit par Ken Thompson et Dennis Ritchie, en assembleur</td><td>le point de départ</td></tr>
+    <tr><td><strong>1973</strong></td><td>UNIX est réécrit en langage <strong>C</strong></td><td>écrit dans un langage de haut niveau, il peut être porté sur d’autres machines</td></tr>
+    <tr><td><strong>1984</strong></td><td>Richard Stallman lance le projet <strong>GNU</strong> (« Gnu is not Unix ») : un système entièrement libre</td><td>les <strong>outils</strong> libres</td></tr>
+    <tr><td><strong>1991</strong></td><td>Linus Torvalds, étudiant finlandais, crée le <strong>noyau Linux</strong></td><td>la <strong>pièce manquante</strong></td></tr>
+  </table><p>Le <strong>noyau</strong> est le cœur du système : c’est lui qui gère la mémoire, le processeur, les périphériques et les fichiers. Pour situer : 1974 (branche BSD à Berkeley), 1983 (manuel UNIX System V), 1985 (la FSF), 1989 (première GPL), 1992 (le noyau Linux passe sous GPL).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la voiture. Le projet GNU a fabriqué <strong>tout sauf le moteur</strong> : carrosserie, volant, tableau de bord (les outils, dont le compilateur <code>gcc</code>). Linus Torvalds a fabriqué <strong>le moteur</strong> (le noyau). Mis ensemble : une voiture complète, <strong>GNU/Linux</strong>. Le nom « Linux » seul désigne le moteur.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — qui a écrit le noyau Linux ?</h3>
+  <ol>
+      <li><span class="tpl-step__label">Repérer le mot clé</span> <span class="tpl-step__state">Avant : <code>question : qui a écrit le noyau ?</code> · Après : <code>noyau = le moteur</code></span></li>
+      <li><span class="tpl-step__label">Choisir la date</span> <span class="tpl-step__state">Avant : <code>le moteur, ce n’est pas GNU (1984, les outils)</code> · Après : <code>date : 1991</code></span></li>
+      <li><span class="tpl-step__label">Conclure</span> <span class="tpl-step__state">Avant : <code>1991</code> · Après : <code>Linus Torvalds, 1991</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>« Linux a été créé en 1969 » : l’élève confond Linux et UNIX.</span></p>
+  <p><strong>Correction :</strong> <span>UNIX est de 1969 ; Linux est de 1991 et <strong>s’en inspire</strong> (son nom vient de « Linus » et « UNIX »).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit du cours actuel</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> 1969 → la Lune (Apollo 11, juillet 1969 : repère de <em>date</em>, sans lien avec UNIX) ; 1984 → le roman d’Orwell (Big Brother surveille tout : GNU veut des logiciels que personne ne contrôle) ; 1991 puis 1992 : <em>d’abord le moteur, ensuite la licence</em> ; 1973 → « C » comme « Changer de machine ».</p>
+<p class="tpl-practice">Pratique guidée : lx-c1-e4, lx-c1-e5</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Logiciel libre et licences : GPL contre BSD</h2>
+<div class="tpl-explain"><p>Un logiciel est <strong>libre</strong> quand il donne <strong>quatre libertés</strong>, numérotées de 0 à 3 :</p><table>
+    <tr><th>N°</th><th>Liberté</th><th>Question qu’elle règle</th></tr>
+    <tr><td>0</td><td><strong>utiliser</strong> le logiciel, pour n’importe quel usage</td><td>« ai-je le droit de m’en servir ? »</td></tr>
+    <tr><td>1</td><td><strong>étudier</strong> son fonctionnement et l’adapter (donc accéder au code source)</td><td>« puis-je voir comment il marche ? »</td></tr>
+    <tr><td>2</td><td><strong>redistribuer</strong> des copies</td><td>« puis-je le donner à mon voisin ? »</td></tr>
+    <tr><td>3</td><td><strong>améliorer</strong> le programme et diffuser ses améliorations</td><td>« puis-je le modifier et partager ma version ? »</td></tr>
+  </table><p>La <strong>GPL</strong> ajoute une condition : le <strong>copyleft</strong>. Si vous redistribuez le logiciel, modifié ou non, vous devez le faire <strong>sous les mêmes conditions</strong>. Une licence <strong>BSD</strong> n’impose pas cette condition : on peut en tirer une version propriétaire (dont le code reste fermé).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la recette de famille. <em>GPL</em> : on vous confie la recette de la famille, vous pouvez la modifier, mais <strong>si vous la partagez, vous devez aussi partager vos modifications</strong> (la recette reste ouverte pour tous). <em>BSD</em> : on vous confie la recette, vous faites ce que vous voulez, <strong>y compris la garder secrète</strong> dans votre restaurant.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — quelle liberté est violée ?</h3>
+  <ol>
+      <li><span class="tpl-step__label">Repérer l’interdit</span> <span class="tpl-step__state">Avant : <code>une société vend un logiciel sans fournir son code source</code> · Après : <code>ce qui est interdit : voir le code</code></span></li>
+      <li><span class="tpl-step__label">Relier à un verbe</span> <span class="tpl-step__state">Avant : <code>voir le code = étudier le fonctionnement</code> · Après : <code>liberté 1</code></span></li>
+      <li><span class="tpl-step__label">Conclure</span> <span class="tpl-step__state">Avant : <code>liberté 1 refusée</code> · Après : <code>ce logiciel n’est pas libre</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>« C’est payant, donc ce n’est pas libre » : l’élève confond libre et gratuit.</span></p>
+  <p><strong>Correction :</strong> <span><em>Libre</em> se définit par les libertés (comme dans « liberté de parole »), pas par le prix. Un logiciel libre peut se vendre ; un logiciel gratuit peut ne pas être libre.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit du cours actuel</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Les libertés se suivent comme un <strong>escalier</strong> : utiliser, étudier, partager, améliorer. Et le numéro 0 n’est pas un hasard : <strong>sans pouvoir utiliser (0), les trois autres n’ont pas d’objet</strong>.</p>
+<p class="tpl-practice">Pratique guidée : lx-c1-e8, lx-c1-e9</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Distributions et couches d’un système</h2>
+<div class="tpl-explain"><p>Le noyau seul ne suffit pas : il faut des outils, des commandes, des applications. Une <strong>distribution</strong> assemble tout cela en un système complet et installable. Exemples : <strong>Debian</strong> (Ubuntu en dérive), <strong>Red Hat Enterprise Linux</strong>, <strong>Slackware</strong>, <strong>openSUSE</strong>. On installera Debian au Ch.4.</p><p>Un système UNIX s’organise en <strong>cinq couches</strong>, du bas vers le haut. Le <strong>shell</strong> est le programme qui lit ce que vous tapez et lance le programme demandé :</p><pre>5  applications et commandes de l’utilisateur
+4  shell            lit ce que vous tapez, lance le programme demandé
+3  bibliothèques    formulent les demandes pour le noyau
+2  noyau            gère mémoire, processeur, périphériques, fichiers
+1  matériel         processeur, RAM, disques, cartes réseau</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le restaurant (suite). Client = <strong>application</strong>, serveur = <strong>shell</strong>, carnet de commandes normalisé = <strong>bibliothèques</strong>, chef = <strong>noyau</strong>, fourneaux = <strong>matériel</strong>. Une demande descend les couches comme une commande passe de la salle à la cuisine, puis la réponse remonte.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — je tape ls</h3>
+  <ol>
+      <li><span class="tpl-step__label">Le shell lit la ligne</span> <span class="tpl-step__state">Avant : <code>vous tapez ls puis Entrée</code> · Après : <code>le shell (couche 4) trouve et lance le programme ls</code></span></li>
+      <li><span class="tpl-step__label">Les bibliothèques transmettent</span> <span class="tpl-step__state">Avant : <code>ls veut la liste des fichiers</code> · Après : <code>la demande passe par les bibliothèques (couche 3)</code></span></li>
+      <li><span class="tpl-step__label">Le noyau lit le disque</span> <span class="tpl-step__state">Avant : <code>demande reçue</code> · Après : <code>le noyau (couche 2) lit le disque</code></span></li>
+      <li><span class="tpl-step__label">Le matériel répond</span> <span class="tpl-step__state">Avant : <code>disque sollicité</code> · Après : <code>le matériel (couche 1) fournit les données ; la liste remonte et s’affiche</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>« Le shell gère la mémoire » : l’élève prend le shell pour le noyau.</span></p>
+  <p><strong>Correction :</strong> <span>Le shell <strong>transmet</strong> les demandes ; seul le <strong>noyau</strong> gère mémoire, processeur et périphériques. On peut remplacer le shell par un autre sans changer le noyau.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> De bas en haut : <strong>M</strong>atériel, <strong>N</strong>oyau, <strong>B</strong>ibliothèques, <strong>S</strong>hell, <strong>A</strong>pplications → « Maman Nourrit Bébé Sans Arrêt » donne M-N-B-S-A dans l’ordre.</p>
+<p class="tpl-practice">Pratique guidée : lx-c1-e10</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Premier contact avec le terminal</h2>
+<div class="tpl-explain"><p>Le <strong>terminal</strong> est une fenêtre où l’on tape des commandes au shell. Voici son aspect :</p><pre>awa@debian:~$ _</pre><p>Lisez-le de gauche à droite : <code>awa</code> = <strong>qui vous êtes</strong> (l’utilisateur), <code>@</code>, <code>debian</code> = <strong>le nom de la machine</strong>, <code>:~</code> = <strong>où vous êtes</strong> (le tilde <code>~</code> désigne votre dossier personnel, « votre maison » ; le Ch.2 le détaille), <code>$</code> = <strong>le shell attend votre commande</strong>. On tape, puis on appuie sur <strong>Entrée</strong>. Cinq commandes de découverte :</p><table>
+    <tr><th>Commande</th><th>Ce qu’elle fait</th><th>Résultat dans le terminal simulé</th></tr>
+    <tr><td><code>whoami</code></td><td>affiche <strong>qui vous êtes</strong></td><td><code>awa</code></td></tr>
+    <tr><td><code>pwd</code></td><td>affiche <strong>où vous êtes</strong> (« print working directory »)</td><td><code>/home/awa</code></td></tr>
+    <tr><td><code>echo texte</code></td><td><strong>répète</strong> le texte qui suit</td><td><code>echo Bonjour Linux</code> → <code>Bonjour Linux</code></td></tr>
+    <tr><td><code>uname</code></td><td>affiche le nom du <strong>système</strong></td><td><code>Linux</code></td></tr>
+    <tr><td><code>uname -r</code></td><td>affiche la <strong>version du noyau</strong> (<code>-r</code> = « release » : une <em>option</em>, qui modifie le comportement de la commande)</td><td><code>6.1.0-18-amd64</code></td></tr>
+    <tr><td><code>ls</code></td><td><strong>liste</strong> le contenu du dossier où vous êtes</td><td><code>cours notes.txt photos</code></td></tr>
+  </table></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le plan du centre commercial. <code>pwd</code> = le point rouge « <strong>vous êtes ici</strong> » ; <code>ls</code> = la liste des boutiques de cet étage ; <code>whoami</code> = votre badge à l’entrée.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — où suis-je et qu’y a-t-il ?</h3>
+  <ol>
+      <li><span class="tpl-step__label">Taper pwd</span> <span class="tpl-step__state">Avant : <code>prompt awa@debian:~$</code> · Après : <code>/home/awa : je suis dans mon dossier personnel</code></span></li>
+      <li><span class="tpl-step__label">Taper ls</span> <span class="tpl-step__state">Avant : <code>je suis dans /home/awa</code> · Après : <code>cours notes.txt photos : trois éléments</code></span></li>
+      <li><span class="tpl-step__label">Vérifier la position</span> <span class="tpl-step__state">Avant : <code>ls a été exécutée</code> · Après : <code>ls n’a pas déplacé ma position : pwd donnerait encore /home/awa</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span><code>Pwd</code> avec une majuscule, ou <code>uname-r</code> sans espace : le shell répond que la commande est introuvable.</span></p>
+  <p><strong>Correction :</strong> <span>Linux distingue majuscules et minuscules : les commandes de ce chapitre sont en minuscules. Une <strong>espace</strong> sépare la commande de son option.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur ; message « commande introuvable » vérifié dans le terminal simulé du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Qui, Où, Quoi : <code>whoami</code>, <code>pwd</code>, <code>ls</code>. » Trois questions qu’on se pose en arrivant sur une machine inconnue, dans cet ordre.</p>
+<p class="tpl-practice">Pratique guidée : lx-c1-e6, lx-c1-e7</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Système d’exploitation</strong> — partage et protège le matériel <code>l’éditeur demande au système de lire un fichier</code></li>
+      <li><strong>4 dates</strong> — 1969 UNIX · 1973 réécrit en C · 1984 GNU · 1991 noyau Linux <code>Torvalds = noyau, Stallman = GNU</code></li>
+      <li><strong>4 libertés</strong> — 0 utiliser · 1 étudier · 2 redistribuer · 3 améliorer <code>pas de code source : liberté 1 violée</code></li>
+      <li><strong>GPL / BSD</strong> — GPL = copyleft ; BSD = versions propriétaires possibles <code>recette partagée contre recette gardée</code></li>
+      <li><strong>Distribution</strong> — noyau + outils + applications <code>Debian, RHEL, Slackware, openSUSE</code></li>
+      <li><strong>5 couches</strong> — M-N-B-S-A : matériel, noyau, bibliothèques, shell, applications <code>ls descend puis remonte</code></li>
+      <li><strong>Terminal</strong> — whoami qui · pwd où · ls quoi · echo répète · uname -r noyau <code>awa@debian:~$</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Linux n’est pas UNIX : UNIX est de 1969, Linux de 1991.</li>
+      <li>Libre ne veut pas dire gratuit.</li>
+      <li>Le shell n’est pas le noyau : il transmet, le noyau gère.</li>
+      <li>Les commandes s’écrivent en minuscules, avec une espace avant l’option.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Une application a besoin de lire un fichier sur le disque. Que se passe-t-il ?</p>
+      <div class="opts">
+        <button class="opt">L’application lit directement les cases du disque, sans intermédiaire.</button>
+        <button class="opt">Le processeur lit le disque puis envoie le contenu directement au clavier.</button>
+        <button class="opt" data-correct="1">L’application demande au système, qui contrôle les droits puis lit le disque.</button>
+        <button class="opt">Le shell lit le fichier à la place du noyau puis le rend à l’application.</button>
+      </div>
+      <div class="q__exp">
+        <div>Une application ne parle jamais directement au matériel : elle demande au système, qui contrôle les droits puis lit le disque.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : une application ne parle jamais directement au matériel (exemple résolu du bloc 1).</li>
+        <li><span class="q__refut-label">B</span> Faux : le processeur exécute des instructions ; il n’est pas l’intermédiaire entre le disque et le clavier.</li>
+        <li><span class="q__refut-label">D</span> Faux : le shell lit les commandes tapées ; c’est le noyau qui lit le disque (bloc 4).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Pourquoi dit-on que l’OS « protège » les utilisateurs ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Il empêche chaque utilisateur d’ouvrir les fichiers des autres sans permission.</button>
+        <button class="opt">Il détecte et supprime tous les virus présents sur la machine à chaque démarrage.</button>
+        <button class="opt">Il rend l’ordinateur plus rapide en limitant le nombre de programmes lancés.</button>
+        <button class="opt">Il chiffre l’ensemble des données du disque dès l’allumage de l’ordinateur.</button>
+      </div>
+      <div class="q__exp">
+        <div>Protéger, c’est isoler : chaque utilisateur n’accède qu’à ses fichiers, sauf permission.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">B</span> Faux : supprimer des virus est le rôle d’un antivirus, un programme parmi d’autres.</li>
+        <li><span class="q__refut-label">C</span> Faux : la vitesse dépend du matériel et des programmes ; protéger n’est pas accélérer.</li>
+        <li><span class="q__refut-label">D</span> Faux : le chiffrement est une option, pas le rôle de base de l’OS.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Un journaliste écrit : « Linux a été inventé par Richard Stallman en 1984. » Quelle est la correction exacte ?</p>
+      <div class="opts">
+        <button class="opt">Linux a été créé par Linus Torvalds en 1969, à partir du système UNIX.</button>
+        <button class="opt">Linux a été créé par Ken Thompson en 1973, dans le langage C moderne.</button>
+        <button class="opt">Linux a été créé par Richard Stallman en 1991, sous licence GPL.</button>
+        <button class="opt" data-correct="1">Le noyau Linux est de Torvalds (1991) ; Stallman a lancé GNU en 1984.</button>
+      </div>
+      <div class="q__exp">
+        <div>Le noyau Linux est de Torvalds (1991) ; Stallman a lancé le projet GNU, les outils, en 1984.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : 1969 est la naissance d’UNIX, pas de Linux.</li>
+        <li><span class="q__refut-label">B</span> Faux : Thompson a créé UNIX (1969) ; 1973 est sa réécriture en C.</li>
+        <li><span class="q__refut-label">C</span> Faux : la date 1991 est la bonne, mais l’auteur du noyau est Torvalds ; Stallman a lancé GNU, les outils.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Pourquoi la réécriture d’UNIX en langage C (1973) est-elle importante ?</p>
+      <div class="opts">
+        <button class="opt">Elle rend UNIX gratuit pour toutes les universités qui veulent l’utiliser.</button>
+        <button class="opt" data-correct="1">Un programme en C s’adapte à d’autres machines : UNIX peut être porté ailleurs.</button>
+        <button class="opt">Elle crée la licence GPL qui protège les logiciels écrits en langage C.</button>
+        <button class="opt">Elle remplace l’assembleur par le shell comme langage d’écriture du système.</button>
+      </div>
+      <div class="q__exp">
+        <div>Écrit en C, un langage de haut niveau, UNIX n’est plus attaché à une machine : il peut être porté ailleurs.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : la gratuité n’a rien à voir avec le langage d’écriture.</li>
+        <li><span class="q__refut-label">C</span> Faux : la GPL date de 1989 (bloc 2).</li>
+        <li><span class="q__refut-label">D</span> Faux : le shell n’est pas un langage d’écriture du système, c’est la couche qui lit les commandes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Une société prend un logiciel libre, le modifie et le vend sans donner le code source. Quelle liberté est violée ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La liberté 1 (étudier et adapter), car l’accès au code source est refusé.</button>
+        <button class="opt">La liberté 0 (utiliser), car l’acheteur ne peut plus lancer le programme.</button>
+        <button class="opt">La liberté 2 (redistribuer), car la société interdit de donner des copies.</button>
+        <button class="opt">Aucune : un logiciel libre ne peut jamais être vendu, le cas est donc impossible.</button>
+      </div>
+      <div class="q__exp">
+        <div>Refuser le code source viole la liberté 1 : étudier le fonctionnement et l’adapter.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">B</span> Faux : l’usage n’est pas empêché dans ce cas ; l’acheteur peut toujours lancer le programme.</li>
+        <li><span class="q__refut-label">C</span> Faux : ce n’est pas la copie qui est interdite dans ce cas, c’est l’accès au code.</li>
+        <li><span class="q__refut-label">D</span> Faux : « libre » n’interdit pas de vendre (piège « libre = gratuit »).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quelle est la différence concrète entre GPL et BSD ?</p>
+      <div class="opts">
+        <button class="opt">La GPL est payante alors que la BSD s’obtient gratuitement sur Internet.</button>
+        <button class="opt">La BSD interdit toute modification du code alors que la GPL l’autorise.</button>
+        <button class="opt">La GPL interdit l’usage commercial alors que la BSD l’autorise librement.</button>
+        <button class="opt" data-correct="1">La BSD permet une version fermée ; la GPL impose les mêmes conditions.</button>
+      </div>
+      <div class="q__exp">
+        <div>La BSD n’impose rien : une version fermée est possible. La GPL impose le copyleft, donc les mêmes conditions.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : le prix n’est pas le critère ; les deux licences s’obtiennent gratuitement.</li>
+        <li><span class="q__refut-label">B</span> Faux : la BSD autorise la modification, elle est plus permissive que la GPL.</li>
+        <li><span class="q__refut-label">C</span> Faux : la GPL n’interdit pas le commerce ; elle impose de redistribuer sous les mêmes conditions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Pourquoi la liberté « utiliser » porte-t-elle le numéro 0 ?</p>
+      <div class="opts">
+        <button class="opt">Parce que c’est la moins importante des quatre libertés du logiciel libre.</button>
+        <button class="opt">Parce que la GPL ne garantit que trois libertés, numérotées de 1 à 3.</button>
+        <button class="opt" data-correct="1">Parce que sans la liberté d’utiliser, les trois autres n’ont pas d’objet.</button>
+        <button class="opt">Par simple hasard de numérotation, sans signification particulière.</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans la liberté d’utiliser, les trois autres n’ont pas d’objet : c’est la base, d’où le numéro 0.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : c’est la condition des trois autres, donc la plus fondamentale.</li>
+        <li><span class="q__refut-label">B</span> Faux : il y a quatre libertés, de 0 à 3.</li>
+        <li><span class="q__refut-label">D</span> Faux : le numéro 0 traduit que c’est la base (mémo du bloc 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">On tape <code>ls</code> + Entrée. Dans quel ordre les couches interviennent-elles ?</p>
+      <div class="opts">
+        <button class="opt">Noyau, puis shell, puis matériel, puis application.</button>
+        <button class="opt" data-correct="1">Shell, bibliothèques, noyau, matériel ; puis le résultat remonte.</button>
+        <button class="opt">Matériel, noyau, shell : la commande part du disque vers l’écran.</button>
+        <button class="opt">Application, matériel, noyau ; le shell n’intervient qu’à la fin.</button>
+      </div>
+      <div class="q__exp">
+        <div>La demande descend du shell vers le matériel, puis la réponse remonte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : le shell lit la commande avant le noyau.</li>
+        <li><span class="q__refut-label">C</span> Faux : le matériel n’initie jamais une commande, et cet ordre ignore les bibliothèques.</li>
+        <li><span class="q__refut-label">D</span> Faux : une application ne s’adresse jamais directement au matériel (bloc 1).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Vous voulez savoir dans quel dossier vous vous trouvez. Quelle commande tapez-vous ?</p>
+      <div class="opts">
+        <button class="opt"><code>whoami</code>, qui affiche le nom de l’utilisateur connecté</button>
+        <button class="opt"><code>uname -r</code>, qui affiche la version du noyau installé</button>
+        <button class="opt" data-correct="1"><code>pwd</code>, qui affiche le dossier où vous vous trouvez</button>
+        <button class="opt"><code>echo</code>, qui répète le texte tapé après la commande</button>
+      </div>
+      <div class="q__exp">
+        <div><code>pwd</code> affiche le dossier où l’on se trouve (« vous êtes ici »).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">A</span> Faux : <code>whoami</code> dit qui vous êtes, pas où vous êtes.</li>
+        <li><span class="q__refut-label">B</span> Faux : <code>uname -r</code> donne la version du noyau.</li>
+        <li><span class="q__refut-label">D</span> Faux : <code>echo</code> répète du texte ; il ne sait rien de votre position.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Vous tapez <code>uname-r</code> (sans espace). Que se passe-t-il, et pourquoi ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le shell cherche une commande nommée <code>uname-r</code>, ne la trouve pas et signale une erreur.</button>
+        <button class="opt">La version du noyau s’affiche, car l’espace entre la commande et l’option est facultatif.</button>
+        <button class="opt">Le shell affiche <code>Linux</code>, comme si l’option <code>-r</code> était simplement ignorée par la commande.</button>
+        <button class="opt">Le noyau redémarre pour prendre en compte la commande mal formée que vous avez tapée.</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans espace, <code>uname-r</code> est un seul mot : le shell cherche une commande de ce nom et signale une erreur.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">B</span> Faux : l’espace sépare la commande de son option ; sans lui, c’est un autre mot.</li>
+        <li><span class="q__refut-label">C</span> Faux : <code>Linux</code> est la sortie de <code>uname</code> seul, ce qui n’est pas ce qui a été tapé.</li>
+        <li><span class="q__refut-label">D</span> Faux : une faute de frappe ne touche pas au noyau ; le shell signale l’erreur.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-<section class="sec">
-
-<h2>1. Un système d’exploitation, à quoi ça sert</h2>
-
-<p>Un <strong>système d’exploitation</strong> (OS, Operating System) est un ensemble de programmes qui gère l’ordinateur et ses périphériques : il sert d’interface entre le matériel (hardware) et les logiciels (software). Windows, macOS et Linux sont trois systèmes d’exploitation concurrents qui remplissent le même rôle.</p>
-<table>
-    <tr><th>Rôle de l’OS</th><th>Exemple concret</th></tr>
-    <tr><td>gestion de la mémoire</td><td>deux programmes tournent en même temps sans s’écraser</td></tr>
-    <tr><td>gestion des accès aux périphériques</td><td>l’imprimante, le clavier, le disque sont partagés</td></tr>
-    <tr><td>gestion des données sur le disque</td><td>les fichiers ont un nom, un emplacement, des droits</td></tr>
-    <tr><td>gestion des programmes</td><td>le processeur est partagé entre les tâches (multitâche)</td></tr>
-    <tr><td>gestion de la sécurité</td><td>chaque utilisateur n’accède qu’à ce qui lui est permis</td></tr>
-  </table>
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « le chef d’orchestre »</div>
-    <p>L’OS ne fait rien d’utile pour l’utilisateur final : il orchestre. Toute action — ouvrir un fichier, imprimer, se connecter — passe par lui. C’est pourquoi l’administrer, comme on va l’apprendre, c’est contrôler toute la machine.</p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>2. D’UNIX à Linux : les dates à connaître</h2>
-
-<p>L’histoire commence bien avant Linux :</p>
-<pre><code>1969   UNIX naît aux laboratoires Bell (AT&amp;T), écrit en assembleur
-       par Ken Thompson et Dennis Ritchie.
-1973   UNIX est réécrit en langage C (de Ritchie) : version 4, et devient,
-       en principe, portable.
-1974   Berkeley (Californie) reçoit la version 4 : naissance de la branche
-       BSD, divergente de la branche AT&amp;T.
-1983   UNIX System V Release 1 d’AT&amp;T est documenté dans un manuel utilisateur.
-1984   Richard M. Stallman lance le projet GNU (« Gnu is not Unix ») :
-       un système d’exploitation entièrement libre.
-1985   Stallman fonde la FSF (Free Software Foundation).
-1989   La première version de la GPL (GNU General Public License) paraît en février.
-1991   Linus Torvalds, étudiant finlandais, crée le noyau Linux — contraction
-       de « Linus » et « UNIX ».
-1992   Le noyau Linux adopte la licence GPL.</code></pre>
-<p>Sources (consultées le 30 octobre 2026)&nbsp;: <a href="https://www.fsf.org/bulletin/2024/fall/tracing-the-fsfs-footsteps">histoire de la FSF et de Linux</a>&nbsp;; <a href="https://www.gnu.org/licenses/old-licenses/gpl-1.0.html">texte de la GPL version 1</a>&nbsp;; <a href="https://bitsavers.computerhistory.org/pdf/att/unix/System_V_Release_1/301-905_UNIX_System_V_Release_1_Users_Manual_Jan83.pdf">manuel AT&amp;T de janvier 1983</a>.</p>
-<p>Le noyau de Torvalds comble la pièce manquante du projet GNU : les outils (compilateur <code>gcc</code>, shell <code>bash</code>) existaient déjà. L’ensemble forme un système UNIX complet et libre : <strong>GNU/Linux</strong>.</p>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Deux branches d’UNIX à retenir</div>
-    <p><strong>AT&amp;T</strong> (System V) d’un côté, <strong>BSD</strong> (Berkeley Software Distribution) de l’autre : les systèmes UNIX modernes descendent de l’une ou l’autre, ou des deux. Cette double filiation explique les variantes de commandes entre systèmes.</p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>3. Le logiciel libre et la licence GPL</h2>
-
-<p>Un <strong>logiciel libre</strong> garantit quatre libertés — numérotées de 0 à 3, comme les indices d’un tableau :</p>
-<table>
-    <tr><th>Liberté</th><th>Contenu</th></tr>
-    <tr><td>0</td><td>utiliser le logiciel quel que soit l’usage</td></tr>
-    <tr><td>1</td><td>étudier le fonctionnement du programme et l’adapter à son besoin</td></tr>
-    <tr><td>2</td><td>redistribuer des copies pour aider son voisin</td></tr>
-    <tr><td>3</td><td>améliorer le programme et diffuser les améliorations à la communauté</td></tr>
-  </table>
-<p>La <strong>GPL</strong> (General Public License) ajoute le <strong>copyleft</strong> : quiconque redistribue le logiciel — modifié ou non — doit le faire sous les mêmes conditions. Le code source et les libertés sont inséparables. Une licence <strong>BSD</strong>, à l’inverse, autorise la création de versions propriétaires.</p>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — libre ne veut pas dire gratuit</div>
-    <p>« Libre » se définit par les quatre libertés, pas par le prix (free as in freedom, pas free as in beer). Un logiciel libre peut être distribué gratuitement ou vendu ; la définition porte sur les libertés accordées aux utilisateurs.</p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>4. Distributions et architecture logique</h2>
-
-<p>Un <strong>noyau</strong> seul ne suffit pas. Une <strong>distribution</strong> assemble le noyau, les utilitaires, les commandes et les applications pour former un système complet et installable. Exemples : <strong>Debian</strong> (dont Ubuntu dérive), <strong>Red Hat Enterprise Linux</strong>, <strong>Slackware</strong> et <strong>openSUSE</strong>. Les conditions de distribution et de support varient.</p>
-<p>L’architecture logique d’un système UNIX s’organise en couches, du bas vers le haut :</p>
-<pre><code>applications et commandes de l’utilisateur
-shell            interprète les commandes, lance les programmes
-bibliothèques    (glibc…) traduisent les appels pour le noyau
-noyau (kernel)   gère mémoire, processeur, périphériques, fichiers
-matériel         CPU, RAM, disques, cartes réseau</code></pre>
-<p>Le <strong>shell</strong> est la couche que l’on manipule en TP : il lit la commande, la comprend et la transmet au système. <code>bash</code> (Bourne Again Shell) est un shell courant ; d’autres existent. C’est Bash que l’on programme dans l’atelier de ce cours.</p>
-
-</section>
-
-<section class="sec">
-
-<h2>5. Se repérer dans l’arborescence : chemins et répertoires standard</h2>
-
-<p>Avant d’écrire la moindre commande, il faut savoir <em>où</em> l’on est. Le système de fichiers de Linux est un <strong>arbre</strong> qui part d’une racine unique, notée <code>/</code>. Chaque fichier ou répertoire s’y désigne par un <strong>chemin</strong> :</p><ul><li>un chemin <strong>absolu</strong> commence par <code>/</code> et se lit depuis la racine : <code>/home/user/docs</code> ;</li><li>un chemin <strong>relatif</strong> ne commence pas par <code>/</code> et se lit depuis le <strong>répertoire courant</strong> (celui où vous êtes, affiché par <code>pwd</code>) : depuis <code>/home/user/docs</code>, le chemin <code>cours/linux</code> désigne <code>/home/user/docs/cours/linux</code> ;</li><li><code>.</code> désigne le répertoire courant et <code>..</code> son parent : depuis <code>/var/log</code>, <code>../cache</code> mène à <code>/var/cache</code>.</li></ul><p>Quelques répertoires standard, à reconnaître au premier regard (le chapitre 2 les détaille) :</p><ul><li><code>/home</code> : répertoires personnels des utilisateurs ; <code>/root</code> : répertoire personnel de l’administrateur ;</li><li><code>/etc</code> : fichiers de configuration ; <code>/var</code> : données qui changent (journaux, files d’attente) ; <code>/tmp</code> : fichiers temporaires ;</li><li><code>/bin</code> : binaires essentiels (les commandes de base) ; <code>/usr</code> : applications et bibliothèques ; <code>/dev</code> : fichiers représentant les périphériques.</li></ul><p>Trois commandes suffisent pour commencer : <code>mkdir chemin</code> crée un répertoire, <code>touch chemin</code> crée un fichier vide et <code>ls</code> liste le contenu du répertoire courant.</p>
-
-</section>
-
-<section class="sec">
-
-<h2>6. Convention simplifiée de la première activité</h2>
-
-<p>Dans le premier atelier uniquement, « résoudre » un chemin relatif signifie afficher la concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, <code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>
-
-</section>
-
-<section class="sec">
-
-<h2>7. Avant les ateliers : la structure minimale d’un script Bash</h2>
-
-<div class="box box--tech"><div class="box__title">Premier script : pas à pas</div><p>Un script contient des commandes pour le shell Bash. Commencez par lire une seule ligne puis l’afficher :</p><pre><code>#!/bin/bash
-read -r prenom
-echo "Bonjour $prenom"</code></pre><p>La première ligne choisit l’interpréteur. <code>read -r prenom</code> lit une ligne et <code>echo</code> affiche une phrase. Si l’entrée est <code>Awa</code>, la sortie est <code>Bonjour Awa</code>. Essayez de remplacer le prénom avant de poursuivre.</p></div><details><summary>Pour plus tard : repères sur les conditions, boucles et tableaux (chapitre 6)</summary><div class="box box--tech"><div class="box__title">Lire et écrire un court script Bash (approfondi au chapitre 6, §4)</div><p>Vous venez de voir que le <strong>shell</strong> interprète les commandes. Dans les ateliers interactifs de ce cours, vos réponses sont écrites dans un script shell Bash. Voici les huit éléments dont vous aurez besoin :</p><ul><li><code>#!/bin/bash</code> (le <em>shebang</em>, en ligne 1) indique au système d’utiliser l’interpréteur Bash ;</li><li><code>read -r ma_variable</code> lit une ligne de texte sur l’entrée standard et la range dans <code>ma_variable</code> ; <code>echo "$ma_variable"</code> affiche son contenu ;</li><li><code>if [ "$x" = "valeur" ]; then ... else ... fi</code> teste une condition ; <code>case "$x" in motif) ... ;; *) ... ;; esac</code> distingue plusieurs cas (<code>*</code> attrape tous les autres) ;</li><li><code>for ((i=0; i&lt;n; i++)); do ... done</code> répète <code>n</code> fois ; <code>while read -r ligne; do ... done</code> lit l’entrée ligne par ligne jusqu’à sa fin ;</li><li><code>"${chemin:0:1}"</code> extrait le premier caractère de <code>chemin</code> (0 = position de départ, 1 = longueur) ;</li><li><code>"$cwd/$chemin"</code> colle deux variables avec un <code>/</code> entre elles ;</li><li>un <strong>tableau</strong> garde plusieurs valeurs : <code>liste=()</code> le crée vide, <code>liste+=("a")</code> ajoute un élément, <code>"${liste[@]}"</code> donne tous les éléments et <code>${#liste[@]}</code> leur nombre ;</li><li>un script lit ses données au clavier ou sur l’entrée standard : c’est ce que les tests des ateliers lui envoient.</li></ul></div></details>
-
-</section>
-
-  <section class="sec">
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>8. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx-c1-e1" data-lab
-     data-exercise="lx-c1-e1"
-     data-language="shell"
+  <h2>10. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx-c1-e4" data-lab
+     data-exercise="lx-c1-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="/home/user/docs&#10;3&#10;/etc/passwd&#10;cours/linux&#10;./notes.txt&#10;">
-  <script type="text/plain" data-lab-starter>read -r cwd
-read -r n
-for ((i=0; i<n; i++)); do
-  read -r chemin
-  # À compléter : afficher « absolu » ou « relatif → chemin résolu ».
-done
+     data-stdin="Pour (a) l’an 2000 et (b) l’an 1990, on saisirait « 1990 2000 » ; l’écart entre ces deux années est 10.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e4) — Remettre la frise en ordre
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Les quatre années dans l’ordre]
+# Données : (a) noyau Linux · (b) UNIX réécrit en C · (c) projet GNU · (d) naissance d’UNIX
+# Données : Saisissez les quatre années, séparées par des espaces.
+A_COMPLETER
+
+[Cas 2 — Écart entre deux dates]
+# Données : Combien d’années séparent la naissance d’UNIX de la création du noyau Linux ?
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Chemins absolus ou relatifs</h3>
+    <h3 class="lab__title">Exercice 1 — Remettre la frise en ordre</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Classifier des chemins et résoudre un chemin relatif depuis un répertoire courant.</p>
-    <div class="lab__brief"><p>Le script lit d'abord le <strong>répertoire courant</strong> (une ligne), puis <strong>n chemins</strong> (une ligne chacun). Pour chaque chemin, il affiche <code>absolu</code> s'il commence par <code>/</code>, sinon <code>relatif</code> suivi, après « <code> → </code> », de sa résolution depuis le répertoire courant : <code>/home/user/docs</code> + <code>cours/linux</code> donnent <code>relatif → /home/user/docs/cours/linux</code>.</p></div>
+    <p class="lab__formative-notice" id="lx-c1-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez les quatre années dans l’ordre chronologique, séparées par des espaces. Cas 2 : saisissez le nombre d’années entre la naissance d’UNIX et la création du noyau Linux.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un stagiaire a noté quatre événements dans le désordre et vous demande de les remettre en ordre.</p>
+<p><strong>Donnée.</strong> (a) Linus Torvalds crée le noyau Linux ; (b) UNIX est réécrit en C ; (c) Stallman lance le projet GNU ; (d) UNIX naît aux laboratoires Bell.</p>
+<p><strong>Attendu.</strong> Cas 1 : saisissez les quatre années dans l’ordre chronologique, séparées par des espaces. Cas 2 : saisissez le nombre d’années entre la naissance d’UNIX et la création du noyau Linux.</p>
+<p><strong>Exemple.</strong> Pour (a) l’an 2000 et (b) l’an 1990, on saisirait « 1990 2000 » ; l’écart entre ces deux années est 10. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : quatre années en ordre croissant ; cas 2 : un seul nombre.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/home/user/docs
-3
-/etc/passwd
-cours/linux
-./notes.txt
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>absolu
-relatif → /home/user/docs/cours/linux
-relatif → /home/user/docs/./notes.txt</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour (a) l’an 2000 et (b) l’an 1990, on saisirait « 1990 2000 » ; l’écart entre ces deux années est 10.</pre></div>
     </div>
-    <p class="lab__note">Seul le premier caractère décide ; ./notes.txt reste relatif.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un chemin est absolu exactement quand son premier caractère est « / » : test ${chemin:0:1} = "/".</li>
-        <li>Un chemin relatif se résout en le collant au répertoire courant : <code>"$cwd/$chemin"</code>.</li>
-        <li>Premier caractère « / » → affichez « absolu » ; sinon « relatif → » suivi du répertoire courant, d'un slash et du chemin tel quel, sans normaliser « ./ ».</li>
+        <li>« naît » désigne le tout début de l’histoire : la date la plus ancienne.</li>
+        <li>Le noyau (le moteur) vient après les outils du projet GNU.</li>
+        <li>Pour le cas 2, une soustraction entre deux années de la frise suffit.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c1-e2" data-lab
-     data-exercise="lx-c1-e2"
-     data-language="shell"
+<div class="lab" id="lx-c1-e5" data-lab
+     data-exercise="lx-c1-e5"
+     data-language="analyse"
      data-height="300"
-     data-stdin="/tmp&#10;/home&#10;/donnees&#10;">
-  <script type="text/plain" data-lab-starter>while read -r chemin; do
-  case "$chemin" in
-    # À compléter : un motif par répertoire, avec son rôle.
-  esac
-done
+     data-stdin="Pour « Marie Curie » et « radioactivité », on relie la personne à sa réalisation : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e5) — Qui a fait quoi ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Personnes et réalisations]
+# Données : Reliez chaque personne à sa réalisation. Une réalisation est un intrus.
+# @widget:assoc {"left":["Thompson et Ritchie","Stallman","Torvalds"],"right":["Projet GNU (outils libres)","Noyau Linux","UNIX","Le langage Python"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Années et événements]
+# Données : Reliez chaque année à l’événement correspondant.
+# @widget:assoc {"left":["1969","1984","1991"],"right":["Naissance d’UNIX","Naissance du projet GNU","Création du noyau Linux","Réécriture d’UNIX en C"],"allowNone":true}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Fonctions d'une arborescence</h3>
+    <h3 class="lab__title">Exercice 2 — Qui a fait quoi ?</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Associer chaque répertoire standard à son rôle et retrouver le rôle d'un chemin demandé.</p>
-    <div class="lab__brief"><p>Le script lit <strong>une requête par ligne</strong> (jusqu'à la fin de l'entrée) : un chemin standard (<code>/home</code>, <code>/tmp</code>, <code>/etc</code>, <code>/var</code>, <code>/bin</code>, <code>/usr</code>, <code>/root</code>, <code>/dev</code>). Pour chacune il affiche son rôle exactement comme ci-dessous ; un chemin inconnu donne <code>inconnu</code>.</p>
-<p>Rôles attendus : /home → <code>repertoires personnels</code> ; /tmp → <code>fichiers temporaires</code> ; /etc → <code>configuration</code> ; /var → <code>donnees variables</code> ; /bin → <code>binaires essentiels</code> ; /usr → <code>applications et librairies</code> ; /root → <code>repertoire de root</code> ; /dev → <code>fichiers de peripheriques</code>.</p></div>
+    <p class="lab__formative-notice" id="lx-c1-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque personne à sa réalisation. Cas 2 : associez chaque année à l’événement correspondant.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous complétez le tableau d’équipe d’un musée virtuel de l’informatique.</p>
+<p><strong>Donnée.</strong> Personnes : Thompson et Ritchie, Stallman, Torvalds. Réalisations : projet GNU (outils libres), noyau Linux, UNIX (1969), le langage Python. Une réalisation est un intrus.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque personne à sa réalisation. Cas 2 : associez chaque année à l’événement correspondant.</p>
+<p><strong>Exemple.</strong> Pour « Marie Curie » et « radioactivité », on relie la personne à sa propre réalisation, une seule. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Chaque personne et chaque année a la bonne réalisation ; l’intrus reste non associé.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/tmp
-/home
-/donnees
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>fichiers temporaires
-repertoires personnels
-inconnu</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « Marie Curie » et « radioactivité », on relie la personne à sa réalisation : 1=1.</pre></div>
     </div>
-    <p class="lab__note">Les rôles, dans l'ordre des requêtes.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Le case de bash : "*) ... ;;" pour l'inconnu, en dernier motif.</li>
-        <li>Chaque branche affiche exactement la chaîne demandée : pas d'accent dans les sorties attendues.</li>
-        <li>Lisez une requête par ligne jusqu'à la fin de l'entrée ; chaque chemin standard affiche son rôle exact, sans accent, et toute autre valeur affiche « inconnu ».</li>
+        <li>Qui a lancé les outils libres, et qui a écrit le moteur ?</li>
+        <li>UNIX et le noyau Linux n’ont pas la même date : relisez la frise.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c1-e3" data-lab
-     data-exercise="lx-c1-e3"
-     data-language="shell"
+<div class="lab" id="lx-c1-e6" data-lab
+     data-exercise="lx-c1-e6"
+     data-language="shell-sim"
      data-height="300"
-     data-stdin="6&#10;mkdir /home/user&#10;touch /etc/passwd&#10;ls&#10;mkdir /var/log&#10;touch /var/log/syslog&#10;ls&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-for ((i=0; i<n; i++)); do
-  read -r op chemin
-  # À compléter : mémoriser chaque création, répondre au ls.
-done
-# À compléter : afficher le bilan.
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Qui suis-je ?
+# 2. Où suis-je ?
+# 3. Qu’y a-t-il ici ?
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Arborescence artificielle</h3>
+    <h3 class="lab__title">Exercice 3 — Terminal : qui, où, quoi ?</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez, dans cet ordre : whoami (qui suis-je), pwd (où suis-je), puis ls (qu’y a-t-il ici).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous venez d’ouvrir un terminal sur une machine du stage et vous voulez vous repérer.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@debian:~$ » est affiché. Dans l’éditeur, tapez une commande par ligne.</p>
+<p><strong>Attendu.</strong> Tapez, dans cet ordre : whoami (qui suis-je), pwd (où suis-je), puis ls (qu’y a-t-il ici).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, l’utilisateur « tom » obtiendrait : « tom », puis « /home/tom », puis « docs film.avi ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois commandes sont tapées dans l’ordre ; la console affiche « awa », « /home/awa », puis « cours notes.txt photos ».</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ whoami
+tom
+tom@debian:~$ pwd
+/home/tom
+tom@debian:~$ ls
+docs film.avi</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Trois questions, dans cet ordre : qui, où, quoi.</li>
+        <li>Une commande par ligne, sans rien d’autre sur la ligne.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e7" data-lab
+     data-exercise="lx-c1-e7"
+     data-language="shell-sim"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa.
+# Une commande par ligne ; lancez pour voir le résultat.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Terminal : dire bonjour à Linux</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Maintenir une arborescence simulée : créer, lister et compter les éléments par type.</p>
-    <div class="lab__brief"><p>Le script gère une arborescence en texte. Il lit <strong>n lignes</strong> d'opérations : <code>mkdir chemin</code>, <code>touch chemin</code> (création), ou <code>ls</code> (lister). À chaque <code>ls</code> il affiche les chemins créés, dans l'ordre de création, sous la forme <code>repertoire: chemin</code> ou <code>fichier: chemin</code> selon le type. La dernière ligne affiche le bilan : <code>bilan : R repertoire(s) F fichier(s)</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Affichez exactement « Bonjour Linux » avec echo, puis la version du noyau avec uname et son option -r.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le chef d’équipe veut voir un message, puis la version du noyau, sur l’écran de test.</p>
+<p><strong>Donnée.</strong> Terminal vide, prompt « awa@debian:~$ ». Une commande hors du cours est refusée avec un message d’aide.</p>
+<p><strong>Attendu.</strong> Affichez exactement « Bonjour Linux » avec echo, puis la version du noyau avec uname et son option -r.</p>
+<p><strong>Exemple.</strong> La commande « echo Salut » affiche « Salut » ; « uname » seul affiche « Linux ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « Bonjour Linux » puis « 6.1.0-18-amd64 », et les deux commandes ont bien été tapées.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
-mkdir /home/user
-touch /etc/passwd
-ls
-mkdir /var/log
-touch /var/log/syslog
-ls
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>repertoire: /home/user
-fichier: /etc/passwd
-repertoire: /home/user
-fichier: /etc/passwd
-repertoire: /var/log
-fichier: /var/log/syslog
-bilan : 2 repertoire(s) 2 fichier(s)</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>awa@debian:~$ echo Salut
+Salut
+awa@debian:~$ uname
+Linux</pre></div>
     </div>
-    <p class="lab__note">Chaque ls rejoue toute la création depuis le début.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Deux tableaux (ou deux chaînes) suffisent : un pour les répertoires, un pour les fichiers, remplis dans l'ordre.</li>
-        <li>Pour ls, parcourir les deux tableaux dans l'ordre de création ; le bilan compte les éléments de chacun.</li>
-        <li>mkdir et touch enregistrent le chemin dans le tableau de son type ; ls reliste répertoires puis fichiers dans l'ordre de création ; la fin affiche « bilan : R repertoire(s) F fichier(s) ».</li>
+        <li>La commande qui répète un texte : le texte vient après une espace.</li>
+        <li>L’option -r s’écrit après le nom de la commande, séparée par une espace.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e8" data-lab
+     data-exercise="lx-c1-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « Interdit de lancer le programme le week-end », la liberté violée est la 0 (utiliser) : on saisirait « 0 ».">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e8) — Quelle liberté est en jeu ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Quatre situations]
+# Données : (a) interdit d’installer sur plus d’un ordinateur · (b) code source secret · (c) interdit de donner une copie · (d) interdit d’améliorer et de partager
+# Données : Saisissez le numéro de la liberté violée pour (a), (b), (c), (d), séparés par des espaces.
+A_COMPLETER
+
+[Cas 2 — Usage commercial]
+# Données : Une licence interdit tout usage commercial du programme.
+# Données : Saisissez le numéro de la liberté violée.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Quelle liberté est en jeu ?</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c1-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez, pour (a) à (d), le numéro de la liberté violée (0, 1, 2 ou 3), séparés par des espaces. Cas 2 : saisissez le numéro de la liberté violée par une licence qui interdit tout usage commercial du programme.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Quatre situations tirées de licences réelles ou imaginaires doivent être classées.</p>
+<p><strong>Donnée.</strong> (a) « Interdit d’installer sur plus d’un ordinateur. » (b) « Le code source est secret. » (c) « Interdit de donner une copie à un ami. » (d) « Interdit d’améliorer le programme et de partager l’amélioration. »</p>
+<p><strong>Attendu.</strong> Cas 1 : saisissez, pour (a) à (d), le numéro de la liberté violée (0, 1, 2 ou 3), séparés par des espaces. Cas 2 : saisissez le numéro de la liberté violée par une licence qui interdit tout usage commercial du programme.</p>
+<p><strong>Exemple.</strong> Pour « Interdit de lancer le programme le week-end », la liberté violée est la 0 (utiliser) : on saisirait « 0 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : quatre numéros ; cas 2 : un numéro.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « Interdit de lancer le programme le week-end », la liberté violée est la 0 (utiliser) : on saisirait « 0 ».</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour chaque situation : quel verbe est interdit (utiliser, étudier, redistribuer ou améliorer) ?</li>
+        <li>Les libertés sont numérotées dans l’ordre de l’escalier : utiliser, étudier, partager, améliorer.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e9" data-lab
+     data-exercise="lx-c1-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « n’importe qui peut en faire un produit fermé » : licence BSD, copyleft non.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e9) — GPL ou BSD ? Choisir
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Licence]
+# Données : « Tout le monde peut l’améliorer, personne ne peut en faire une version fermée. »
+# Données : Choisissez la licence.
+# @widget:select {"options":["GPL","BSD"],"placeholder":"Choisir une licence…"}
+A_COMPLETER
+
+[Cas 2 — Copyleft]
+# Données : Cette licence impose-t-elle le copyleft ?
+# @widget:select {"options":["oui","non"],"placeholder":"Choisir…"}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — GPL ou BSD ? Choisir</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c1-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : choisissez la licence qui convient. Cas 2 : indiquez si cette licence impose le copyleft (oui ou non).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une startup veut publier son logiciel : « Tout le monde doit pouvoir l’améliorer, mais personne ne doit pouvoir en faire une version fermée. »</p>
+<p><strong>Donnée.</strong> Deux licences au choix : GPL ou BSD. La notion de copyleft est expliquée dans le bloc 3.</p>
+<p><strong>Attendu.</strong> Cas 1 : choisissez la licence qui convient. Cas 2 : indiquez si cette licence impose le copyleft (oui ou non).</p>
+<p><strong>Exemple.</strong> Pour « n’importe qui, y compris une entreprise concurrente, peut en faire un produit fermé », la licence est BSD et le copyleft est non. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la licence qui interdit les versions fermées ; cas 2 : la valeur de copyleft qui lui correspond.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « n’importe qui peut en faire un produit fermé » : licence BSD, copyleft non.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Qui peut fermer le code : toutes les licences, ou seulement certaines ?</li>
+        <li>Le copyleft oblige à redistribuer sous les mêmes conditions.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e10" data-lab
+     data-exercise="lx-c1-e10"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « (1) on décroche (2) on compose (3) on parle », l’ordre est : 1 2 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e10) — Le trajet d’une commande
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Le trajet de ls]
+# Données : Remettez dans l’ordre ce qui se passe quand on tape ls.
+# @widget:order {"items":["Le noyau lit le disque","Le shell lit la ligne tapée","Le matériel fournit les données","Les bibliothèques formulent la demande","La liste remonte et s’affiche"]}
+A_COMPLETER
+
+[Cas 2 — Ouvrir un fichier]
+# Données : Remettez dans l’ordre ce qui se passe quand l’éditeur ouvre un fichier.
+# @widget:order {"items":["Le système vérifie que vous avez le droit de lire","L’application demande le contenu du fichier au système","L’éditeur affiche le texte","Le disque lit les bonnes cases","Le système rend le texte à l’éditeur"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Le trajet d’une commande</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c1-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, remettez les étapes dans l’ordre avec les boutons de déplacement.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous décrivez à un collègue ce qui se passe quand on tape ls, puis quand on ouvre un fichier.</p>
+<p><strong>Donnée.</strong> Cas 1 : cinq étapes désordonnées du trajet de ls. Cas 2 : cinq étapes désordonnées de l’ouverture d’un fichier.</p>
+<p><strong>Attendu.</strong> Pour chaque cas, remettez les étapes dans l’ordre avec les boutons de déplacement.</p>
+<p><strong>Exemple.</strong> Pour « (1) on décroche (2) on compose (3) on parle », l’ordre est 1, 2, 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la demande descend les couches puis la réponse remonte ; cas 2 : l’application passe toujours par le système.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « (1) on décroche (2) on compose (3) on parle », l’ordre est : 1 2 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>La demande descend, la réponse remonte : relisez l’exemple résolu du bloc 4.</li>
+        <li>Une application ne parle jamais directement au matériel : relisez l’exemple du bloc 1.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e11" data-lab
+     data-exercise="lx-c1-e11"
+     data-language="shell-sim"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa.
+# Une commande par ligne ; lancez pour voir le résultat.
+# Fiche : 1. utilisateur  2. dossier courant  3. noyau  4. contenu
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Terminal : fiche d’une machine inconnue</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez les quatre commandes qui donnent ces quatre informations, dans l’ordre de la fiche : la console affiche alors la fiche.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous arrivez sur un serveur inconnu et devez remplir sa fiche d’identité avant toute action.</p>
+<p><strong>Donnée.</strong> Terminal prêt. La fiche demande, dans cet ordre : l’utilisateur, le dossier courant, la version du noyau, le contenu du dossier.</p>
+<p><strong>Attendu.</strong> Tapez les quatre commandes qui donnent ces quatre informations, dans l’ordre de la fiche : la console affiche alors la fiche.</p>
+<p><strong>Exemple.</strong> Fiche d’une autre machine : tom, /home/tom, 5.10.0-9-amd64, docs film.avi. Les valeurs diffèrent ici. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche awa, /home/awa, 6.1.0-18-amd64, puis cours notes.txt photos ; les quatre commandes ont bien été tapées : on ne peut pas répondre de mémoire.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom
+/home/tom
+5.10.0-9-amd64
+docs film.avi</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Une commande par information, dans l’ordre de la fiche.</li>
+        <li>Pour la version du noyau, relisez la commande avec option du bloc 5.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e12" data-lab
+     data-exercise="lx-c1-e12"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « UNIX est de 1991 », la correction est « UNIX date de 1969 ».">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c1-e12) — Corriger la note d’un collègue
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Linux créé par Stallman en 1984]
+# Données : « Linux a été créé par Stallman en 1984. »
+# @widget:select {"value":"index","placeholder":"Choisir la correction…","options":["Linux a été créé par Torvalds en 1969.","Le noyau Linux est de Torvalds (1991) ; Stallman a lancé GNU en 1984.","Linux a été créé par Thompson en 1973.","Stallman a créé le noyau Linux en 1991."]}
+A_COMPLETER
+
+[Cas 2 — Gratuit donc libre]
+# Données : « C’est gratuit donc c’est libre. »
+# @widget:select {"value":"index","placeholder":"Choisir la correction…","options":["Libre veut dire gratuit, la note est exacte.","Un logiciel gratuit est toujours sous licence GPL.","Libre se définit par les quatre libertés, pas par le prix.","Un logiciel libre ne peut jamais être vendu."]}
+A_COMPLETER
+
+[Cas 3 — Le shell gère la mémoire]
+# Données : « Le shell gère la mémoire. »
+# @widget:select {"value":"index","placeholder":"Choisir la correction…","options":["Les bibliothèques gèrent la mémoire à la place du shell.","Le matériel gère la mémoire sans aucun logiciel.","Le shell gère la mémoire, mais seulement pour les applications.","Le noyau gère la mémoire ; le shell transmet les commandes."]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Corriger la note d’un collègue</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c1-e12-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque erreur, choisissez la correction exacte dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un collègue a rédigé pour la documentation : « Linux a été créé par Stallman en 1984 ; c’est gratuit donc c’est libre ; le shell gère la mémoire. »</p>
+<p><strong>Donnée.</strong> Trois erreurs, une par partie de la phrase. Pour chacune, quatre corrections sont proposées dont trois sont fausses.</p>
+<p><strong>Attendu.</strong> Pour chaque erreur, choisissez la correction exacte dans le menu.</p>
+<p><strong>Exemple.</strong> Pour « UNIX est de 1991 », la correction est « UNIX date de 1969 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois menus portent la correction exacte : noyau et GNU, libre et gratuit, noyau et mémoire.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « UNIX est de 1991 », la correction est « UNIX date de 1969 ».</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour chaque phrase, demandez-vous quelle notion du chapitre elle confond avec une autre.</li>
+        <li>Linux, c’est le moteur (le noyau) ; GNU, ce sont les outils.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>9. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Qui a créé le noyau Linux, et quand ?</p>
-      <div class="opts">
-        <button class="opt">Ken Thompson, 1969</button>
-        <button class="opt" data-correct="1">Linus Torvalds, 1991</button>
-        <button class="opt">Richard Stallman, 1984</button>
-      </div>
-      <div class="q__exp">Linus Torvalds, étudiant finlandais, a créé le noyau en 1991&nbsp;; le noyau passe sous licence GPL en 1992.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">En quel langage UNIX a-t-il été réécrit en 1973 ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">En langage C</button>
-        <button class="opt">En assembleur</button>
-        <button class="opt">En Pascal</button>
-      </div>
-      <div class="q__exp">Dennis Ritchie a réécrit UNIX en C pour sa version 4, ce qui l’a rendu portable en principe.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que signifie l’acronyme GNU ?</p>
-      <div class="opts">
-        <button class="opt">GNU Network Utility</button>
-        <button class="opt">General New Unix</button>
-        <button class="opt" data-correct="1">Gnu is not Unix</button>
-      </div>
-      <div class="q__exp">« Gnu is not Unix » : un acronyme récursif, signature du projet de Stallman (1984).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Combien de libertés la licence GPL garantit-elle ?</p>
-      <div class="opts">
-        <button class="opt">Trois, numérotées 1 à 3</button>
-        <button class="opt">Cinq, numérotées 0 à 4</button>
-        <button class="opt" data-correct="1">Quatre, numérotées 0 à 3</button>
-      </div>
-      <div class="q__exp">Libertés 0 (utiliser), 1 (étudier), 2 (redistribuer), 3 (améliorer) — comme les indices d’un tableau.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle différence entre licence GPL et licence BSD ?</p>
-      <div class="opts">
-        <button class="opt">La GPL est une licence payante réservée aux entreprises</button>
-        <button class="opt" data-correct="1">La GPL interdit les versions propriétaires (copyleft), la BSD l’autorise</button>
-        <button class="opt">Aucune : GPL et BSD protègent les logiciels de la même façon</button>
-      </div>
-      <div class="q__exp">Le copyleft de la GPL impose les mêmes conditions à toute redistribution ; la BSD permet des versions propriétaires.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans l’architecture logique, que fait le shell ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Il interprète les commandes de l’utilisateur</button>
-        <button class="opt">Il gère la mémoire vive et les processus</button>
-        <button class="opt">Il remplace le noyau lors des démarrages</button>
-      </div>
-      <div class="q__exp">Le shell lit la commande, l’interprète et transmet les demandes au système via les bibliothèques et le noyau.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Qu’est-ce qu’une distribution Linux ?</p>
-      <div class="opts">
-        <button class="opt">Une version payante de Linux vendue par des sociétés</button>
-        <button class="opt">Un simple gestionnaire de téléchargement de logiciels</button>
-        <button class="opt" data-correct="1">Un assemblage complet : noyau, utilitaires, commandes, applications</button>
-      </div>
-      <div class="q__exp">Une distribution forme après installation un système complet ; Debian, RedHat et Slackware en sont des exemples.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel shell utilise l’atelier de ce cours ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">bash</button>
-        <button class="opt">csh</button>
-        <button class="opt">ksh</button>
-      </div>
-      <div class="q__exp">Les scripts de cet atelier utilisent Bash ; d’autres shells existent et aucun n’est imposé à toutes les distributions.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>10. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Confondre Linux et UNIX</strong> : Linux est un noyau né en 1991 ; UNIX date de 1969.</li>
-      <li><strong>Attribuer GNU à Torvalds</strong> : le projet GNU est de Stallman (1984) ; le noyau, de Torvalds.</li>
-      <li><strong>Décaler les libertés</strong> : elles vont de 0 à 3, pas de 1 à 4.</li>
-      <li><strong>Libre = gratuit</strong> : la définition porte sur les libertés, pas sur le prix.</li>
-      <li><strong>Oublier le copyleft</strong> : la GPL impose les mêmes conditions à toute redistribution.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.couches</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.distribution</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.gpl-bsd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.libertes</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.dates</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.os</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.whoami</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.pwd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.echo</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.uname</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.uname-r</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.ls</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.terminal</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.shell</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.noyau</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>11. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Réviser l’histoire du système</div>
-    <ol>
-      <li><strong>Reconstruire la frise</strong> 1969, 1973, 1974, 1983, 1984, 1985, 1989, 1991, 1992 avec une phrase par date.</li>
-      <li><strong>Associer un nom à chaque étape</strong> : Thompson et Ritchie, Stallman, Torvalds.</li>
-      <li><strong>Réciter les quatre libertés</strong> dans l’ordre, avec un exemple chacune.</li>
-      <li><strong>Dessiner l’architecture</strong> en couches de mémoire, sans regarder le cours.</li>
-      <li><strong>Citer trois distributions</strong> et leur famille (Debian, RedHat, Slackware).</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>12. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Un OS gère mémoire, périphériques, données, programmes et sécurité ; il interface matériel et logiciels.</li>
-      <li>UNIX : 1969 (Bell), réécrit en C en 1973, branche BSD dès 1974, System V Release 1 documenté en 1983.</li>
-      <li>GNU (Stallman, 1984) fournit les outils libres ; le noyau Linux (Torvalds, 1991) complète le système.</li>
-      <li>La FSF naît en 1985&nbsp;; la première GPL paraît en 1989, et le noyau Linux l’adopte en 1992.</li>
-      <li>La GPL garantit les libertés 0 à 3 et impose le copyleft ; la BSD tolère le propriétaire.</li>
-      <li>Une distribution assemble noyau, utilitaires et applications ; cet atelier utilise Bash.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je situe 1969, 1984, 1985, 1989, 1991 et 1992 sur une frise et nomme les acteurs.</li>
-      <li>Je récite les quatre libertés de la GPL avec leur numéro.</li>
-      <li>Je dessine l’architecture en couches, du matériel aux applications.</li>
-      <li>J’explique ce qu’est une distribution avec trois exemples.</li>
-      <li>Je distingue un chemin absolu d’un chemin relatif et je situe /home, /etc, /var, /tmp, /bin, /usr, /root, /dev.</li>
-    </ul>
-    <h3>Les 9 notions à connaître absolument</h3>
-    <ol>
-      <li>système d’exploitation</li><li>UNIX</li><li>GNU</li><li>GPL</li><li>copyleft</li><li>liberté 0-1-2-3</li><li>noyau</li><li>distribution</li><li>shell</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>13. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>12. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Réécrivez la frise historique de mémoire, sans le cours.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 et 2, puis refaites la frise (exercice 1) sans le cours.</div>
       <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Récitez les quatre libertés avec un exemple concret chacune.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : dessinez l’architecture en couches et nommez chaque couche.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : refaites le trajet d’une commande et nommez chaque couche.</div>
       <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 2, l’arborescence du système de fichiers.</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre2.html">Chapitre 2 — Arborescence et système de fichiers <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : le support « Système Linux B1 ITA &amp; ITB » du Dr Abasse KPEGOUNI (système, fichiers, Debian 12, commandes de base, utilisateurs et groupes, TP droits d’accès).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre2.html">Chapitre 2 — Arborescence et système de fichiers <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

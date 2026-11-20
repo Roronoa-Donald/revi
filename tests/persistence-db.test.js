@@ -348,7 +348,9 @@ test('Lot 3A (API Progress) : GET /api/progress, POST chapter, POST flashcard (1
         { exerciseId: 'py-c1-e1', attemptsCount: 2, solved: true, bestPassed: 4, totalTests: 4, lastCode: 'print(1)' }
       ],
       flashcards: [
-        { courseId: 'b1-python', cardHash: 'card-due', box: 1, nextReviewAt: pastDue }
+        // SEC-001 : box/nextReviewAt fournis par le client sont ignorés ; seule la notation (rating) compte
+        { courseId: 'b1-python', cardHash: 'card-due', box: 1, nextReviewAt: pastDue, rating: 'again' },
+        { courseId: 'b1-python', cardHash: 'card-sans-note', box: 3, nextReviewAt: pastDue }
       ]
     }
   });
@@ -357,7 +359,7 @@ test('Lot 3A (API Progress) : GET /api/progress, POST chapter, POST flashcard (1
   assert.equal(syncData.ok, true);
   assert.equal(syncData.synced.chapters, 2);
   assert.equal(syncData.synced.exercises, 1);
-  assert.equal(syncData.synced.flashcards, 1);
+  assert.equal(syncData.synced.flashcards, 1, 'la carte sans notation est ignorée (SEC-001)');
 
   // 4) GET /api/progress global et filtré par cours
   //    (le champ solved client dans /sync ne peut pas valider un exercice sans /exercise/submit)
@@ -370,8 +372,8 @@ test('Lot 3A (API Progress) : GET /api/progress, POST chapter, POST flashcard (1
   const summary = getRes.json();
   assert.equal(summary.stats.masteredChaptersCount, 3);
   assert.equal(summary.stats.solvedExercisesCount, 0);
-  assert.equal(summary.stats.dueFlashcardsCount, 1);
-  assert.equal(summary.dueFlashcards[0].card_hash, 'card-due');
+  // La date de révision est recalculée par le serveur (again -> demain) : aucune carte n'est due immédiatement.
+  assert.equal(summary.stats.dueFlashcardsCount, 0);
 
   const courseRes = await app.inject({
     method: 'GET',

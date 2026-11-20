@@ -1510,58 +1510,8 @@ async function getUserExamSessions(userId, courseId = null) {
   return list;
 }
 
-async function upsertPracticeExam(userId, courseId, clientExamKey = 'default', data = {}) {
-  if (userId == null) throw new Error('userId requis');
-  if (!courseId || typeof courseId !== 'string') throw new Error('courseId requis');
-
-  const uid = toDbUserId(userId);
-  const cid = courseId.trim();
-  const key = String(clientExamKey || 'default').trim() || 'default';
-  const score = Math.max(0, Math.round(Number(data.score || 0)));
-  const total = Math.max(0, Math.round(Number(data.total || 0)));
-  const passed = Boolean(data.passed);
-  const completedAt = data.completedAt ? new Date(data.completedAt).toISOString() : new Date().toISOString();
-  const memKey = `${uid}::${cid}::${key}`;
-
-  const memRow = {
-    user_id: uid,
-    course_id: cid,
-    client_exam_key: key,
-    score,
-    total,
-    passed,
-    completed_at: completedAt,
-    updated_at: new Date().toISOString()
-  };
-  memPracticeExams.set(memKey, memRow);
-
-  if (isConnected()) {
-    try {
-      const result = await query(
-        `INSERT INTO user_practice_exams (user_id, course_id, client_exam_key, score, total, passed, completed_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
-         ON CONFLICT (user_id, course_id, client_exam_key) DO UPDATE SET
-           score = EXCLUDED.score,
-           total = EXCLUDED.total,
-           passed = EXCLUDED.passed,
-           completed_at = EXCLUDED.completed_at,
-           updated_at = NOW()
-         RETURNING *`,
-        [uid, cid, key, score, total, passed, completedAt]
-      );
-      if (result && result.rows && result.rows[0]) {
-        memPracticeExams.set(memKey, result.rows[0]);
-        return result.rows[0];
-      }
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'test') {
-        console.error('Erreur upsertPracticeExam:', err.message);
-      }
-    }
-  }
-  return memRow;
-}
-
+// D1 : plus d'écriture de résultats d'examen déclarés par le client (upsertPracticeExam supprimée). Les lignes
+// historiques de user_practice_exams restent lisibles par getUserPracticeExams mais ne sont plus exposées au client.
 async function getUserPracticeExams(userId, courseId = null) {
   if (userId == null) return [];
   const uid = toDbUserId(userId);
@@ -1594,12 +1544,11 @@ async function getUserPracticeExams(userId, courseId = null) {
 
 async function getUserProgressSummary(userId, courseId = null) {
   if (userId == null) throw new Error('userId requis');
-  const [chapters, allExercises, flashcards, exams, practiceExams] = await Promise.all([
+  const [chapters, allExercises, flashcards, exams] = await Promise.all([
     getChapterProgress(userId, courseId),
     getUserExerciseAttempts(userId),
     getFlashcardsLeitner(userId, courseId),
-    getUserExamSessions(userId, courseId),
-    getUserPracticeExams(userId, courseId)
+    getUserExamSessions(userId, courseId)
   ]);
 
   let exercisesCatalog = null;
@@ -1663,7 +1612,6 @@ async function getUserProgressSummary(userId, courseId = null) {
     flashcards,
     dueFlashcards,
     exams,
-    practiceExams,
     stats: {
       masteredChaptersCount: masteredChapters.length,
       completedChapters: masteredChapters.length,
@@ -1816,7 +1764,6 @@ module.exports = {
   computeLeitnerSchedule,
   upsertFlashcardLeitner,
   getFlashcardsLeitner,
-  upsertPracticeExam,
   getUserPracticeExams,
   getUserProgressSummary,
   saveExamSession,

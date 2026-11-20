@@ -228,7 +228,9 @@ test('Architecture : Cloisonnement strict de Monaco Editor (10 programmation vs 
     const courseExs = allExercises.filter(e => e.course === courseId);
     if (!courseExs.length) continue;
 
-    const lang = courseExs[0].language;
+    // Les grilles d'analyse (format sans code) cohabitent avec les exercices de code dans un même cours : on classe le cours
+    // d'après son premier exercice qui n'est pas une grille.
+    const lang = (courseExs.find(e => e.language !== 'analyse') || courseExs[0]).language;
 
     if (PROGRAMMING_COURSES.has(courseId)) {
       assert.ok(
@@ -237,7 +239,8 @@ test('Architecture : Cloisonnement strict de Monaco Editor (10 programmation vs 
       );
     } else if (SHELL_COURSES.has(courseId)) {
       assert.ok(
-        ['shell', 'powershell'].includes(lang),
+        // b1-linux (pilote Vague 1) ouvre sur le terminal simulé (shell-sim).
+        ['shell', 'powershell', 'shell-sim'].includes(lang),
         `${courseId} doit être un cours shell/terminal (actuel: ${lang})`
       );
     } else {

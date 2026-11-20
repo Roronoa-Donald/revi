@@ -15,9 +15,9 @@ test('la notation de code est active pour 100 % du catalogue vérifié (0 suspen
   const items = catalogue.listExercises();
   const code = items.filter(item => item.language !== 'analyse');
   const grids = items.filter(item => item.language === 'analyse');
-  assert.equal(code.length, 420);
-  assert.equal(grids.length, 848);
-  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 420);
+  assert.equal(code.length, 424);
+  assert.equal(grids.length, 859);
+  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 424);
   assert.equal(code.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(grids.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(policy.isGradingSuspended('b1-python', 'nouvel-exercice'), true);
@@ -54,12 +54,12 @@ test('les exercices sans preuve montrent leur suspension dans le rendu', () => {
   assert.match(rendered, /preuves de fiabilité des tests sont incomplètes ou périmées/);
 });
 
-test('les 420 fiches de code et les empreintes runtime ont une preuve à jour', () => {
+test('les 424 fiches de code et les empreintes runtime ont une preuve à jour', () => {
   const evidence = require('../server/exercises/grading-evidence.json');
   const runtimeEvidence = require('../server/exercises/grading-runtime-evidence.json');
   const code = catalogue.listExercises().filter(item => item.language !== 'analyse');
-  assert.equal(Object.keys(evidence).length, 420);
-  assert.equal(code.length, 420);
+  assert.equal(Object.keys(evidence).length, 424);
+  assert.equal(code.length, 424);
   for (const ex of code) {
     assert.equal(evidence[ex.id], policy.exerciseFingerprint(ex), ex.id);
     assert.equal(policy.isGradingSuspended(ex.course, ex.id), false, ex.id);

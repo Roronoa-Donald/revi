@@ -118,7 +118,12 @@ function renderLab(exercise, index) {
     '    </div>\n' +
     '  </div>\n';
 
-  const sample =
+  const isTerminal = exercise.language === 'shell-sim';
+  const sample = isTerminal
+    ? '    <div class="lab__sample">\n' +
+      '      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>' + escText(example.expected) + '</pre></div>\n' +
+      '    </div>\n'
+    :
     '    <div class="lab__sample">\n' +
     '      <div class="lab__sample-part"><b>' + (isAnalyse ? 'Cas d’exemple' : 'Entrée du programme') + '</b><pre>' +
         escText(example.stdin === '' ? '(aucune)' : example.stdin) + '</pre></div>\n' +
@@ -162,10 +167,18 @@ function renderLab(exercise, index) {
   );
 }
 
+/** Chapitre reconstruit au gabarit V2 : le registre notions.json le déclare `migrated`. */
+function isMigratedChapter(courseId, chapter) {
+  const registry = require('./lib/notions-registry');
+  if (!registry.hasRegistry(courseId)) return false;
+  const reg = registry.loadRegistry(courseId);
+  return Boolean(reg && reg.migrated && reg.migrated[String(chapter)] === true);
+}
+
 function renderSection(courseId, chapter) {
   const list = exercises.listExercises()
     .filter(exercise => exercise.course === courseId && exercise.chapter === chapter)
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => a.id.localeCompare(b.id, 'fr', { numeric: true }));
 
   const allAnalyse = list.length > 0 && list.every(exercise => exercise.language === 'analyse');
   const sectionSuspended = list.length > 0 && list.every(exercise => exercise.language !== 'analyse' &&
@@ -173,7 +186,13 @@ function renderSection(courseId, chapter) {
   const partialSuspension = !isGradingSuspended(courseId) &&
     !sectionSuspended && list.some(exercise => isGradingSuspended(exercise.course, exercise.id));
 
-  const intro = isGradingSuspended(courseId)
+  const migrated = isMigratedChapter(courseId, chapter);
+  const intro = migrated
+    ? '  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. ' +
+      'Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>\n' +
+      '  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. ' +
+      'Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>\n'
+    : isGradingSuspended(courseId)
     ? '  <p class="lead">' + escText(suspensionMessage) + ' Les énoncés et les exemples restent disponibles.</p>\n'
     : sectionSuspended
     ? '  <p class="lead">La correction automatique des exercices de cette section est temporairement suspendue. Les énoncés et les exemples restent disponibles.</p>\n'

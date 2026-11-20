@@ -356,17 +356,25 @@
         }
 
         var normalized = normalizeKeyword(idStr);
-        var atLineStart = tokens.length === 0 || tokens[tokens.length - 1].type === TOKEN_TYPES.NEWLINE;
+        var lastTok = tokens.length ? tokens[tokens.length - 1] : null;
+        // Un « ; » vaut un saut de ligne (dialecte historique : « Début Écrire 1 ; Fin » sur une ligne).
+        var atLineStart = !lastTok || lastTok.type === TOKEN_TYPES.NEWLINE ||
+          (lastTok.type === TOKEN_TYPES.PUNCTUATION && lastTok.value === ';');
         var restOfSource = this.source.slice(this.pos, this.pos + 48);
         var isBlockWord = false;
         if (normalized === 'DEBUT') {
           // « Début » : mot-clé en début de ligne, sauf s'il porte une affectation (début ← 1).
           isBlockWord = atLineStart && !followsOperand(restOfSource);
-          var prevTok = tokens.length ? tokens[tokens.length - 1] : null;
-          var afterHeader = prevTok && (prevTok.type === TOKEN_TYPES.IDENTIFIER ||
-            (prevTok.type === TOKEN_TYPES.KEYWORD && (prevTok.value === 'ALGO' || prevTok.value === 'ALGORITHME')));
-          if (!isBlockWord && !atLineStart && afterHeader && /^[ \t]*(\r?\n|$|\/\/)/.test(restOfSource)) {
-            isBlockWord = true; // « Algorithme Nom Début » ou « algo Début » (dialecte historique) sur une même ligne
+          // « Algorithme Nom Début », « Algo "Titre" Début », « Fonction f(a) : Entier Début » : la ligne commence par
+          // un mot d'en-tête et Début termine la ligne (fin de ligne, commentaire // ou /* */, « ; »). Revue W0.2 R-01.
+          if (!isBlockWord && !atLineStart && /^[ \t\u00a0]*(\r?\n|$|\/\/|\/\*|;)/.test(restOfSource)) {
+            var k = tokens.length - 1;
+            while (k > 0 && tokens[k - 1].type !== TOKEN_TYPES.NEWLINE) k--;
+            var first = k >= 0 ? tokens[k] : null;
+            if (first && first.type === TOKEN_TYPES.KEYWORD &&
+                ['ALGO', 'ALGORITHME', 'FONCTION', 'PROCEDURE'].indexOf(first.value) !== -1) {
+              isBlockWord = true;
+            }
           }
         } else if (normalized === 'FIN') {
           // « Fin » : mot-clé en début de ligne ou suivi de Si/Pour/Tant que/Fonction/Selon/Procédure.

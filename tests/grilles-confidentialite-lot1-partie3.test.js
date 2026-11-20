@@ -140,8 +140,8 @@ function normalized(value) {
     : '';
 }
 
-test('projection et JSON : champs de correction et notes d’exemple absents pour 848 grilles', testContext => {
-  assert.equal(grids.length, 848);
+test('projection et JSON : champs de correction et notes d’exemple absents pour 859 grilles', testContext => {
+  assert.equal(grids.length, 859);
   let caseCount = 0;
   let exampleCount = 0;
   for (const exercise of grids) {

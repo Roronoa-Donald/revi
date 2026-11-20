@@ -23,8 +23,10 @@ function text(node) {
 test('F29 : les deux impératifs du conseil B1 Linux utilisent le vouvoiement', () => {
   const file = path.join(__dirname, '..', 'b1-linux/chapitres/chapitre1.html');
   const document = parse5.parse(fs.readFileSync(file, 'utf8'));
-  assert.match(text(document), /dessinez l’architecture en couches et nommez chaque couche/);
-  assert.doesNotMatch(text(document), /dessinez l’architecture en couches et nomme chaque couche/);
+  // Chapitre 1 reconstruit (pilote Vague 1) : la bande « 70–94 % » garde les deux impératifs au vouvoiement.
+  assert.match(text(document), /refaites le trajet d’une commande et nommez chaque couche/);
+  assert.doesNotMatch(text(document), /nomme chaque couche/);
+  assert.doesNotMatch(text(document), /Récite |Réécris /);
 });
 
 test('les balises littérales restent visibles sans casser les cartes et le QCM', () => {
@@ -137,7 +139,8 @@ test('les pourcentages et la comparaison RSA restent des formules KaTeX valides'
 });
 
 test('les indices Bash et PHP qui contiennent des dollars sont des blocs de code', () => {
-  const bash = parse5.parseFragment(labs.renderSection('b1-linux', 1));
+  // Atelier sur les chemins : lx-c1-e1 est au chapitre 2 depuis le pilote Vague 1 (identifiant conservé).
+  const bash = parse5.parseFragment(labs.renderSection('b1-linux', 2));
   const php = parse5.parseFragment(labs.renderSection('php', 1));
   assert.ok(elements(bash, 'code').some(node => text(node) === '"$cwd/$chemin"'));
   assert.ok(elements(php, 'code').some(node => text(node) === '$this'));

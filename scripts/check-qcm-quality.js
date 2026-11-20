@@ -78,12 +78,25 @@ function checkQcm(data, registry, chapter) {
     for (const nt of registry.notions || []) {
       if (nt.kind === 'command' && nt.chapter > chapter) for (const m of nt.match || []) later.set(String(m).split(/\s+/)[0], nt);
     }
+    // Mots-clés (kind: construct, ex. Si, TantQue, Tableau) : introduits plus tard, ils ne doivent pas apparaître dans le QCM
+    // d'un chapitre antérieur (comparaison sensible à la casse, mot entier : le mot-clé « Pour » n'est pas la préposition « pour »).
+    const laterWords = [];
+    for (const nt of registry.notions || []) {
+      if (nt.kind === 'construct' && nt.chapter > chapter) for (const m of nt.match || []) laterWords.push({ word: String(m), nt });
+    }
+    const escRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const q of qs) {
-      const text = [q.stem].concat(qOptions || []).join('\n');
+      const opts = Array.isArray(q.options) ? q.options : (Array.isArray(q.opts) ? q.opts : []);
+      const text = [q.stem].concat(opts).join('\n');
       const re = /`([^`]+)`/g; let m;
       while ((m = re.exec(text))) {
         const first = m[1].trim().split(/\s+/)[0];
         if (later.has(first)) errors.push((q.id || '?') + ' : `' + first + '` est introduit au Ch.' + later.get(first).chapter + ' (> Ch.' + chapter + ')');
+      }
+      for (const { word, nt } of laterWords) {
+        if (new RegExp('(^|[^\\p{L}\\p{N}_])' + escRe(word) + '($|[^\\p{L}\\p{N}_])', 'u').test(text)) {
+          errors.push((q.id || '?') + ' : mot-clé « ' + word + ' » introduit au Ch.' + nt.chapter + ' (> Ch.' + chapter + ')');
+        }
       }
     }
   }

@@ -58,6 +58,7 @@ test('Les indices de code conservent leur texte et leurs dollars restent hors du
       checked++;
     }
   }
-  assert.equal(documents.size, 21);
+  // 21 avant le pilote Vague 1 : lx-c1-e1..e3 ont rejoint la page du chapitre 2 de b1-linux (un document de moins).
+  assert.equal(documents.size, 20);
   assert.equal(checked, exerciseIds.length * 3);
 });

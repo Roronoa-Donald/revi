@@ -12,7 +12,7 @@
  *     expectCmds?: [string] }          // chaque commande attendue doit figurer dans cmdLog, dans cet ordre
  *
  * Fonction pure : aucune E/S, aucune exécution. Le tout reste côté serveur (les attentes sont des tests cachés).
- * L'intégration à `runner.js` (fichier épinglé par les preuves de correction) est faite au premier exercice migré.
+ * Intégré à `runner.js` (Vague 1) : un test portant `state` est évalué avec la sortie ET l'état du moteur.
  */
 
 /** Normalise une commande saisie : espaces réduits, guillemets ôtés (la sortie, elle, est comparée séparément). */
@@ -24,11 +24,29 @@ function normalizeStdout(value) {
   return String(value == null ? '' : value).replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
 }
 
+const KNOWN_KEYS = ['expectStdout', 'expectCwd', 'expectFs', 'expectCmds'];
+
+/** Spec valide : objet, au moins une clé connue, aucune clé inconnue (revue W0.1 R-06 : une faute de frappe ne doit pas « réussir »). */
+function specErrors(test) {
+  if (!test || typeof test !== 'object' || Array.isArray(test)) return ['spec'];
+  const keys = Object.keys(test);
+  if (!keys.some((k) => KNOWN_KEYS.includes(k))) return ['spec:vide'];
+  const errors = keys.filter((k) => !KNOWN_KEYS.includes(k)).map((k) => 'spec:cle-inconnue:' + k);
+  if (test.expectFs !== undefined) {
+    const list = Array.isArray(test.expectFs) ? test.expectFs : null;
+    if (!list || list.some((w) => !w || typeof w.path !== 'string')) errors.push('spec:expectFs');
+  }
+  if (test.expectCmds !== undefined && !Array.isArray(test.expectCmds)) errors.push('spec:expectCmds');
+  return errors;
+}
+
 /** @returns {{ ok: boolean, failures: string[] }} */
 function checkState(result, spec) {
-  const failures = [];
   const res = result || {};
-  const test = spec || {};
+  const test = spec;
+  const invalid = specErrors(test);
+  if (invalid.length) return { ok: false, failures: invalid };
+  const failures = [];
 
   if (typeof test.expectStdout === 'string') {
     if (normalizeStdout(res.stdout) !== normalizeStdout(test.expectStdout)) failures.push('stdout');
@@ -62,4 +80,4 @@ function checkState(result, spec) {
   return { ok: failures.length === 0, failures };
 }
 
-module.exports = { checkState, normalizeStdout, normalizeCmd };
+module.exports = { checkState, normalizeStdout, normalizeCmd, specErrors };

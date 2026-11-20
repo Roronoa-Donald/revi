@@ -121,15 +121,77 @@ function stripAccents(value) {
 
 const ANALYSE_UNIT_SUFFIX = /(\d)\s*(min|minutes?|mn|secondes?|ms|cm|mm|km|kg|mg|ml|euros?|eur|keuros?|degres?|jours?|points?|appels?|clients?|eleves?|salaries?)$/;
 
+// EVAL-003 : deux unités différentes ne sont jamais interchangeables (5 km != 5 ms).
+const ANALYSE_UNIT_CANON = {
+  min: 'min', minute: 'min', minutes: 'min', mn: 'min',
+  seconde: 'seconde', secondes: 'seconde',
+  euro: 'eur', euros: 'eur', eur: 'eur',
+  degre: 'degre', degres: 'degre',
+  jour: 'jour', jours: 'jour',
+  point: 'point', points: 'point',
+  appel: 'appel', appels: 'appel',
+  client: 'client', clients: 'client',
+  eleve: 'eleve', eleves: 'eleve',
+  salarie: 'salarie', salaries: 'salarie'
+};
+
+function analyseUnitOf(value) {
+  const match = ANALYSE_UNIT_SUFFIX.exec(value);
+  if (!match) return null;
+  return Object.prototype.hasOwnProperty.call(ANALYSE_UNIT_CANON, match[2]) ? ANALYSE_UNIT_CANON[match[2]] : match[2];
+}
+
+/** EVAL-002 : écarts typographiques sans incidence sur la réponse (apostrophe, signe moins, point final). */
+function normalizeTypography(value) {
+  return String(value || '')
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/\u2212/g, '-')
+    .replace(/\u2013(?=\d)/g, '-')
+    .replace(/\u00A0|\u202F/g, ' ');
+}
+
+/** EVAL-002 : « 1 234 567 » (espaces de milliers) et « 1234567 » sont le même nombre. */
+function stripThousandsSpaces(value) {
+  let previous;
+  let current = String(value);
+  do {
+    previous = current;
+    current = current.replace(/(^|[^\d.,])(\d{1,3})((?: \d{3})+)(?![\d])(?![.,]\d{3}\b)/g, (m, lead, head, groups) => lead + head + groups.replace(/ /g, ''));
+  } while (current !== previous);
+  return current;
+}
+
+/** Intervalle « [0;1[ » : les crochets portent le sens (ouvert/fermé) et ne doivent jamais être supprimés. */
+const ANALYSE_INTERVAL = /^\s*[\[\]\(]\s*[^;\[\]()]+;\s*[^;\[\]()]+\s*[\[\]\)]\s*$/;
+
+/** Date jj/mm(/aaaa) : jamais lue comme une fraction (03/03 != 1). */
+const ANALYSE_DATE = /^\s*(?:0\d|[12]\d|3[01])\s*\/\s*(?:0\d|1[0-2])(?:\s*\/\s*\d{2,4})?\s*$/;
+
+/**
+ * Date « forte » : année présente ou zéro de tête (03/03, 05/06/2025). « 10/12 » ou « 20/10 » restent des fractions
+ * possibles (probabilités, statistiques) et sont comparés numériquement comme avant.
+ */
+function isStrongDate(value) {
+  const v = String(value || '');
+  return ANALYSE_DATE.test(v) && (/(^|\/)\s*0\d/.test(v) || (v.match(/\//g) || []).length === 2);
+}
+
+/** Retire un seul point final de phrase (pas « .. » ni « ... »), comme dans matchAnalyseVariant. */
+function stripSentenceDot(value) {
+  const v = String(value || '').trim();
+  return v.endsWith('.') && !v.endsWith('..') ? v.slice(0, -1).trim() : v;
+}
+
 function freeFormAnalyse(value) {
+  const isInterval = ANALYSE_INTERVAL.test(String(value || ''));
   return stripAccents(value)
     .toLowerCase()
-    .replace(/\(/g, ' ')
-    .replace(/\)/g, ' ')
-    .replace(/\[|\]/g, ' ')
+    .replace(/\(/g, isInterval ? '(' : ' ')
+    .replace(/\)/g, isInterval ? ')' : ' ')
+    .replace(/\[|\]/g, (bracket) => (isInterval ? bracket : ' '))
     .replace(/,\s+/g, ' ')
-    .replace(/;\s*/g, ' ')
-    .replace(/\s+\/\s+/g, ' ')
+    .replace(isInterval ? /(?!)/g : /;\s*/g, ' ')
+    .replace(/(?<!\d)\s*\/\s*|\s*\/\s*(?!\d)/g, ' ')
     .replace(/\s*%\s*/g, '%')
     .replace(/[!?]+(?=\s|$)/g, '')
     .replace(/\s+/g, ' ')
@@ -144,7 +206,7 @@ function cleanAnalyse(value) {
     .replace(/\b(valide|non_valide|realisable|irrealisable|meilleur)\s*:\s*/g, '$1 ')
     .replace(/\s*([=:<>;])\s*/g, '$1')
     .replace(/\s*\*\s*/g, '*')
-    .replace(/\b(\d+)\.0+\b/g, '$1')
+    .replace(/(?<![\d.])(\d+)\.0+\b(?!\.\d)/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -154,9 +216,22 @@ function matchAnalyseVariant(actual, expectedVariant, opts) {
   const normE = normalizeOutput(expectedVariant);
   if (normA === normE) return true;
 
-  const trimA = normA.trim();
-  const trimE = normE.trim();
+  let trimA = normA.trim();
+  let trimE = normE.trim();
   if (trimA === trimE) return true;
+
+  // EVAL-002 : typographie (’ − – espaces insécables), point final de phrase, espaces de milliers.
+  trimA = normalizeTypography(trimA);
+  trimE = normalizeTypography(trimE);
+  if (!trimE.endsWith('.') && trimA.endsWith('.') && !trimA.endsWith('..')) {
+    trimA = trimA.slice(0, -1).trim(); // un seul point final de phrase est ignoré
+  }
+  if (trimA === trimE) return true;
+  const noGroupsA = stripThousandsSpaces(trimA);
+  const noGroupsE = stripThousandsSpaces(trimE);
+  if (noGroupsA === noGroupsE) return true;
+  trimA = noGroupsA;
+  trimE = noGroupsE;
 
   const structuredJson = matchesStructuredJson(trimA, trimE);
   if (structuredJson !== null) return structuredJson;
@@ -168,8 +243,12 @@ function matchAnalyseVariant(actual, expectedVariant, opts) {
   if (trimA.replace(',', '.') === trimE.replace(',', '.')) return true;
 
   // Tolérance fraction vs décimal stricte (ex: 1/4 vs 0.25 ou 0,25, sans retrait d'unité)
-  const isFracA = /^-?\d+\s*\/\s*\d+$/.test(trimA);
-  const isFracE = /^-?\d+\s*\/\s*\d+$/.test(trimE);
+  const isFracA = /^-?\d+\s*\/\s*\d+$/.test(trimA) && !isStrongDate(trimA);
+  const isFracE = /^-?\d+\s*\/\s*\d+$/.test(trimE) && !isStrongDate(trimE);
+  if (isStrongDate(trimA) || isStrongDate(trimE)) {
+    // date : comparaison textuelle uniquement (espaces autour des « / » ignorés)
+    return trimA.replace(/\s+/g, '') === trimE.replace(/\s+/g, '');
+  }
   if (isFracA || isFracE) {
     const evalFrac = (str) => {
       const parts = str.split('/');
@@ -201,13 +280,18 @@ function matchAnalyseVariant(actual, expectedVariant, opts) {
   const decE = freeE.replace(/(\d),(\d)/g, '$1.$2');
   if (decA === decE) return true;
 
-  if ((/%/.test(freeA) || /%/.test(freeE)) && decA.replace(/%/g, '') === decE.replace(/%/g, '')) {
+  // EVAL-003 : « 25 » n'est pas « 25 % » ; le signe doit figurer des deux côtés ou d'aucun (déjà couvert plus haut).
+  if (/%/.test(freeA) && /%/.test(freeE) && decA.replace(/%/g, '') === decE.replace(/%/g, '')) {
     return true;
   }
 
   const stripUnit = (value) => value.replace(ANALYSE_UNIT_SUFFIX, '$1').trim();
   const unitlessA = stripUnit(freeA);
   const unitlessE = stripUnit(freeE);
+  const unitA = analyseUnitOf(freeA);
+  const unitE = analyseUnitOf(freeE);
+  const unitConflict = unitA !== null && unitE !== null && unitA !== unitE;
+  if (unitConflict) return false; // 5 km != 5 ms
   if (unitlessA !== freeA || unitlessE !== freeE) {
     if (unitlessA === unitlessE || unitlessA.replace(/(\d),(\d)/g, '$1.$2') === unitlessE.replace(/(\d),(\d)/g, '$1.$2')) {
       return true;
@@ -256,6 +340,11 @@ function matchOutputs(actualRaw, expectedRaw, test, exercise) {
     if (expected.includes('||')) {
       const variants = expected.split('||').map(v => v.trim()).filter(Boolean);
       if (variants.length > 0) {
+        // EVAL-003 : si l'une des variantes porte une unité, une autre unité dans la réponse est une erreur,
+        // même quand une variante sans unité existe (« 2,5 cm||2,5 » n'accepte pas « 2,5 ms »).
+        const expectedUnits = new Set(variants.map(v => analyseUnitOf(freeFormAnalyse(normalizeTypography(v)))).filter(Boolean));
+        const actualUnit = analyseUnitOf(freeFormAnalyse(stripSentenceDot(normalizeTypography(actual))));
+        if (actualUnit && expectedUnits.size > 0 && !expectedUnits.has(actualUnit)) return false;
         return variants.some(v => matchAnalyseVariant(actual, v, opts));
       }
       return actual.trim() === '';
@@ -366,7 +455,18 @@ async function runTests(exercise, code, deps) {
       });
     }
 
-    const matched = matchOutputs(outcome.stdout, test.expected, test, exercise);
+    let matched = matchOutputs(outcome.stdout, test.expected, test, exercise);
+    let stateFailed = false;
+    // Test « par état » (terminal simulé) : en plus de la sortie, l'état final (cwd, journal de commandes, fichiers)
+    // doit satisfaire la spec cachée du test. Un moteur sans état refuse le test plutôt que de l'ignorer.
+    if (matched && test.state) {
+      // Chargé à la demande : seuls les tests « par état » (terminal simulé) en ont besoin, et les bancs isolés qui
+      // n'embarquent que runner.js continuent de le charger.
+      const { checkState } = require('./state-check');
+      const verdict = outcome.state ? checkState(outcome.state, test.state) : { ok: false, failures: ['etat-indisponible'] };
+      stateFailed = !verdict.ok;
+      matched = verdict.ok;
+    }
     results.push({ label: test.label || `Test ${index + 1}`, ok: matched });
 
     if (!matched) {
@@ -380,7 +480,9 @@ async function runTests(exercise, code, deps) {
         stderr: outcome.stderr || '',
         compileError: '',
         exitCode: outcome.exitCode,
-        userMessage: test.hint || test.explanation || ''
+        userMessage: test.hint || test.explanation || (stateFailed
+          ? 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.'
+          : '')
       });
     }
   }

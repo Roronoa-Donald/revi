@@ -10,9 +10,31 @@
 'use strict';
 
 const db = require('../db');
-const { requireUser } = require('../utils/auth');
+const { COURSES } = require('../courses');
+const courseConfig = require('../exercises/course-config');
+const exerciseCatalogue = require('../exercises');
+const MAX_SYNC_ITEMS = 500;
+const MAX_EXAM_KEY_LENGTH = 64;
+// SEC-001 : la progression exige un compte ACTIF (session non révoquée, compte non désactivé),
+// vérifié en base, et non plus un simple JWT valide.
+const { requireActiveUser } = require('../utils/auth');
 
 const VALID_RATINGS = new Set(['again', 'hard', 'good', 'easy']);
+
+/** Cours connu du registre ; les modules sans chapitres (epreuves, preparation-web) n'ont pas de progression de chapitre. */
+function isKnownCourse(courseId) {
+  return typeof courseId === 'string' && Object.prototype.hasOwnProperty.call(COURSES, courseId);
+}
+
+/** Nombre de chapitres d'un cours (catalogue), 0 si le cours n'en a pas. */
+function chapterCount(courseId) {
+  const cfg = Object.prototype.hasOwnProperty.call(courseConfig, courseId) ? courseConfig[courseId] : null;
+  return cfg && Number.isInteger(cfg.chapters) ? cfg.chapters : 0;
+}
+
+function isValidChapter(courseId, chapterNum) {
+  return isKnownCourse(courseId) && Number.isInteger(chapterNum) && chapterNum >= 1 && chapterNum <= chapterCount(courseId);
+}
 
 function resolveUserId(user) {
   if (!user) return null;
@@ -24,13 +46,17 @@ async function progressRoutes(fastify) {
   // 1. Résumé de progression (portail global ou filtré par cours)
   // ==========================================================================
   fastify.get('/progress', async (request, reply) => {
-    const user = requireUser(request, reply);
+    const user = await requireActiveUser(request, reply);
     if (!user) return;
 
     const userId = resolveUserId(user);
     const courseId = request.query && typeof request.query.course === 'string' && request.query.course.trim()
       ? request.query.course.trim()
       : null;
+
+    if (courseId && !isKnownCourse(courseId)) {
+      return reply.code(400).send({ error: 'Cours inconnu.' });
+    }
 
     const summary = await db.getUserProgressSummary(userId, courseId);
     return reply.send(summary);
@@ -40,7 +66,7 @@ async function progressRoutes(fastify) {
   // 2. Mise à jour de la maîtrise d'un chapitre
   // ==========================================================================
   fastify.post('/progress/chapter', async (request, reply) => {
-    const user = requireUser(request, reply);
+    const user = await requireActiveUser(request, reply);
     if (!user) return;
 
     const userId = resolveUserId(user);
@@ -52,8 +78,11 @@ async function progressRoutes(fastify) {
     if (!courseId) {
       return reply.code(400).send({ error: 'Identifiant de cours (courseId) requis.' });
     }
-    if (!Number.isInteger(chapterNum) || chapterNum < 1 || chapterNum > 50) {
-      return reply.code(400).send({ error: 'Numéro de chapitre (chapterNum) invalide.' });
+    if (!isKnownCourse(courseId)) {
+      return reply.code(400).send({ error: 'Cours inconnu (courseId).' });
+    }
+    if (!isValidChapter(courseId, chapterNum)) {
+      return reply.code(400).send({ error: 'Numéro de chapitre (chapterNum) invalide pour ce cours.' });
     }
 
     const chapter = await db.upsertChapterProgress(userId, courseId, chapterNum, masteryChecked);
@@ -64,7 +93,7 @@ async function progressRoutes(fastify) {
   // 3. Révision d'une flashcard Leitner (1j / 3j / 7j)
   // ==========================================================================
   fastify.post('/progress/flashcard', async (request, reply) => {
-    const user = requireUser(request, reply);
+    const user = await requireActiveUser(request, reply);
     if (!user) return;
 
     const userId = resolveUserId(user);
@@ -76,7 +105,10 @@ async function progressRoutes(fastify) {
     if (!courseId) {
       return reply.code(400).send({ error: 'Identifiant de cours (courseId) requis.' });
     }
-    if (!cardHash) {
+    if (!isKnownCourse(courseId)) {
+      return reply.code(400).send({ error: 'Cours inconnu (courseId).' });
+    }
+    if (!cardHash || cardHash.length > 128) {
       return reply.code(400).send({ error: 'Identifiant de carte (cardHash) requis.' });
     }
     if (!VALID_RATINGS.has(rating)) {
@@ -91,7 +123,7 @@ async function progressRoutes(fastify) {
   // 4. Synchronisation initiale d'un paquet localStorage à la connexion
   // ==========================================================================
   fastify.post('/progress/sync', async (request, reply) => {
-    const user = requireUser(request, reply);
+    const user = await requireActiveUser(request, reply);
     if (!user) return;
 
     const userId = resolveUserId(user);
@@ -99,7 +131,7 @@ async function progressRoutes(fastify) {
     let syncedChapters = 0;
     let syncedExercises = 0;
     let syncedFlashcards = 0;
-    let syncedExams = 0;
+    let ignoredExams = 0;
 
     // A) Chapitres (tableau ou dictionnaire par cours)
     const rawChapters = body.chapters;
@@ -111,7 +143,7 @@ async function progressRoutes(fastify) {
         const masteryChecked = item.masteryChecked !== undefined
           ? Boolean(item.masteryChecked)
           : Boolean(item.done !== undefined ? item.done : true);
-        if (courseId && Number.isInteger(chapterNum) && chapterNum >= 1 && chapterNum <= 50) {
+        if (isValidChapter(courseId, chapterNum)) {
           await db.upsertChapterProgress(userId, courseId, chapterNum, masteryChecked);
           syncedChapters += 1;
         }
@@ -123,7 +155,7 @@ async function progressRoutes(fastify) {
           const numMatch = String(chKey).match(/(\d+)/);
           const chapterNum = numMatch ? parseInt(numMatch[1], 10) : NaN;
           const done = typeof chVal === 'object' && chVal !== null ? Boolean(chVal.done) : Boolean(chVal);
-          if (courseId && Number.isInteger(chapterNum) && chapterNum >= 1 && done) {
+          if (isValidChapter(courseId, chapterNum) && done) {
             await db.upsertChapterProgress(userId, courseId, chapterNum, true);
             syncedChapters += 1;
           }
@@ -136,10 +168,10 @@ async function progressRoutes(fastify) {
     //    par le serveur (/api/exercise/submit et /api/exercise/reveal).
     const rawExercises = body.exercises || body.attempts;
     if (Array.isArray(rawExercises)) {
-      for (const item of rawExercises) {
+      for (const item of rawExercises.slice(0, MAX_SYNC_ITEMS)) {
         if (!item || typeof item !== 'object') continue;
         const exerciseId = String(item.exerciseId || item.id || '').trim();
-        if (!exerciseId) continue;
+        if (!exerciseId || !exerciseCatalogue.getExercise(exerciseId)) continue;
         const draftCode = item.lastCode !== undefined ? item.lastCode : item.last_code;
         await db.upsertExerciseAttempt(userId, exerciseId, {
           incrementAttempts: false,
@@ -153,8 +185,8 @@ async function progressRoutes(fastify) {
         syncedExercises += 1;
       }
     } else if (rawExercises && typeof rawExercises === 'object') {
-      for (const [exerciseId, item] of Object.entries(rawExercises)) {
-        if (!exerciseId || !item || typeof item !== 'object') continue;
+      for (const [exerciseId, item] of Object.entries(rawExercises).slice(0, MAX_SYNC_ITEMS)) {
+        if (!exerciseId || !item || typeof item !== 'object' || !exerciseCatalogue.getExercise(exerciseId)) continue;
         const draftCode = item.lastCode !== undefined ? item.lastCode : item.last_code;
         await db.upsertExerciseAttempt(userId, exerciseId, {
           incrementAttempts: false,
@@ -176,62 +208,36 @@ async function progressRoutes(fastify) {
         if (!item || typeof item !== 'object') continue;
         const courseId = String(item.courseId || item.course || '').trim();
         const cardHash = String(item.cardHash || item.card_hash || '').trim();
-        if (!courseId || !cardHash) continue;
-        await db.upsertFlashcardLeitner(userId, courseId, cardHash, {
-          rating: item.rating && VALID_RATINGS.has(String(item.rating).toLowerCase())
-            ? String(item.rating).toLowerCase()
-            : null,
-          box: item.box,
-          nextReviewAt: item.nextReviewAt || item.next_review_at
-        });
+        if (!isKnownCourse(courseId) || !cardHash || cardHash.length > 128) continue;
+        // SEC-001 : `box` et `nextReviewAt` fournis par le client sont ignorés ; la boîte est calculée par le serveur.
+        const rating = item.rating && VALID_RATINGS.has(String(item.rating).toLowerCase())
+          ? String(item.rating).toLowerCase()
+          : null;
+        if (!rating) continue;
+        await db.upsertFlashcardLeitner(userId, courseId, cardHash, { rating });
         syncedFlashcards += 1;
       }
     } else if (rawFlashcards && typeof rawFlashcards === 'object') {
       for (const [courseId, cardsMap] of Object.entries(rawFlashcards)) {
         if (!cardsMap || typeof cardsMap !== 'object') continue;
         for (const [cardHash, item] of Object.entries(cardsMap)) {
-          if (!courseId || !cardHash || !item || typeof item !== 'object') continue;
-          await db.upsertFlashcardLeitner(userId, courseId, cardHash, {
-            rating: item.rating && VALID_RATINGS.has(String(item.rating).toLowerCase())
-              ? String(item.rating).toLowerCase()
-              : null,
-            box: item.box,
-            nextReviewAt: item.nextReviewAt || item.next_review_at
-          });
+          if (!isKnownCourse(courseId) || !cardHash || cardHash.length > 128 || !item || typeof item !== 'object') continue;
+          const rating = item.rating && VALID_RATINGS.has(String(item.rating).toLowerCase())
+            ? String(item.rating).toLowerCase()
+            : null;
+          if (!rating) continue;
+          await db.upsertFlashcardLeitner(userId, courseId, cardHash, { rating });
           syncedFlashcards += 1;
         }
       }
     }
 
-    // D) Examens locaux (stockés à part dans user_practice_exams, jamais dans qcm_exam_sessions)
+    // D) Examens déclarés par le client : IGNORÉS (D1). Un score envoyé par le navigateur est invérifiable ;
+    //    seules les sessions serveur (qcm_exam_sessions, /api/qcm) font foi pour toute réussite, attestation ou classement.
+    //    Aucune écriture : on ne fait que compter ce qui a été ignoré pour que le client le sache.
     const rawExams = body.exams;
-    if (Array.isArray(rawExams)) {
-      for (const item of rawExams) {
-        if (!item || typeof item !== 'object') continue;
-        const courseId = String(item.courseId || item.course || '').trim();
-        if (!courseId) continue;
-        const examKey = String(item.clientExamKey || item.client_exam_key || item.key || 'default').trim();
-        await db.upsertPracticeExam(userId, courseId, examKey, {
-          score: item.score,
-          total: item.total,
-          passed: item.passed,
-          completedAt: item.completedAt || item.updatedAt
-        });
-        syncedExams += 1;
-      }
-    } else if (rawExams && typeof rawExams === 'object') {
-      for (const [courseId, item] of Object.entries(rawExams)) {
-        if (!courseId || !item || typeof item !== 'object') continue;
-        const examKey = String(item.clientExamKey || item.client_exam_key || 'default').trim();
-        await db.upsertPracticeExam(userId, courseId, examKey, {
-          score: item.score,
-          total: item.total,
-          passed: item.passed,
-          completedAt: item.completedAt || item.updatedAt
-        });
-        syncedExams += 1;
-      }
-    }
+    if (Array.isArray(rawExams)) ignoredExams = rawExams.length;
+    else if (rawExams && typeof rawExams === 'object') ignoredExams = Object.keys(rawExams).length;
 
     const progress = await db.getUserProgressSummary(userId);
     return reply.send({
@@ -240,8 +246,9 @@ async function progressRoutes(fastify) {
         chapters: syncedChapters,
         exercises: syncedExercises,
         flashcards: syncedFlashcards,
-        exams: syncedExams
+        exams: 0
       },
+      ignored: { exams: ignoredExams },
       progress
     });
   });

@@ -23,7 +23,7 @@
  *   exercices (opts.exercises) : { id, level, notions, format, context, given, expected, example, success, hints? }
  *   registre (opts.registry) : objet notions.json { notions: [{ id, kind, match, chapter }] }
  */
-const { esc, richHtml, ic } = require('./course-kit');
+const { esc, richHtml, ic, bands } = require('./course-kit');
 const { missingIds } = require('./lib/notions-registry');
 
 const STYLESHEET = '/assets/css/chapter-template.css';
@@ -411,7 +411,25 @@ function renderChapterV2(course, ch, opts = {}) {
   }
   out.push('<section class="sec tpl-matrix-section" id="matrice">\n' + heading('Matrice Notion du chapitre') + '\n' + matrixHtml + '\n</section>');
 
-  out.push('<div class="chnav">\n  <a class="btn" href="../sommaire.html">' + ic('arrow-left') + ' Sommaire</a>\n</div>');
+  // 8. Test de maîtrise : case « chapitre maîtrisé » lue par cours.js et progress-sync.js (data-mark-done), comme le kit historique.
+  const mastery = listOf(ch.mastery).length ? ch.mastery : [
+    { cls: 'low', text: '&lt; 50 % — Relisez les blocs du chapitre, puis refaites les exercices guidés.' },
+    { cls: 'mid', text: '50–69 % — Refaites les exercices semi-guidés en vous aidant de la carte mémo.' },
+    { cls: 'good', text: '70–94 % — Solide : refaites les QCM que vous avez ratés et relisez leurs réfutations.' },
+    { cls: 'top', text: '≥ 95 % — Maîtrise : vous pouvez passer au chapitre suivant.' }
+  ];
+  out.push('<section class="sec tpl-mastery" id="maitrise">\n' + heading('Test de maîtrise') + '\n' +
+    '  <div class="box box--tech">\n' +
+    '    <div class="box__title">' + ic('chart') + ' Comment vous auto-évaluer</div>\n' +
+    '    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>\n' +
+    '    ' + bands(mastery, true) + '\n' +
+    '    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>\n' +
+    '  </div>\n</section>');
+
+  const next = ch.next && isText(ch.next.href) && isText(ch.next.label)
+    ? '\n  <a class="btn btn--primary" href="' + esc(ch.next.href) + '">' + esc(ch.next.label) + ' ' + ic('arrow-right') + '</a>'
+    : '';
+  out.push('<div class="chnav">\n  <a class="btn" href="../sommaire.html">' + ic('arrow-left') + ' Sommaire</a>' + next + '\n</div>');
   return out.join('\n\n');
 }
 

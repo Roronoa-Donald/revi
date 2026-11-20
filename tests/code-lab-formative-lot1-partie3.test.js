@@ -84,7 +84,7 @@ async function browserHarness(testContext, options = {}) {
   const state = { responses: [], requests: [], errors: [] };
   page.on('pageerror', error => state.errors.push(error.message));
   const analysis = renderSection('b3-pfsense', 2);
-  const code = renderSection('b1-linux', 1);
+  const code = renderSection('b1-linux', 2); // lx-c1-e1..e3 sont au chapitre 2 depuis le pilote Vague 1 (identifiants conservés)
   const suspended = '<div class="lab" data-lab data-exercise="suspendu" data-language="analyse" data-grading-suspended="1">' +
     '<script type="text/plain" data-lab-starter>[Cas 1 — Exemple]\nA_COMPLETER</script>' +
     '<p id="suspendu-grading-notice">Correction temporairement suspendue.</p></div>';
@@ -155,9 +155,9 @@ function contrast(foreground, background, surface) {
   return (levels[0] + 0.05) / (levels[1] + 0.05);
 }
 
-test('les 848 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
+test('les 859 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
   const exercises = catalogue.listExercises().filter(exercise => exercise.language === 'analyse');
-  assert.equal(exercises.length, 848);
+  assert.equal(exercises.length, 859);
   const chapters = new Map();
   const repeatedLongAnswers = [];
 
@@ -203,8 +203,8 @@ test('les 848 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 282);
-  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 47);
+  assert.equal(chapters.size, 284); // 282 + les chapitres 1 de b1-linux et b1-algo (pilote Vague 1)
+  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 49); // 47 + b1-linux et b1-algo (premières grilles d’analyse, pilote Vague 1)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
   }

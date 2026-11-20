@@ -73,13 +73,17 @@ test('F168 : les quatre valeurs et les seuils fictifs sont recalculés', async (
 });
 
 test('F34 : un premier pas guidé précède les notions avancées', () => {
-  const section = linux.sections.find(item => /Avant les ateliers/i.test(item.title));
-  assert.match(section.html, /pas à pas/i);
-  assert.match(section.html, /read -r/);
-  assert.match(section.html, /echo/);
-  assert.match(section.html, /(?:plus tard|chapitre 6)/i);
-  const { spawnSync } = require('node:child_process');
-  const execution = spawnSync('/bin/bash', ['-c', 'read -r prenom\necho "Bonjour $prenom"'], { input: 'Awa\n', encoding: 'utf8' });
-  assert.equal(execution.status, 0, execution.stderr);
-  assert.equal(execution.stdout, 'Bonjour Awa\n');
+  // Chapitre 1 reconstruit au gabarit V2 (pilote Vague 1) : la progression guidé -> semi-guidé -> autonome est portée par le
+  // contrat de chaque exercice (le gabarit la contrôle aussi) ; le « pas à pas » avec read -r, qui appartenait à l'ancien
+  // chapitre 1, sera enseigné avec la lecture d'entrée dans son chapitre (Vague 3).
+  const chapter = require('../server/content/b1-linux/chapitre1');
+  const rank = { 'guidé': 0, 'semi-guidé': 1, autonome: 2 };
+  // Ordre d'affichage : tri naturel des identifiants (celui du générateur d'ateliers).
+  const shown = [...chapter.exercises].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+  const ranks = shown.map(exercise => rank[exercise.level]);
+  assert.ok(ranks.every(value => value !== undefined));
+  assert.equal(ranks[0], 0, 'le premier exercice est guidé');
+  assert.deepEqual([...ranks].sort((a, b) => a - b), ranks, 'les niveaux ne reculent jamais');
+  const terminal = require('../server/exercises').listExercises().filter(exercise => exercise.course === 'b1-linux' && exercise.language === 'shell-sim');
+  assert.equal(terminal[0].level, 'n1', 'le premier terminal simulé est guidé');
 });

@@ -341,7 +341,8 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
           matchOutputs(run.stdout, testCase.expected, testCase, exercise),
           `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
         );
-        if (testCase.state && run.state) {
+        if (testCase.state) {
+          assert.ok(run.state, `${exercise.id} : le moteur ne fournit pas l'état attendu par le test`);
           const verdict = checkState(run.state, testCase.state);
           assert.deepEqual(verdict, { ok: true, failures: [] }, `${exercise.id} : test par état refusé`);
         }
@@ -353,6 +354,23 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
       await t.test(`${exercise.id} · exemple visible`, async () => {
         if (exercise.language === 'analyse') {
           assert.ok(typeof example.expected === 'string' && example.expected.trim().length > 0);
+          checks++;
+          return;
+        }
+        if (exercise.language === 'shell-sim') {
+          // L'exemple d'un terminal simulé montre une autre machine que celle du simulateur (autre utilisateur, autres fichiers) :
+          // il est illustratif et ne se rejoue pas avec la solution. Contrôle réel possible : toute commande de la séance
+          // montrée est une commande du registre enseignée au plus tard à ce chapitre (le cours dicte l'exercice).
+          assert.ok(typeof example.expected === 'string' && example.expected.trim().length > 0);
+          const registry = require('../server/content/' + exercise.course + '/notions.json');
+          const taught = new Set();
+          for (const notion of registry.notions) {
+            if (notion.kind === 'command' && notion.chapter <= exercise.chapter) for (const m of notion.match) taught.add(String(m).split(/\s+/)[0]);
+          }
+          for (const line of example.expected.split('\n')) {
+            const typed = /^[^@\s]+@[^:\s]+:[^$]*\$ (.+)$/.exec(line);
+            if (typed) assert.ok(taught.has(typed[1].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[1]} » n'est pas enseignée à ce chapitre`);
+          }
           checks++;
           return;
         }

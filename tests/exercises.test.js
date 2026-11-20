@@ -64,7 +64,8 @@ test('catalogue : chaque exercice a des tests cachés distincts de l’exemple',
         `${ex.id} : un test caché recopie l’exemple visible`
       );
     }
-    const stderrs = ex.tests.map(t => t.stdin || '');
+    // Clé d'un test = entrée + critère d'état : deux tests du terminal simulé (qui ignore l'entrée) se distinguent par leur état attendu.
+    const stderrs = ex.tests.map(t => `${t.stdin || ''}|${JSON.stringify(t.state || null)}`);
     assert.strictEqual(new Set(stderrs).size, ex.tests.length, `${ex.id} : entrées de test dupliquées`);
   }
 });
@@ -80,7 +81,8 @@ test('catalogue : les identifiants sont cohérents avec leur module', () => {
     const config = courseConfig[ex.course];
     assert.ok(config, `${ex.id} : cours « ${ex.course} » absent de course-config`);
     assert.ok(
-      ex.id.startsWith(`${config.idPrefix}-c${ex.chapter}-`),
+      // `idChapter` : exercice déplacé de chapitre qui garde son identifiant d'origine (règle R6, pas de renumérotation).
+      ex.id.startsWith(`${config.idPrefix}-c${ex.idChapter || ex.chapter}-`),
       `${ex.id} : préfixe incohérent avec ${config.idPrefix}`
     );
   }

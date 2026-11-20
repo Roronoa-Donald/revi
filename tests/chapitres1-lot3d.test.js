@@ -85,17 +85,22 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
 
 test('SQL annonce les requêtes dans les objectifs et Linux signale sa convention', () => {
   const sql = require('../server/content/b1-sql/chapitres-1-3')[0];
-  const linux = require('../server/content/b1-linux/chapitres-1-3')[0];
+  // La convention simplifiée accompagne l'atelier sur les chemins (lx-c1-e1, déplacé au chapitre 2 par le pilote Vague 1).
+  const linux = require('../server/content/b1-linux/chapitres-1-3')[1];
   assert.ok(sql.objectives.some(objective => /SELECT.*DISTINCT.*ORDER BY/.test(objective)));
   assert.match(sql.sections[0].html, /Un tableur peut aussi organiser, filtrer et partager/);
   assert.match(linux.sections.map(section => section.html).join(' '), /Ce n’est pas une normalisation/);
   assert.equal(policy.isGradingSuspended('b1-linux', 'lx-c1-e1'), false);
 });
 
-test('le chapitre algorithmique explicite le quotient plancher et la convention de remise', () => {
+test('le chapitre algorithmique enseigne Écrire, l’affectation et la trace dans la notation du cours', () => {
+  // Remplace l'ancien contrôle du quotient plancher et de la remise (Python/Pascal, DIV/MOD) : le chapitre 1 est
+  // reconstruit en pseudo-code de cours (pilote Vague 1) ; la division entière relève du chapitre 2.
   const lesson = fs.readFileSync(path.join(__dirname, '../b1-algo/chapitres/chapitre1.html'), 'utf8');
-  assert.match(lesson, /-7 \/\/ 4<\/code> vaut <code>-2/);
-  assert.match(lesson, /arrondit la remise vers le bas avant de la soustraire/);
+  assert.match(lesson, /Écrire "2 \+ 3"|Écrire "4 \+ 1"/);
+  assert.match(lesson, /l’ancienne valeur est perdue|l'ancienne valeur est perdue/);
+  assert.match(lesson, /Piège : une valeur écrasée est perdue/);
+  assert.doesNotMatch(lesson, /Pascal|Python|readln|:=/);
   assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
 });
 
@@ -109,11 +114,11 @@ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', () 
   assert.doesNotMatch(exercise.hints.join(' '), /seule variable/);
 });
 
-test('une mutation de la division des minutes est désormais interceptée par la suite de tests', async () => {
+test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e3)', async () => {
   const localRunner = require('../server/services/execution/local-runner');
   const exercise = catalogue.getExercise('algo-c1-e3');
   assert.equal(policy.isGradingSuspended(exercise.course, exercise.id), false);
-  const mutant = exercise.solution.replace('reste DIV 60', 'reste DIV 61');
+  const mutant = exercise.solution.replace('b ← tmp', 'b ← a');
   assert.notEqual(mutant, exercise.solution);
   const provider = async ({ code, stdin }) => {
     const res = await localRunner.runPseudoCode(code, stdin);

@@ -493,6 +493,20 @@ function createExecutor() {
       };
     }
 
+    if (language === 'shell-sim') {
+      // Terminal simulé : l'état final (répertoire, journal des commandes, fichiers) accompagne la sortie, comme en production.
+      const res = await localRunner.runShellSim(code, stdin);
+      return {
+        ok: res.ok && res.data.exit_code === 0,
+        status: res.ok && res.data.exit_code === 0 ? 'success' : (res.data.compile_error ? 'compile_error' : 'runtime_error'),
+        stdout: res.data.stdout || '',
+        stderr: res.data.stderr || '',
+        compileError: res.data.compile_error || '',
+        exitCode: res.data.exit_code,
+        ...(res.data.state ? { state: res.data.state } : {})
+      };
+    }
+
     throw new Error(`Langage non pris en charge : ${language}`);
   }
 
@@ -537,7 +551,9 @@ async function verifyAndBuildEvidence() {
 
       // Verify visible examples explicitly even when verifyFirstExample is not set
       let exampleFail = null;
-      if (testPassed && Array.isArray(ex.examples)) {
+      // Terminal simulé : l'exemple visible illustre une autre machine que celle du simulateur ; il ne se rejoue pas avec la
+      // solution (contrôlé par tests/exercise-solutions.test.js : commandes de la séance enseignées au chapitre).
+      if (testPassed && ex.language !== 'shell-sim' && Array.isArray(ex.examples)) {
         for (let idx = 0; idx < ex.examples.length; idx++) {
           const example = ex.examples[idx];
           if (typeof example.expected !== 'string') continue;
