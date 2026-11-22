@@ -418,10 +418,13 @@ async function runTests(exercise, code, deps) {
 
     let outcome;
     try {
+      const machine = test.machine || exercise.machine;
       outcome = await execute({
         language: exercise.language,
         code,
-        stdin: test.stdin || ''
+        stdin: test.stdin || '',
+        // Terminal simulé : la machine (utilisateur, fichiers, noyau) est celle du test, à défaut celle de l'exercice.
+        ...(machine ? { machine } : {})
       });
     } catch (error) {
       // Panne de transport ou de configuration : ce n'est pas un échec de

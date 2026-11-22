@@ -1,0 +1,137 @@
+'use strict';
+
+/**
+ * Exercices RETIRÉS du catalogue et report de progression (décision du propriétaire, pilote Vague 1).
+ *
+ * Pourquoi : la progression est stockée par (utilisateur, identifiant d'exercice). Réécrire un exercice en gardant son identifiant
+ * ferait croire à un élève qu'il a réussi un autre énoncé. Les exercices réécrits reçoivent donc de NOUVEAUX identifiants ; les
+ * anciens sont retirés du catalogue et listés ici. Leurs lignes en base ne sont JAMAIS supprimées ni modifiées.
+ *
+ * Règles de lecture (pures, sans écriture) :
+ *  - un identifiant retiré avec `carriesProgress: true` et `replacedBy` : sa progression est reportée sur le remplaçant, car la
+ *    TÂCHE est la même (preuve exécutable : `sameTaskCases`, rejoués contre la solution du remplaçant par les tests) ;
+ *  - un identifiant retiré sans report : sa progression est conservée en base mais ne compte nulle part (ni exercices résolus, ni
+ *    essais, ni moyenne), dans aucun cours ;
+ *  - jamais reporté : `last_code` (l'ancien code est écrit dans l'ancienne notation et se rapporte à l'ancien énoncé).
+ *
+ * Aucun identifiant retiré ne peut recevoir de nouvelle progression : toute écriture est validée contre le catalogue
+ * (routes/progress.js, routes/exercises.js), et un identifiant retiré n'y figure plus.
+ */
+
+const RETIRED_EXERCISES = Object.freeze({
+  'algo-c1-e1': Object.freeze({
+    course: 'b1-algo',
+    title: 'Le rectangle de la cantine',
+    retiredOn: '2026-11-21',
+    replacedBy: 'algo-c1-e10',
+    carriesProgress: true,
+    reason: 'Même tâche (aire puis périmètre d’un rectangle, deux entiers en entrée) reformulée dans la notation du cours.',
+    // Jeu de l'ancien exercice (exemple + tests cachés), rejoué contre la solution du remplaçant : même entrée, même sortie.
+    sameTaskCases: Object.freeze([
+      Object.freeze({ stdin: '5\n3', expected: '15\n16' }),
+      Object.freeze({ stdin: '4\n4', expected: '16\n16' }),
+      Object.freeze({ stdin: '10\n2', expected: '20\n24' }),
+      Object.freeze({ stdin: '1\n7', expected: '7\n16' })
+    ])
+  }),
+  'algo-c1-e2': Object.freeze({
+    course: 'b1-algo',
+    title: 'Repas et commandes (avec remise en pourcentage)',
+    retiredOn: '2026-11-21',
+    replacedBy: null,
+    carriesProgress: false,
+    returnsIn: 'Vague 2, Ch.2 de b1-algo (division entière DIV)',
+    reason: 'Tâche différente de l’exercice qui la remplace dans le Ch.1 (frais fixes, sans remise) : aucun report.'
+  }),
+  'algo-c1-e3': Object.freeze({
+    course: 'b1-algo',
+    title: 'Découper une durée (heures, minutes, secondes)',
+    retiredOn: '2026-11-21',
+    replacedBy: null,
+    carriesProgress: false,
+    returnsIn: 'Vague 2, Ch.2 de b1-algo (DIV et MOD)',
+    reason: 'Division entière non enseignée au Ch.1 ; l’exercice qui prend ce rang (permutation) est une tâche différente : aucun report.'
+  })
+});
+
+function getRetired(exerciseId) {
+  return Object.prototype.hasOwnProperty.call(RETIRED_EXERCISES, exerciseId) ? RETIRED_EXERCISES[exerciseId] : null;
+}
+
+/** Identifiants retirés dont la progression est reportée sur `exerciseId`. */
+function carriedSources(exerciseId) {
+  return Object.keys(RETIRED_EXERCISES).filter(id => {
+    const entry = RETIRED_EXERCISES[id];
+    return entry.carriesProgress === true && entry.replacedBy === exerciseId;
+  });
+}
+
+function newerIso(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+}
+
+/**
+ * Fusionne des lignes d'anciennes tentatives dans la ligne du remplaçant (ou une ligne virtuelle si elle n'existe pas).
+ * - solved, solution_revealed : OU logique ; best_passed, total_tests : maximum ;
+ * - attempts_count : MAXIMUM (jamais la somme : la route de révélation réécrit un compteur absolu issu de l'état fusionné,
+ *   une somme compterait deux fois les mêmes essais ; le maximum ne peut que sous-compter, jamais débloquer trop tôt) ;
+ * - last_code : celui du remplaçant uniquement.
+ */
+function mergeCarried(targetRow, sourceRows, targetId) {
+  const first = sourceRows[0];
+  const base = targetRow || {
+    user_id: first.user_id,
+    exercise_id: targetId,
+    attempts_count: 0,
+    solved: false,
+    best_passed: 0,
+    total_tests: 0,
+    last_code: null,
+    solution_revealed: false,
+    updated_at: first.updated_at || null
+  };
+  const merged = Object.assign({}, base);
+  for (const source of sourceRows) {
+    merged.solved = Boolean(merged.solved || source.solved);
+    merged.solution_revealed = Boolean(merged.solution_revealed || source.solution_revealed);
+    merged.best_passed = Math.max(Number(merged.best_passed || 0), Number(source.best_passed || 0));
+    merged.total_tests = Math.max(Number(merged.total_tests || 0), Number(source.total_tests || 0));
+    merged.attempts_count = Math.max(Number(merged.attempts_count || 0), Number(source.attempts_count || 0));
+    merged.updated_at = newerIso(merged.updated_at, source.updated_at);
+  }
+  // Résolu par report : la meilleure note ne peut pas être inférieure au total (sinon moyenne incohérente, ex. 3/5 « résolu »).
+  if (merged.solved && merged.best_passed < merged.total_tests) merged.best_passed = merged.total_tests;
+  merged.carried_from = sourceRows.map(row => row.exercise_id);
+  return merged;
+}
+
+/**
+ * Applique les alias à une liste de lignes de tentatives d'UN utilisateur.
+ * Retourne { rows, archived } : `rows` = lignes actives (retirés reportés ou écartés), `archived` = lignes retirées non reportées
+ * ou reportées (conservées en base, jamais comptées deux fois).
+ */
+function foldAttemptRows(rows) {
+  const active = [];
+  const archived = [];
+  for (const row of rows || []) {
+    if (row && getRetired(row.exercise_id)) archived.push(row);
+    else active.push(row);
+  }
+  const byTarget = new Map();
+  for (const row of archived) {
+    const entry = getRetired(row.exercise_id);
+    if (!entry.carriesProgress || !entry.replacedBy) continue;
+    if (!byTarget.has(entry.replacedBy)) byTarget.set(entry.replacedBy, []);
+    byTarget.get(entry.replacedBy).push(row);
+  }
+  for (const [targetId, sources] of byTarget) {
+    const index = active.findIndex(row => row && row.exercise_id === targetId);
+    if (index >= 0) active[index] = mergeCarried(active[index], sources, targetId);
+    else active.push(mergeCarried(null, sources, targetId));
+  }
+  return { rows: active, archived };
+}
+
+module.exports = { RETIRED_EXERCISES, getRetired, carriedSources, mergeCarried, foldAttemptRows };

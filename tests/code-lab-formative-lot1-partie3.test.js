@@ -84,7 +84,7 @@ async function browserHarness(testContext, options = {}) {
   const state = { responses: [], requests: [], errors: [] };
   page.on('pageerror', error => state.errors.push(error.message));
   const analysis = renderSection('b3-pfsense', 2);
-  const code = renderSection('b1-linux', 2); // lx-c1-e1..e3 sont au chapitre 2 depuis le pilote Vague 1 (identifiants conservés)
+  const code = renderSection('b1-linux', 6); // lx-c1-e1..e3 : chapitre 2 (pilote Vague 1), puis chapitre 6 (Vague 2) ; identifiants conservés
   const suspended = '<div class="lab" data-lab data-exercise="suspendu" data-language="analyse" data-grading-suspended="1">' +
     '<script type="text/plain" data-lab-starter>[Cas 1 — Exemple]\nA_COMPLETER</script>' +
     '<p id="suspendu-grading-notice">Correction temporairement suspendue.</p></div>';
@@ -155,9 +155,9 @@ function contrast(foreground, background, surface) {
   return (levels[0] + 0.05) / (levels[1] + 0.05);
 }
 
-test('les 859 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
+test('les 893 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
   const exercises = catalogue.listExercises().filter(exercise => exercise.language === 'analyse');
-  assert.equal(exercises.length, 859);
+  assert.equal(exercises.length, 893); // Vague 2 chapitre 6 : + 5 grilles (lx-c6-e4, e6, e8, e10, e13) ; raison : le chapitre 6 reconstruit ajoute ces grilles ; 867 + 7 grilles du Ch.3 de b1-linux + 8 du Ch.4 ; Vague 2 chapitre 5 : + 6 grilles (lx-c5-e4, e6, e7, e10, e11, e13)
   const chapters = new Map();
   const repeatedLongAnswers = [];
 
@@ -203,7 +203,7 @@ test('les 859 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 284); // 282 + les chapitres 1 de b1-linux et b1-algo (pilote Vague 1)
+  assert.equal(chapters.size, 289); // Vague 2 chapitre 6 : + le chapitre 6 de b1-linux (première grille d’analyse à y apparaître : lx-c6-e4) ; raison : le chapitre 6 est désormais un chapitre à grilles ; 282 + les chapitres 1 de b1-linux et b1-algo (pilote Vague 1) + les chapitres 2, 3 et 4 de b1-linux (Vague 2, première grille d’analyse de chacun) ; + le chapitre 5 de b1-linux (Vague 2 : première grille lx-c5-e4)
   assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 49); // 47 + b1-linux et b1-algo (premières grilles d’analyse, pilote Vague 1)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);

@@ -55,9 +55,19 @@ test('acceptation 1 : cas connus b1-linux (API, mode strict)', () => {
   assert.ok(has(r.findings, 'lx-c5-e2', 'feature:declare-A'), 'declare -A dans lx-c5-e2');
   assert.ok(r.findings.some((f) => f.item === 'printf' && f.exercise === 'lx-c3-e2'), 'printf dans lx-c3-e2');
   assert.ok(has(r.findings, 'lx-c1-e3', 'feature:for-in', 'solution'), 'for-in Ch.7 dans lx-c1-e3');
-  for (const item of ['ls -l', 'ln -s', 'chmod']) {
+  // Vague 2 : `ln -s` était signalé dans le texte de lx-c2-e3 (liens), placé au chapitre 2 alors que `ln` est enseigné au chapitre 3.
+  // Cet atelier est maintenant au chapitre 6 : la violation est corrigée, et le contrôle devient son contraire. Le repérage dans le
+  // texte reste prouvé par `printf` et `feature:pattern-removal`, jamais enseignés mais cités dans les indices d'ateliers.
+  // Vague 2 (chapitre 4) : `ls -l` et `chmod` (enseignés au chapitre 6) étaient cités dans les ateliers lx-c4-e1..e3 (scripts chmod), alors classés
+  // au chapitre 4 ; ces ateliers sont désormais au chapitre 6 : la violation est corrigée, le contrôle devient son contraire (raison : le contenu a
+  // changé de chapitre, la détection dans le texte reste prouvée).
+  for (const item of ['printf', 'feature:pattern-removal']) {
     assert.ok(r.findings.some((f) => f.item === item && TEXT.has(f.source)), item + ' signalé dans le texte');
   }
+  for (const item of ['ls -l', 'chmod']) {
+    assert.ok(!r.findings.some((f) => f.item === item && ['lx-c4-e1', 'lx-c4-e2', 'lx-c4-e3'].includes(f.exercise) && TEXT.has(f.source)), item + ' n’est plus cité avant le chapitre 6 par lx-c4-e1..e3');
+  }
+  assert.ok(!r.findings.some((f) => f.item === 'ln -s' && f.exercise === 'lx-c2-e3'), 'lx-c2-e3 (liens) n’est plus avant le chapitre où ln est enseigné');
   const f = r.findings.find((x) => x.item === 'feature:for-in');
   assert.equal(f.taughtAt, null); // chapitre sentinelle 7 (absent des 6 chapitres réels) = jamais enseigné
   assert.equal(f.blocking, false);
@@ -257,4 +267,123 @@ test('revue R-01 : le chapitre sentinelle de b1-linux est déclaré et rapporté
   const { lintCourse } = require('../scripts/lint-course-dictates-exercise');
   const res = lintCourse('b1-linux');
   assert.ok(res.findings.filter((f) => f.taughtAt === 7).length === 0);
+});
+
+test('terminal simulé (Vague 1) : séance de l\'exemple, commandes attendues par les tests d\'état et commandes autorisées sont contrôlées', () => {
+  const real = require('../server/exercises').listExercises().filter((e) => e.language === 'shell-sim');
+  assert.ok(real.length >= 3, 'les exercices terminal du catalogue sont couverts');
+  const reference = lintCourse('b1-linux', { exercises: real });
+  assert.equal(reference.checked, real.length, 'le terminal simulé n\'est plus « non couvert »');
+  assert.deepEqual(reference.findings.filter((f) => f.blocking), [], 'les exercices terminal réels n\'utilisent que des notions enseignées');
+
+  // Contrôle négatif : une commande jamais enseignée à ce chapitre est signalée dans CHACUNE des sources propres au terminal.
+  const base = real.find((e) => e.id === 'lx-c1-e6');
+  const bad = {
+    ...base,
+    solution: 'whoami\ncp a b\n',
+    examples: [{ stdin: '', expected: 'tom@debian:~$ chmod 755 x\ntom@debian:~$ whoami\ntom' }],
+    tests: [{ expected: 'x', state: { expectCmds: ['whoami', 'rm -r a'] } }],
+    machine: { allow: ['whoami', 'mv'] }
+  };
+  const findings = lintCourse('b1-linux', { exercises: [bad] }).findings.filter((f) => f.chapter === 1);
+  assert.ok(has(findings, 'lx-c1-e6', 'chmod', 'example'), 'séance de l\'exemple');
+  assert.ok(has(findings, 'lx-c1-e6', 'rm', 'state'), 'commandes attendues par un test d\'état');
+  assert.ok(has(findings, 'lx-c1-e6', 'mv', 'machine'), 'commandes autorisées de la machine');
+  assert.ok(has(findings, 'lx-c1-e6', 'cp', 'solution'), 'solution');
+  assert.ok(findings.every((f) => f.blocking), 'chapitre migré : bloquant');
+});
+
+test('terminal simulé (relecture) : allow d\'un test ou d\'un exemple, invite root « # » et chemin avec espaces sont aussi contrôlés', () => {
+  const base = require('../server/exercises').listExercises().find((e) => e.id === 'lx-c1-e6');
+  const probe = (patch) => lintCourse('b1-linux', { exercises: [{ ...base, ...patch }] }).findings.filter((f) => f.chapter === 1);
+  assert.ok(has(probe({ tests: [{ expected: 'x', machine: { allow: ['whoami', 'chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un test');
+  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'x', machine: { allow: ['chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un exemple');
+  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'root@debian:~# chmod 755 x\nroot@debian:~# whoami\nroot' }] }), 'lx-c1-e6', 'chmod', 'example'), 'invite root #');
+  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'tom@debian:/home/tom/mon dossier$ chmod 755 x' }] }), 'lx-c1-e6', 'chmod', 'example'), 'chemin avec espace');
+});
+
+test('linter bash : les options de sudo et un sudo imbriqué ne masquent plus la commande lancée (revue indépendante Ch.5, R-01)', () => {
+  const items = (code) => bash.extractBashCode(code).map((e) => e.item);
+  assert.ok(items('sudo -u bob rm x').includes('sudo -u'), 'l\'option « sudo -u » est relevée (hors registre : violation)');
+  assert.ok(items('sudo sudo useradd -m x').includes('useradd'), 'un sudo imbriqué est déballé');
+  assert.ok(items('sudo useradd -m x').includes('useradd -m'));
+});
+
+// Vague 2 (b1-linux Ch.6, chapitre migré) : registre « legacy ». Les 18 ateliers Bash historiques (classés au chapitre 6) citent read, if, for…
+// (chapitre sentinelle 7) : leurs constats restent RAPPORTÉS mais ne bloquent pas. Garde-fous testés : exemption explicite et motivée,
+// limitée aux exercices Bash existants du cours ; aucun exercice V2 (terminal simulé, grille) n'en bénéficie.
+test('legacy : les ateliers historiques sont rapportés sans bloquer ; un chapitre 6 migré bloque pour tout autre exercice', () => {
+  const dir = tempFixture('chapitre2', (reg) => { reg.migrated = { 1: true, 2: true }; });
+  try {
+    const blocked = runCli(['--report', '--fixture', dir]);
+    assert.equal(blocked.status, 1, 'sans exemption, le constat sur fx-c1-e2 (chapitre 2 migré) bloque');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  const exempted = tempFixture('chapitre2', (reg) => {
+    reg.migrated = { 1: true, 2: true };
+    reg.legacy = { reason: 'Atelier historique de test, conservé tel quel (identifiant figé).', exercises: ['fx-c1-e2'] };
+  });
+  try {
+    const r = lintCourse('fx-bash', { root: exempted, exercises: JSON.parse(fs.readFileSync(path.join(exempted, 'exercises.json'), 'utf8')) });
+    assert.deepEqual(r.errors, []);
+    const own = r.findings.filter((f) => f.exercise === 'fx-c1-e2');
+    assert.ok(own.length >= 1, 'les constats restent rapportés');
+    assert.ok(own.every((f) => f.legacy === true && f.blocking === false), 'marqués legacy, non bloquants');
+    assert.ok(r.findings.filter((f) => f.exercise !== 'fx-c1-e2').every((f) => !f.legacy), 'les autres exercices ne sont pas exemptés');
+    const cli = runCli(['--report', '--fixture', exempted]);
+    assert.equal(cli.status, 0, cli.stdout + cli.stderr);
+    assert.match(cli.stdout, /\[ATELIER HISTORIQUE\]/);
+  } finally {
+    fs.rmSync(exempted, { recursive: true, force: true });
+  }
+});
+
+test('legacy : exemption refusée (erreur, exit 1) sans raison, pour un exercice inconnu ou qui n\'est pas un atelier Bash', () => {
+  const exercises = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'chapitre2', 'exercises.json'), 'utf8'));
+  const bad = [
+    ['sans raison', { exercises: ['fx-c1-e2'] }, /raison/],
+    ['liste absente', { reason: 'x' }, /raison/],
+    ['exercice inconnu', { reason: 'Test', exercises: ['fx-c9-e9'] }, /inconnu/],
+    ['langage autre que Bash', { reason: 'Test', exercises: ['fx-c1-e2'] }, /n'est pas un atelier Bash/]
+  ];
+  for (const [label, legacy, expected] of bad) {
+    const dir = tempFixture('chapitre2', (reg) => { reg.legacy = legacy; });
+    try {
+      const list = label === 'langage autre que Bash' ? exercises.map((e) => (e.id === 'fx-c1-e2' ? { ...e, language: 'analyse' } : e)) : exercises;
+      const r = lintCourse('fx-bash', { root: dir, exercises: list });
+      assert.ok(r.errors.some((e) => expected.test(e)), label + ' : ' + JSON.stringify(r.errors));
+      assert.equal(exitCodeOf({ errors: r.errors, findings: r.findings }), 1, label);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('legacy : sur b1-linux, aucun exercice V2 n\'est exempté et le chapitre 6 migré ne bloque que par ses exercices V2', () => {
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'content', 'b1-linux', 'notions.json'), 'utf8'));
+  assert.equal(reg.migrated['6'], true);
+  assert.equal(reg.legacy.exercises.length, 18);
+  assert.ok(reg.legacy.exercises.every((id) => /^lx-c[1-6]-e[1-3]$/.test(id)), 'uniquement les 18 ateliers historiques');
+  const r = lintCourse('b1-linux');
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.findings.length >= 1 && r.findings.every((f) => f.legacy === true && f.blocking === false), 'tous les constats sont des ateliers historiques');
+  const v2 = require('../server/exercises').listExercises().filter((e) => e.course === 'b1-linux' && /^lx-c6-e(4|5|6|7|8|9|1[0-3])$/.test(e.id));
+  assert.equal(v2.length, 10);
+  assert.ok(v2.every((e) => !reg.legacy.exercises.includes(e.id) && e.language !== 'shell'));
+});
+
+test('lint : l\'exemption « legacy » refuse un exercice V2 (position ou contrat), même écrit en Bash (revue indépendante Ch.6, constat 2)', () => {
+  const exercises = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'chapitre2', 'exercises.json'), 'utf8'));
+  for (const marker of [{ position: 1 }, { contract: { level: 'guidé' } }]) {
+    const dir = tempFixture('chapitre2', (reg) => { reg.legacy = { reason: 'Test', exercises: ['fx-c1-e2'] }; });
+    try {
+      const list = exercises.map((e) => (e.id === 'fx-c1-e2' ? { ...e, ...marker } : e));
+      const r = lintCourse('fx-bash', { root: dir, exercises: list });
+      assert.ok(r.errors.some((e) => /exercice V2/.test(e)), JSON.stringify(marker) + ' : ' + JSON.stringify(r.errors));
+      assert.equal(exitCodeOf({ errors: r.errors, findings: r.findings }), 1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
 });

@@ -73,9 +73,10 @@ test('F168 : les quatre valeurs et les seuils fictifs sont recalculés', async (
 });
 
 test('F34 : un premier pas guidé précède les notions avancées', () => {
-  // Pilote Vague 1 : les ateliers Bash lx-c1-e1..e3 sont au chapitre 2 ; la section « Avant les ateliers » (pas à pas, read -r)
-  // y est donc réinstallée et l'exigence d'origine est contrôlée À L'IDENTIQUE sur ce chapitre.
-  const chapter2 = require('../server/content/b1-linux/chapitres-1-3').find(item => item.n === 2);
+  // Les ateliers Bash lx-c1-e1..e3 (et lx-c2-e1..e3) sont au chapitre 6 : pilote Vague 1 (chapitre 2), puis Vague 2 (le chapitre 2 est au
+  // gabarit V2 et ne les porte plus). La section « Avant les ateliers » (pas à pas, read -r) les y précède et l'exigence d'origine est
+  // contrôlée À L'IDENTIQUE sur ce chapitre.
+  const chapter2 = require('../server/content/b1-linux/chapitres-4-6').find(item => item.n === 6);
   const section = chapter2.sections.find(item => /Avant les ateliers/i.test(item.title));
   assert.ok(section, 'section « Avant les ateliers » absente du chapitre 2');
   assert.match(section.html, /pas à pas/i);
@@ -86,7 +87,7 @@ test('F34 : un premier pas guidé précède les notions avancées', () => {
   const execution = spawnSync('/bin/bash', ['-c', 'read -r prenom\necho "Bonjour $prenom"'], { input: 'Awa\n', encoding: 'utf8' });
   assert.equal(execution.status, 0, execution.stderr);
   assert.equal(execution.stdout, 'Bonjour Awa\n');
-  // Les trois notions que les ateliers du chapitre 2 utilisent sont enseignées dans la leçon, avant les exercices.
+  // Les notions que ces ateliers utilisent sont enseignées dans la leçon, avant les exercices.
   const lesson = chapter2.sections.map(item => item.html).join(' ');
   for (const notion of [/read -r/, /mkdir/, /touch/, /chemin relatif/i, /tableau/i]) assert.match(lesson, notion);
 });

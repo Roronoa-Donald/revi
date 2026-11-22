@@ -552,6 +552,12 @@
     this.previewMode = root.getAttribute('data-preview') || '';
     this.language = root.getAttribute('data-language') || 'python';
     this.isAnalyse = this.language === 'analyse';
+    // Machine du terminal simulé propre à l'exercice (JSON dans data-machine) ; absente = machine par défaut du moteur.
+    this.machine = null;
+    try {
+      var machineAttr = root.getAttribute('data-machine');
+      if (machineAttr) this.machine = JSON.parse(machineAttr);
+    } catch (machineError) { this.machine = null; }
     // Jamais d'éditeur Monaco en lecture seule : un lab data-readonly affiche son code statiquement.
     this.readonly = root.hasAttribute('data-readonly');
     this.staticEl = null;
@@ -674,6 +680,9 @@
     this.reportEl.hidden = true;
     this.tutorEl = this.buildTutor();
     this.revealEl = this.exerciseId ? this.buildReveal() : null;
+
+    // Terminal simulé : on tape des commandes, il n'y a pas d'« entrée standard du programme » à saisir (panneau sans objet).
+    if (this.language === 'shell-sim') this.stdinBlock.hidden = true;
 
     if (this.isAnalyse) {
       this.stdinBlock.hidden = true;
@@ -1736,7 +1745,7 @@
         if (subSpan) subSpan.textContent = this.getSubmitLabel();
       }
     }
-    if (this.stdinBlock) this.stdinBlock.hidden = this.isAnalyse;
+    if (this.stdinBlock) this.stdinBlock.hidden = this.isAnalyse || String(language || '').toLowerCase().trim() === 'shell-sim';
     if (this.consoleEl) this.consoleEl.hidden = this.isAnalyse;
     if (this.modeBadgeEl) this.modeBadgeEl.hidden = !this.isAnalyse;
     this.saveDraft();
@@ -1797,7 +1806,13 @@
       if (isPseudoLanguage(self.language) && (!router || !router.supportsBrowser || !router.supportsBrowser(self.language))) {
         return runPseudoInBrowser(code, self.stdinEl.value, { timeoutMs: 6000 });
       }
-      return router.execute(self.language, code, self.stdinEl.value, { timeoutMs: 6000 });
+      var runOptions = { timeoutMs: 6000 };
+      if (self.machine && self.language === 'shell-sim') {
+        ['user', 'host', 'kernel', 'cwd', 'fs', 'allow', 'tilde', 'redirect', 'permissions', 'sudoers'].forEach(function (key) {
+          if (self.machine[key] !== undefined) runOptions[key] = self.machine[key];
+        });
+      }
+      return router.execute(self.language, code, self.stdinEl.value, runOptions);
     }).then(function (payload) {
       if (self.activeRun !== activeRun) return;
       self.lastOutcome = payload;

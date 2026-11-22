@@ -158,6 +158,8 @@ function renderLab(exercise, index) {
     (gradingSuspended ? '     data-grading-suspended="1"\n' : '') +
     (exercise.preview ? '     data-preview="' + escAttr(exercise.preview) + '"\n' : '') +
     '     data-language="' + escAttr(exercise.language) + '"\n' +
+    // Machine propre à l'exercice (terminal simulé) : informations visibles de l'élève (utilisateur, fichiers), jamais d'attendu.
+    (exercise.language === 'shell-sim' && exercise.machine ? '     data-machine="' + escAttr(JSON.stringify(exercise.machine)) + '"\n' : '') +
     '     data-height="300"\n' +
     '     data-stdin="' + escAttr(example.stdin) + '">\n' +
     '  <script type="text/plain" data-lab-starter>' + escRawText(exercise.starter) + '</script>\n' +
@@ -175,10 +177,27 @@ function isMigratedChapter(courseId, chapter) {
   return Boolean(reg && reg.migrated && reg.migrated[String(chapter)] === true);
 }
 
+/** Ordre d'affichage d'un chapitre : `position` explicite d'abord (croissant), puis les autres par identifiant (tri naturel). */
+function byDisplayOrder(a, b) {
+  const hasA = Number.isInteger(a.position);
+  const hasB = Number.isInteger(b.position);
+  if (hasA && hasB) return a.position - b.position;
+  if (hasA !== hasB) return hasA ? -1 : 1;
+  return a.id.localeCompare(b.id, 'fr', { numeric: true });
+}
+
+/** Ateliers historiques d'un cours (registre `legacy`) : scripts conservés tels quels, sans le contrat des exercices reconstruits. */
+function legacyExerciseIds(courseId) {
+  const registry = require('./lib/notions-registry');
+  if (!registry.hasRegistry(courseId)) return new Set();
+  const reg = registry.loadRegistry(courseId);
+  return new Set(reg && reg.legacy && Array.isArray(reg.legacy.exercises) ? reg.legacy.exercises : []);
+}
+
 function renderSection(courseId, chapter) {
   const list = exercises.listExercises()
     .filter(exercise => exercise.course === courseId && exercise.chapter === chapter)
-    .sort((a, b) => a.id.localeCompare(b.id, 'fr', { numeric: true }));
+    .sort(byDisplayOrder);
 
   const allAnalyse = list.length > 0 && list.every(exercise => exercise.language === 'analyse');
   const sectionSuspended = list.length > 0 && list.every(exercise => exercise.language !== 'analyse' &&
@@ -187,9 +206,22 @@ function renderSection(courseId, chapter) {
     !sectionSuspended && list.some(exercise => isGradingSuspended(exercise.course, exercise.id));
 
   const migrated = isMigratedChapter(courseId, chapter);
+  const legacyIds = legacyExerciseIds(courseId);
+  const hasLegacy = list.some(exercise => legacyIds.has(exercise.id));
+  // La promesse « du plus guidé au plus autonome » n'est faite que si elle est vraie dans l'ordre d'affichage (identifiants triés) :
+  // les niveaux n1 < n2 < n3 ne doivent jamais reculer. Sinon la phrase renvoie au niveau affiché sur chaque exercice.
+  const levelRanks = list.map(exercise => Number(String(exercise.level).replace(/\D/g, '')));
+  const progressiveLevels = levelRanks.length > 0 && levelRanks.every(rank => Number.isInteger(rank)) &&
+    levelRanks.every((rank, index) => index === 0 || rank >= levelRanks[index - 1]);
   const intro = migrated
-    ? '  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. ' +
-      'Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>\n' +
+    ? '  <p class="lead">' + (progressiveLevels
+      ? 'Les exercices de ce chapitre vont du plus guidé au plus autonome'
+      : 'Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun)') +
+      ' et se font directement dans la page. ' +
+      (hasLegacy
+        ? 'Les exercices du terminal et des grilles donnent le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite. ' +
+          'Les ateliers historiques, placés à la fin, sont des scripts Bash à l’énoncé plus court : ils emploient des constructions (lecture d’entrée, tests, boucles) que ce chapitre n’enseigne pas.'
+        : 'Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.') + '</p>\n' +
       '  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. ' +
       'Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>\n'
     : isGradingSuspended(courseId)
@@ -388,6 +420,7 @@ module.exports = {
   finalizeChapter,
   finalizePage,
   renderSection,
+  renderLab,
   START,
   END
 };

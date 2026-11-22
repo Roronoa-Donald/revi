@@ -59,6 +59,8 @@ test('Les indices de code conservent leur texte et leurs dollars restent hors du
     }
   }
   // 21 avant le pilote Vague 1 : lx-c1-e1..e3 ont rejoint la page du chapitre 2 de b1-linux (un document de moins).
-  assert.equal(documents.size, 20);
+  // 19 en Vague 2 : lx-c1-e1, lx-c2-e1 et lx-c4-e1 (anciens ateliers Bash) sont tous sur la page du chapitre 6 de b1-linux (identifiants conservés) :
+  // les trois ids de b1-linux de ce jeu ne forment plus qu'un document au lieu de deux ; le nombre d'indices contrôlés reste exerciseIds.length * 3.
+  assert.equal(documents.size, 19);
   assert.equal(checked, exerciseIds.length * 3);
 });

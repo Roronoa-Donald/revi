@@ -41,6 +41,11 @@ const ACTIONS = {
     if (state.wrong < 1) problems.push('aucune mauvaise réponse marquée');
     if (state.correct < 2) problems.push('bonnes réponses non marquées (' + state.correct + ')');
     if (state.explanations < 2) problems.push('explications non visibles (' + state.explanations + ')');
+    // Les options sont mélangées et sans lettre : une réfutation ne doit jamais renvoyer à « A/B/C/D » mais citer le début de l'option.
+    const labels = await page.evaluate(() => [...document.querySelectorAll('.q__refut-label')].filter(e => e.offsetParent !== null).map(e => e.textContent.trim()));
+    if (labels.length < 4) problems.push('libellés de réfutation visibles : ' + labels.length + ' (attendu >= 4)');
+    const lettered = labels.filter(text => /^[A-D]$/.test(text) || !/^«.+»$/.test(text));
+    if (lettered.length) problems.push('libellé de réfutation sans citation d’option : ' + JSON.stringify(lettered.slice(0, 3)));
     // Contraste texte/fond de l'explication (WCAG AA = 4,5:1) : un fond clair fixe sous un texte clair en sombre était illisible (~1,1:1).
     const ratio = await page.evaluate(() => {
       const chan = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -72,18 +77,43 @@ const ACTIONS = {
     await page.waitForTimeout(1800);
     const text = (await lab.innerText()).replace(/\s+/g, ' ');
     const problems = [];
-    if (!/commande introuvable/.test(text)) problems.push('refus « commande introuvable » absent');
-    if (!/n.a pas été vue dans ce cours/.test(text)) problems.push('aide « pas été vue dans ce cours » absente');
+    // `rm` existe sous Linux : le simulateur ne doit PAS dire « commande introuvable » mais « pas disponible / pas encore étudiée ».
+    if (/commande introuvable/.test(text)) problems.push('« commande introuvable » affiché pour une commande qui existe (rm)');
+    if (!/« rm » est une vraie commande Linux/.test(text)) problems.push('message « vraie commande Linux » absent');
+    if (!/pas disponible dans ce simulateur ou pas encore étudiée/.test(text)) problems.push('« pas disponible dans ce simulateur ou pas encore étudiée » absent');
     if (/fsState|cmdLog/.test(text)) problems.push('état interne affiché');
+    // Terminal simulé : pas d'« entrée standard du programme » à saisir, le panneau ne doit pas être visible.
+    if (/Entrée du programme \(ce que le programme lira\)/.test(text)) problems.push('panneau « Entrée du programme » visible sur un terminal simulé');
+    const stdinVisible = await lab.locator('.lab__stdin').first().isVisible().catch(() => false);
+    if (stdinVisible) problems.push('.lab__stdin visible sur un terminal simulé');
     return problems;
   }
 };
+// Pseudo-code : le panneau « Entrée du programme » reste affiché (seul le terminal simulé le masque).
+ACTIONS.stdinPseudo = async function (page) {
+  const lab = page.locator('[data-exercise="algo-c1-e10"]');
+  const problems = [];
+  const visible = await lab.locator('.lab__stdin').first().isVisible().catch(() => false);
+  if (!visible) problems.push('panneau « Entrée du programme » absent sur un exercice de pseudo-code');
+  return problems;
+};
 const PAGES = [
   { name: 'test-chapitre', url: '/__test-chapter/index.html', labs: 0 },
+  { name: 'b1-algo-ch1-entree-pseudo', url: '/b1-algo/chapitres/chapitre1.html', labs: 9, action: 'stdinPseudo', shot: '[data-exercise="algo-c1-e10"]' },
   { name: 'b1-algo-ch1', url: '/b1-algo/chapitres/chapitre1.html', labs: 9 },
   { name: 'b1-linux-ch1', url: '/b1-linux/chapitres/chapitre1.html', labs: 9 },
+  { name: 'b1-linux-ch2', url: '/b1-linux/chapitres/chapitre2.html', labs: 11 },
+  { name: 'b1-linux-ch3', url: '/b1-linux/chapitres/chapitre3.html', labs: 12 },
+  { name: 'b1-linux-ch4', url: '/b1-linux/chapitres/chapitre4.html', labs: 10 },
+  { name: 'b1-linux-ch5', url: '/b1-linux/chapitres/chapitre5.html', labs: 10 },
+  { name: 'b1-linux-ch6', url: '/b1-linux/chapitres/chapitre6.html', labs: 28 },
   { name: 'b1-algo-ch1-qcm-repondu', url: '/b1-algo/chapitres/chapitre1.html', labs: 9, action: 'qcm', shot: '.qcm' },
   { name: 'b1-linux-ch1-qcm-repondu', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch2-qcm-repondu', url: '/b1-linux/chapitres/chapitre2.html', labs: 11, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch3-qcm-repondu', url: '/b1-linux/chapitres/chapitre3.html', labs: 12, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch4-qcm-repondu', url: '/b1-linux/chapitres/chapitre4.html', labs: 10, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch5-qcm-repondu', url: '/b1-linux/chapitres/chapitre5.html', labs: 10, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-linux-ch6-qcm-repondu', url: '/b1-linux/chapitres/chapitre6.html', labs: 28, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch1-terminal-commande-refusee', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'terminal', shot: '[data-exercise="lx-c1-e6"]' }
 ];
 const VIEWPORTS = [

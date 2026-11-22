@@ -150,8 +150,9 @@ function prepare(language, code) {
   if (tool.kind === 'shellsim') {
     // Terminal simulé : exécution par le moteur lui-même ; l'état final est exposé pour les tests « par état ».
     return {
-      run: async stdin => {
-        const r = await ShellSimEngine.execute(code, stdin || '', {});
+      // `machine` : celle du test, à défaut celle de l'exercice (comme server/exercises/runner.js) ; défaut du moteur sinon.
+      run: async (stdin, machine) => {
+        const r = await ShellSimEngine.execute(code, stdin || '', machine || {});
         return { ok: r.status === 'success', stdout: r.stdout || '', stderr: r.stderr || '', state: r };
       }
     };
@@ -335,7 +336,7 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
 
     for (const testCase of exercise.tests) {
       await t.test(`${exercise.id} · ${testCase.label}`, async () => {
-        const run = await prepared.run(testCase.stdin);
+        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
         assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
         assert.ok(
           matchOutputs(run.stdout, testCase.expected, testCase, exercise),
@@ -378,14 +379,16 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
               assert.ok(taught.has(typed[2].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[2]} » n'est pas enseignée à ce chapitre`);
             } else if (line.length) shownOutputs.push(line);
           }
-          // Quand l'exemple montre la machine du simulateur (utilisateur awa), la séance est REJOUÉE : la sortie montrée doit
-          // être exactement celle que le terminal produit (l'exemple ne peut pas mentir sur le comportement des commandes).
-          if (users.size === 1 && users.has('awa')) {
-            const sim = await require('../server/services/execution/local-runner').runShellSim(typedCommands.join('\n'), '');
-            assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
-            const replay = { stdout: sim.data.stdout };
-            assert.equal(normalizeOutput(replay.stdout), normalizeOutput(shownOutputs.join('\n')), `${exercise.id} : l'exemple montré diffère du comportement du terminal : rejeu ${JSON.stringify(normalizeOutput(replay.stdout))}, montré ${JSON.stringify(normalizeOutput(shownOutputs.join('\n')))}`);
-          }
+          // La séance montrée est TOUJOURS rejouée dans le simulateur, sur la machine de l'exemple (`example.machine`, à défaut la machine
+          // de l'exercice puis celle par défaut) : la sortie affichée aux élèves doit être exactement celle que le terminal produit.
+          const sim = await require('../server/services/execution/local-runner').runShellSim(
+            typedCommands.join('\n'), '', { machine: example.machine || exercise.machine });
+          assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
+          assert.ok(typedCommands.length > 0, `${exercise.id} : l'exemple ne montre aucune commande tapée`);
+          assert.equal(normalizeOutput(sim.data.stdout), normalizeOutput(shownOutputs.join('\n')),
+            `${exercise.id} : l'exemple montré diffère du comportement du terminal`);
+          assert.ok(users.size === 1, `${exercise.id} : l'exemple mélange plusieurs utilisateurs`);
+          assert.equal([...users][0], (example.machine || exercise.machine || {}).user || 'awa', `${exercise.id} : l'invite de l'exemple ne correspond pas à sa machine`);
           checks++;
           return;
         }
@@ -411,7 +414,7 @@ test('corrigés : le code de départ échoue au moins un test', async t => {
       assert.ok(!prepared.compileError, `${exercise.id} : le code de départ ne compile pas — ${prepared.compileError}`);
       const outcomes = [];
       for (const testCase of exercise.tests) {
-        const run = await prepared.run(testCase.stdin);
+        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
         outcomes.push(run.ok && matchOutputs(run.stdout, testCase.expected, testCase, exercise));
       }
       assert.ok(
@@ -434,7 +437,7 @@ test('corrigés : le code de départ se termine normalement (pas d’erreur bloq
       const prepared = prepare(exercise.language, exercise.starter);
       assert.ok(!prepared.compileError, `le code de départ ne compile pas : ${prepared.compileError}`);
       for (const example of exercise.examples) {
-        const run = await prepared.run(example.stdin);
+        const run = await prepared.run(example.stdin, example.machine || exercise.machine);
         assert.ok(run.ok, `le code de départ plante : ${run.stderr.split('\n').slice(-3).join(' ')}`);
       }
     });

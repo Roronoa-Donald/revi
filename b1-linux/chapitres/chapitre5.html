@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chapitre 5 — Utilisateurs, groupes et fichiers de comptes | Linux B1</title>
-<meta name="description" content="Chapitre 5 du cours de Linux B1 : Le format /etc/passwd, /etc/shadow et /etc/group, créer et modifier des comptes, groupes et appartenances. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta name="description" content="Chapitre 5 du cours de Linux B1 : Lire /etc/passwd, /etc/shadow et /etc/group, distinguer groupe principal et groupes secondaires, créer, modifier et supprimer des comptes et des groupes. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-linux/chapitres/chapitre5.html">
 <meta property="og:title" content="Chapitre 5 — Utilisateurs, groupes et fichiers de comptes | Linux B1">
-<meta property="og:description" content="Chapitre 5 du cours de Linux B1 : Le format /etc/passwd, /etc/shadow et /etc/group, créer et modifier des comptes, groupes et appartenances. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta property="og:description" content="Chapitre 5 du cours de Linux B1 : Lire /etc/passwd, /etc/shadow et /etc/group, distinguer groupe principal et groupes secondaires, créer, modifier et supprimer des comptes et des groupes. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -51,450 +51,1033 @@
 </div></header>
 
 <main id="content" class="lxwrap">
-<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 5</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 5</span>
-    <span class="tag tag--time">≈ 2 h 30 de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 5</p>
 
 <h1>Chapitre 5 — Utilisateurs, groupes et fichiers de comptes</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Un serveur héberge plusieurs personnes et chaque personne n’a pas les mêmes droits. Linux gère cela avec des comptes et des groupes, décrits dans trois fichiers texte lisibles : /etc/passwd, /etc/shadow, /etc/group. Savoir lire ces lignes — et les produire, comme le font les commandes d’administration — est le cœur de ce chapitre.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>décomposer une ligne de /etc/passwd champ par champ et interpréter le champ mot-de-passe ;</li>
-      <li>expliquer le rôle de /etc/shadow et /etc/group avec leurs formats ;</li>
-      <li>créer, modifier et supprimer comptes et groupes (useradd, usermod, userdel, groupadd, groupdel) ;</li>
-      <li>gérer les mots de passe avec passwd et expliquer que les plages UID sont configurables.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. Le fichier /etc/passwd</h2>
-
-<p>Le fichier <code>/etc/passwd</code> contient les informations relatives à tous les utilisateurs du système : chaque ligne concerne un utilisateur, les champs sont séparés par le signe deux-points :</p>
-<pre><code>login:mot-de-passe:UID:GID:info-utilisateur:répertoire-principal:shell
-
-alice:x:1000:1000:Alice Diallo:/home/alice:/bin/bash
-  │    │    │    │        │                  │           │
-  │    │    │    │        │                  │           └ interpréteur lancé après connexion
-  │    │    │    │        │                  └ maison de l’utilisateur (généralement /home/toto)
-  │    │    │    │        └ nom complet, numéro de poste… (séparés par des virgules)
-  │    │    │    └ GID : identifiant du groupe principal
-  │    │    └ UID : identifiant numérique unique ; root = 0
-  │    └ mot de passe (voir ci-dessous)
-  └ identifiant de connexion</code></pre>
-<p>Le champ <strong>mot-de-passe</strong> de <code>/etc/passwd</code> prend plusieurs significations :</p>
-<table>
-    <tr><th>Valeur</th><th>Signification</th></tr>
-    <tr><td><code>x</code></td><td>le vérificateur se trouve dans /etc/shadow</td></tr>
-    <tr><td><code>*</code> ou <code>!</code></td><td>valeur inutilisable comme mot de passe Unix</td></tr>
-    <tr><td>champ vide</td><td>aucun mot de passe renseigné ; l’accès dépend de la politique d’authentification</td></tr>
-  </table>
-<p>Dans <code>/etc/shadow</code>, un champ commençant par <code>!</code> verrouille le mot de passe ; cela n’interdit pas nécessairement les autres moyens de connexion, comme une clé SSH si la politique du système l’autorise. Root possède l’UID 0. La valeur 1000 est une convention fréquente pour le début des UID ordinaires, mais <code>UID_MIN</code> et les autres plages sont configurables. L’atelier utilise explicitement 1000 comme règle de simulation, pas comme preuve universelle de la nature d’un compte.</p>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — pourquoi passwd est lisible par tous</div>
-    <p><code>/etc/passwd</code> est accessible à tout le monde car certaines commandes ont besoin de la liste des utilisateurs ou de la correspondance login/UID. Les vérificateurs de mots de passe sont en général dans /etc/shadow — c’est le <code>x</code> du champ.</p>
-  </div>
-
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Une machine Linux sert souvent plusieurs personnes, et chacune n’a pas les mêmes droits. Au chapitre 4, l’installateur a créé deux comptes : root et un utilisateur ordinaire. Ce chapitre ouvre le capot : où ces comptes sont-ils décrits, comment les lit-on, comment en crée-t-on d’autres, comment les réunit-on en groupes ?</p><p>Tout se passe dans trois fichiers texte lisibles, que vous savez déjà afficher avec <code>cat</code>, et dans quelques commandes d’administration, que l’on lance avec <code>sudo</code>.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.4 §4</strong> — Le compte root a tous les droits et un utilisateur ordinaire travaille au quotidien : ce chapitre montre comment ces deux sortes de comptes sont décrites et comment en ajouter.</li>
+  <li><strong>Ch.4 §4</strong> — <code>sudo commande</code> exécute une seule commande en administrateur : créer ou modifier un compte en est une.</li>
+  <li><strong>Ch.3 §5</strong> — <code>cat</code> affiche un fichier : c’est ainsi que l’on lit les fichiers de comptes.</li>
+  <li><strong>Ch.2 §3</strong> — La configuration du système est dans <code>/etc</code>, les dossiers personnels des utilisateurs sous <code>/home</code>, celui de root est <code>/root</code>.</li>
+  <li><strong>Ch.1 §7</strong> — <code>ls</code> liste un dossier : on contrôle ainsi qu’un dossier personnel a bien été créé.</li>
+  <li><strong>Ch.1 §7</strong> — <code>whoami</code> affiche le nom du compte qui tape la commande ; ce chapitre en montre une version plus complète.</li>
+</ul>
 </section>
 
-<section class="sec">
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>décomposer</strong> une ligne de <code>/etc/passwd</code> champ par champ (login, UID, GID, répertoire personnel, shell), sachant que les plages UID sont configurables : 1000 est une convention par défaut ; <span class="tpl-covers">Évalué par : q1, q2, q3, lx-c5-e4, lx-c5-e5</span></li>
+  <li><strong>expliquer</strong> le rôle de <code>/etc/shadow</code> et du champ <code>x</code>, et reconnaître <code>passwd</code> comme la commande qui change un mot de passe ; <span class="tpl-covers">Évalué par : q4, q5, q6, lx-c5-e6</span></li>
+  <li><strong>distinguer</strong> le groupe principal des groupes secondaires, les lire dans <code>/etc/group</code> et avec <code>id</code> et <code>groups</code> ; <span class="tpl-covers">Évalué par : q7, q8, q9, lx-c5-e7, lx-c5-e8</span></li>
+  <li><strong>créer, modifier et supprimer</strong> un compte avec <code>useradd</code>, <code>usermod</code> et <code>userdel</code>, en administrateur ; <span class="tpl-covers">Évalué par : q10, q11, lx-c5-e9, lx-c5-e10</span></li>
+  <li><strong>créer</strong> un groupe et y <strong>rattacher</strong> des comptes sans perdre leurs autres groupes, avec <code>groupadd</code>, <code>useradd -G</code> et <code>usermod -aG</code>. <span class="tpl-covers">Évalué par : q12, q13, q14, lx-c5-e11, lx-c5-e12, lx-c5-e13</span></li>
+</ol>
+</section>
 
-<h2>2. /etc/shadow et /etc/group</h2>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Un compte, une ligne : le fichier /etc/passwd</h2>
+<div class="tpl-explain"><p>Un <strong>compte</strong> (ou compte utilisateur) est l’identité sous laquelle une personne, ou un service, travaille sur la machine. Il a un nom de connexion, le <em>login</em>, un numéro, un dossier de travail et un programme lancé à la connexion. Tous les comptes sont décrits dans un fichier texte, <code>/etc/passwd</code> : une ligne par compte, sept champs séparés par le signe deux-points.</p><pre>login:x:UID:GID:commentaire:répertoire personnel:shell
 
-<p>Le fichier <code>/etc/shadow</code>, à accès restreint, contient généralement un vérificateur issu d’un <strong>hachage de mot de passe</strong> avec un <strong>sel</strong>. Le système vérifie le mot de passe proposé en recalculant ce vérificateur : il ne le déchiffre pas. Le champ peut aussi contenir une valeur de verrouillage plutôt qu’une empreinte.</p>
-<p>Le fichier <code>/etc/group</code> décrit les groupes. La syntaxe d’une ligne :</p>
-<pre><code>groupe:*:GID:utilisateurs
+lina:x:1002:1002:Lina Roy:/home/lina:/bin/bash
+ │   │  │    │      │         │          └ shell de connexion : le programme lancé à la connexion
+ │   │  │    │      │         └ répertoire personnel (la « maison » du compte)
+ │   │  │    │      └ commentaire : nom complet, peut être vide
+ │   │  │    └ GID : numéro du groupe principal du compte
+ │   │  └ UID : numéro du compte
+ │   └ mot de passe : le x renvoie à /etc/shadow (bloc suivant)
+ └ login : le nom de connexion</pre><p>Le noyau travaille avec des numéros, pas avec des noms : l’<strong>UID</strong> identifie le compte, le <strong>GID</strong> son groupe principal (bloc 3). Le nom n’est qu’une commodité. L’UID de root est 0. Sur Debian, les comptes ordinaires reçoivent par défaut des UID à partir de 1000 : c’est une convention, un réglage (<code>UID_MIN</code>, dans le fichier <code>/etc/login.defs</code>) que l’administrateur peut modifier, et non une règle du noyau ; on ne peut donc pas déduire la nature d’un compte de son seul UID.</p><p>Au-dessous de cette valeur, on trouve en général des <strong>comptes système</strong>, créés pour des services (par exemple <code>www-data</code> ou <code>backup</code>) : on ne s’y connecte pas. Leur shell est souvent <code>/usr/sbin/nologin</code>, un programme qui refuse la session interactive. Un compte ordinaire a pour shell de connexion <code>/bin/bash</code> ou <code>/bin/sh</code>.</p><p>Le fichier est lisible par tous les utilisateurs, car des commandes ont besoin de la liste des comptes : on y affiche un compte avec <code>cat /etc/passwd</code>. Il ne contient donc aucun secret.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le registre des adhérents d’une bibliothèque. Chaque fiche tient sur une ligne et a toujours les mêmes sept cases : le nom, le numéro de carte, la salle habituelle… C’est le <strong>numéro</strong> de carte (l’UID) que le personnel utilise pour retrouver quelqu’un, pas son nom. Comme le registre est affiché à l’accueil, il ne contient aucun secret : les codes confidentiels sont gardés ailleurs.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — lire la ligne d’un compte</h3>
+  <ol>
+      <li><span class="tpl-step__label">Découper la ligne</span> <span class="tpl-step__state">Avant : <code>lina:x:1002:1002:Lina Roy:/home/lina:/bin/bash</code> · Après : <code>sept champs séparés par des deux-points</code></span></li>
+      <li><span class="tpl-step__label">Lire l’identité</span> <span class="tpl-step__state">Avant : <code>lina:x:1002:1002</code> · Après : <code>login lina, UID 1002, GID 1002</code></span></li>
+      <li><span class="tpl-step__label">Lire l’environnement</span> <span class="tpl-step__state">Avant : <code>/home/lina:/bin/bash</code> · Après : <code>répertoire personnel /home/lina, shell de connexion bash</code></span></li>
+      <li><span class="tpl-step__label">Classer le compte</span> <span class="tpl-step__state">Avant : <code>UID 1002</code> · Après : <code>au moins 1000 : un compte ordinaire, selon la convention par défaut</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un élève découpe la ligne de <code>/etc/passwd</code> aux espaces au lieu des deux-points : le commentaire « Sam Petit » lui donne un champ de trop.</span></p>
+  <p><strong>Correction :</strong> <span>Le séparateur est le deux-points, jamais l’espace : un commentaire peut contenir des espaces, et il peut aussi être vide, ce qui donne deux deux-points côte à côte.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Sept champs, un deux-points entre chacun : <strong>qui</strong> (login), <strong>secret ?</strong> (x), <strong>numéros</strong> (UID, GID), <strong>fiche</strong> (commentaire), <strong>où</strong> (répertoire personnel), <strong>avec quoi</strong> (shell). UID 0 : root ; 1000 et plus : comptes ordinaires, par défaut.</p>
+<p class="tpl-practice">Pratique guidée : lx-c5-e4, lx-c5-e5</p>
+</section>
 
-dev:*:1010:alice,bob
-  │  │   │      │
-  │  │   │      └ liste des membres, séparés par des virgules
-  │  │   └ identifiant numérique unique du groupe
-  │  └ champ historique, vide ou * ou x
-  └ nom du groupe</code></pre>
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « passwd décrit, shadow protège, group regroupe »</div>
-    <p>Trois fichiers, trois verbes : <strong>décrit</strong> (passwd, lisible par tous), <strong>protège</strong> (shadow, réservé à l’administrateur), <strong>regroupe</strong> (group, la liste des membres par groupe).</p>
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Les mots de passe : /etc/shadow et la commande passwd</h2>
+<div class="tpl-explain"><p>Le champ <code>x</code> de <code>/etc/passwd</code> signifie : le mot de passe n’est pas ici, il est rangé, sous forme protégée, dans le fichier <code>/etc/shadow</code>. Pourquoi ? Parce que <code>/etc/passwd</code> est lisible par tous, alors que <code>/etc/shadow</code> est à <strong>accès restreint</strong> : seuls root et le groupe shadow peuvent le lire.</p><pre>login:vérificateur:date du dernier changement:...
+
+lina:$y$j9T$sel$empreinte:19800:0:99999:7:::
+www-data:*:19800:0:99999:7:::</pre><p>Le deuxième champ ne contient pas le mot de passe lui-même mais un <strong>vérificateur</strong> : le résultat d’un <strong>hachage</strong> du mot de passe, calculé avec un <strong>sel</strong>. Pour vérifier un mot de passe saisi, le système refait le calcul et compare : il ne <em>déchiffre</em> jamais rien. Les champs suivants (dates, durées de validité) ne sont pas étudiés ici ; la valeur de l’exemple ci-dessus est schématique.</p><p>Le deuxième champ peut aussi contenir un marqueur à la place du vérificateur : <code>*</code> signifie qu’aucun mot de passe ne permet de se connecter (typique d’un compte système), un champ qui commence par <code>!</code> verrouille le mot de passe. Verrouiller un mot de passe n’interdit pas nécessairement un autre moyen d’authentification : le marqueur parle du mot de passe, pas de tous les accès.</p><p>La commande <code>passwd</code> change un mot de passe : sans argument, c’est celui de l’utilisateur qui la tape (elle demande l’ancien, puis le nouveau deux fois) ; <code>sudo passwd lina</code> change celui de lina, ce que seul l’administrateur peut faire. Dans le terminal simulé de ce cours, il n’existe aucun mot de passe : <code>passwd</code> y est refusé avec un message, on ne s’en sert que sur une vraie machine.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un hôtel. Le tableau d’affichage de l’accueil (<code>/etc/passwd</code>) dit qui séjourne dans quelle chambre : tout le monde peut le lire. Les empreintes des cartes-clés sont dans un coffre derrière le comptoir (<code>/etc/shadow</code>), réservé au personnel. Le coffre ne garde pas les codes eux-mêmes, seulement de quoi vérifier celui qu’on présente.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — retrouver où est le mot de passe d’un compte</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire le deuxième champ de passwd</span> <span class="tpl-step__state">Avant : <code>lina:x:1002:1002:Lina Roy:/home/lina:/bin/bash</code> · Après : <code>x : le mot de passe n’est pas dans /etc/passwd</code></span></li>
+      <li><span class="tpl-step__label">Aller dans shadow</span> <span class="tpl-step__state">Avant : <code>sudo cat /etc/shadow</code> · Après : <code>la ligne de lina : son vérificateur haché est le deuxième champ</code></span></li>
+      <li><span class="tpl-step__label">Lire un marqueur</span> <span class="tpl-step__state">Avant : <code>www-data:*:19800:0:99999:7:::</code> · Après : <code>* : aucun mot de passe ne permet de se connecter, comme pour un compte de service</code></span></li>
+      <li><span class="tpl-step__label">Changer le mot de passe</span> <span class="tpl-step__state">Avant : <code>passwd</code> · Après : <code>la commande demande l’ancien mot de passe, puis le nouveau deux fois</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève lit le <code>x</code> du deuxième champ de <code>/etc/passwd</code> et en conclut que le compte n’a pas de mot de passe.</span></p>
+  <p><strong>Correction :</strong> <span>Le <code>x</code> ne dit pas « pas de mot de passe » : il renvoie à <code>/etc/shadow</code>, où se trouve le vérificateur. Un champ vide, un <code>*</code> ou un <code>!</code> se lisent dans shadow, à part.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>passwd décrit</strong> (lisible par tous), <strong>shadow protège</strong> (réservé à root) : le x de passwd renvoie à shadow. La commande <strong>passwd</strong> change le mot de passe ; sans nom de compte, c’est le sien.</p>
+<p class="tpl-practice">Pratique guidée : lx-c5-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Groupes : /etc/group, groupe principal et groupes secondaires</h2>
+<div class="tpl-explain"><p>Un <strong>groupe</strong> réunit des comptes qui partagent quelque chose ; le chapitre 6 montre ce que cela change pour les droits sur les fichiers. Les groupes sont décrits dans <code>/etc/group</code> : une ligne par groupe, quatre champs.</p><pre>nom:x:GID:membres
+
+labo:x:1004:lina,sam
+  │   │   │      └ membres : logins séparés par des virgules (peut être vide)
+  │   │   └ GID : numéro du groupe
+  │   └ champ historique (x)
+  └ nom du groupe</pre><p>Chaque compte a <strong>un seul groupe principal</strong> : c’est le GID écrit dans le quatrième champ de sa ligne de <code>/etc/passwd</code>. Sur Debian, un compte créé reçoit par défaut un groupe principal de même nom que lui. Il peut aussi appartenir à <strong>plusieurs groupes secondaires</strong> : ceux dont la liste de membres, dans <code>/etc/group</code>, contient son login. Le groupe principal n’a donc pas besoin de citer son compte dans sa liste. Un groupe secondaire utile : <code>sudo</code>, dont les membres peuvent utiliser <code>sudo</code> sur Debian.</p><p>Deux commandes montrent les appartenances d’un compte sans lire les fichiers. <code>id lina</code> affiche l’UID, le GID et tous les groupes ; <code>groups lina</code> n’affiche que les noms des groupes, le principal en premier. Sans argument, elles décrivent le compte qui les tape. Selon la langue du système, <code>id</code> écrit « groupes= » ou « groups= ».</p><pre>sam@debian:~$ id lina
+uid=1002(lina) gid=1002(lina) groupes=1002(lina),27(sudo),1004(labo)
+sam@debian:~$ groups lina
+lina : lina sudo labo</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un lycée. La <strong>classe</strong> d’un élève est son groupe principal : il en a une et une seule, inscrite sur sa fiche de scolarité (<code>/etc/passwd</code>). Les <strong>clubs</strong> sont ses groupes secondaires : il peut en suivre plusieurs, et c’est la liste d’inscrits de chaque club (<code>/etc/group</code>) qui le dit. La classe n’a pas besoin de recopier chaque élève dans une liste de club.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — lire les groupes d’un compte</h3>
+  <ol>
+      <li><span class="tpl-step__label">Trouver le groupe principal</span> <span class="tpl-step__state">Avant : <code>lina:x:1002:1002:Lina Roy:/home/lina:/bin/bash</code> · Après : <code>quatrième champ : GID 1002</code></span></li>
+      <li><span class="tpl-step__label">Le nommer dans /etc/group</span> <span class="tpl-step__state">Avant : <code>lina:x:1002:</code> · Après : <code>GID 1002 : le groupe lina, liste de membres vide, et c’est normal</code></span></li>
+      <li><span class="tpl-step__label">Chercher les groupes secondaires</span> <span class="tpl-step__state">Avant : <code>sudo:x:27:lina et labo:x:1004:lina,sam</code> · Après : <code>lina est membre secondaire de sudo et de labo</code></span></li>
+      <li><span class="tpl-step__label">Contrôler avec id</span> <span class="tpl-step__state">Avant : <code>id lina</code> · Après : <code>uid=1002(lina) gid=1002(lina) groupes=1002(lina),27(sudo),1004(labo)</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un élève lit <code>/etc/group</code>, ne trouve pas son login dans la ligne du groupe qui porte son nom, et croit qu’il n’en fait pas partie.</span></p>
+  <p><strong>Correction :</strong> <span>Le groupe principal ne se lit pas dans la liste des membres : c’est le GID du quatrième champ de <code>/etc/passwd</code>. La liste de <code>/etc/group</code> ne montre que les groupes secondaires ; <code>id</code> et <code>groups</code> montrent les deux.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>Un seul principal</strong> (passwd, champ GID), <strong>des secondaires à volonté</strong> (group, liste des membres). <strong>id</strong> : tout, avec les numéros ; <strong>groups</strong> : les noms seulement.</p>
+<p class="tpl-practice">Pratique guidée : lx-c5-e7, lx-c5-e8</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Créer, modifier et supprimer un compte : useradd, usermod, userdel</h2>
+<div class="tpl-explain"><p>Ces commandes écrivent dans <code>/etc/passwd</code> et dans <code>/etc/group</code> : elles sont réservées à l’administrateur. Depuis un compte ordinaire, on les fait précéder de <code>sudo</code> (chapitre 4) ; sans cela, la commande répond que la permission n’est pas accordée.</p><p><code>useradd login</code> crée un compte : il ajoute une ligne à <code>/etc/passwd</code> avec le prochain UID (un de plus que le plus élevé des UID ordinaires déjà utilisés, à partir de 1000), crée un groupe principal du même nom (usage de Debian) et choisit <code>/bin/sh</code> comme shell. Il ne crée <strong>pas</strong> le répertoire personnel et ne définit aucun mot de passe : tant que <code>passwd</code> n’a pas été lancé, on ne peut pas se connecter avec un mot de passe. Deux options :</p><table>
+    <tr><th>Option</th><th>Effet</th></tr>
+    <tr><td><code>useradd -m login</code></td><td>crée aussi le répertoire personnel <code>/home/login</code> (avec des fichiers modèles, comme <code>.bashrc</code>)</td></tr>
+    <tr><td><code>useradd -s /bin/bash login</code></td><td>choisit le shell de connexion</td></tr>
+  </table><p><code>usermod</code> modifie un compte existant. <code>usermod -l nouveau ancien</code> renomme le login (le compte ne doit pas être connecté ; le dossier personnel et le groupe principal gardent leur ancien nom). <code>usermod -d /nouveau/dossier login</code> change seulement le répertoire personnel inscrit dans <code>/etc/passwd</code> ; avec <code>-m</code> en plus, le contenu de l’ancien dossier est déplacé vers le nouveau.</p><p><code>userdel login</code> supprime le compte (et son groupe principal de même nom, devenu inutile) mais <strong>garde</strong> le répertoire personnel et ses fichiers ; <code>userdel -r login</code> supprime aussi ce répertoire. Un compte qui est en cours d’utilisation ne peut pas être supprimé.</p><p>Après chaque commande, on contrôle : <code>cat /etc/passwd</code> montre la ligne, <code>ls /home</code> le dossier. Le terminal simulé du cours réécrit ces fichiers en mémoire ; <code>sudo</code> n’y demande aucun mot de passe et le dossier créé par <code>-m</code> est vide.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le secrétariat d’une école. <code>useradd</code> inscrit un nouvel élève sur le registre ; <code>-m</code> lui attribue en plus un casier (le répertoire personnel). <code>usermod -l</code> corrige son nom sur le registre sans repeindre le casier, <code>usermod -d … -m</code> lui change de casier en y transportant ses affaires. <code>userdel</code> raye l’élève du registre ; avec <code>-r</code>, on vide et on libère aussi son casier.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — ouvrir un compte, le renommer, le déplacer, le supprimer</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer le compte</span> <span class="tpl-step__state">Avant : <code>sudo useradd -m -s /bin/bash sam</code> · Après : <code>ligne sam:x:1003:1003::/home/sam:/bin/bash ajoutée ; le dossier /home/sam est créé</code></span></li>
+      <li><span class="tpl-step__label">Vérifier</span> <span class="tpl-step__state">Avant : <code>cat /etc/passwd puis ls /home</code> · Après : <code>la ligne de sam est la dernière ; ls /home affiche le dossier sam</code></span></li>
+      <li><span class="tpl-step__label">Renommer le login</span> <span class="tpl-step__state">Avant : <code>sudo usermod -l samuel sam</code> · Après : <code>le login devient samuel ; le répertoire reste /home/sam</code></span></li>
+      <li><span class="tpl-step__label">Déplacer le dossier</span> <span class="tpl-step__state">Avant : <code>sudo usermod -d /home/samuel -m samuel</code> · Après : <code>/home/sam est déplacé vers /home/samuel, contenu compris</code></span></li>
+      <li><span class="tpl-step__label">Supprimer</span> <span class="tpl-step__state">Avant : <code>sudo userdel -r samuel</code> · Après : <code>la ligne de samuel et le dossier /home/samuel disparaissent</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Après <code>sudo useradd ana</code>, une élève essaie de se placer dans <code>/home/ana</code> : le dossier n’existe pas.</span></p>
+  <p><strong>Correction :</strong> <span><code>useradd</code> seul n’ajoute que la ligne de <code>/etc/passwd</code> : sur Debian, le répertoire personnel n’est créé qu’avec <code>-m</code>. Relisez <code>ls /home</code> après chaque création.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>-m</strong> comme <strong>m</strong>aison : <code>useradd -m</code> la crée, <code>usermod -d … -m</code> la déplace. <strong>-s</strong> : le <strong>s</strong>hell. <strong>-l</strong> : le <strong>l</strong>ogin. <strong>-r</strong> : <strong>r</strong>etirer aussi la maison. Toujours <strong>sudo</strong> devant.</p>
+<p class="tpl-practice">Pratique guidée : lx-c5-e9, lx-c5-e10</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Créer des groupes et y rattacher des comptes : groupadd, groupdel, -g, -G et -aG</h2>
+<div class="tpl-explain"><p><code>groupadd nom</code> crée un groupe : une ligne est ajoutée à <code>/etc/group</code>, avec le prochain GID et une liste de membres vide. <code>groupdel nom</code> le supprime, sauf s’il est le groupe principal d’un compte : la commande refuse.</p><p>Pour rattacher un compte à un groupe, on a deux moments. <strong>À la création</strong> du compte : <code>useradd -g groupe login</code> fixe son groupe principal (le groupe doit exister), <code>useradd -G groupe1,groupe2 login</code> fixe ses groupes secondaires (une liste séparée par des virgules, sans espace). <strong>Après coup</strong> : <code>usermod -aG groupe login</code> <strong>ajoute</strong> le compte aux groupes secondaires, en gardant les autres ; l’option <code>-a</code> (<em>append</em>, « ajouter ») ne s’emploie qu’avec <code>-G</code>. Sans <code>-a</code>, <code>usermod -G groupe login</code> <strong>remplace</strong> toute la liste des groupes secondaires du compte par celle qu’on donne.</p><p>Un changement d’appartenance n’est pris en compte que par les sessions ouvertes après la modification : l’utilisateur doit se déconnecter puis se reconnecter. On vérifie avec <code>cat /etc/group</code> et <code>id login</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> les clubs d’un lycée. <code>groupadd</code> crée le club ; <code>usermod -aG</code> inscrit un élève au club en plus de ceux qu’il suit déjà ; <code>usermod -G</code> sans <code>-a</code> efface ses inscriptions précédentes et ne laisse que le nouveau club. La classe d’un élève (son groupe principal) ne se choisit qu’avec <code>-g</code>, minuscule.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — monter un groupe de projet</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer le groupe</span> <span class="tpl-step__state">Avant : <code>sudo groupadd atelier</code> · Après : <code>la ligne atelier:x:1005: est ajoutée à /etc/group</code></span></li>
+      <li><span class="tpl-step__label">Rattacher un compte existant</span> <span class="tpl-step__state">Avant : <code>sudo usermod -aG atelier lina</code> · Après : <code>atelier:x:1005:lina ; lina garde sudo et labo</code></span></li>
+      <li><span class="tpl-step__label">Rattacher un compte neuf</span> <span class="tpl-step__state">Avant : <code>sudo useradd -m -G atelier noa</code> · Après : <code>noa est créée avec atelier en groupe secondaire : atelier:x:1005:lina,noa</code></span></li>
+      <li><span class="tpl-step__label">Contrôler</span> <span class="tpl-step__state">Avant : <code>id lina</code> · Après : <code>uid=1002(lina) gid=1002(lina) groupes=1002(lina),27(sudo),1004(labo),1005(atelier)</code></span></li>
+      <li><span class="tpl-step__label">Supprimer en fin de projet</span> <span class="tpl-step__state">Avant : <code>sudo groupdel atelier</code> · Après : <code>la ligne atelier disparaît ; la commande aurait refusé si atelier avait été le groupe principal d’un compte</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève tape <code>sudo usermod -G atelier nina</code> pour « ajouter » nina à un groupe : nina perd tous ses autres groupes secondaires, dont <code>sudo</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Sans <code>-a</code>, <code>-G</code> remplace la liste. Écrivez <code>usermod -aG atelier nina</code>, puis vérifiez avec <code>id nina</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; le comportement de -G sans -a est décrit dans la page de manuel de usermod</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>-aG</strong> = <strong>a</strong>jouter aux <strong>G</strong>roupes (secondaires) ; <strong>-G</strong> seul remplace. <strong>-g</strong> minuscule : le groupe principal, <strong>-G</strong> majuscule : les secondaires. <code>groupdel</code> refuse un groupe principal.</p>
+<p class="tpl-practice">Pratique guidée : lx-c5-e11</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>/etc/passwd</strong> — une ligne par compte, sept champs : login, x, UID, GID, commentaire, répertoire personnel, shell ; lisible par tous ; UID 0 = root <code>lina:x:1002:1002:Lina Roy:/home/lina:/bin/bash</code></li>
+      <li><strong>UID</strong> — comptes ordinaires à partir de 1000 par défaut (UID_MIN, configurable) ; en dessous : comptes système, souvent shell nologin <code>www-data</code></li>
+      <li><strong>/etc/shadow</strong> — accès restreint ; deuxième champ = vérificateur haché avec un sel ; * ou ! = aucun mot de passe utilisable ; commande passwd <code>sudo passwd lina</code></li>
+      <li><strong>/etc/group</strong> — une ligne par groupe, quatre champs : nom, x, GID, membres ; la liste ne montre que les groupes secondaires <code>labo:x:1004:lina,sam</code></li>
+      <li><strong>Groupes</strong> — un groupe principal (GID de passwd), des groupes secondaires (membres de group) ; id et groups les montrent <code>id lina</code></li>
+      <li><strong>Comptes</strong> — sudo useradd -m -s /bin/bash login · usermod -l (login) · usermod -d … -m (dossier) · userdel -r (compte et dossier) <code>sudo userdel -r sam</code></li>
+      <li><strong>Groupes (commandes)</strong> — groupadd crée · groupdel supprime (pas un groupe principal) · useradd -g principal, -G secondaires · usermod -aG ajoute, -G seul remplace <code>sudo usermod -aG atelier lina</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Les champs de /etc/passwd sont séparés par des deux-points, pas par des espaces.</li>
+      <li>Le x de passwd ne veut pas dire « pas de mot de passe » : il renvoie à shadow.</li>
+      <li>Le groupe principal se lit dans passwd (GID), pas dans la liste des membres de group.</li>
+      <li>useradd sans -m ne crée pas le répertoire personnel ; userdel sans -r le laisse.</li>
+      <li>usermod -G sans -a remplace tous les groupes secondaires : utilisez -aG.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Combien de champs une ligne de /etc/passwd compte-t-elle ?</p>
+      <div class="opts">
+        <button class="opt">Quatre</button>
+        <button class="opt">Cinq</button>
+        <button class="opt" data-correct="1">Sept</button>
+        <button class="opt">Neuf</button>
+      </div>
+      <div class="q__exp">
+        <div>Une ligne de /etc/passwd compte sept champs : login, mot de passe (x), UID, GID, commentaire, répertoire personnel, shell.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Quatre »</span> Faux : quatre est le nombre de champs d’une ligne de /etc/group (nom, x, GID, membres).</li>
+        <li><span class="q__refut-label">« Cinq »</span> Faux : cinq champs ne suffiraient pas à loger le login, le x, l’UID, le GID, le commentaire, le répertoire personnel et le shell, soit déjà sept.</li>
+        <li><span class="q__refut-label">« Neuf »</span> Faux : neuf est le nombre de champs d’une ligne de /etc/shadow, pas de /etc/passwd.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans la ligne « ines:x:1006:1006:Ines Faure:/home/ines:/bin/bash », quel est le répertoire personnel du compte ?</p>
+      <div class="opts">
+        <button class="opt">/bin/bash</button>
+        <button class="opt" data-correct="1">/home/ines</button>
+        <button class="opt">1006</button>
+        <button class="opt">Ines Faure</button>
+      </div>
+      <div class="q__exp">
+        <div>Le répertoire personnel est l’avant-dernier champ : /home/ines.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« /bin/bash »</span> Faux : /bin/bash est le dernier champ, le shell de connexion, c’est-à-dire le programme lancé à la connexion.</li>
+        <li><span class="q__refut-label">« 1006 »</span> Faux : 1006 est un numéro, l’UID puis le GID du compte, pas un chemin.</li>
+        <li><span class="q__refut-label">« Ines Faure »</span> Faux : « Ines Faure » est le champ commentaire (le nom complet), pas un chemin de dossier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Sur Debian, que signifie la valeur 1000 comme début des UID des comptes ordinaires ?</p>
+      <div class="opts">
+        <button class="opt">Une limite imposée par le noyau, que rien ne permet de changer</button>
+        <button class="opt">Le numéro réservé au compte root, toujours créé en premier</button>
+        <button class="opt">Le nombre maximal de comptes que la machine accepte</button>
+        <button class="opt" data-correct="1">Une valeur par défaut (UID_MIN), que l’administrateur peut modifier</button>
+      </div>
+      <div class="q__exp">
+        <div>Le début de la plage des UID ordinaires est un réglage par défaut, UID_MIN dans /etc/login.defs : c’est une convention que l’administrateur peut changer.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Une limite imposée par le noyau… »</span> Faux : ce n’est pas une règle du noyau mais un réglage de la configuration (UID_MIN), modifiable.</li>
+        <li><span class="q__refut-label">« Le numéro réservé au compte root… »</span> Faux : root a l’UID 0 ; 1000 est le numéro de départ des comptes ordinaires.</li>
+        <li><span class="q__refut-label">« Le nombre maximal de comptes… »</span> Faux : 1000 est un numéro de départ, pas un nombre maximal de comptes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Dans /etc/passwd, que signifie le « x » du deuxième champ ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le vérificateur du mot de passe se trouve dans /etc/shadow</button>
+        <button class="opt">Le compte est désactivé et ne peut plus servir</button>
+        <button class="opt">Le compte n’a pas de mot de passe défini</button>
+        <button class="opt">Le mot de passe est la lettre x, valeur par défaut</button>
+      </div>
+      <div class="q__exp">
+        <div>Le x renvoie à /etc/shadow, où le système range le vérificateur du mot de passe, à accès restreint.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le compte est désactivé… »</span> Faux : un compte désactivé ne se signale pas par un x ; le x est présent sur presque toutes les lignes.</li>
+        <li><span class="q__refut-label">« Le compte n’a… »</span> Faux : le x ne dit rien de l’existence d’un mot de passe ; il dit où chercher, dans /etc/shadow.</li>
+        <li><span class="q__refut-label">« Le mot de passe… »</span> Faux : aucun mot de passe n’est stocké sous la forme de la lettre x ; c’est un simple renvoi.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Pourquoi les vérificateurs de mots de passe ne sont-ils pas rangés dans /etc/passwd ?</p>
+      <div class="opts">
+        <button class="opt">Un mot de passe est trop long pour tenir sur une ligne de ce fichier</button>
+        <button class="opt">Le noyau refuse d’écrire un mot de passe dans un fichier texte</button>
+        <button class="opt" data-correct="1">Ce fichier est lisible par tous, alors que /etc/shadow est à accès restreint</button>
+        <button class="opt">Ce fichier est réservé à root : personne d’autre ne peut le lire</button>
+      </div>
+      <div class="q__exp">
+        <div>Les commandes ont besoin de lire /etc/passwd, qui est donc lisible par tous ; les vérificateurs sont rangés dans /etc/shadow, que seuls root et le groupe shadow lisent.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un mot de passe est trop… »</span> Faux : la longueur n’est pas en cause ; une ligne de fichier texte n’a pas de limite qui l’empêcherait.</li>
+        <li><span class="q__refut-label">« Le noyau refuse d’écrire… »</span> Faux : le noyau ne s’y oppose pas ; /etc/shadow est lui aussi un fichier texte.</li>
+        <li><span class="q__refut-label">« Ce fichier est réservé à root… »</span> Faux : /etc/passwd est lisible par tous les utilisateurs, c’est justement pour cela qu’il ne contient pas de vérificateurs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quelle commande permet de changer un mot de passe ?</p>
+      <div class="opts">
+        <button class="opt">usermod -d</button>
+        <button class="opt" data-correct="1">passwd</button>
+        <button class="opt">id</button>
+        <button class="opt">groupadd</button>
+      </div>
+      <div class="q__exp">
+        <div>passwd change un mot de passe : sans argument, celui de l’utilisateur qui la tape ; avec un login et sudo, celui d’un autre compte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« usermod -d »</span> Faux : usermod -d change le répertoire personnel d’un compte, pas son mot de passe.</li>
+        <li><span class="q__refut-label">« id »</span> Faux : id affiche l’UID, le GID et les groupes d’un compte ; il ne modifie rien.</li>
+        <li><span class="q__refut-label">« groupadd »</span> Faux : groupadd crée un groupe ; il ne concerne aucun mot de passe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Où est indiqué le groupe principal d’un compte ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Dans le champ GID de sa ligne de /etc/passwd</button>
+        <button class="opt">Dans la liste des membres de /etc/group, sur la ligne de chaque groupe</button>
+        <button class="opt">Dans le deuxième champ de sa ligne de /etc/shadow</button>
+        <button class="opt">Dans le nom de son répertoire personnel</button>
+      </div>
+      <div class="q__exp">
+        <div>Le groupe principal est le GID du quatrième champ de la ligne du compte dans /etc/passwd ; on retrouve son nom dans /etc/group.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Dans la liste des membres… »</span> Faux : la liste des membres de /etc/group ne montre que les groupes secondaires.</li>
+        <li><span class="q__refut-label">« Dans le deuxième champ… »</span> Faux : le deuxième champ de /etc/shadow est le vérificateur du mot de passe, pas un groupe.</li>
+        <li><span class="q__refut-label">« Dans le nom de son répertoire… »</span> Faux : le nom du dossier personnel n’a aucun lien avec les groupes du compte.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Quelle ligne respecte le format de /etc/group ?</p>
+      <div class="opts">
+        <button class="opt">labo:1004:x:lina,sam</button>
+        <button class="opt">1004:labo:x:lina sam</button>
+        <button class="opt">labo:lina,sam:x:1004</button>
+        <button class="opt" data-correct="1">labo:x:1004:lina,sam</button>
+      </div>
+      <div class="q__exp">
+        <div>Une ligne de /etc/group s’écrit nom:x:GID:membres, les membres étant séparés par des virgules.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« labo:1004:x:lina,sam »</span> Faux : le x vient en deuxième position, avant le GID.</li>
+        <li><span class="q__refut-label">« 1004:labo:x:lina sam »</span> Faux : la ligne commence par le nom du groupe, pas par son GID, et les membres sont séparés par des virgules, pas par des espaces.</li>
+        <li><span class="q__refut-label">« labo:lina,sam:x:1004 »</span> Faux : la liste des membres est le dernier champ, après le GID.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Quelle commande affiche l’UID, le GID et tous les groupes d’un compte ?</p>
+      <div class="opts">
+        <button class="opt">whoami</button>
+        <button class="opt">groups</button>
+        <button class="opt" data-correct="1">id</button>
+        <button class="opt">cat /etc/shadow</button>
+      </div>
+      <div class="q__exp">
+        <div>id affiche l’UID, le GID et la liste de tous les groupes, avec leurs numéros.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« whoami »</span> Faux : whoami affiche seulement le nom du compte qui tape la commande.</li>
+        <li><span class="q__refut-label">« groups »</span> Faux : groups affiche les noms des groupes, sans l’UID ni les numéros.</li>
+        <li><span class="q__refut-label">« cat /etc/shadow »</span> Faux : /etc/shadow contient les vérificateurs de mots de passe, pas les groupes, et un utilisateur ordinaire ne peut pas le lire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Sur Debian, que produit « sudo useradd omar », sans aucune option ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Une ligne ajoutée à /etc/passwd, mais le répertoire /home/omar n’est pas créé</button>
+        <button class="opt">Le répertoire /home/omar est créé, avec un mot de passe vide</button>
+        <button class="opt">Le compte est créé avec /bin/bash pour shell, obligatoirement</button>
+        <button class="opt">La commande est refusée : il faut toujours préciser -m</button>
+      </div>
+      <div class="q__exp">
+        <div>useradd ajoute la ligne du compte ; le répertoire personnel n’est créé qu’avec -m, et le shell par défaut est /bin/sh.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le répertoire /home/omar est créé, avec… »</span> Faux : sans -m, aucun répertoire personnel n’est créé, et aucun mot de passe n’est défini.</li>
+        <li><span class="q__refut-label">« Le compte est créé avec /bin/bash… »</span> Faux : sans -s, Debian choisit /bin/sh ; /bin/bash ne s’obtient qu’avec -s /bin/bash.</li>
+        <li><span class="q__refut-label">« La commande est refusée… »</span> Faux : -m est facultatif : la commande réussit sans lui, mais ne crée alors pas le dossier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Que fait « sudo userdel -r omar » de plus que « sudo userdel omar » ?</p>
+      <div class="opts">
+        <button class="opt">Il demande un mot de passe avant de supprimer</button>
+        <button class="opt">Il retire aussi le compte des groupes dont il est membre</button>
+        <button class="opt">Il refuse de supprimer un compte connecté, ce que userdel seul accepte</button>
+        <button class="opt" data-correct="1">Il supprime aussi le répertoire personnel du compte</button>
+      </div>
+      <div class="q__exp">
+        <div>userdel supprime le compte et garde son répertoire personnel ; l’option -r supprime aussi ce répertoire.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il demande un mot de passe… »</span> Faux : -r ne change rien à l’authentification ; c’est sudo qui, sur une vraie machine, demande un mot de passe.</li>
+        <li><span class="q__refut-label">« Il retire aussi le compte… »</span> Faux : userdel seul retire déjà le compte des groupes ; -r ne concerne que le répertoire personnel.</li>
+        <li><span class="q__refut-label">« Il refuse de supprimer un compte… »</span> Faux : un compte connecté ne peut être supprimé ni avec ni sans -r.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Le compte jade a pour groupes secondaires sudo et labo. Que devient la liste de ses groupes secondaires après « sudo usermod -G projet jade » ?</p>
+      <div class="opts">
+        <button class="opt">projet s’ajoute à sudo et labo</button>
+        <button class="opt" data-correct="1">Elle devient projet seul : sudo et labo sont retirés</button>
+        <button class="opt">La commande échoue : -G exige toujours -a</button>
+        <button class="opt">Seul le groupe principal de jade change</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans -a, -G remplace toute la liste des groupes secondaires : il ne reste que projet. Pour ajouter sans retirer, on écrit usermod -aG.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« projet s’ajoute à sudo et labo »</span> Faux : c’est ce que ferait usermod -aG ; sans -a, la liste est remplacée.</li>
+        <li><span class="q__refut-label">« La commande échoue : -G exige… »</span> Faux : c’est -a qui exige -G, pas l’inverse ; -G s’emploie seul.</li>
+        <li><span class="q__refut-label">« Seul le groupe principal de jade… »</span> Faux : -G (majuscule) agit sur les groupes secondaires ; le groupe principal se change avec -g.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q13">
+      <p class="q__stem">Quelle commande crée un groupe vide nommé « club » ?</p>
+      <div class="opts">
+        <button class="opt">sudo useradd club</button>
+        <button class="opt">sudo usermod -aG club</button>
+        <button class="opt" data-correct="1">sudo groupadd club</button>
+        <button class="opt">sudo mkdir club</button>
+      </div>
+      <div class="q__exp">
+        <div>groupadd crée un groupe : une ligne est ajoutée à /etc/group, avec une liste de membres vide.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« sudo useradd club »</span> Faux : useradd crée un compte, pas un groupe (même s’il crée au passage un groupe principal de même nom).</li>
+        <li><span class="q__refut-label">« sudo usermod -aG club »</span> Faux : usermod -aG rattache un compte à un groupe qui existe déjà ; il ne crée aucun groupe.</li>
+        <li><span class="q__refut-label">« sudo mkdir club »</span> Faux : mkdir crée un dossier, pas un groupe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q14">
+      <p class="q__stem">Le groupe « karim » est le groupe principal du compte karim. Que se passe-t-il avec « sudo groupdel karim » ?</p>
+      <div class="opts">
+        <button class="opt">Le groupe est supprimé, et le compte karim aussi</button>
+        <button class="opt">Le groupe est supprimé, et karim garde un groupe principal qui n’existe plus</button>
+        <button class="opt">La commande ne réussit qu’avec l’option -r</button>
+        <button class="opt" data-correct="1">La commande est refusée tant que ce groupe est le groupe principal d’un compte</button>
+      </div>
+      <div class="q__exp">
+        <div>groupdel refuse de supprimer un groupe qui est le groupe principal d’un compte : il faut d’abord changer le groupe principal du compte, ou supprimer le compte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le groupe est supprimé, et le… »</span> Faux : groupdel ne supprime jamais de compte, et ici il refuse de supprimer le groupe.</li>
+        <li><span class="q__refut-label">« Le groupe est supprimé, et karim… »</span> Faux : c’est précisément ce que groupdel évite en refusant la suppression.</li>
+        <li><span class="q__refut-label">« La commande ne réussit qu’avec l’option… »</span> Faux : groupdel ne prend pas -r ; l’option -r appartient à userdel.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-</section>
-
-<section class="sec">
-
-<h2>3. Créer, modifier, supprimer des comptes</h2>
-
-<p>Les commandes d’administration (en root) :</p>
-<table>
-    <tr><th>Action</th><th>Commande</th><th>Détail</th></tr>
-    <tr><td>ajouter un utilisateur</td><td><code>useradd options login</code></td><td>ex. <code>useradd toto</code> crée toto</td></tr>
-    <tr><td>supprimer un utilisateur</td><td><code>userdel options login</code></td><td>le répertoire n’est pas supprimé ; ajouter <code>-r</code> pour tout retirer</td></tr>
-    <tr><td>modifier un compte</td><td><code>usermod options login</code></td><td>mêmes options que useradd</td></tr>
-    <tr><td>changer un mot de passe</td><td><code>passwd options login</code></td><td>ex. <code>passwd toto</code> ; sans login, c’est l’utilisateur courant</td></tr>
-  </table>
-<p>Exemples de <code>usermod</code> du cours : <code>usermod -d /home/toto -m tutu</code> change le répertoire personnel de tutu en /home/toto en recopiant le contenu de l’ancien dossier et en ajustant les droits ; <code>usermod -l toto tutu</code> renomme l’utilisateur tutu en toto — ce qui suppose que tutu n’est pas connecté au moment de la commande. Pour être effectives, les modifications imposent à l’utilisateur de se déloguer puis reloguer.</p>
-<p>Côté consultation : <code>whoami</code> affiche l’identité de l’utilisateur courant ; <code>who</code>, <code>users</code> et <code>w</code> listent les utilisateurs connectés sur la machine. L’administrateur peut changer n’importe quel mot de passe ; un utilisateur normal ne peut changer que le sien (l’ancien lui est alors demandé).</p>
-
-</section>
-
-<section class="sec">
-
-<h2>4. Créer et gérer des groupes</h2>
-
-<p>Créer un groupe : <code>groupadd option groupe</code> — ex. <code>groupadd modem</code>. Le supprimer : <code>groupdel groupe</code> (ou <code>groupdel GID</code>), avec une contrainte importante : <strong>on ne peut pas supprimer un groupe qui est le groupe principal</strong> d’un utilisateur.</p>
-<p>Rattacher un utilisateur à un groupe passe par <code>usermod</code>, et le fichier <code>/etc/group</code> montre alors le login dans la liste des membres. L’atelier simule toute cette chaîne : créer des groupes, y rattacher des utilisateurs, répondre aux requêtes d’appartenance dans l’ordre de création des groupes — le même travail que les commandes réelles, sur une arborescence de texte.</p>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Le cycle complet en une séance</div>
-    <p><code>useradd tpsysteme</code> puis <code>useradd userVoisin</code>, vérifier dans <code>/etc/passwd</code>, créer le groupe de projet avec <code>groupadd</code>, y rattacher les deux comptes avec <code>usermod</code>, contrôler dans <code>/etc/group</code>. Ce cycle est exactement celui du TP noté.</p>
-  </div>
-
-</section>
-
-  <section class="sec">
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx-c5-e1" data-lab
-     data-exercise="lx-c5-e1"
-     data-language="shell"
+  <h2>10. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx-c5-e4" data-lab
+     data-exercise="lx-c5-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="6&#10;useradd alice&#10;useradd bob&#10;ls&#10;userdel alice&#10;ls&#10;useradd carol&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-for ((i=0; i<n; i++)); do
-  read -r op login
-  # À compléter : maintenir les comptes et répondre aux ls.
-done
+     data-stdin="Pour la ligne « tom:x:1001:1001::/home/tom:/bin/sh », le troisième champ est l’UID de tom : on saisit 1001.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e4) — Lire une ligne de /etc/passwd
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois champs de la ligne]
+# Données : marc:x:1004:1004:Marc Dupuis:/home/marc:/bin/bash
+# Données : Reliez chaque élément à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["marc","/home/marc","/bin/bash"],"right":["Le shell de connexion : le programme lancé à la connexion","Le mot de passe du compte, écrit en clair","Le login : le nom de connexion","Le répertoire personnel du compte"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Le groupe principal de leo]
+# Données : leo:x:1007:1002:Leo Girard:/home/leo:/bin/bash
+# Données : Saisissez le GID de leo : le numéro de son groupe principal.
+A_COMPLETER
+
+[Cas 3 — Un compte système]
+# Données : backup:x:34:34:backup:/var/backups:/usr/sbin/nologin
+# Données : Que fait le shell /usr/sbin/nologin pour ce compte ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Il ouvre une session avec tous les droits de root","Il refuse la session interactive : on ne se connecte pas à ce compte","Il supprime le répertoire personnel du compte"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — useradd et /etc/passwd simulés</h3>
+    <h3 class="lab__title">Exercice 1 — Lire une ligne de /etc/passwd</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c5-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément de la ligne à son rôle, le rôle en trop reste non associé. Cas 2 : saisissez le GID de leo, le numéro de son groupe principal. Cas 3 : choisissez ce que fait le shell /usr/sbin/nologin pour ce compte.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous reprenez l’administration d’un petit serveur : avant d’y toucher, vous vous entraînez à lire les lignes de /etc/passwd, qui décrivent les comptes.</p>
+<p><strong>Donnée.</strong> Cas 1 : la ligne « marc:x:1004:1004:Marc Dupuis:/home/marc:/bin/bash », trois éléments à reconnaître et quatre rôles dont un est un intrus. Cas 2 : la ligne « leo:x:1007:1002:Leo Girard:/home/leo:/bin/bash ». Cas 3 : la ligne « backup:x:34:34:backup:/var/backups:/usr/sbin/nologin ».</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément de la ligne à son rôle, le rôle en trop reste non associé. Cas 2 : saisissez le GID de leo, le numéro de son groupe principal. Cas 3 : choisissez ce que fait le shell /usr/sbin/nologin pour ce compte.</p>
+<p><strong>Exemple.</strong> Pour la ligne « tom:x:1001:1001::/home/tom:/bin/sh », le troisième champ, 1001, est l’UID de tom : si l’on demandait cet UID, on saisirait 1001. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le quatrième champ de la ligne ; cas 3 : l’effet du shell /usr/sbin/nologin.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « tom:x:1001:1001::/home/tom:/bin/sh », le troisième champ est l’UID de tom : on saisit 1001.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Une ligne de /etc/passwd a sept champs séparés par des deux-points : login, mot de passe (x), UID, GID, commentaire, répertoire personnel, shell.</li>
+        <li>Comptez les deux-points : l’UID est le troisième champ, le GID (numéro du groupe principal) le quatrième ; le répertoire personnel est l’avant-dernier champ, le shell le dernier.</li>
+        <li>Le shell est le programme lancé à la connexion ; /usr/sbin/nologin n’ouvre pas de session interactive.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e5" data-lab
+     data-exercise="lx-c5-e5"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;atelier&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/nadia&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nnadia:x:1001:1001:Nadia Roy:/home/nadia:/bin/bash\n&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\ndaemon:x:1:\nsudo:x:27:awa\nawa:x:1000:\nnadia:x:1001:\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;cat&quot;,&quot;ls&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Les comptes  2. Les dossiers personnels
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Terminal : relever les comptes de la machine</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez, dans cet ordre : cat sur le fichier qui décrit les comptes ; ls sur le dossier qui contient les dossiers personnels des utilisateurs. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous arrivez sur une machine Debian que vous ne connaissez pas : avant de créer ou de modifier quoi que ce soit, vous relevez les comptes qui existent.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@atelier:~$ » est affiché. Vous disposez de cat et de ls.</p>
+<p><strong>Attendu.</strong> Tapez, dans cet ordre : cat sur le fichier qui décrit les comptes ; ls sur le dossier qui contient les dossiers personnels des utilisateurs. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « cat /etc/hosts » puis « ls /home » : la console afficherait « 127.0.0.1 localhost » puis « lea tom ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche les quatre lignes de comptes, puis « awa nadia ».</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ cat /etc/hosts
+127.0.0.1 localhost
+tom@poste-tom:~$ ls /home
+lea tom</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>cat affiche le contenu d’un fichier, ls celui d’un dossier.</li>
+        <li>Les fichiers de configuration du système sont dans /etc ; les dossiers personnels des utilisateurs sont sous /home.</li>
+        <li>Les comptes sont décrits dans /etc/passwd.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e6" data-lab
+     data-exercise="lx-c5-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la commande id et le rôle « affiche l’UID, le GID et les groupes d’un compte », on relie la commande à son rôle : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e6) — Où est le mot de passe ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois éléments]
+# Données : Reliez chaque élément à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["le fichier /etc/passwd","le fichier /etc/shadow","la commande passwd"],"right":["Contient les vérificateurs hachés des mots de passe, à accès restreint","Crée un nouveau compte sur la machine","Liste les comptes, lisible par tous","Change le mot de passe d’un compte"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Le x de passwd]
+# Données : rita:x:1015:1015:Rita Blanc:/home/rita:/bin/bash
+# Données : Que signifie le x du deuxième champ ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le compte n’a pas de mot de passe","Le vérificateur du mot de passe est dans /etc/shadow","Le compte est verrouillé"]}
+A_COMPLETER
+
+[Cas 3 — Le * de shadow]
+# Données : www-data:*:19800:0:99999:7:::
+# Données : Que dit le * du deuxième champ ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le mot de passe de ce compte est le caractère *","Le mot de passe est rangé dans /etc/passwd","Aucun mot de passe ne permet de se connecter à ce compte"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Où est le mot de passe ?</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c5-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez ce que signifie le x du deuxième champ. Cas 3 : choisissez ce que dit le * du deuxième champ.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un collègue vous demande où Linux range les mots de passe et pourquoi on ne les voit pas dans le fichier des comptes.</p>
+<p><strong>Donnée.</strong> Cas 1 : le fichier /etc/passwd, le fichier /etc/shadow et la commande passwd, avec quatre rôles dont un est un intrus. Cas 2 : la ligne « rita:x:1015:1015:Rita Blanc:/home/rita:/bin/bash » de /etc/passwd. Cas 3 : la ligne « www-data:*:19800:0:99999:7::: » de /etc/shadow.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez ce que signifie le x du deuxième champ. Cas 3 : choisissez ce que dit le * du deuxième champ.</p>
+<p><strong>Exemple.</strong> Pour la commande cat et le rôle « affiche le contenu d’un fichier », on relie la commande à son propre rôle. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le x renvoie à /etc/shadow ; cas 3 : le * interdit tout mot de passe pour ce compte.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la commande id et le rôle « affiche l’UID, le GID et les groupes d’un compte », on relie la commande à son rôle : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>/etc/passwd est lisible par tous les utilisateurs ; /etc/shadow est à accès restreint.</li>
+        <li>Le x du deuxième champ de /etc/passwd ne dit pas « pas de mot de passe » : il dit où chercher.</li>
+        <li>Dans /etc/shadow, le deuxième champ contient un vérificateur haché, ou un marqueur comme * ou ! quand aucun mot de passe ne sert à se connecter.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e7" data-lab
+     data-exercise="lx-c5-e7"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la ligne « ski:x:1020:tom,lea,max », la liste des membres compte trois logins : on saisit 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e7) — Groupe principal et groupes secondaires
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Le groupe principal de pierre]
+# Données : Extrait de /etc/passwd : pierre:x:1008:1008:Pierre Noel:/home/pierre:/bin/bash
+# Données : Extrait de /etc/group : sudo:x:27:pierre | pierre:x:1008: | compta:x:1010:pierre,sacha
+# Données : Saisissez le nom du groupe principal de pierre.
+A_COMPLETER
+
+[Cas 2 — Les groupes secondaires de pierre]
+# Données : Avec les mêmes extraits, combien de groupes secondaires pierre a-t-il ?
+# Données : Saisissez un nombre.
+A_COMPLETER
+
+[Cas 3 — Lire la sortie de id]
+# Données : uid=1012(lucie) gid=1005(equipe) groupes=1005(equipe),27(sudo),1010(compta)
+# Données : Quel est le groupe principal de lucie ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["sudo","compta","equipe"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Groupe principal et groupes secondaires</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Générer les lignes /etc/passwd à partir d'opérations useradd/userdel, avec UID automatique.</p>
-    <div class="lab__brief"><p>Le script simule la gestion des comptes, avec une convention propre à cet exercice : les plages réelles d’UID sont configurables. Il lit <strong>n opérations</strong> : <code>useradd login</code> (crée le compte avec le prochain UID libre à partir de 1000, GID = UID), <code>userdel login</code> (supprime), ou <code>ls</code>. À chaque <code>ls</code>, il affiche les lignes <code>passwd</code> des comptes courants, dans l'ordre de création : <code>login:x:UID:GID:/home/login:/bin/bash</code>. Un <code>useradd</code> d'un login existant affiche <code>existe</code> ; un <code>userdel</code> d'un login absent affiche <code>inconnu</code>.</p></div>
+    <p class="lab__formative-notice" id="lx-c5-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le nom du groupe principal de pierre. Cas 2 : saisissez le nombre de groupes secondaires de pierre. Cas 3 : dans la sortie de id « uid=1012(lucie) gid=1005(equipe) groupes=1005(equipe),27(sudo),1010(compta) », choisissez le groupe principal de lucie.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On vous remet des extraits de /etc/passwd et de /etc/group pour établir à quels groupes appartient un compte.</p>
+<p><strong>Donnée.</strong> Extrait de /etc/passwd : « pierre:x:1008:1008:Pierre Noel:/home/pierre:/bin/bash ». Extrait de /etc/group : « sudo:x:27:pierre », « pierre:x:1008: » et « compta:x:1010:pierre,sacha ». Pour le cas 3 : la sortie de la commande id du compte lucie.</p>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le nom du groupe principal de pierre. Cas 2 : saisissez le nombre de groupes secondaires de pierre. Cas 3 : dans la sortie de id « uid=1012(lucie) gid=1005(equipe) groupes=1005(equipe),27(sudo),1010(compta) », choisissez le groupe principal de lucie.</p>
+<p><strong>Exemple.</strong> Pour la ligne de groupe « ski:x:1020:tom,lea,max », la liste des membres compte trois logins : si l’on demandait leur nombre, on saisirait 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : le groupe dont le GID est celui du compte ; cas 2 : les groupes dont la liste de membres cite pierre ; cas 3 : le groupe qui suit « gid= ».</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
-useradd alice
-useradd bob
-ls
-userdel alice
-ls
-useradd carol
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>alice:x:1000:1000:/home/alice:/bin/bash
-bob:x:1001:1001:/home/bob:/bin/bash
-bob:x:1001:1001:/home/bob:/bin/bash
-</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « ski:x:1020:tom,lea,max », la liste des membres compte trois logins : on saisit 3.</pre></div>
     </div>
-    <p class="lab__note">Après suppression d'alice, seul bob reste ; carol est créée après le dernier ls.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un tableau des logins créés + un compteur d'UID : le prochain UID est 1000 + le nombre de créations réussies.</li>
-        <li>Pour userdel, chercher la position du login dans le tableau et retirer l'élément ; pour ls, rejouer le tableau.</li>
-        <li>useradd ajoute une ligne passwd avec UID et GID égaux à 1000 + créations réussies (doublon → « existe ») ; userdel retire le login (« inconnu » sinon) ; ls rejoue les lignes restantes.</li>
+        <li>Le groupe principal d’un compte est donné par le quatrième champ de sa ligne de /etc/passwd : un GID, à retrouver dans /etc/group.</li>
+        <li>Les groupes secondaires sont ceux dont la liste de membres (quatrième champ de /etc/group) contient le login.</li>
+        <li>Dans la sortie de id, le groupe qui suit « gid= » est le groupe principal ; la liste après « groupes= » les reprend tous.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c5-e2" data-lab
-     data-exercise="lx-c5-e2"
-     data-language="shell"
+<div class="lab" id="lx-c5-e8" data-lab
+     data-exercise="lx-c5-e8"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;bureau&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/mia&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nmia:x:1001:1001:Mia Lenoir:/home/mia:/bin/bash\n&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nmia:x:1001:\ndev:x:1005:awa,mia\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;id&quot;,&quot;groups&quot;,&quot;cat&quot;]}"
      data-height="300"
-     data-stdin="6&#10;groupadd etudiants&#10;groupadd profs&#10;usermod etudiants alice&#10;usermod profs alice&#10;groups alice&#10;groups bob&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-for ((i=0; i<n; i++)); do
-  read -r op arg1 arg2
-  # À compléter : maintenir les groupes et répondre aux requêtes.
-done
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Votre identité  2. Les groupes de mia  3. Le fichier des groupes
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — groupadd et appartenance</h3>
+    <h3 class="lab__title">Exercice 5 — Terminal : lire les groupes avec id et groups</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Affichez votre identité complète : UID, GID et groupes de votre propre compte. 2) Affichez les groupes du compte mia. 3) Affichez le fichier qui décrit les groupes. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous voulez savoir à quels groupes appartient votre compte, et à quels groupes appartient celui d’une collègue, avant de lui confier un travail.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@bureau:~$ » est affiché. Vous disposez de id, groups et cat. Le compte de votre collègue s’appelle mia.</p>
+<p><strong>Attendu.</strong> 1) Affichez votre identité complète : UID, GID et groupes de votre propre compte. 2) Affichez les groupes du compte mia. 3) Affichez le fichier qui décrit les groupes. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « id » puis « groups lea » : la console afficherait « uid=1000(tom) gid=1000(tom) groupes=1000(tom),1100(labo) » puis « lea : lea ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « uid=1000(awa) gid=1000(awa) groupes=1000(awa),27(sudo),1005(dev) », puis « mia : mia dev », puis les cinq lignes de /etc/group.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ id
+uid=1000(tom) gid=1000(tom) groupes=1000(tom),1100(labo)
+tom@poste-tom:~$ groups lea
+lea : lea</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>id sans argument décrit le compte qui tape la commande ; id suivi d’un login décrit ce compte.</li>
+        <li>groups suivi d’un login affiche les noms des groupes de ce compte, le groupe principal en premier.</li>
+        <li>Le fichier des groupes est /etc/group.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e9" data-lab
+     data-exercise="lx-c5-e9"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;portail&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/zoe&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nzoe:x:1001:1001:Zoe Lin:/home/zoe:/bin/bash\n&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nzoe:x:1001:\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;useradd&quot;,&quot;cat&quot;,&quot;ls&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Créer le compte ines avec sudo  2. Afficher les comptes  3. Lister /home
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Terminal : ouvrir un compte avec sudo useradd</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) En administrateur (avec sudo), créez le compte ines, avec son répertoire personnel et le shell /bin/bash. 2) Affichez le fichier qui décrit les comptes. 3) Listez le dossier qui contient les dossiers personnels. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une stagiaire, Ines, arrive demain : vous lui ouvrez un compte sur le portail de l’entreprise, puis vous contrôlez le résultat.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@portail:~$ » est affiché ; awa est un utilisateur ordinaire. Vous disposez de sudo, useradd, cat et ls. Dans ce terminal simulé, sudo ne demande aucun mot de passe.</p>
+<p><strong>Attendu.</strong> 1) En administrateur (avec sudo), créez le compte ines, avec son répertoire personnel et le shell /bin/bash. 2) Affichez le fichier qui décrit les comptes. 3) Listez le dossier qui contient les dossiers personnels. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « sudo useradd -m max » puis « ls /home » : la console afficherait « lea max tom » (le compte max est créé avec son répertoire personnel). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche les lignes de comptes dont la nouvelle « ines:x:1002:1002::/home/ines:/bin/bash », puis « awa ines zoe » ; le dossier /home/ines existe.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ sudo useradd -m max
+tom@poste-tom:~$ ls /home
+lea max tom</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>useradd ajoute un compte ; les commandes qui modifient les comptes demandent les droits d’administrateur : on les fait précéder de sudo.</li>
+        <li>Sans option, useradd ne crée pas le répertoire personnel et choisit un shell par défaut : une option crée le répertoire, une autre fixe le shell.</li>
+        <li>Après la création, cat sur le fichier des comptes montre la nouvelle ligne ; ls sur /home montre le nouveau dossier.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e10" data-lab
+     data-exercise="lx-c5-e10"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la tâche « créer le compte lou avec son répertoire personnel » et la commande « sudo useradd -m lou », on relie la tâche à sa commande : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e10) — Créer, renommer, déplacer, supprimer un compte
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois tâches]
+# Données : Reliez chaque tâche à la commande qui la réalise. Une commande est un intrus.
+# @widget:assoc {"left":["Créer le compte nadir avec son répertoire personnel","Renommer le login du compte nadir en nadir2","Supprimer le compte nadir et son répertoire personnel"],"right":["sudo usermod -l nadir2 nadir","sudo userdel -r nadir","sudo useradd -m nadir","sudo userdel nadir"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Déplacer le dossier]
+# Données : Le dossier personnel de nadir doit passer de /home/nadir à /home/nadir2, avec tout son contenu.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["sudo usermod -d /home/nadir2 nadir","sudo usermod -d /home/nadir2 -m nadir","sudo useradd -m /home/nadir2"]}
+A_COMPLETER
+
+[Cas 3 — Le prochain UID]
+# Données : /etc/passwd contient déjà awa (UID 1000) et zoe (UID 1001).
+# Données : Quel UID recevra le prochain compte créé avec useradd ?
+# Données : Saisissez le nombre.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Créer, renommer, déplacer, supprimer un compte</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c5-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui déplace le dossier et son contenu. Cas 3 : saisissez l’UID que recevra le prochain compte créé avec useradd.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous gérez les comptes d’un petit service : une collègue, Nadir, arrive, change de login, déménage son dossier, puis quitte l’entreprise.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois tâches sur le compte nadir et quatre commandes dont une est un intrus. Cas 2 : le dossier personnel de nadir doit passer de /home/nadir à /home/nadir2, avec tout son contenu. Cas 3 : /etc/passwd contient déjà awa (UID 1000) et zoe (UID 1001).</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui déplace le dossier et son contenu. Cas 3 : saisissez l’UID que recevra le prochain compte créé avec useradd.</p>
+<p><strong>Exemple.</strong> Pour la tâche « créer le compte lou avec son répertoire personnel » et la commande « sudo useradd -m lou », on relie la tâche à sa propre commande. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois tâches reliées à la bonne commande, l’intrus laissé de côté ; cas 2 : la commande qui combine le nouveau dossier et l’option qui déplace le contenu ; cas 3 : l’UID qui suit le plus élevé.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la tâche « créer le compte lou avec son répertoire personnel » et la commande « sudo useradd -m lou », on relie la tâche à sa commande : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>useradd crée un compte (avec -m pour son répertoire), usermod -l change le login, userdel supprime ; userdel -r supprime aussi le répertoire personnel.</li>
+        <li>usermod -d change le répertoire personnel indiqué dans /etc/passwd ; sans l’option qui déplace le contenu, les fichiers restent à l’ancien emplacement.</li>
+        <li>useradd attribue un UID de plus que le plus élevé des UID ordinaires déjà utilisés (à partir de 1000).</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e11" data-lab
+     data-exercise="lx-c5-e11"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la tâche « créer le groupe club » et la commande « sudo groupadd club », on relie la tâche à sa commande : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e11) — Groupes : choisir la commande
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois tâches]
+# Données : Reliez chaque tâche à la commande qui la réalise. Une commande est un intrus.
+# @widget:assoc {"left":["Créer le groupe dev","Ajouter le compte ben au groupe dev, sans toucher à ses autres groupes","Supprimer le groupe dev"],"right":["sudo groupdel dev","sudo usermod -G dev ben","sudo usermod -aG dev ben","sudo groupadd dev"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Groupe principal à la création]
+# Données : Le groupe dev existe. Créer le compte rose avec dev pour groupe principal.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["sudo useradd -m -G dev rose","sudo useradd -m -g dev rose","sudo useradd -m -s dev rose"]}
+A_COMPLETER
+
+[Cas 3 — Remplacer la liste]
+# Données : Le compte rose appartient aux groupes secondaires sudo et compta.
+# Données : On tape : sudo usermod -G dev rose
+# Données : Combien de groupes secondaires rose a-t-elle ensuite ?
+# Données : Saisissez le nombre.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Groupes : choisir la commande</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c5-e11-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui crée rose avec dev pour groupe principal. Cas 3 : saisissez le nombre de groupes secondaires de rose après « sudo usermod -G dev rose ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une équipe de développement, dev, se constitue : vous créez son groupe, vous y rattachez des comptes, sans casser leurs autres appartenances.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois tâches sur le groupe dev et le compte ben, et quatre commandes dont une est un intrus. Cas 2 : le groupe dev existe ; le compte rose n’existe pas encore. Cas 3 : le compte rose appartient aux groupes secondaires sudo et compta.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui crée rose avec dev pour groupe principal. Cas 3 : saisissez le nombre de groupes secondaires de rose après « sudo usermod -G dev rose ».</p>
+<p><strong>Exemple.</strong> Pour la tâche « créer le groupe club » et la commande « sudo groupadd club », on relie la tâche à sa propre commande. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois tâches reliées à la bonne commande, l’intrus laissé de côté ; cas 2 : la commande dont l’option désigne le groupe principal ; cas 3 : le nombre de groupes qui restent quand -G remplace la liste.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la tâche « créer le groupe club » et la commande « sudo groupadd club », on relie la tâche à sa commande : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>groupadd crée un groupe, groupdel le supprime ; pour rattacher un compte existant à un groupe sans retirer les autres, usermod prend l’option qui ajoute.</li>
+        <li>Avec useradd, l’option en minuscule désigne le groupe principal, celle en majuscule les groupes secondaires.</li>
+        <li>Sans l’option d’ajout, usermod -G remplace toute la liste des groupes secondaires par celle qu’on lui donne.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e12" data-lab
+     data-exercise="lx-c5-e12"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;poste-pro&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/yanis&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nyanis:x:1001:1001:Yanis Roy:/home/yanis:/bin/bash\n&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa,yanis\nawa:x:1000:\nyanis:x:1001:\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;groupadd&quot;,&quot;useradd&quot;,&quot;usermod&quot;,&quot;cat&quot;,&quot;id&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Le groupe  2. Le compte kenza  3. Rattacher yanis  4. Le fichier des groupes  5. L’identité de yanis
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Terminal : monter un groupe de projet</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Gérer des groupes simulés : créer, ajouter des membres, répondre aux requêtes d'appartenance.</p>
-    <div class="lab__brief"><p>Le script lit <strong>n opérations</strong> : <code>groupadd groupe</code>, <code>usermod groupe login</code> (ajoute login au groupe), ou <code>groups login</code>. À chaque <code>groups login</code> il affiche, séparés par des virgules, les <strong>groupes dont login est membre</strong>, dans l'ordre de création des groupes — ou <code>aucun</code> si l'utilisateur n'appartient à rien. Un <code>usermod</code> vers un groupe inexistant affiche <code>groupe inconnu</code> ; ajouter deux fois le même membre ne duplique pas.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> 1) En administrateur, créez le groupe projet. 2) Créez le compte kenza avec son répertoire personnel et le groupe secondaire projet. 3) Rattachez le compte existant yanis au groupe projet, sans lui retirer ses autres groupes. 4) Affichez le fichier qui décrit les groupes. 5) Affichez l’identité de yanis. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un projet démarre : il lui faut son groupe, une nouvelle recrue, Kenza, et un collègue déjà présent, Yanis, qui doit conserver ses appartenances actuelles.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@poste-pro:~$ » est affiché ; awa est un utilisateur ordinaire. Vous disposez de sudo, groupadd, useradd, usermod, cat et id. Dans ce terminal simulé, sudo ne demande aucun mot de passe.</p>
+<p><strong>Attendu.</strong> 1) En administrateur, créez le groupe projet. 2) Créez le compte kenza avec son répertoire personnel et le groupe secondaire projet. 3) Rattachez le compte existant yanis au groupe projet, sans lui retirer ses autres groupes. 4) Affichez le fichier qui décrit les groupes. 5) Affichez l’identité de yanis. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom créerait le groupe club et y rattacherait lea : après « id lea », la console afficherait « uid=1001(lea) gid=1001(lea) groupes=1001(lea),1002(club) ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche le fichier des groupes, où projet compte kenza et yanis comme membres, puis « uid=1001(yanis) gid=1001(yanis) groupes=1001(yanis),27(sudo),1002(projet) » ; /home/kenza existe.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
-groupadd etudiants
-groupadd profs
-usermod etudiants alice
-usermod profs alice
-groups alice
-groups bob
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>etudiants,profs
-aucun</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ sudo groupadd club
+tom@poste-tom:~$ sudo usermod -aG club lea
+tom@poste-tom:~$ id lea
+uid=1001(lea) gid=1001(lea) groupes=1001(lea),1002(club)</pre></div>
     </div>
-    <p class="lab__note">alice est dans les deux groupes, bob dans aucun.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un tableau associatif groupe → liste de membres (séparés par des espaces) garde l'ordre des groupes.</li>
-        <li>Pour groups, parcourir les groupes dans l'ordre de création et tester la présence du login dans la liste.</li>
-        <li>groupadd enregistre un groupe vide ; usermod ajoute le login à sa liste de membres ; groups affiche les groupes du login séparés par des virgules, ou « aucun ».</li>
+        <li>Créez d’abord le groupe : on ne peut rattacher un compte qu’à un groupe qui existe.</li>
+        <li>Un compte neuf peut recevoir ses groupes secondaires dès sa création ; un compte existant se modifie avec usermod, en ajoutant au lieu de remplacer.</li>
+        <li>cat sur /etc/group et id suivi du login permettent de vérifier le résultat.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c5-e3" data-lab
-     data-exercise="lx-c5-e3"
-     data-language="shell"
+<div class="lab" id="lx-c5-e13" data-lab
+     data-exercise="lx-c5-e13"
+     data-language="analyse"
      data-height="300"
-     data-stdin="4&#10;root:$6$sel$hash&#10;sys:*&#10;ancien:!!&#10;vide:&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-n=$((10#$n))
-for ((i=0; i<n; i++)); do
-  read -r ligne
-  # À compléter : classer chaque champ.
-done
-# À compléter : afficher l'audit.
+     data-stdin="Pour la ligne « kim:x:1030:1031:Kim Noir:/home/kim:/bin/sh » et la question « quel est le login ? », on saisit le premier champ : kim.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c5-e13) — Diagnostiquer des comptes et des groupes
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Le groupe principal de zita]
+# Données : Extrait de /etc/passwd : zita:x:1004:1010:Zita Roy:/home/zita:/bin/bash
+# Données : Extrait de /etc/group : sudo:x:27:ravi | ravi:x:1003: | compta:x:1010:zita
+# Données : Saisissez le nom du groupe principal de zita.
+A_COMPLETER
+
+[Cas 2 — Ajouter sans retirer]
+# Données : ravi est déjà membre secondaire de sudo ; il doit aussi entrer dans le groupe compta en gardant sudo.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["sudo usermod -G compta ravi","sudo usermod -aG compta ravi","sudo groupadd compta ravi"]}
+A_COMPLETER
+
+[Cas 3 — Supprimer un compte]
+# Données : On supprime le compte zita avec : sudo userdel zita
+# Données : Que reste-t-il d’elle sur le disque ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Rien : le compte et le répertoire personnel sont supprimés","Son répertoire personnel /home/zita et ses fichiers","Son compte, désormais sans mot de passe"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Audit des comptes</h3>
+    <h3 class="lab__title">Exercice 10 — Diagnostiquer des comptes et des groupes</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Examiner des champs de mot de passe shadow simulés sans conclure au statut global du compte.</p>
-    <div class="lab__brief"><p>Le script lit d'abord <strong>n</strong>, puis <strong>n lignes</strong> <code>login:champ-mdp</code> représentant deux champs de /etc/shadow simulés. Dans ce modèle limité, un champ commençant par <code>!</code> ou égal à <code>*</code> empêche l'usage d'un mot de passe Unix. Un champ vide ne contient pas de mot de passe ; certaines applications peuvent néanmoins refuser cet accès. Les autres champs non vides ne sont pas analysés et leur validité n'est pas supposée. D'autres méthodes de connexion peuvent rester possibles selon la configuration : le script ne déduit pas le statut global du compte. Le nombre n est décimal, non négatif et peut commencer par des zéros.</p><p>Afficher <code>total : K</code>, <code>mdp_bloques : D</code> pour les marqueurs ! et *, <code>champs_vides : R</code>, puis les logins dont le champ est vide, un par ligne et dans l'ordre — ou <code>aucun</code> si R vaut 0.</p></div>
+    <p class="lab__formative-notice" id="lx-c5-e13-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le nom du groupe principal de zita. Cas 2 : ravi est déjà membre secondaire de sudo et doit aussi entrer dans le groupe compta en gardant sudo ; choisissez la commande. Cas 3 : on supprime zita avec « sudo userdel zita » (sans option) ; choisissez ce qu’il reste d’elle sur le disque.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On vous remet des extraits des fichiers de comptes d’un serveur pour préparer trois interventions : lire, modifier, supprimer.</p>
+<p><strong>Donnée.</strong> Extrait de /etc/passwd :</p>
+<pre>root:x:0:0:root:/root:/bin/bash
+ravi:x:1003:1003:Ravi Nair:/home/ravi:/bin/bash
+zita:x:1004:1010:Zita Roy:/home/zita:/bin/bash
+Extrait de /etc/group :
+sudo:x:27:ravi
+ravi:x:1003:
+compta:x:1010:zita</pre>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le nom du groupe principal de zita. Cas 2 : ravi est déjà membre secondaire de sudo et doit aussi entrer dans le groupe compta en gardant sudo ; choisissez la commande. Cas 3 : on supprime zita avec « sudo userdel zita » (sans option) ; choisissez ce qu’il reste d’elle sur le disque.</p>
+<p><strong>Exemple.</strong> Pour la ligne de passwd « kim:x:1030:1031:Kim Noir:/home/kim:/bin/sh » et la question « quel est le login ? », on saisit le premier champ : kim. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : le groupe dont le GID est le quatrième champ de la ligne de zita ; cas 2 : la commande qui ajoute sans remplacer ; cas 3 : ce que userdel laisse quand on n’y ajoute pas l’option de suppression du répertoire.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
-root:$6$sel$hash
-sys:*
-ancien:!!
-vide:
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>total : 4
-mdp_bloques : 2
-champs_vides : 1
-vide</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « kim:x:1030:1031:Kim Noir:/home/kim:/bin/sh » et la question « quel est le login ? », on saisit le premier champ : kim.</pre></div>
     </div>
-    <p class="lab__note">Deux champs portent un marqueur de mot de passe bloqué ; le champ vide est signalé séparément.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Couper au premier deux-points : <code>login="${ligne%%:*}"</code>, <code>champ="${ligne#*:}"</code>.</li>
-        <li>Compter le champ * et les préfixes ! pour les mots de passe Unix ; relever séparément les champs vides.</li>
-        <li>Pour chaque ligne : champ vide → compteur et login mémorisés ; champ commençant par ! ou valant * → compteur des bloqués ; affichez les trois totaux puis la liste (ou « aucun »).</li>
+        <li>Le quatrième champ de /etc/passwd est un GID : cherchez-le dans /etc/group, où le troisième champ de chaque ligne est un GID.</li>
+        <li>Pour ajouter un groupe secondaire sans perdre les autres, usermod demande l’option -a avec -G.</li>
+        <li>userdel seul retire le compte ; son répertoire personnel et ses fichiers restent, sauf si l’on ajoute l’option -r.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Combien de champs dans une ligne /etc/passwd ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">7</button>
-        <button class="opt">5</button>
-        <button class="opt">9</button>
-      </div>
-      <div class="q__exp">Sept champs : login, mot-de-passe, UID, GID, info, répertoire principal, shell.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que signifie le champ x dans /etc/passwd ?</p>
-      <div class="opts">
-        <button class="opt">Le compte est provisoirement désactivé par l’administrateur</button>
-        <button class="opt" data-correct="1">Le vérificateur de mot de passe se trouve dans /etc/shadow</button>
-        <button class="opt">L’utilisateur n’a pas encore de mot de passe</button>
-      </div>
-      <div class="q__exp">x renvoie au champ correspondant de /etc/shadow ; les marqueurs ! ou * peuvent empêcher l’authentification par mot de passe sans bloquer tous les autres moyens.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel UID possède root ?</p>
-      <div class="opts">
-        <button class="opt">1</button>
-        <button class="opt">1000</button>
-        <button class="opt" data-correct="1">0</button>
-      </div>
-      <div class="q__exp">root a l’UID 0 ; les autres plages d’UID dépendent de la configuration.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel fichier stocke généralement les vérificateurs de mots de passe ?</p>
-      <div class="opts">
-        <button class="opt">/etc/passwd</button>
-        <button class="opt">/etc/group</button>
-        <button class="opt" data-correct="1">/etc/shadow</button>
-      </div>
-      <div class="q__exp">/etc/shadow est à accès restreint et contient généralement des vérificateurs hachés.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait usermod -d /home/toto -m tutu ?</p>
-      <div class="opts">
-        <button class="opt">Renomme simplement le compte tutu en compte toto</button>
-        <button class="opt" data-correct="1">Change la maison de tutu en /home/toto en recopiant le contenu</button>
-        <button class="opt">Supprime le compte tutu ainsi que son répertoire personnel</button>
-      </div>
-      <div class="q__exp">-d fixe la nouvelle maison et -m y recopie le contenu de l’ancienne en ajustant les droits.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait userdel toto, et que faut-il pour supprimer sa maison ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le compte est supprimé ; ajouter -r pour retirer aussi le répertoire</button>
-        <button class="opt">Tout est supprimé, compte et répertoire personnel</button>
-        <button class="opt">Rien : seule la commande usermod peut supprimer un compte</button>
-      </div>
-      <div class="q__exp">userdel ne supprime pas le répertoire personnel ; l’option -r l’ajoute à la suppression.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande crée un groupe ?</p>
-      <div class="opts">
-        <button class="opt">usermod</button>
-        <button class="opt" data-correct="1">groupadd</button>
-        <button class="opt">passwd</button>
-      </div>
-      <div class="q__exp">groupadd groupe (ex. groupadd modem) ; suppression avec groupdel.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quand groupdel échoue-t-il ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Si le groupe est le groupe principal d’un utilisateur</button>
-        <button class="opt">Si le groupe possède encore des fichiers sur le disque</button>
-        <button class="opt">Jamais : la suppression réussit toujours sans condition</button>
-      </div>
-      <div class="q__exp">On ne peut pas supprimer un groupe qui sert de groupe principal à un utilisateur.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande affiche l’utilisateur courant ?</p>
-      <div class="opts">
-        <button class="opt">users</button>
-        <button class="opt">w</button>
-        <button class="opt" data-correct="1">whoami</button>
-      </div>
-      <div class="q__exp">whoami affiche l’identité de l’utilisateur courant ; who, users et w listent les connectés.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Format d’une ligne /etc/group ?</p>
-      <div class="opts">
-        <button class="opt">GID:groupe:*:utilisateurs</button>
-        <button class="opt">groupe:GID:utilisateurs:*</button>
-        <button class="opt" data-correct="1">groupe:*:GID:utilisateurs</button>
-      </div>
-      <div class="q__exp">Nom, champ historique, GID numérique, liste des membres séparés par des virgules.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>7. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Sept champs pas huit</strong> : recompter sur une vraie ligne passwd — login, mdp, UID, GID, info, maison, shell.</li>
-      <li><strong>Déduire la nature d’un compte de son seul UID</strong> : les plages sont configurables ; root a l’UID 0.</li>
-      <li><strong>userdel -r oublié</strong> : sans -r, la maison reste sur le disque.</li>
-      <li><strong>Renommer un utilisateur connecté</strong> : usermod -l exige qu’il soit délogué.</li>
-      <li><strong>Confondre whoami et who</strong> : l’un dit qui je suis, l’autre qui est connecté.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">cmd.useradd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.userdel</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.usermod</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.usermod-d</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">opt.usermod-l</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">opt.usermod-m</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.groupadd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.groupdel</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.passwd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.compte</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.compte-systeme</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.passwd-fichier</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.uid-gid</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.repertoire-personnel</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.shell-connexion</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.shadow</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.group-fichier</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.groupe-principal</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.groupe-secondaire</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.id</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.groups</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.useradd-m</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.useradd-s</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">opt.useradd-g</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">opt.useradd-G</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.usermod-aG</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.userdel-r</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.usermod-G</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>8. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Lire et manipuler un compte</div>
-    <ol>
-      <li><strong>Découper la ligne passwd</strong> par les deux-points et nommer les sept champs.</li>
-      <li><strong>Interpréter le champ mot-de-passe</strong> : x dans passwd ; marqueurs éventuels dans shadow.</li>
-      <li><strong>Examiner les UID</strong> : root = 0 ; vérifier les plages configurées au lieu de généraliser 1000.</li>
-      <li><strong>Choisir la commande d’administration</strong> : useradd, usermod, userdel, passwd, groupadd, groupdel.</li>
-      <li><strong>Vérifier dans les fichiers</strong> : passwd, shadow, group — après chaque opération.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>/etc/passwd : login:mot-de-passe:UID:GID:info:maison:shell — lisible par tous, car les commandes en ont besoin.</li>
-      <li>x dans passwd renvoie à shadow ; ! ou * empêchent une authentification par mot de passe, sans préjuger des autres moyens.</li>
-      <li>UID 0 = root ; UID_MIN et les plages système sont configurables ; /etc/shadow garde les vérificateurs, /etc/group les membres.</li>
-      <li>useradd/userdel -r/usermod/passwd gèrent les comptes ; les modifications imposent déloguer-reloguer.</li>
-      <li>groupadd/groupdel créent et suppriment ; impossible de supprimer un groupe principal d’un utilisateur.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je décompose une ligne /etc/passwd et je nomme les sept champs.</li>
-      <li>J’interprète les quatre états du champ mot-de-passe.</li>
-      <li>Je choisis la bonne commande pour créer, modifier, supprimer un compte ou un groupe.</li>
-      <li>Je vérifie le résultat dans /etc/passwd, /etc/shadow et /etc/group.</li>
-    </ul>
-    <h3>Les 11 notions à connaître absolument</h3>
-    <ol>
-      <li>compte</li><li>UID</li><li>GID</li><li>compte système</li><li>shadow</li><li>groupe principal</li><li>useradd</li><li>usermod</li><li>userdel</li><li>passwd</li><li>groupadd</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>12. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Recopiez une ligne passwd et nommez chaque champ à voix haute.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites le tableau des états du champ mot-de-passe.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : déroulez le cycle useradd, groupadd, usermod, userdel de mémoire.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 6, les droits d’accès et les scripts.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 à 3, puis recopiez une ligne de /etc/passwd et une ligne de /etc/group en nommant chaque champ.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites la différence entre groupe principal et groupes secondaires, puis le cycle useradd, usermod, userdel.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez la différence entre usermod -aG et usermod -G, et ce que useradd ne fait pas sans -m.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 6, « Droits d’accès et scripts shell (TP) ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Droits d’accès et scripts shell (TP) <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : le support « Système Linux B1 ITA &amp; ITB » du Dr Abasse KPEGOUNI (système, fichiers, Debian 12, commandes de base, utilisateurs et groupes, TP droits d’accès).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Droits d’accès et scripts shell (TP) <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

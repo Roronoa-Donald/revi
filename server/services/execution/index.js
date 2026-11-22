@@ -391,7 +391,10 @@ async function execute(input, deps = {}) {
     const localRes = await localRunner.run({
       language: payload.languageId,
       code: payload.code,
-      stdin: payload.stdin
+      stdin: payload.stdin,
+      // Machine d'un terminal simulé : champ interne du runner d'exercices, jamais lu depuis une requête publique (routes/execute.js
+      // construit son entrée champ par champ).
+      machine: payload.languageId === 'shell-sim' && input && input.machine && typeof input.machine === 'object' ? input.machine : undefined
     });
     const normalizedInput = localRes && localRes.httpStatus === 200 && localRes.data && typeof localRes.data === 'object'
       ? { ...localRes, ok: true }

@@ -30,7 +30,7 @@ const chapitre1 = require('../content/b1-algo/chapitre1-exercices');
 
 module.exports = [
   // Module 1 — Introduction à l'algorithmique : source unique server/content/b1-algo/chapitre1-exercices.js
-  // (contrat pédagogique + catalogue ; ids algo-c1-e1..e3 conservés, e4..e9 ajoutés).
+  // (contrat pédagogique + catalogue ; ids algo-c1-e4..e12, anciens e1..e3 retirés : voir aliases.js).
   ...chapitre1,
 
   // ═══════════════════════════════════════════════════════════════════════

@@ -24,6 +24,14 @@ const { entry: contractEntry, grid, gridSolution } = require('../lib/exercise-co
 
 const entry = (spec) => contractEntry(spec, 1);
 
+// Machine « voisine » des exemples visibles (autre utilisateur, autres fichiers) : l'exemple est une vraie séance rejouée par les tests.
+const TOM_FS = {
+  '/': { type: 'dir' }, '/home': { type: 'dir' }, '/home/tom': { type: 'dir' },
+  '/home/tom/docs': { type: 'dir' }, '/home/tom/film.avi': { type: 'file', content: '' }
+};
+const MACHINE_TOM = { user: 'tom', host: 'debian', fs: TOM_FS };
+const MACHINE_TOM_NOYAU_ANCIEN = { user: 'tom', host: 'debian', kernel: '5.10.0-9-amd64', fs: TOM_FS };
+
 const TERMINAL_STARTER = (lines) => ['# Terminal simulé : machine debian, utilisateur awa.', '# Une commande par ligne ; lancez pour voir le résultat.']
   .concat(lines || []).join('\n') + '\n';
 
@@ -126,7 +134,7 @@ const exercises = [
       ]
     },
     starter: TERMINAL_STARTER(['# 1. Qui suis-je ?', '# 2. Où suis-je ?', '# 3. Qu’y a-t-il ici ?']),
-    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ ls\ndocs film.avi' }],
+    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ ls\ndocs film.avi', machine: MACHINE_TOM }],
     tests: [
       { label: 'Sortie des trois commandes', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos' },
       { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'ls'] } }
@@ -244,7 +252,7 @@ const exercises = [
       ]
     },
     starter: TERMINAL_STARTER(['# Fiche : 1. utilisateur  2. dossier courant  3. noyau  4. contenu']),
-    examples: [{ stdin: '', expected: 'tom\n/home/tom\n5.10.0-9-amd64\ndocs film.avi' }],
+    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ uname -r\n5.10.0-9-amd64\ntom@debian:~$ ls\ndocs film.avi', machine: MACHINE_TOM_NOYAU_ANCIEN }],
     tests: [
       { label: 'Sortie de la fiche', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos' },
       { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'uname -r', 'ls'] } }
@@ -353,4 +361,9 @@ const exercises = [
   })
 ];
 
-module.exports = exercises;
+// Le catalogue s'ouvre sur les exercices de code (terminal simulé), puis les grilles : le cours est classé d'après son premier exercice
+// (tests/native-exercise-component.test.js). L'affichage, lui, est trié par identifiant par le générateur de labs.
+module.exports = [
+  ...exercises.filter((exercise) => exercise.language !== 'analyse'),
+  ...exercises.filter((exercise) => exercise.language === 'analyse')
+];

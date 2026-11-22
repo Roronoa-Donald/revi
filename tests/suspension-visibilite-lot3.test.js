@@ -26,8 +26,8 @@ test('le libellé non noté est visible sur mobile et ordinateur dès qu’une f
         originals.set(id, ex.solution);
         ex.solution = `${ex.solution}\n/* mutation */`;
       }
-      // b1-linux : lx-c1-e1..e3 sont au chapitre 2 depuis le pilote Vague 1 (identifiants conservés, règle R6).
-      content = [['b1-python', 1], ['b1-linux', 2], ['sql', 1]].map(([course, chapter]) => labs.renderSection(course, chapter)).join('\n');
+      // b1-linux : lx-c1-e1..e3 sont au chapitre 6 depuis la Vague 2 (chapitre 2 au pilote ; identifiants conservés, règle R6).
+      content = [['b1-python', 1], ['b1-linux', 6], ['sql', 1]].map(([course, chapter]) => labs.renderSection(course, chapter)).join('\n');
     } finally {
       for (const [id, sol] of originals.entries()) {
         catalogue.getExercise(id).solution = sol;

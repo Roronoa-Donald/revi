@@ -292,13 +292,49 @@ function renderBlock(b, index, headingNum) {
   return parts.join('\n');
 }
 
+/** Début d'une option, en texte brut (balises retirées), coupé à un mot entier : au plus 6 mots ou 48 caractères, suivi de « … ». */
+function plainOption(option) {
+  return String(richHtml(option)).replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Citation du début d'une option. `siblings` = toutes les options de la question : la citation est rallongée mot à mot jusqu'à ne
+ * désigner QUE cette option (« Linux a été créé… » ne suffit pas quand trois options commencent ainsi).
+ */
+function optionCitation(option, siblings) {
+  const plain = plainOption(option);
+  const words = plain.split(' ');
+  const others = (Array.isArray(siblings) ? siblings : []).map(plainOption).filter((text) => text !== plain);
+  const startsLike = (text) => others.some((other) => other.startsWith(text));
+  let count = 0;
+  let out = '';
+  for (const word of words) {
+    const next = out ? out + ' ' + word : word;
+    const tooLong = count >= 6 || (out && next.length > 48);
+    // Au-delà de la longueur habituelle, on ne continue que si la citation est encore ambiguë.
+    if (tooLong && !startsLike(out)) break;
+    out = next;
+    count += 1;
+    if (out === plain) break;
+  }
+  if (out === plain) return plain;
+  // Coupe tronquée : ne pas finir sur un petit mot (« à », « de », « le ») qui se lirait mal avant « … » (sans perdre l'unicité).
+  const kept = out.split(' ');
+  while (kept.length > 3 && kept[kept.length - 1].length <= 3 && !startsLike(kept.slice(0, -1).join(' '))) kept.pop();
+  return kept.join(' ').replace(/[\s,;:.]+$/, '') + '…';
+}
+
 function renderQuestion(q, i, secure) {
   // Mode sécurisé (QCM d'examen) : ni bonne réponse, ni explication, ni réfutation dans le DOM ; la correction passe par /api/qcm.
   const opts = listOf(q.opts).map((o, k) => '        <button class="opt"' + (!secure && k === q.answer ? ' data-correct="1"' : '') +
     '>' + richHtml(o) + '</button>').join('\n');
   const refs = (q.refutations && typeof q.refutations === 'object') ? q.refutations : {};
+  // Les options sont mélangées à l'affichage et ne portent pas de lettre : la réfutation cite donc le DÉBUT de l'option qu'elle
+  // réfute (une lettre renverrait à un repère que l'élève ne voit pas).
   const items = [0, 1, 2, 3].filter((k) => k !== q.answer).map((k) =>
-    '        <li><span class="q__refut-label">' + LETTERS[k] + '</span> ' + richHtml(refs[String(k)] || '') + '</li>').join('\n');
+    '        <li><span class="q__refut-label">« ' + esc(optionCitation(listOf(q.opts)[k], listOf(q.opts))) + ' »</span> ' + richHtml(refs[String(k)] || '') + '</li>').join('\n');
   const exp = secure
     ? '      <div class="q__exp" data-secure="1"></div>'
     : [
@@ -411,6 +447,16 @@ function renderChapterV2(course, ch, opts = {}) {
   }
   out.push('<section class="sec tpl-matrix-section" id="matrice">\n' + heading('Matrice Notion du chapitre') + '\n' + matrixHtml + '\n</section>');
 
+  // 7 bis. Annexe facultative `ch.sections` ({ title, html }) : leçons historiques que des ateliers conservés (identifiants figés) supposent
+  // encore. Rendue APRÈS la matrice, sous un titre qui la désigne comme annexe ; aucune notion du registre n'y est comptée (la matrice et la
+  // validation ne la lisent pas). Absente pour tous les chapitres V2 qui n'en déclarent pas.
+  const annex = listOf(ch.sections).filter((sec) => sec && isText(sec.title) && isText(sec.html));
+  if (annex.length) {
+    out.push('<section class="sec tpl-annexe" id="annexe-ateliers">\n' + heading('Annexe : leçons des ateliers historiques') + '\n' +
+      '<p>Ces leçons accompagnent les ateliers historiques de ce chapitre ; elles ne font pas partie du parcours ci-dessus.</p>\n' +
+      annex.map((sec) => '<h3>' + esc(sec.title) + '</h3>\n' + sec.html).join('\n') + '\n</section>');
+  }
+
   // 8. Test de maîtrise : case « chapitre maîtrisé » lue par cours.js et progress-sync.js (data-mark-done), comme le kit historique.
   const mastery = listOf(ch.mastery).length ? ch.mastery : [
     { cls: 'low', text: '&lt; 50 % — Relisez les blocs du chapitre, puis refaites les exercices guidés.' },
@@ -440,6 +486,7 @@ function a6Checklist(courseId, chapterNumber) {
 
 module.exports = {
   renderChapterV2,
+  optionCitation,
   validateChapterContract,
   buildNotionMatrix,
   renderNotionMatrix,

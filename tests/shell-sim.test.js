@@ -39,7 +39,13 @@ test('commandes hors liste blanche : 127, aide, fsState inchangé, pas de correc
   for (const cmd of cmds) {
     const r = await run(cmd);
     const name = cmd.split(' ')[0];
-    assert.equal(r.stderr, `bash: ${name} : commande introuvable\nAide : cette commande n'a pas été vue dans ce cours.\n`, cmd);
+    // Une commande qui EXISTE sous Linux (rm, sudo, cat) n'est jamais déclarée « introuvable » : elle n'est pas disponible ici.
+    // Un nom qui n'existe pas (faute de frappe « lss ») reste « commande introuvable », comme dans un vrai bash.
+    const expected = name === 'lss'
+      ? `bash: ${name} : commande introuvable\nAide : cette commande n'a pas été vue dans ce cours.\n`
+      : `Terminal simulé : « ${name} » est une vraie commande Linux, mais elle n'est pas disponible dans ce simulateur ou pas encore étudiée dans ce cours.\n`;
+    assert.equal(r.stderr, expected, cmd);
+    assert.ok(name === 'lss' || !/introuvable/.test(r.stderr), `${cmd} : une commande qui existe ne doit pas être « introuvable »`);
     assert.equal(r.exitCode, 127, cmd);
     assert.equal(r.stdout, '', cmd);
     assert.deepStrictEqual(Object.keys(r.fsState).sort(), DEFAULT_FS_KEYS, cmd);
@@ -59,7 +65,7 @@ test('déterminisme : deux exécutions identiques donnent des résultats stricte
 test('allow est strictement respecté', async () => {
   const r = await run('whoami\npwd', { allow: ['whoami'] });
   assert.equal(r.stdout, 'awa\n');
-  assert.equal(r.stderr, "bash: pwd : commande introuvable\nAide : cette commande n'a pas été vue dans ce cours.\n");
+  assert.equal(r.stderr, "Terminal simulé : « pwd » est une vraie commande Linux, mais elle n'est pas disponible dans ce simulateur ou pas encore étudiée dans ce cours.\n");
   assert.equal(r.exitCode, 127);
 });
 

@@ -228,9 +228,10 @@ test('Architecture : Cloisonnement strict de Monaco Editor (10 programmation vs 
     const courseExs = allExercises.filter(e => e.course === courseId);
     if (!courseExs.length) continue;
 
-    // Les grilles d'analyse (format sans code) cohabitent avec les exercices de code dans un même cours : on classe le cours
-    // d'après son premier exercice qui n'est pas une grille.
-    const lang = (courseExs.find(e => e.language !== 'analyse') || courseExs[0]).language;
+    // Exigence d'origine rétablie : le cours est classé d'après son PREMIER exercice du catalogue. Un cours de programmation dont le
+    // premier exercice serait une grille d'analyse (sans code) est donc détecté et refusé ; c'est à l'ordre du catalogue de mettre
+    // un exercice de code en premier.
+    const lang = courseExs[0].language;
 
     if (PROGRAMMING_COURSES.has(courseId)) {
       assert.ok(

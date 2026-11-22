@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chapitre 3 — Commandes de base : trouver, manipuler, chercher | Linux B1</title>
-<meta name="description" content="Chapitre 3 du cours de Linux B1 : Syntaxe d’une commande, navigation et manipulation de fichiers, liens symboliques, find et ses filtres. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta name="description" content="Chapitre 3 du cours de Linux B1 : Syntaxe d’une commande et manuel, créer, copier, déplacer et supprimer, lire et écrire dans un fichier, liens physiques et symboliques, find et ses critères. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-linux/chapitres/chapitre3.html">
 <meta property="og:title" content="Chapitre 3 — Commandes de base : trouver, manipuler, chercher | Linux B1">
-<meta property="og:description" content="Chapitre 3 du cours de Linux B1 : Syntaxe d’une commande, navigation et manipulation de fichiers, liens symboliques, find et ses filtres. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta property="og:description" content="Chapitre 3 du cours de Linux B1 : Syntaxe d’une commande et manuel, créer, copier, déplacer et supprimer, lire et écrire dans un fichier, liens physiques et symboliques, find et ses critères. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -51,475 +51,1174 @@
 </div></header>
 
 <main id="content" class="lxwrap">
-<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 3</span>
-    <span class="tag tag--time">≈ 2 h 30 de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
 
 <h1>Chapitre 3 — Commandes de base : trouver, manipuler, chercher</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Le terminal est ouvert, l’invite attend. Tout passe par une ligne de commande : se repérer, lister, créer, copier, déplacer, chercher. Ce chapitre installe la boîte à outils du TP — pwd, cd, ls, mkdir, cp, mv, rm, cat, echo, ln, find — et l’habitude de lire une commande comme une phrase : un modèle fréquent : COMMANDE OPTIONS ARGUMENTS.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>lire une forme fréquente COMMANDE OPTIONS ARGUMENTS et consulter la syntaxe propre à chaque commande ;</li>
-      <li>naviguer et manipuler fichiers et répertoires avec les commandes de base ;</li>
-      <li>créer et interpréter un lien symbolique avec ln -s ;</li>
-      <li>filtrer une recherche avec find et ses critères -name, -type, -size, -user.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. La syntaxe d’une commande</h2>
-
-<p>Chaque utilisateur connecté dirige la machine en exécutant des commandes dans un terminal. Une forme fréquente est présentée ci-dessous ; la syntaxe varie selon la commande :</p>
-<pre><code>COMMANDE OPTIONS ARGUMENTS
-ls      -a      /home
-│        │        │
-│        │        └── objet(s) sur lesquels la commande agit (facultatif)
-│        └── modifie le comportement (facultatif) : -a inclut les fichiers cachés
-└── la commande elle-même : lister les fichiers</code></pre>
-<p>Dans cet exemple, les options et arguments sont facultatifs : <code>ls</code> seul liste le répertoire courant. D’autres commandes exigent des arguments ou les placent autrement. Les commandes utiles pour se repérer : <code>pwd</code> affiche l’emplacement courant, <code>cd</code> change de répertoire courant, <code>ls</code> liste les fichiers.</p>
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « le verbe, le ton, la cible »</div>
-    <p>Lire une commande comme une phrase : le <strong>verbe</strong> (la commande), le <strong>ton</strong> (les options, avec un tiret), la <strong>cible</strong> (les arguments). pwd = « où suis-je ? », cd = « va à », ls = « montre-moi ».</p>
-  </div>
-
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Le serveur du stage est ouvert, le prompt attend. Vous savez où vous êtes et comment aller ailleurs ; il faut maintenant <strong>agir</strong> : créer un dossier pour un projet, copier un fichier avant de le modifier, renommer, supprimer ce qui ne sert plus, noter une information dans un fichier, retrouver un document dont on a oublié l’emplacement. Chaque action est une commande, et toutes se lisent de la même façon.</p><p>Ce chapitre s’appuie sur ce que les chapitres 1 et 2 vous ont appris dans le terminal : <code>pwd</code> et <code>ls</code> pour vous repérer, <code>cd</code> et les chemins pour vous déplacer, l’inode pour comprendre ce qu’est un nom de fichier.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §7</strong> — <code>ls</code> liste le contenu du dossier où vous êtes : on s’en sert pour vérifier chaque création, copie ou suppression.</li>
+  <li><strong>Ch.1 §7</strong> — <code>echo</code> répète le texte qui le suit : au bloc 3, on envoie ce texte dans un fichier au lieu de l’afficher.</li>
+  <li><strong>Ch.2 §4</strong> — <code>cd</code> change le dossier courant : on le combine avec les commandes de ce chapitre.</li>
+  <li><strong>Ch.2 §4</strong> — Un chemin relatif se lit depuis le dossier courant, <code>..</code> désignant le parent : on en écrit dans presque chaque commande.</li>
+  <li><strong>Ch.2 §5</strong> — L’inode porte les métadonnées d’un fichier, le répertoire associe un nom à un inode : cela explique la différence entre les deux sortes de liens (bloc 4).</li>
+</ul>
 </section>
 
-<section class="sec">
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>décomposer</strong> une commande en commande, options et arguments, <strong>consulter</strong> le manuel avec <code>man</code> et <strong>afficher</strong> les fichiers cachés avec <code>ls -a</code> ; <span class="tpl-covers">Évalué par : q1, q2, q3, lx-c3-e4</span></li>
+  <li><strong>créer</strong>, <strong>copier</strong>, <strong>déplacer</strong> et <strong>supprimer</strong> fichiers et dossiers (<code>mkdir</code>, <code>touch</code>, <code>cp -r</code>, <code>mv</code>, <code>rm -r</code>) en mesurant le risque de chaque suppression ; <span class="tpl-covers">Évalué par : q4, q5, q6, q7, lx-c3-e5, lx-c3-e6, lx-c3-e7, lx-c3-e8</span></li>
+  <li><strong>lire</strong> un fichier (<code>cat</code>, <code>head</code>, <code>tail</code>, <code>more</code>) et <strong>y écrire</strong> avec les redirections <code>&gt;</code> et <code>&gt;&gt;</code> ; <span class="tpl-covers">Évalué par : q8, q9, lx-c3-e9, lx-c3-e10</span></li>
+  <li><strong>distinguer</strong> un lien physique d’un lien symbolique, et <strong>créer</strong> un lien symbolique avec <code>ln -s</code> ; <span class="tpl-covers">Évalué par : q10, q11, q12, lx-c3-e11, lx-c3-e12, lx-c3-e15</span></li>
+  <li><strong>chercher</strong> des fichiers avec <code>find</code> selon leur nom ou leur nature, puis <strong>agir</strong> sur le résultat. <span class="tpl-covers">Évalué par : q13, q14, q15, lx-c3-e13, lx-c3-e14</span></li>
+</ol>
+</section>
 
-<h2>2. Créer, copier, déplacer, supprimer</h2>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. La syntaxe d’une commande, le manuel et les fichiers cachés</h2>
+<div class="tpl-explain"><p>Tout passe par des <strong>commandes</strong> tapées dans le terminal. La <strong>syntaxe d’une commande</strong> suit une forme fréquente, lue de gauche à droite : <code>COMMANDE OPTIONS ARGUMENTS</code>. La <strong>commande</strong> est le premier mot : ce que l’on demande de faire. Les <strong>options</strong> modifient son comportement et commencent par un tiret. Les <strong>arguments</strong> désignent ce sur quoi elle agit (un fichier, un dossier). La syntaxe varie selon la commande : certaines exigent des arguments, d’autres n’en prennent pas, et les options sont presque toujours facultatives.</p><pre>COMMANDE  OPTIONS  ARGUMENTS
+ls        -a       /tmp
+│         │        └── sur quoi : le dossier à lister
+│         └── comment : inclure les fichiers cachés
+└── quoi : lister</pre><p>Pour connaître les options d’une commande, on ouvre son <strong>manuel</strong> : <code>man ls</code>. On le fait défiler avec les flèches ou la barre d’espace ; la touche <code>q</code> le ferme.</p><p>Un <strong>fichier caché</strong> est un fichier dont le nom commence par un point (<code>.bashrc</code>, par exemple). <code>ls</code> ne les affiche pas ; l’option <code>-a</code> (« all ») les ajoute, ainsi que <code>.</code> (le dossier courant) et <code>..</code> (son parent), que le chapitre 2 vous a présentés :</p><pre>awa@debian:~$ ls
+cours notes.txt photos
+awa@debian:~$ ls -a
+. .. .bashrc cours notes.txt photos</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une phrase. La commande est le <strong>verbe</strong> (« lister »), l’option est l’<strong>adverbe</strong> qui précise la manière (« en incluant tout »), l’argument est le <strong>complément</strong> (« dans ce dossier »). Le manuel est le dictionnaire : on l’ouvre quand on ne connaît pas un adverbe.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — décomposer ls -a /tmp</h3>
+  <ol>
+      <li><span class="tpl-step__label">Repérer le verbe</span> <span class="tpl-step__state">Avant : <code>ls -a /tmp</code> · Après : <code>ls : lister le contenu d’un dossier</code></span></li>
+      <li><span class="tpl-step__label">Repérer l’option</span> <span class="tpl-step__state">Avant : <code>-a</code> · Après : <code>commence par un tiret : inclure aussi les fichiers cachés</code></span></li>
+      <li><span class="tpl-step__label">Repérer l’argument</span> <span class="tpl-step__state">Avant : <code>/tmp</code> · Après : <code>le dossier à lister, au lieu du dossier courant</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>« Mon fichier <code>.gitconfig</code> a disparu » : <code>ls</code> n’affiche pas les noms qui commencent par un point, et l’élève en conclut que le fichier n’existe pas.</span></p>
+  <p><strong>Correction :</strong> <span>Par défaut, <code>ls</code> masque les fichiers cachés. <code>ls -a</code> les montre, avec <code>.</code> et <code>..</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; comportement vérifiable dans le terminal simulé du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Lire une commande comme une phrase : le <strong>verbe</strong> (la commande), le <strong>ton</strong> (les options, avec un tiret), la <strong>cible</strong> (les arguments). Et <strong>a</strong> comme <strong>a</strong>ll : <code>ls -a</code> montre tout, même ce qui est caché.</p>
+<p class="tpl-practice">Pratique guidée : lx-c3-e4</p>
+</section>
 
-<p>La panoplie de manipulation :</p>
-<table>
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Créer, copier, déplacer, supprimer</h2>
+<div class="tpl-explain"><p>Six commandes couvrent la manipulation de base :</p><table>
     <tr><th>Commande</th><th>Rôle</th></tr>
-    <tr><td><code>mkdir</code></td><td>créer un répertoire</td></tr>
-    <tr><td><code>rmdir</code></td><td>supprimer un répertoire</td></tr>
-    <tr><td><code>touch</code></td><td>changer la date de modification d’un fichier — et créer un fichier vide</td></tr>
-    <tr><td><code>cp</code></td><td>copier un fichier ou un répertoire</td></tr>
-    <tr><td><code>mv</code></td><td>renommer ou déplacer un fichier/repertoire en une seule opération</td></tr>
-    <tr><td><code>rm</code></td><td>supprimer un fichier ou un répertoire</td></tr>
-    <tr><td><code>cat</code></td><td>afficher le contenu d’un fichier</td></tr>
-    <tr><td><code>echo</code></td><td>afficher une ligne — et écrire dans un fichier avec &gt; ou &gt;&gt;</td></tr>
-  </table>
-<p><code>echo "texte" &gt; fichier</code> <strong>écrase</strong> le contenu ; <code>echo "texte" &gt;&gt; fichier</code> <strong>suffixe</strong> (ajoute à la fin). Et un avertissement du cours qui ne se négocie pas : <code>rm</code> avec <code>-f</code> ou <code>-rf</code> peut endommager, voire supprimer tout le système de fichiers, de manière <strong>irréversible</strong>.</p>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — le &gt; et le &gt;&gt;</div>
-    <p>Un seul chevron &gt; écrase tout le fichier ; deux chevrons &gt;&gt; ajoutent à la fin. Confondre les deux, c’est perdre un fichier de configuration en une commande. En cas de doute, relire la ligne avant de valider.</p>
+    <tr><td><code>mkdir nom</code></td><td>créer un dossier</td></tr>
+    <tr><td><code>rmdir nom</code></td><td>supprimer un dossier <strong>vide</strong></td></tr>
+    <tr><td><code>touch nom</code></td><td>créer un fichier vide s’il n’existe pas ; sinon, mettre à jour sa date de modification (le contenu ne change pas). Plusieurs noms à la suite sont acceptés</td></tr>
+    <tr><td><code>cp source destination</code></td><td>copier un fichier ; <code>cp -r</code> pour un dossier avec tout son contenu</td></tr>
+    <tr><td><code>mv source destination</code></td><td>déplacer <strong>ou renommer</strong> : c’est la même opération</td></tr>
+    <tr><td><code>rm nom</code></td><td>supprimer un fichier ; <code>rm -r</code> pour un dossier avec son contenu</td></tr>
+  </table><p>Avec <code>cp</code> et <code>mv</code>, le <strong>dernier</strong> argument est la destination. Si c’est un dossier existant, la source y est placée ; sinon, c’est le nouveau nom. Par défaut, une destination qui existe déjà est <strong>remplacée sans avertissement</strong>.</p><p>Il n’y a <strong>pas de corbeille</strong> en ligne de commande : <code>rm</code> supprime tout de suite, sans retour possible. L’option <code>-f</code> (« force ») supprime sans poser de question ni se plaindre d’un fichier absent ; combinée à <code>-r</code> (<code>rm -rf</code>), elle supprime tout un dossier d’un coup : une faute de frappe sur le chemin, un dossier système visé, et les données sont perdues, voire la machine inutilisable. Avant de valider une ligne qui contient <code>rm</code>, relisez-la.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un bureau. <code>mkdir</code> : poser une chemise vide. <code>touch</code> : y glisser une feuille blanche. <code>cp</code> : passer la feuille au photocopieur (deux exemplaires). <code>mv</code> : changer la feuille de chemise, ou réécrire son titre. <code>rm</code> : la <strong>broyeuse</strong>, sans corbeille de secours.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — ranger un rapport avant de le retravailler</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer un dossier</span> <span class="tpl-step__state">Avant : <code>rapport.txt</code> · Après : <code>mkdir rendus : rapport.txt et rendus</code></span></li>
+      <li><span class="tpl-step__label">Copier dans le dossier</span> <span class="tpl-step__state">Avant : <code>cp rapport.txt rendus</code> · Après : <code>rapport.txt et rendus/rapport.txt : deux exemplaires</code></span></li>
+      <li><span class="tpl-step__label">Renommer l’original</span> <span class="tpl-step__state">Avant : <code>mv rapport.txt rapport-final.txt</code> · Après : <code>rapport-final.txt et rendus/rapport.txt : l’ancien nom a disparu</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Copier un dossier avec <code>cp</code> seul : le terminal répond <code>cp: -r non spécifié ; omission du répertoire</code> et rien n’est copié.</span></p>
+  <p><strong>Correction :</strong> <span>Un dossier se copie avec l’option <code>-r</code> (récursif) : <code>cp -r projet sauvegarde</code>. De même, <code>rm</code> seul refuse un dossier : <code>rm -r</code> le supprime avec son contenu, <code>rmdir</code> seulement s’il est vide.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; message vérifié dans le terminal simulé du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>cp</strong> = copy, <strong>mv</strong> = move, <strong>rm</strong> = remove : <code>cp source destination</code>, comme on dit « de ceci vers cela ». Un dossier et son contenu : toujours <strong>-r</strong> (récursif). Et devant un <code>rm</code> : « pas de corbeille, je relis ».</p>
+<p class="tpl-practice">Pratique guidée : lx-c3-e5, lx-c3-e6, lx-c3-e7, lx-c3-e8</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Lire un fichier et y écrire : cat, head, tail, more, &gt; et &gt;&gt;</h2>
+<div class="tpl-explain"><p>Pour <strong>lire</strong> un fichier texte : <code>cat fichier</code> affiche tout le contenu d’un coup ; <code>head fichier</code> montre le début (dix premières lignes par défaut) ; <code>tail fichier</code> montre la fin (dix dernières lignes par défaut) ; <code>more fichier</code> affiche page par page (espace pour la page suivante, <code>q</code> pour quitter).</p><p>Pour <strong>écrire</strong>, on redirige le résultat d’une commande vers un fichier au lieu de l’afficher. <code>echo "texte" &gt; fichier</code> met le texte dans le fichier : il est créé s’il n’existe pas, et <strong>écrasé</strong> s’il existe. <code>echo "texte" &gt;&gt; fichier</code> <strong>ajoute</strong> le texte à la fin, sans toucher au reste. La redirection fonctionne avec toute commande qui affiche un résultat.</p><pre>awa@debian:~$ echo "lundi : cours" &gt; agenda.txt
+awa@debian:~$ echo "mardi : TP" &gt;&gt; agenda.txt
+awa@debian:~$ cat agenda.txt
+lundi : cours
+mardi : TP
+awa@debian:~$ echo "mercredi : repos" &gt; agenda.txt
+awa@debian:~$ cat agenda.txt
+mercredi : repos</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un cahier. Un chevron (&gt;) : on <strong>arrache les pages</strong> et on écrit sur un cahier neuf. Deux chevrons (&gt;&gt;) : on écrit à la suite, sur la <strong>première page libre</strong>. <code>cat</code> : relire tout le cahier ; <code>head</code> et <code>tail</code> : ouvrir au début ou à la fin.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tenir un agenda</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer avec &gt;</span> <span class="tpl-step__state">Avant : <code>agenda.txt n’existe pas</code> · Après : <code>echo &quot;lundi : cours&quot; &gt; agenda.txt : une ligne</code></span></li>
+      <li><span class="tpl-step__label">Ajouter avec &gt;&gt;</span> <span class="tpl-step__state">Avant : <code>une ligne : lundi</code> · Après : <code>echo &quot;mardi : TP&quot; &gt;&gt; agenda.txt : lundi, puis mardi</code></span></li>
+      <li><span class="tpl-step__label">Écraser par erreur avec &gt;</span> <span class="tpl-step__state">Avant : <code>lundi, puis mardi</code> · Après : <code>echo &quot;mercredi&quot; &gt; agenda.txt : mercredi seulement, le reste est perdu</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un seul chevron par habitude : <code>echo "ligne" &gt; fichier</code> vide le fichier existant sans rien demander.</span></p>
+  <p><strong>Correction :</strong> <span><code>&gt;</code> écrase, <code>&gt;&gt;</code> ajoute. Sur un fichier à conserver (une configuration, par exemple), relisez la ligne avant de valider, et vérifiez avec <code>cat</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; comportement vérifiable dans le terminal simulé du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Un chevron = <strong>un seul fichier de contenu</strong>, le dernier écrit ; deux chevrons = <strong>on ajoute</strong> : l’ancien reste et le nouveau s’ajoute à la fin. Un chevron remplace (on repart de zéro), deux chevrons ajoutent (on garde ce qu’il y a). <strong>head</strong> = la tête (le début), <strong>tail</strong> = la queue (la fin).</p>
+<p class="tpl-practice">Pratique guidée : lx-c3-e9, lx-c3-e10</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Les liens : physiques et symboliques</h2>
+<div class="tpl-explain"><p>Le chapitre 2 l’a montré : un nom de fichier est une entrée de répertoire associée à un inode. La commande <code>ln</code> crée un nouveau nom de deux façons.</p><p>Un <strong>lien physique</strong>, créé par <code>ln cible nom</code>, est un <strong>second nom pour le même inode</strong> : les deux noms sont à égalité, il n’y a pas d’« original ». Supprimer l’un des noms laisse l’autre intact, et le contenu n’est libéré que lorsque le dernier nom disparaît. Un lien physique ne peut pas sortir de la partition (il partage l’inode) et ne s’applique pas à un dossier.</p><p>Un <strong>lien symbolique</strong>, créé par <code>ln -s cible nom</code>, est un petit fichier spécial qui <strong>contient le chemin de la cible</strong>. Lire le lien, c’est lire la cible : toute modification de la cible se voit à travers le lien. Si la cible est supprimée ou renommée, le lien reste mais ne mène plus nulle part (on dit qu’il est <strong>cassé</strong>). Il peut viser un dossier ou un autre système de fichiers. L’ordre est celui de <code>cp</code> : la <strong>cible d’abord</strong>, le nom du lien ensuite.</p><pre>awa@debian:~$ echo "fiche v1" &gt; fiche.txt
+awa@debian:~$ ln -s fiche.txt signet
+awa@debian:~$ echo "fiche v2" &gt;&gt; fiche.txt
+awa@debian:~$ cat signet
+fiche v1
+fiche v2</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la bibliothèque du chapitre 2. Le <strong>lien physique</strong> est un second titre au catalogue qui renvoie à la même cote : un seul livre, deux titres. Le <strong>lien symbolique</strong> est une fiche de renvoi : « voir rayon 4, étagère 2 ». Si l’on déplace le livre, la fiche renvoie dans le vide.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — un raccourci vers une fiche</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer la cible</span> <span class="tpl-step__state">Avant : <code>fiche.txt n’existe pas</code> · Après : <code>fiche.txt contient « fiche v1 »</code></span></li>
+      <li><span class="tpl-step__label">Créer le lien</span> <span class="tpl-step__state">Avant : <code>ln -s fiche.txt signet</code> · Après : <code>signet est un lien symbolique qui contient le chemin fiche.txt</code></span></li>
+      <li><span class="tpl-step__label">Modifier la cible</span> <span class="tpl-step__state">Avant : <code>echo &quot;fiche v2&quot; &gt;&gt; fiche.txt</code> · Après : <code>cat signet montre les deux lignes : le lien suit la cible</code></span></li>
+      <li><span class="tpl-step__label">Renommer la cible</span> <span class="tpl-step__state">Avant : <code>mv fiche.txt fiche-v2.txt</code> · Après : <code>cat signet échoue : le chemin fiche.txt n’existe plus, le lien est cassé</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Depuis <code>/home/awa</code>, <code>ln -s rapport.txt /tmp/lien</code> crée le lien, mais <code>cat /tmp/lien</code> répond « Aucun fichier ou dossier de ce type » alors que <code>rapport.txt</code> existe.</span></p>
+  <p><strong>Correction :</strong> <span>Une cible écrite <strong>sans barre oblique initiale</strong> est lue depuis le <strong>dossier où se trouve le lien</strong> (ici <code>/tmp</code>), pas depuis le dossier où l’on tape la commande. Écrivez la cible en absolu, <code>ln -s /home/awa/rapport.txt /tmp/lien</code>, ou en relatif depuis le dossier du lien.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; comportement vérifié dans le terminal simulé du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>-s</strong> comme <strong>s</strong>ymbolique ; sans <code>-s</code>, c’est un lien physique. <code>ln -s CIBLE NOM</code> : on dit d’abord <em>vers quoi</em> on pointe, puis <em>comment on appelle</em> le raccourci. Un lien symbolique est un <strong>chemin</strong> : si le chemin ne mène plus à rien, le lien est cassé.</p>
+<p class="tpl-practice">Pratique guidée : lx-c3-e11, lx-c3-e12</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. find : chercher par nom et par type</h2>
+<div class="tpl-explain"><p>La commande <code>find</code> cherche des fichiers dans une arborescence. Sa forme usuelle est <code>find chemin critères</code> : le <strong>chemin</strong> est le dossier où la recherche commence ; sans chemin explicite, GNU find part du répertoire courant. Elle descend dans tous les sous-dossiers et affiche, une par ligne, les entrées qui satisfont <strong>tous</strong> les critères.</p><p>Deux critères suffisent pour commencer. <code>-name "motif"</code> filtre sur le <strong>nom</strong> (majuscules et minuscules comptent). Dans le motif, le <strong>joker</strong> <code>*</code> remplace n’importe quelle suite de caractères et <code>?</code> un seul caractère : <code>"*.pdf"</code> retient les noms qui finissent par <code>.pdf</code>. <code>-type</code> filtre sur la <strong>nature</strong> : <code>f</code> fichier ordinaire, <code>d</code> dossier, <code>l</code> lien symbolique. D’autres critères existent (<code>-size</code>, <code>-user</code>…) : <code>man find</code> les décrit.</p><p><strong>Mettez le motif entre guillemets.</strong> Sans eux, s’il y a des fichiers <code>.pdf</code> dans le dossier courant, c’est le shell qui développe <code>*.pdf</code> en la liste de ces fichiers <em>avant</em> de lancer find, qui ne reçoit alors plus le motif.</p><pre>awa@debian:~$ find cours -type d
+cours
+cours/linux
+awa@debian:~$ find cours -name "*.txt"
+cours/linux/tp1.txt</pre><p>Sur une vraie machine, l’ordre des lignes est celui du disque et peut varier ; le terminal simulé du cours les trie par ordre alphabétique.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un agent de sécurité qui fouille un immeuble étage par étage. Vous lui donnez le <strong>point de départ</strong> (le chemin) et une <strong>description</strong> (le nom, la nature). Il visite chaque pièce, sous-dossiers compris, et vous rapporte les chemins de tout ce qui correspond.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — retrouver les PDF d’un dossier de cours</h3>
+  <ol>
+      <li><span class="tpl-step__label">Choisir le départ</span> <span class="tpl-step__state">Avant : <code>les PDF sont quelque part dans /home/awa/cours</code> · Après : <code>find /home/awa/cours</code></span></li>
+      <li><span class="tpl-step__label">Ajouter le critère de nom</span> <span class="tpl-step__state">Avant : <code>find /home/awa/cours</code> · Après : <code>find /home/awa/cours -name &quot;*.pdf&quot; : les noms qui finissent par .pdf</code></span></li>
+      <li><span class="tpl-step__label">Protéger le motif</span> <span class="tpl-step__state">Avant : <code>*.pdf sans guillemets</code> · Après : <code>avec les guillemets, l’étoile arrive à find au lieu d’être développée par le shell</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span><code>find . -name *.pdf</code> sans guillemets : selon le contenu du dossier courant, find échoue avec une erreur sur l’ordre de ses arguments ou ne trouve qu’une partie des fichiers.</span></p>
+  <p><strong>Correction :</strong> <span>Le shell développe l’étoile avant find : s’il existe déjà des fichiers <code>.pdf</code> dans le dossier courant, find reçoit leurs noms à la place du motif. Écrivez toujours <code>-name "*.pdf"</code>. Le terminal simulé du cours refuse d’ailleurs l’étoile non protégée.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>comportement standard du shell (développement des jokers avant l’exécution de la commande) ; fréquence de l’erreur : hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> find = « <strong>où</strong> chercher, puis <strong>quoi</strong> » : le chemin d’abord, les critères ensuite. <strong>-name</strong> : le nom, entre guillemets ; <strong>-type</strong> : la nature, <strong>f</strong> fichier, <strong>d</strong> dossier, <strong>l</strong> lien.</p>
+<p class="tpl-practice">Pratique guidée : lx-c3-e13</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Syntaxe</strong> — COMMANDE OPTIONS ARGUMENTS ; les options commencent par un tiret ; man commande donne le manuel <code>man ls</code></li>
+      <li><strong>Fichiers cachés</strong> — le nom commence par un point ; ls -a les montre, avec . et .. <code>ls -a</code></li>
+      <li><strong>Créer</strong> — mkdir un dossier · touch un fichier vide · rmdir supprime un dossier vide <code>mkdir rendus</code></li>
+      <li><strong>Copier, déplacer</strong> — cp source destination (-r pour un dossier) · mv déplace ou renomme <code>cp -r projet copie</code></li>
+      <li><strong>Supprimer</strong> — pas de corbeille : rm fichier · rm -r dossier · rm -rf = sans question, relire avant <code>rm -r essais</code></li>
+      <li><strong>Lire</strong> — cat tout · head le début · tail la fin · more page par page <code>tail messages.log</code></li>
+      <li><strong>Écrire</strong> — &gt; crée ou écrase · &gt;&gt; ajoute à la fin <code>echo &quot;texte&quot; &gt;&gt; notes</code></li>
+      <li><strong>Liens</strong> — ln = lien physique (même inode) · ln -s = lien symbolique (un chemin) ; la cible d’abord <code>ln -s cible nom</code></li>
+      <li><strong>find</strong> — find chemin critères ; -name "motif" (guillemets) · -type f, d ou l <code>find . -name &quot;*.txt&quot;</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>ls ne montre pas les fichiers cachés : il faut ls -a.</li>
+      <li>cp et rm sans -r refusent un dossier.</li>
+      <li>Un seul chevron écrase le fichier ; deux chevrons ajoutent.</li>
+      <li>Une cible de lien symbolique relative se lit depuis le dossier du lien, et le lien casse si la cible disparaît ou change de nom.</li>
+      <li>find -name sans guillemets : le shell développe l’étoile avant find.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Dans la ligne « cp -r photos copie », quelle forme fréquente de commande est illustrée ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">COMMANDE OPTIONS ARGUMENTS</button>
+        <button class="opt">OPTIONS ARGUMENTS COMMANDE</button>
+        <button class="opt">ARGUMENTS OPTIONS COMMANDE</button>
+        <button class="opt">OPTIONS COMMANDE ARGUMENTS</button>
+      </div>
+      <div class="q__exp">
+        <div>Ici, cp est la commande, -r une option, photos et copie deux arguments ; l’ordre et les éléments requis varient selon la commande.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« OPTIONS ARGUMENTS COMMANDE »</span> Faux : une ligne commence par la commande, cp ; elle ne se termine pas par elle.</li>
+        <li><span class="q__refut-label">« ARGUMENTS OPTIONS COMMANDE »</span> Faux : les arguments viennent en dernier ; ils ne précèdent ni les options ni la commande.</li>
+        <li><span class="q__refut-label">« OPTIONS COMMANDE ARGUMENTS »</span> Faux : l’option -r suit le nom de la commande, cp, au lieu de le précéder.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Quelle commande ouvre le manuel de la commande cp ?</p>
+      <div class="opts">
+        <button class="opt">cp man</button>
+        <button class="opt" data-correct="1">man cp</button>
+        <button class="opt">help cp</button>
+        <button class="opt">manuel cp</button>
+      </div>
+      <div class="q__exp">
+        <div>man suivi du nom de la commande ouvre son manuel ; la touche q le ferme.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« cp man »</span> Faux : cp attend les fichiers à copier ; « cp man » n’ouvre aucun manuel.</li>
+        <li><span class="q__refut-label">« help cp »</span> Faux : help est l’aide des commandes internes de bash ; cp est un programme séparé, dont le manuel s’ouvre avec man.</li>
+        <li><span class="q__refut-label">« manuel cp »</span> Faux : la commande du manuel s’appelle man, pas manuel.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Un fichier .bashrc existe dans votre dossier personnel, mais ls ne l’affiche pas. Que taper pour le voir dans la liste ?</p>
+      <div class="opts">
+        <button class="opt">ls ..</button>
+        <button class="opt">cd .bashrc</button>
+        <button class="opt">ls --cache</button>
+        <button class="opt" data-correct="1">ls -a</button>
+      </div>
+      <div class="q__exp">
+        <div>ls masque les noms qui commencent par un point ; l’option -a (all) les ajoute à la liste.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« ls .. »</span> Faux : « ls .. » liste le dossier parent, pas le dossier où vous êtes.</li>
+        <li><span class="q__refut-label">« cd .bashrc »</span> Faux : cd entre dans un dossier ; .bashrc est un fichier, et cd ne l’affiche pas.</li>
+        <li><span class="q__refut-label">« ls --cache »</span> Faux : --cache n’est pas une option de ls ; elle est refusée.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Le dossier photos existe ; sauvegarde n’existe pas encore. Quelle commande crée sauvegarde comme copie complète de photos ?</p>
+      <div class="opts">
+        <button class="opt">cp photos sauvegarde</button>
+        <button class="opt">mv photos sauvegarde</button>
+        <button class="opt" data-correct="1">cp -r photos sauvegarde</button>
+        <button class="opt">cp -r sauvegarde photos</button>
+      </div>
+      <div class="q__exp">
+        <div>cp copie ; l’option -r (récursif) est nécessaire pour un dossier et son contenu. La source vient d’abord, la destination ensuite.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« cp photos sauvegarde »</span> Faux : cp seul refuse un dossier (« -r non spécifié ; omission du répertoire »).</li>
+        <li><span class="q__refut-label">« mv photos sauvegarde »</span> Faux : mv déplace ou renomme : photos disparaîtrait au lieu d’être copié.</li>
+        <li><span class="q__refut-label">« cp -r sauvegarde photos »</span> Faux : source et destination sont inversées ; sauvegarde n’existe pas, il n’y a rien à copier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Que fait « mv brouillon.txt final.txt » quand les deux noms sont dans le même dossier et que final.txt n’existe pas encore ?</p>
+      <div class="opts">
+        <button class="opt">Il copie brouillon.txt sous le nom final.txt et garde les deux</button>
+        <button class="opt" data-correct="1">Il renomme brouillon.txt en final.txt : l’ancien nom disparaît</button>
+        <button class="opt">Il crée final.txt comme lien vers brouillon.txt</button>
+        <button class="opt">Il échoue : mv ne sert qu’à changer de dossier</button>
+      </div>
+      <div class="q__exp">
+        <div>Renommer, c’est déplacer vers un autre nom dans le même dossier : mv fait les deux.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il copie brouillon.txt sous… »</span> Faux : copier est le rôle de cp ; avec mv, l’ancien nom n’existe plus.</li>
+        <li><span class="q__refut-label">« Il crée final.txt comme lien vers… »</span> Faux : créer un lien est le rôle de ln ; mv ne laisse rien derrière lui.</li>
+        <li><span class="q__refut-label">« Il échoue : mv ne sert… »</span> Faux : mv sert aussi à renommer, puisque renommer revient à déplacer vers un autre nom.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Pourquoi faut-il être prudent avant de taper rm ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Il n’existe pas de corbeille : la suppression est immédiate</button>
+        <button class="opt">Le fichier part dans une corbeille d’où on peut le restaurer</button>
+        <button class="opt">rm ne supprime que les dossiers vides, jamais les fichiers</button>
+        <button class="opt">rm rend le fichier illisible mais ne le supprime pas</button>
+      </div>
+      <div class="q__exp">
+        <div>rm supprime tout de suite ; aucune commande du cours ne restaure un fichier supprimé. D’où le réflexe de relire la ligne avant de la valider.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le fichier part dans une corbeille… »</span> Faux : rm ne passe pas par une corbeille ; la suppression est immédiate.</li>
+        <li><span class="q__refut-label">« rm ne supprime que les dossiers… »</span> Faux : le rôle de rm est de supprimer les fichiers ; seul rmdir est limité aux dossiers vides.</li>
+        <li><span class="q__refut-label">« rm rend le fichier illisible mais… »</span> Faux : rm supprime le nom du fichier, il ne le rend pas illisible en le laissant en place.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Le dossier essais contient encore des fichiers. Quelle commande le supprime avec son contenu ?</p>
+      <div class="opts">
+        <button class="opt">rmdir essais</button>
+        <button class="opt">rm essais</button>
+        <button class="opt" data-correct="1">rm -r essais</button>
+        <button class="opt">mv essais</button>
+      </div>
+      <div class="q__exp">
+        <div>rm -r supprime le dossier et tout ce qu’il contient ; rmdir exige un dossier vide, rm seul refuse un dossier.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« rmdir essais »</span> Faux : rmdir ne supprime qu’un dossier vide ; il échoue tant que essais contient des fichiers.</li>
+        <li><span class="q__refut-label">« rm essais »</span> Faux : rm sans -r refuse de supprimer un dossier (« est un dossier »).</li>
+        <li><span class="q__refut-label">« mv essais »</span> Faux : mv sans destination est une erreur, et ne supprime de toute façon rien.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Le fichier liste.txt contient déjà trois lignes. Que fait « echo fin &gt;&gt; liste.txt » ?</p>
+      <div class="opts">
+        <button class="opt">Il remplace les trois lignes par fin, comme le ferait un seul chevron</button>
+        <button class="opt">Il affiche fin à l’écran sans toucher au fichier</button>
+        <button class="opt">Il efface liste.txt, puis l’affiche à l’écran</button>
+        <button class="opt" data-correct="1">Il ajoute fin à la suite des trois lignes</button>
+      </div>
+      <div class="q__exp">
+        <div>Deux chevrons ajoutent à la fin du fichier ; le contenu existant est conservé.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il remplace les trois lignes… »</span> Faux : remplacer le contenu est le rôle d’un seul chevron ; avec deux chevrons, rien n’est perdu.</li>
+        <li><span class="q__refut-label">« Il affiche fin à l’écran sans… »</span> Faux : la redirection envoie le texte dans le fichier ; rien n’est affiché à l’écran.</li>
+        <li><span class="q__refut-label">« Il efface liste.txt, puis l’affiche… »</span> Faux : les deux chevrons n’effacent rien ; ils ajoutent à la fin.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Quelle commande affiche les dix dernières lignes d’un long fichier messages.log ?</p>
+      <div class="opts">
+        <button class="opt">head messages.log</button>
+        <button class="opt" data-correct="1">tail messages.log</button>
+        <button class="opt">cat messages.log</button>
+        <button class="opt">more messages.log</button>
+      </div>
+      <div class="q__exp">
+        <div>tail montre la fin d’un fichier, dix lignes par défaut ; head en montre le début.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« head messages.log »</span> Faux : head affiche les dix premières lignes, pas les dernières.</li>
+        <li><span class="q__refut-label">« cat messages.log »</span> Faux : cat affiche tout le fichier d’un coup, pas seulement la fin.</li>
+        <li><span class="q__refut-label">« more messages.log »</span> Faux : more affiche tout le fichier, page par page, en commençant par le début.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Après « ln -s memo.txt signet », on ajoute une ligne à memo.txt. Que montre « cat signet » ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le contenu de memo.txt, avec la ligne ajoutée</button>
+        <button class="opt">L’ancien contenu : le lien est une copie figée</button>
+        <button class="opt">Une erreur : ln -s ne sert que pour les dossiers</button>
+        <button class="opt">Le chemin memo.txt, écrit tel quel</button>
+      </div>
+      <div class="q__exp">
+        <div>Un lien symbolique contient le chemin de sa cible : lire le lien, c’est lire la cible, dans son état courant.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’ancien contenu : le lien… »</span> Faux : un lien symbolique n’est pas une copie ; il renvoie à la cible, qui a déjà reçu la ligne.</li>
+        <li><span class="q__refut-label">« Une erreur… »</span> Faux : ln -s s’applique aussi bien à un fichier qu’à un dossier.</li>
+        <li><span class="q__refut-label">« Le chemin memo.txt, écrit tel quel »</span> Faux : cat suit le lien et affiche le contenu de la cible, pas le chemin qu’il contient.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Quelle phrase décrit un lien physique créé par « ln fichier nom » ?</p>
+      <div class="opts">
+        <button class="opt">« nom » est un petit fichier qui contient le chemin de « fichier »</button>
+        <button class="opt">« nom » est une copie séparée : modifier l’un ne change pas l’autre</button>
+        <button class="opt" data-correct="1">« nom » est un second nom pour le même inode que « fichier »</button>
+        <button class="opt">« nom » ne fonctionne que si « fichier » est un dossier</button>
+      </div>
+      <div class="q__exp">
+        <div>Un lien physique est un second nom pour le même inode : les deux noms désignent les mêmes données.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« « nom » est un petit… »</span> Faux : c’est la description d’un lien symbolique, créé avec ln -s.</li>
+        <li><span class="q__refut-label">« « nom » est une copie… »</span> Faux : les deux noms partagent le même inode, donc les mêmes données : modifier l’un modifie l’autre.</li>
+        <li><span class="q__refut-label">« « nom » ne fonctionne… »</span> Faux : un lien physique vers un dossier est refusé ; il s’applique aux fichiers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Un lien physique et un lien symbolique pointent vers agenda.txt ; on supprime ensuite le nom agenda.txt. Lequel permet encore de lire le contenu ?</p>
+      <div class="opts">
+        <button class="opt">Seul le lien symbolique</button>
+        <button class="opt" data-correct="1">Seul le lien physique</button>
+        <button class="opt">Les deux</button>
+        <button class="opt">Aucun des deux</button>
+      </div>
+      <div class="q__exp">
+        <div>Le lien physique est un autre nom pour le même inode : le contenu reste tant qu’un nom existe. Le lien symbolique contient le chemin agenda.txt, qui ne mène plus à rien.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Seul le lien symbolique »</span> Faux : le lien symbolique contient le chemin agenda.txt ; ce chemin n’existe plus, le lien est cassé.</li>
+        <li><span class="q__refut-label">« Les deux »</span> Faux : le lien symbolique est cassé dès que son chemin ne mène plus à rien.</li>
+        <li><span class="q__refut-label">« Aucun des deux »</span> Faux : le lien physique partage l’inode : le contenu n’est libéré que lorsque le dernier nom disparaît.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q13">
+      <p class="q__stem">Quelle commande cherche, à partir de /var, les fichiers dont le nom se termine par .log ?</p>
+      <div class="opts">
+        <button class="opt">find /var -type "*.log"</button>
+        <button class="opt">find /var "*.log"</button>
+        <button class="opt">find -name /var "*.log"</button>
+        <button class="opt" data-correct="1">find /var -name "*.log"</button>
+      </div>
+      <div class="q__exp">
+        <div>find chemin critères : le point de départ d’abord, puis -name avec le motif entre guillemets.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« find /var -type &quot;*.log&quot; »</span> Faux : -type attend une lettre (f, d ou l), pas un motif de nom ; c’est -name qui filtre sur le nom.</li>
+        <li><span class="q__refut-label">« find /var &quot;*.log&quot; »</span> Faux : sans -name, le motif est lu comme un second point de départ, pas comme un nom à chercher.</li>
+        <li><span class="q__refut-label">« find -name /var &quot;*.log&quot; »</span> Faux : -name attend un motif : /var est lu comme ce motif, et le second motif, "*.log", arrive après le critère et est refusé (les points de départ se placent avant les critères).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q14">
+      <p class="q__stem">Que liste « find /home -type d » ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Les dossiers sous /home, et /home lui-même</button>
+        <button class="opt">Les fichiers ordinaires situés sous /home</button>
+        <button class="opt">Les fichiers dont le nom commence par d</button>
+        <button class="opt">Les liens symboliques situés sous /home</button>
+      </div>
+      <div class="q__exp">
+        <div>-type d retient les dossiers (d comme directory) ; find part de /home et le compte aussi, s’il correspond au critère.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Les fichiers ordinaires situés sous /home »</span> Faux : les fichiers ordinaires se filtrent avec -type f.</li>
+        <li><span class="q__refut-label">« Les fichiers dont le nom commence… »</span> Faux : filtrer sur le nom se fait avec -name "d*" ; -type porte sur la nature.</li>
+        <li><span class="q__refut-label">« Les liens symboliques situés sous /home »</span> Faux : les liens symboliques se filtrent avec -type l.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q15">
+      <p class="q__stem">Pourquoi écrit-on find . -name "fich*" avec des guillemets autour du motif ?</p>
+      <div class="opts">
+        <button class="opt">Pour que find distingue les majuscules des minuscules</button>
+        <button class="opt">Parce que tout argument d’une commande doit être entre guillemets</button>
+        <button class="opt" data-correct="1">Pour que le shell ne développe pas l’étoile avant find</button>
+        <button class="opt">Pour que find cherche aussi dans le contenu des fichiers</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans guillemets, le shell remplace l’étoile par les noms de fichiers du dossier courant avant de lancer find : find ne reçoit plus le motif.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Pour que find distingue les majuscules… »</span> Faux : -name distingue déjà les majuscules des minuscules ; les guillemets n’y changent rien.</li>
+        <li><span class="q__refut-label">« Parce que tout argument d’une commande… »</span> Faux : la plupart des arguments se passent de guillemets (ls /tmp, par exemple) ; ils servent ici à protéger l’étoile.</li>
+        <li><span class="q__refut-label">« Pour que find cherche aussi dans… »</span> Faux : find examine les noms et la nature des fichiers, pas leur contenu.</li>
+        </ul>
+      </div>
+    </div>
   </div>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Lire un gros fichier : man, more, head, tail</div>
-    <p><code>man commande</code> affiche le manuel de n’importe quelle commande (essayer <code>man ls</code>). <code>more</code> montre un fichier page à page, <code>head</code> en montre le début (10 premières lignes par défaut), <code>tail</code> la fin (10 dernières lignes par défaut).</p>
-  </div>
 
-</section>
-
-<section class="sec">
-
-<h2>3. Les liens symboliques</h2>
-
-<p>La commande <code>ln</code> crée un <strong>lien matériel</strong> ou <strong>symbolique</strong> (raccourci) vers un fichier ou un répertoire. L’option <code>-s</code> (voir <code>man ln</code>) crée le lien symbolique :</p>
-<pre><code>echo "contenu" &gt; fichiersource
-ln -s fichiersource fichiercible
-cat fichiercible          → contenu
-echo "contenu2" &gt;&gt; fichiersource
-cat fichiercible          → contenu
-                            contenu2</code></pre>
-<p><code>fichiercible</code> n’est <strong>pas un fichier stocké physiquement</strong> sur le disque : c’est juste un lien vers <code>fichiersource</code>. Toute modification de la source se lit à travers la cible — c’est exactement ce que simule l’exercice « liens symboliques » de l’atelier, en suivant la chaîne de liens jusqu’au fichier réel.</p>
-
-</section>
-
-<section class="sec">
-
-<h2>4. find : chercher selon tous les critères</h2>
-
-<p>La commande <code>find</code> cherche un fichier sous Linux. Une forme fréquente est :</p>
-<pre><code>find répertoire critères</code></pre>
-<p>Le répertoire est le chemin où la recherche s’exécute ; sans chemin explicite, GNU find utilise le répertoire courant. Les critères affinent la recherche. Les options les plus utilisées :</p>
-<table>
-    <tr><th>Critère</th><th>Filtre</th></tr>
-    <tr><td><code>-name</code></td><td>par rapport au nom du fichier</td></tr>
-    <tr><td><code>-type</code></td><td>par rapport au type du fichier</td></tr>
-    <tr><td><code>-size</code></td><td>par rapport à la taille du fichier</td></tr>
-    <tr><td><code>-ctime</code> / <code>-atime</code> / <code>-mtime</code></td><td>dernier changement d’état de l’inode / dernier accès / dernière modification du contenu</td></tr>
-    <tr><td><code>-user</code> / <code>-group</code></td><td>propriétaire / groupe du fichier</td></tr>
-    <tr><td><code>-perm</code></td><td>permissions du fichier</td></tr>
-  </table>
-<p>Par exemple, <code>chmod</code> peut modifier l’état de l’inode et donc le ctime sans changer le contenu ni son mtime. Le ctime n’est pas la date de création.</p>
-<p>Les exercices du cours de TP s’y entraînent : créer <code>fichier1</code>, <code>fichier2</code> et <code>testfichier1</code> dans <code>/tmp</code> puis trouver ceux qui commencent par « fich » (<code>find /tmp -name "fich*"</code>), trouver ceux qui commencent par « fich » ou « test », trouver tous les fichiers (<code>find /tmp -type f</code>). À la maison, l’atelier rejoue ces filtres en Bash sur une arborescence simulée.</p>
-
-</section>
-
-<section class="sec">
-
-<h2>5. Motifs Bash, unités binaires et /etc/passwd pour l’atelier</h2>
-
-<p>Les exercices de fin de chapitre simulent ces opérations en Bash sans toucher au disque réel. Quatre réflexes permettent de les aborder sans bloquer sur la syntaxe :</p>
-<ul>
-    <li><strong>Découper un chemin ou un champ sans boucle</strong> : en Bash, <code>${chemin##*/}</code> retire tout jusqu’au dernier <code>/</code> (comme <code>basename</code>), <code>${motif%%:*}</code> extrait ce qui précède <code>:</code> et <code>${motif#*:}</code> ce qui suit.</li>
-    <li><strong>Lire plusieurs champs séparés par <code>:</code></strong> : un fichier comme <code>/etc/passwd</code> range les comptes sur le modèle <code>login:UID:GID:shell</code>. L’idiome <code>IFS=":" read -r login uid gid shell &lt;&lt;&lt; "$ligne"</code> sépare directement les quatre variables.</li>
-    <li><strong>Convention des comptes sous Debian</strong> : les comptes système ont un <code>UID &lt; 1000</code> (ex. <code>root</code> à 0) et les comptes utilisateurs humains commencent à <code>UID ≥ 1000</code>.</li>
-    <li><strong>Unités binaires et zéros initiaux</strong> : dans les calculs de taille de l’atelier, <code>1 K = 1024</code> octets (1 Kio) et <code>1 M = 1048576</code> octets (1 Mio, à ne pas confondre avec le kilo décimal à 1000). Si un entier peut commencer par <code>0</code> (ex. <code>08</code>), écrire <code>$((10#$n))</code> force la base 10 et évite l’erreur octale.</li>
-  </ul>
-<pre><code># Extraire nom de base et décoder une ligne passwd :
-chemin="/var/log/syslog"
-base="${chemin##*/}"     # → syslog
-IFS=":" read -r login uid gid shell &lt;&lt;&lt; "alice:1000:1000:/bin/bash"</code></pre>
-
-</section>
-
-  <section class="sec">
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>6. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx-c3-e1" data-lab
-     data-exercise="lx-c3-e1"
-     data-language="shell"
+  <h2>10. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx-c3-e4" data-lab
+     data-exercise="lx-c3-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="4&#10;/tmp/fichier1&#10;/tmp/fichier2&#10;/home/testfichier1&#10;/etc/passwd&#10;prefixe:fichier&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-chemins=()
-for ((i=0; i<n; i++)); do
-  read -r chemin
-  chemins+=("$chemin")
-done
-read -r motif
-# À compléter : filtrer selon le motif, sur le nom de base.
+     data-stdin="Pour la ligne « ls /usr », ls est la commande : on relie l’élément à son rôle, 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e4) — Lire une commande
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Les trois éléments de la ligne]
+# Données : Ligne : rm -r vieux
+# Données : Reliez chaque élément à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["rm","-r","vieux"],"right":["L’option : elle modifie le comportement de la commande","Le résultat que la commande affiche à l’écran","L’argument : l’endroit sur lequel la commande agit","La commande : ce que l’on demande de faire"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Effet de -a]
+# Données : Le dossier personnel contient un fichier caché, .profile, que « ls » seul n’affiche pas.
+# Données : Que change l’option -a ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Elle affiche aussi les fichiers cachés, dont le nom commence par un point","Elle trie les noms dans l’ordre alphabétique inverse","Elle n’affiche que le premier fichier du dossier"]}
+A_COMPLETER
+
+[Cas 3 — Ouvrir le manuel]
+# Données : Vous voulez lire toutes les options de ls.
+# Données : Choisissez la commande qui ouvre le manuel de ls.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["ls manuel","man ls","ls --lire"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — find -name simulé</h3>
+    <h3 class="lab__title">Exercice 1 — Lire une commande</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Filtrer des chemins par motif de nom : commencent par, finissent par, contiennent.</p>
-    <div class="lab__brief"><p>Le script lit <strong>n chemins</strong> (une ligne chacun), puis <strong>un motif</strong> : <code>prefixe:X</code> (noms de base commençant par X), <code>suffixe:X</code> (finissant par X) ou <code>contient:X</code>. Il affiche les chemins retenus, dans l'ordre d'entrée, puis la dernière ligne <code>trouves : K</code>. Le motif porte sur le <strong>nom de base</strong> (après le dernier <code>/</code>), jamais sur les répertoires parents.</p></div>
+    <p class="lab__formative-notice" id="lx-c3-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément de la ligne à son rôle. Cas 2 : choisissez ce que change l’option -a. Cas 3 : choisissez la commande qui ouvre le manuel de ls.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un collègue vous dicte des commandes au téléphone : avant de les taper, vous les décomposez, puis vous cherchez où lire la documentation d’une option.</p>
+<p><strong>Donnée.</strong> Cas 1 : la ligne « rm -r vieux », trois éléments à reconnaître et quatre rôles ; l’un des rôles est un intrus. Cas 2 : le fichier .profile n’apparaît pas dans le résultat de ls. Cas 3 : trois façons de taper la demande « afficher le manuel de ls ».</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément de la ligne à son rôle. Cas 2 : choisissez ce que change l’option -a. Cas 3 : choisissez la commande qui ouvre le manuel de ls.</p>
+<p><strong>Exemple.</strong> Pour la ligne « ls /usr », ls est la commande, /usr est l’argument et il n’y a pas d’option : on relie chaque élément à son seul rôle. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : l’effet de -a ; cas 3 : la commande du manuel.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
-/tmp/fichier1
-/tmp/fichier2
-/home/testfichier1
-/etc/passwd
-prefixe:fichier
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>/tmp/fichier1
-/tmp/fichier2
-trouves : 2</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « ls /usr », ls est la commande : on relie l’élément à son rôle, 1=1.</pre></div>
     </div>
-    <p class="lab__note">Le /home/testfichier1 a « test » devant : pas de correspondance de préfixe.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le nom de base s'obtient avec ${chemin##*/} : tout supprimer jusqu'au dernier /.</li>
-        <li>Trois formes de motif : <code>${base#"$X"} != "$base"</code> (commence), <code>${base%"$X"} != "$base"</code> (finit), ou un test de sous-chaîne.</li>
-        <li>Lisez d'abord les n chemins, puis le motif ; testez le nom de base selon le motif (commence, finit, contient), affichez les chemins retenus puis « trouves : K ».</li>
+        <li>Dans une commande, le premier mot est le verbe : ce que l’on demande de faire.</li>
+        <li>Une option commence par un tiret et modifie le comportement ; l’argument désigne sur quoi la commande agit.</li>
+        <li>Pour lire la documentation d’une commande, on tape man suivi du nom de cette commande.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c3-e2" data-lab
-     data-exercise="lx-c3-e2"
-     data-language="shell"
+<div class="lab" id="lx-c3-e5" data-lab
+     data-exercise="lx-c3-e5"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;debian&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/.bashrc&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/cours&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/notes.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;revoir le chapitre 2\n&quot;},&quot;/home/awa/photos&quot;:{&quot;type&quot;:&quot;dir&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;mkdir&quot;,&quot;touch&quot;]}"
      data-height="300"
-     data-stdin="1M&#10;4&#10;gros.txt 3M&#10;moyen.log 500K&#10;petit.txt 100&#10;image.png 2M&#10;">
-  <script type="text/plain" data-lab-starter>read -r seuil
-read -r n
-n=$((10#$n))
-for ((i=0; i<n; i++)); do
-  read -r nom taille
-  # À compléter : convertir, filtrer, mémoriser.
-done
-# À compléter : afficher le rapport trié puis le total.
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Lister avec les fichiers cachés
+# 2. Créer le dossier devoirs et y entrer
+# 3. Créer les deux fichiers, puis lister
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — find par taille</h3>
+    <h3 class="lab__title">Exercice 2 — Terminal : voir le caché, créer un dossier et des fichiers</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez, dans cet ordre : ls avec l’option qui montre aussi les fichiers cachés ; mkdir devoirs ; cd devoirs ; une seule commande touch qui crée les deux fichiers maths.txt et histoire.txt ; ls. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous démarrez un nouveau trimestre : vous voulez un dossier pour vos devoirs, avec un fichier par matière, après avoir regardé ce que contient déjà votre dossier personnel.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@debian:~$ » est affiché : vous êtes dans votre dossier personnel. Vous disposez de pwd, ls, cd, mkdir et touch.</p>
+<p><strong>Attendu.</strong> Tapez, dans cet ordre : ls avec l’option qui montre aussi les fichiers cachés ; mkdir devoirs ; cd devoirs ; une seule commande touch qui crée les deux fichiers maths.txt et histoire.txt ; ls. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « ls -a », puis « mkdir musique », « cd musique », « touch rock.txt » et « ls » : le dernier affichage est « rock.txt ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « . .. .bashrc cours notes.txt photos » puis « histoire.txt maths.txt » ; le dossier devoirs existe, contient les deux fichiers, et vous y êtes.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ ls -a
+. .. .bash_history docs film.avi
+tom@debian:~$ mkdir musique
+tom@debian:~$ cd musique
+tom@debian:~/musique$ touch rock.txt
+tom@debian:~/musique$ ls
+rock.txt</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>L’option qui montre les fichiers cachés s’écrit -a : ls -a.</li>
+        <li>mkdir crée un dossier ; cd y entre ; touch crée un fichier vide.</li>
+        <li>touch accepte plusieurs noms à la suite : touch premier.txt second.txt.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e6" data-lab
+     data-exercise="lx-c3-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la commande ln et le rôle « créer un lien », on relie la commande à son rôle : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e6) — Chaque commande à son rôle
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Cinq commandes, cinq rôles]
+# Données : Reliez chaque commande à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["mkdir","touch","cp","mv","rm"],"right":["Copier un fichier ou un dossier","Afficher le dossier où l’on se trouve","Créer un fichier vide","Déplacer ou renommer","Supprimer","Créer un dossier"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Créer un fichier vide]
+# Données : Vous voulez créer un fichier vide nommé budget.txt.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["mkdir budget.txt","touch budget.txt","rm budget.txt","mv budget.txt"]}
+A_COMPLETER
+
+[Cas 3 — Renommer un fichier]
+# Données : Le fichier brouillon.txt doit s’appeler final.txt, dans le même dossier ; il ne doit rester qu’un fichier.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["cp brouillon.txt final.txt","mv brouillon.txt final.txt","touch brouillon.txt final.txt","mkdir brouillon.txt final.txt"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Chaque commande à son rôle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque commande à son rôle. Cas 2 : choisissez la commande qui crée un fichier vide nommé budget.txt. Cas 3 : choisissez la commande qui renomme brouillon.txt en final.txt dans le même dossier, sans en laisser de copie.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous préparez votre fiche de révision sur les commandes qui créent, copient, déplacent et suppriment.</p>
+<p><strong>Donnée.</strong> Cinq commandes : mkdir, touch, cp, mv, rm, et six rôles dont un est un intrus (il décrit une autre commande). Deux situations concrètes à résoudre.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque commande à son rôle. Cas 2 : choisissez la commande qui crée un fichier vide nommé budget.txt. Cas 3 : choisissez la commande qui renomme brouillon.txt en final.txt dans le même dossier, sans en laisser de copie.</p>
+<p><strong>Exemple.</strong> Pour la commande ln et le rôle « créer un lien », on relie la commande à son propre rôle, un seul. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : cinq commandes reliées au bon rôle, l’intrus laissé de côté ; cas 2 : la commande qui crée un fichier ; cas 3 : la commande qui renomme.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la commande ln et le rôle « créer un lien », on relie la commande à son rôle : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un fichier se crée vide avec touch ; un dossier se crée avec mkdir.</li>
+        <li>Déplacer et renommer sont la même opération : mv.</li>
+        <li>Une copie laisse l’original en place ; renommer, non.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e7" data-lab
+     data-exercise="lx-c3-e7"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;debian&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/archives&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/devoir.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;dm de maths\n&quot;},&quot;/home/awa/projet&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/projet/main.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;code\n&quot;},&quot;/home/awa/projet/doc.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;notice\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;cp&quot;,&quot;mv&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# Vous êtes dans /home/awa : devoir.txt, projet (dossier), archives (dossier).
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Terminal : sauvegarder puis renommer</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Convertir des tailles en octets, filtrer par seuil et trier le résultat.</p>
-    <div class="lab__brief"><p>Le script lit d'abord <strong>un seuil</strong>, puis <strong>n</strong> et <strong>n lignes</strong> <code>NOM TAILLE</code>. Le seuil et TAILLE s'écrivent <code>123</code> (octets), <code>45K</code> ou <code>2M</code>. Les nombres sont des entiers décimaux non négatifs ; les zéros initiaux sont autorisés, y compris pour n. Dans cette simulation, K représente 1024 octets (1 Kio) et M représente 1048576 octets (1 Mio), à distinguer des préfixes décimaux kilo et méga. Après conversion, les tailles et le seuil ne dépassent pas <code>9223372036854775807</code> octets. Il affiche les fichiers dont la taille est <strong>strictement supérieure</strong> au seuil, convertis en octets sous la forme <code>NOM OCTETS</code>, triés de la plus grosse taille à la plus petite (tailles égales : ordre d'entrée). La dernière ligne : <code>total : K fichier(s)</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Copiez devoir.txt dans archives, sans changer son nom. 2) Copiez le dossier projet, avec tout son contenu, dans archives. 3) Renommez devoir.txt en devoir-v2.txt. 4) Listez le contenu de archives, puis celui de votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant de retravailler votre devoir, vous en faites une sauvegarde dans le dossier archives, avec le dossier du projet, puis vous renommez le devoir.</p>
+<p><strong>Donnée.</strong> Le terminal démarre dans /home/awa. Il contient devoir.txt, le dossier projet (avec deux fichiers) et le dossier archives, vide. Vous disposez de pwd, ls, cd, cp et mv.</p>
+<p><strong>Attendu.</strong> 1) Copiez devoir.txt dans archives, sans changer son nom. 2) Copiez le dossier projet, avec tout son contenu, dans archives. 3) Renommez devoir.txt en devoir-v2.txt. 4) Listez le contenu de archives, puis celui de votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom copierait film.avi dans son dossier sauvegarde avec « cp film.avi sauvegarde », puis le renommerait avec « mv film.avi vacances.avi » ; « ls sauvegarde » afficherait « film.avi ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « devoir.txt projet » puis « archives devoir-v2.txt projet » ; archives contient la copie du devoir et celle du dossier projet ; le dossier projet d’origine est toujours là.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>1M
-4
-gros.txt 3M
-moyen.log 500K
-petit.txt 100
-image.png 2M
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>gros.txt 3145728
-image.png 2097152
-total : 2 fichier(s)</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ cp film.avi sauvegarde
+tom@debian:~$ mv film.avi vacances.avi
+tom@debian:~$ ls sauvegarde
+film.avi
+tom@debian:~$ ls
+docs sauvegarde vacances.avi</pre></div>
     </div>
-    <p class="lab__note">3M et 2M dépassent 1M ; 500K et 100 octets restent sous le seuil.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le seuil arrive en première ligne : le lire avant n, sinon la boucle le prend pour un fichier.</li>
-        <li>Conversion : retirer K ou M, lire le nombre en base 10 avec 10#, puis multiplier par 1024 ou 1024 × 1024.</li>
-        <li>Un tri simple à la main : boucler en prenant à chaque tour le maximum restant, ou trier le tableau par insertion.</li>
+        <li>cp source destination : si la destination est un dossier existant, la copie y est placée.</li>
+        <li>Un dossier ne se copie pas avec cp seul : le terminal vous dira quelle option manque, comme le ferait un vrai terminal.</li>
+        <li>Renommer, c’est déplacer vers un autre nom dans le même dossier : mv ancien nouveau.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c3-e3" data-lab
-     data-exercise="lx-c3-e3"
-     data-language="shell"
+<div class="lab" id="lx-c3-e8" data-lab
+     data-exercise="lx-c3-e8"
+     data-language="analyse"
      data-height="300"
-     data-stdin="4&#10;root:0:0:/bin/bash&#10;sys:99:99:/usr/sbin/nologin&#10;alice:1000:1000:/bin/bash&#10;bob:1001:1001:/bin/sh&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-systeme=0
-humains=0
-for ((i=0; i<n; i++)); do
-  read -r ligne
-  # À compléter : découper les champs, compter, mémoriser.
-done
-# À compléter : afficher les trois comptes puis les logins humains.
+     data-stdin="Pour un dossier vide nommé vide, « rmdir vide » le supprime ; pour un fichier simple, « rm fichier » suffit.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e8) — Supprimer avec méthode
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — rm sur un dossier]
+# Données : On tape : rm brouillons
+# Données : brouillons est un dossier qui contient a.txt et b.txt.
+# Données : Que se passe-t-il ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["rm refuse : brouillons est un dossier","Le dossier et ses deux fichiers sont supprimés","Seuls les deux fichiers sont supprimés, le dossier reste"]}
+A_COMPLETER
+
+[Cas 2 — Supprimer dossier et contenu]
+# Données : Vous voulez supprimer brouillons ET ce qu’il contient.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["rmdir brouillons","rm brouillons","rm -r brouillons","mv brouillons"]}
+A_COMPLETER
+
+[Cas 3 — rmdir sur un dossier non vide]
+# Données : « rmdir brouillons » réussit-il tant que a.txt et b.txt sont dans brouillons ?
+# Données : Répondez par oui ou non.
+# @widget:select {"options":["oui","non"],"placeholder":"Choisir…"}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Squelette de /etc/passwd</h3>
+    <h3 class="lab__title">Exercice 5 — Supprimer avec méthode</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : choisissez ce que provoque « rm brouillons ». Cas 2 : choisissez la commande qui supprime brouillons ET son contenu. Cas 3 : indiquez, par oui ou non, si « rmdir brouillons » réussit tant que les deux fichiers y sont.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous faites le ménage dans votre dossier personnel avant un rendu : il n’y a pas de corbeille, chaque suppression compte.</p>
+<p><strong>Donnée.</strong> Le dossier brouillons contient deux fichiers : a.txt et b.txt.</p>
+<p><strong>Attendu.</strong> Cas 1 : choisissez ce que provoque « rm brouillons ». Cas 2 : choisissez la commande qui supprime brouillons ET son contenu. Cas 3 : indiquez, par oui ou non, si « rmdir brouillons » réussit tant que les deux fichiers y sont.</p>
+<p><strong>Exemple.</strong> Pour un dossier vide nommé vide, « rmdir vide » le supprime ; pour un fichier simple, « rm fichier » suffit. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : le refus de rm pour un dossier ; cas 2 : la commande récursive ; cas 3 : la réponse sur rmdir.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un dossier vide nommé vide, « rmdir vide » le supprime ; pour un fichier simple, « rm fichier » suffit.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>rm seul s’arrête devant un dossier : il faut lui dire de descendre dans le dossier.</li>
+        <li>L’option qui rend rm récursif s’écrit -r.</li>
+        <li>rmdir ne supprime que les dossiers vides.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e9" data-lab
+     data-exercise="lx-c3-e9"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;debian&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/todo.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;ranger le bureau\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;cat&quot;,&quot;echo&quot;],&quot;redirect&quot;:true}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# todo.txt contient déjà une ligne.
+# Ajouter sans effacer, créer fait.txt, puis tout afficher.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Terminal : compléter une liste</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Ajoutez à la fin de todo.txt la ligne « payer la facture », sans effacer ce qui y est. 2) Créez, avec une redirection, un nouveau fichier fait.txt qui contient la ligne « revoir le chapitre ». 3) Affichez todo.txt, puis fait.txt, avec cat. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous tenez une liste de tâches dans un fichier texte : il faut y ajouter une ligne sans effacer l’existant, puis noter une tâche faite dans un second fichier.</p>
+<p><strong>Donnée.</strong> Le terminal démarre dans /home/awa. Le fichier todo.txt contient une ligne : « ranger le bureau ». Vous disposez de pwd, ls, cd, cat et echo, avec les redirections &gt; et &gt;&gt;.</p>
+<p><strong>Attendu.</strong> 1) Ajoutez à la fin de todo.txt la ligne « payer la facture », sans effacer ce qui y est. 2) Créez, avec une redirection, un nouveau fichier fait.txt qui contient la ligne « revoir le chapitre ». 3) Affichez todo.txt, puis fait.txt, avec cat. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom écrirait « echo "lait" &gt; courses.txt » pour créer le fichier, « echo "pain" &gt;&gt; courses.txt » pour ajouter une ligne, puis « cat courses.txt » afficherait « lait » et « pain ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « ranger le bureau », « payer la facture » puis « revoir le chapitre » ; todo.txt a gardé sa première ligne ; fait.txt contient une seule ligne.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ echo "lait" &gt; courses.txt
+tom@debian:~$ echo "pain" &gt;&gt; courses.txt
+tom@debian:~$ cat courses.txt
+lait
+pain</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un seul chevron (&gt;) écrase le fichier ; deux chevrons (&gt;&gt;) ajoutent à la fin.</li>
+        <li>Pour une ligne avec des espaces, mettez le texte entre guillemets : echo "du texte" &gt;&gt; fichier.</li>
+        <li>Le fichier fait.txt n’existe pas : la redirection le crée.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e10" data-lab
+     data-exercise="lx-c3-e10"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour le fichier vide.txt, « echo un &gt; vide.txt » le crée avec une ligne, « cat vide.txt » l’affiche : un.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e10) — Lire un fichier, écraser ou ajouter
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Quatre commandes de lecture]
+# Données : Reliez chaque commande à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["cat","head","tail","more"],"right":["Afficher les dix premières lignes","Afficher tout le fichier, page par page","Compter les mots du fichier","Afficher tout le fichier d’un coup","Afficher les dix dernières lignes"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Contenu final]
+# Données : notes.txt contient une ligne : alpha.
+# Données : On tape : echo beta > notes.txt
+# Données : puis : echo gamma >> notes.txt
+# Données : Que contient notes.txt à la fin ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["alpha, beta, gamma","beta, gamma","gamma seulement","alpha, gamma"]}
+A_COMPLETER
+
+[Cas 3 — Ajouter sans perdre]
+# Données : Vous ajoutez une ligne à un fichier de configuration et vous ne voulez rien perdre de son contenu actuel.
+# Données : Choisissez l’opérateur de redirection.
+# @widget:select {"value":"index","placeholder":"Choisir…","options":[">",">>","<","|"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Lire un fichier, écraser ou ajouter</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque commande à son rôle. Cas 2 : choisissez le contenu final de notes.txt. Cas 3 : choisissez l’opérateur qui ajoute une ligne sans perdre le contenu actuel.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous lisez de longs fichiers de journaux et vous en alimentez de plus petits : il faut choisir la bonne commande de lecture et le bon chevron.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre commandes de lecture et cinq rôles, dont un intrus. Cas 2 : un fichier notes.txt contient une ligne (alpha) ; on tape « echo beta &gt; notes.txt » puis « echo gamma &gt;&gt; notes.txt ». Cas 3 : un fichier de configuration à compléter.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque commande à son rôle. Cas 2 : choisissez le contenu final de notes.txt. Cas 3 : choisissez l’opérateur qui ajoute une ligne sans perdre le contenu actuel.</p>
+<p><strong>Exemple.</strong> Pour le fichier vide.txt, « echo un &gt; vide.txt » le crée avec une ligne, et « cat vide.txt » l’affiche : un. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : quatre commandes reliées au bon rôle ; cas 2 : le contenu après écrasement puis ajout ; cas 3 : l’opérateur qui ajoute.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour le fichier vide.txt, « echo un &gt; vide.txt » le crée avec une ligne, « cat vide.txt » l’affiche : un.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>head montre le début d’un fichier, tail la fin : dix lignes par défaut.</li>
+        <li>Un seul chevron remplace le contenu ; le résultat de la première commande est donc écrasé par la seconde.</li>
+        <li>Deux chevrons ajoutent à la fin du fichier.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e11" data-lab
+     data-exercise="lx-c3-e11"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la commande find et la description « cherche des fichiers dans une arborescence », on relie la commande à sa description : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e11) — Deux sortes de liens
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Que crée chaque commande ?]
+# Données : Reliez chaque commande à ce qu’elle crée. Une description est un intrus.
+# @widget:assoc {"left":["ln fichier nom","ln -s fichier nom"],"right":["Un lien physique : un second nom pour le même inode","Un lien symbolique : un raccourci qui contient le chemin de sa cible","Une copie indépendante, qui ne suit plus les modifications"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Cible relative]
+# Données : Depuis /home/awa, on tape : ln -s notes.txt /tmp/raccourci
+# Données : Que donne ensuite la lecture de /tmp/raccourci ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le contenu de /home/awa/notes.txt","Une erreur : le lien cherche notes.txt dans /tmp, où il n’existe pas","Rien : la création du lien est refusée"]}
+A_COMPLETER
+
+[Cas 3 — Cible renommée]
+# Données : raccourci est un lien symbolique vers /home/awa/notes.txt.
+# Données : On tape : mv /home/awa/notes.txt /home/awa/anciennes-notes.txt
+# Données : Que donne ensuite « cat raccourci » ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le contenu du fichier, car le lien suit le fichier renommé","Une erreur : le lien vise un chemin qui n’existe plus"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Deux sortes de liens</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e11-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque commande à ce qu’elle crée. Cas 2 : choisissez ce que donne la lecture de /tmp/raccourci. Cas 3 : choisissez ce que donne « cat raccourci » après le renommage.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous devez créer des raccourcis vers vos notes et vous voulez savoir ce qui les casse.</p>
+<p><strong>Donnée.</strong> Cas 1 : deux commandes, « ln fichier nom » et « ln -s fichier nom », et trois descriptions dont une est un intrus. Cas 2 : depuis /home/awa, on tape « ln -s notes.txt /tmp/raccourci ». Cas 3 : un lien symbolique raccourci pointe vers /home/awa/notes.txt ; on renomme ensuite notes.txt en anciennes-notes.txt avec mv.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque commande à ce qu’elle crée. Cas 2 : choisissez ce que donne la lecture de /tmp/raccourci. Cas 3 : choisissez ce que donne « cat raccourci » après le renommage.</p>
+<p><strong>Exemple.</strong> Pour la commande find et la description « cherche des fichiers dans une arborescence », on relie la commande à sa propre description, un seul lien. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : chaque commande reliée à la bonne sorte de lien ; cas 2 : le comportement d’une cible relative ; cas 3 : le comportement d’un lien dont la cible a changé de nom.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la commande find et la description « cherche des fichiers dans une arborescence », on relie la commande à sa description : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Sans l’option -s, ln crée un second nom pour le même inode ; avec -s, un fichier spécial qui contient un chemin.</li>
+        <li>Une cible écrite sans barre oblique initiale est lue à partir du dossier où se trouve le lien, pas du dossier où l’on tape la commande.</li>
+        <li>Un lien symbolique retient le chemin de sa cible : si ce chemin ne mène plus nulle part, le lien est cassé.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e12" data-lab
+     data-exercise="lx-c3-e12"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;debian&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/cours&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/cours/linux&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/cours/linux/plan.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;chapitre 1\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;cat&quot;,&quot;echo&quot;,&quot;ln&quot;],&quot;redirect&quot;:true}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# Le plan est dans cours/linux/plan.txt.
+# Créer un lien symbolique plan dans le dossier personnel, le lire, modifier le plan, le relire.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Terminal : un raccourci vers le plan du cours</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Créez dans votre dossier personnel un lien symbolique nommé plan qui pointe vers cours/linux/plan.txt. 2) Affichez le contenu de plan avec cat. 3) Ajoutez la ligne « chapitre 2 » à la fin de cours/linux/plan.txt. 4) Affichez de nouveau plan avec cat. 5) Listez votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le plan de votre cours est enterré dans cours/linux : vous voulez un raccourci dans votre dossier personnel, et vérifier qu’il reflète les modifications du plan.</p>
+<p><strong>Donnée.</strong> Le terminal démarre dans /home/awa. Le fichier cours/linux/plan.txt contient une ligne : « chapitre 1 ». Vous disposez de pwd, ls, cd, cat, echo (avec &gt;&gt;) et ln.</p>
+<p><strong>Attendu.</strong> 1) Créez dans votre dossier personnel un lien symbolique nommé plan qui pointe vers cours/linux/plan.txt. 2) Affichez le contenu de plan avec cat. 3) Ajoutez la ligne « chapitre 2 » à la fin de cours/linux/plan.txt. 4) Affichez de nouveau plan avec cat. 5) Listez votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom écrirait « ln -s docs/rapport.txt dernier » ; « cat dernier » afficherait alors le contenu de docs/rapport.txt, ici « bilan annuel ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « chapitre 1 », puis « chapitre 1 » et « chapitre 2 » à travers le lien, puis « cours plan » ; plan est un lien symbolique et non une copie.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ ln -s docs/rapport.txt dernier
+tom@debian:~$ cat dernier
+bilan annuel</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>ln -s cible nom : la cible d’abord, le nom du lien ensuite.</li>
+        <li>Écrivez la cible depuis le dossier où vous placez le lien : cours/linux/plan.txt.</li>
+        <li>Si plan était une copie, la deuxième lecture ne montrerait pas la ligne ajoutée.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e13" data-lab
+     data-exercise="lx-c3-e13"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour un dossier /var/tmp qui ne contient qu’un seul fichier ordinaire et aucun sous-dossier, « find /var/tmp -type f » affiche une ligne.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e13) — Lire une recherche find
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Combien de résultats ?]
+# Données : /srv/site/index.html
+# Données : /srv/site/notes.html
+# Données : /srv/site/style.css
+# Données : /srv/site/images (dossier)
+# Données : /srv/site/images/logo.png
+# Données : /srv/site/images/fond.png
+# Données : On tape : find /srv/site -name "*.html"
+# Données : Saisissez le nombre de lignes affichées.
+A_COMPLETER
+
+[Cas 2 — Lister les dossiers]
+# Données : Vous voulez lister uniquement les dossiers qui se trouvent sous /srv/site.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["find /srv/site -type f","find /srv/site -type d","find /srv/site -name d","find -type /srv/site d"]}
+A_COMPLETER
+
+[Cas 3 — Sens de l’étoile]
+# Données : Dans find /srv/site -name "*.png", que signifie l’étoile ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["N’importe quelle suite de caractères (un joker)","Le caractère étoile lui-même","Tous les sous-dossiers"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 10 — Lire une recherche find</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e13-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez combien de lignes affiche find /srv/site -name "*.html". Cas 2 : choisissez la commande qui liste uniquement les dossiers de /srv/site. Cas 3 : choisissez ce que signifie l’étoile dans "*.png".</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous cherchez des pages dans le dossier d’un site : vous prévoyez le résultat de find avant de le lancer.</p>
+<p><strong>Donnée.</strong> Contenu de /srv/site :</p>
+<pre>/srv/site/index.html
+/srv/site/notes.html
+/srv/site/style.css
+/srv/site/images (dossier)
+/srv/site/images/logo.png
+/srv/site/images/fond.png</pre>
+<p><strong>Attendu.</strong> Cas 1 : saisissez combien de lignes affiche find /srv/site -name "*.html". Cas 2 : choisissez la commande qui liste uniquement les dossiers de /srv/site. Cas 3 : choisissez ce que signifie l’étoile dans "*.png".</p>
+<p><strong>Exemple.</strong> Pour un dossier /var/tmp qui ne contient qu’un seul fichier ordinaire et aucun sous-dossier, « find /var/tmp -type f » affiche une ligne. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : un nombre de lignes ; cas 2 : la commande avec le bon critère de type ; cas 3 : le sens du joker.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un dossier /var/tmp qui ne contient qu’un seul fichier ordinaire et aucun sous-dossier, « find /var/tmp -type f » affiche une ligne.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>-name filtre sur le nom : « *.html » retient tout nom qui finit par .html, dans tous les sous-dossiers.</li>
+        <li>-type d retient les dossiers, -type f les fichiers ordinaires.</li>
+        <li>Le joker * remplace n’importe quelle suite de caractères.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e14" data-lab
+     data-exercise="lx-c3-e14"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;debian&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/telechargements&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/telechargements/brouillon.tmp&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/telechargements/cache.tmp&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/telechargements/facture.pdf&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/telechargements/rapport.pdf&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/telechargements/musique&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/telechargements/musique/chanson.mp3&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa/telechargements/musique/vieux.tmp&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;mkdir&quot;,&quot;touch&quot;,&quot;cp&quot;,&quot;mv&quot;,&quot;rm&quot;,&quot;cat&quot;,&quot;find&quot;],&quot;cwd&quot;:&quot;/home/awa/telechargements&quot;}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine debian, utilisateur awa. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# Vous êtes dans /home/awa/telechargements.
+# 1. find : les .tmp  2. rm  3. mkdir + mv des PDF  4. find : les dossiers
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 11 — Terminal : trier les téléchargements</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Analyser le format login:x:UID:GID:... du fichier passwd : filtrer, compter, retrouver.</p>
-    <div class="lab__brief"><p>Dans cette simulation, la convention choisie classe comme système tout UID inférieur à 1000 et comme humain tout UID supérieur ou égal à 1000 ; les plages réelles sont configurables. Le script lit <strong>n lignes</strong> au format <code>/etc/passwd</code> réduit : <code>login:UID:GID:shell</code> (quatre champs séparés par <code>:</code>). Il affiche trois lignes : <code>utilisateurs : K</code> (total), <code>systeme : S</code> (UID &lt; 1000) et <code>humains : H</code> (UID ≥ 1000), puis la liste des logins humains, un par ligne, dans l'ordre d'entrée.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Depuis le dossier courant, affichez avec find tous les fichiers dont le nom se termine par .tmp, y compris dans les sous-dossiers. 2) Supprimez ces fichiers .tmp. 3) Créez le dossier documents et déplacez-y les deux fichiers .pdf. 4) Affichez avec find la liste des dossiers, toujours depuis le dossier courant. Ne touchez pas au contenu de musique, sauf son fichier .tmp. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Votre dossier de téléchargements déborde : vous supprimez les fichiers temporaires, vous rangez les PDF et vous vérifiez la structure obtenue.</p>
+<p><strong>Donnée.</strong> Le terminal démarre dans /home/awa/telechargements. Il contient des fichiers .tmp, deux fichiers .pdf et un dossier musique (qui contient lui aussi un fichier .tmp). Vous disposez de pwd, ls, cd, mkdir, touch, cp, mv, rm, cat et find ; les jokers non protégés par des guillemets sont refusés par ce simulateur : nommez les fichiers un par un.</p>
+<p><strong>Attendu.</strong> 1) Depuis le dossier courant, affichez avec find tous les fichiers dont le nom se termine par .tmp, y compris dans les sous-dossiers. 2) Supprimez ces fichiers .tmp. 3) Créez le dossier documents et déplacez-y les deux fichiers .pdf. 4) Affichez avec find la liste des dossiers, toujours depuis le dossier courant. Ne touchez pas au contenu de musique, sauf son fichier .tmp. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom chercherait ses fichiers .txt avec « find docs -name "*.txt" » et le terminal afficherait « docs/notes.txt » puis « docs/rapports/bilan.txt ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « ./brouillon.tmp », « ./cache.tmp », « ./musique/vieux.tmp », puis « . », « ./documents » et « ./musique » ; les .tmp ont disparu, les deux PDF sont dans documents, chanson.mp3 est toujours dans musique.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
-root:0:0:/bin/bash
-sys:99:99:/usr/sbin/nologin
-alice:1000:1000:/bin/bash
-bob:1001:1001:/bin/sh
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>utilisateurs : 4
-systeme : 2
-humains : 2
-alice
-bob</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ find docs -name "*.txt"
+docs/notes.txt
+docs/rapports/bilan.txt</pre></div>
     </div>
-    <p class="lab__note">UID 0 et 99 sont système ; 1000 et 1001 sont humains.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Découper par deux-points : IFS=":" read -r login uid gid shell &lt;&lt;&lt; "$ligne".</li>
-        <li>Un test arithmétique [ "$uid" -lt 1000 ] sépare comptes système et comptes humains.</li>
-        <li>Pour chaque ligne, découpez les quatre champs au deux-points ; comptez tous les utilisateurs, répartissez selon UID inférieur à 1000 ; listez enfin les logins humains dans l'ordre.</li>
+        <li>find chemin -name "motif" : le motif entre guillemets, avec * pour « n’importe quoi » ; le point désigne le dossier courant.</li>
+        <li>rm accepte plusieurs noms à la suite, avec leur chemin si le fichier est dans un sous-dossier.</li>
+        <li>Pour ne lister que les dossiers, le critère de nature est -type suivi de la lettre d.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e15" data-lab
+     data-exercise="lx-c3-e15"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour un fichier recréé avec &gt; (une ligne), puis complété trois fois avec &gt;&gt;, il compte quatre lignes.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c3-e15) — Diagnostic d’une séance
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Lignes de la sauvegarde]
+# Données : 1. echo "debut" > journal.txt
+# Données : 2. echo "milieu" >> journal.txt
+# Données : 3. cp journal.txt sauvegarde
+# Données : 4. echo "fin" >> journal.txt
+# Données : 5. rm journal.txt
+# Données : journal.txt avait deux lignes au départ.
+# Données : Combien de lignes contient sauvegarde/journal.txt à la fin ?
+A_COMPLETER
+
+[Cas 2 — Contenu du dossier]
+# Données : Après les cinq commandes, que contient /home/awa/projet ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["journal.txt et sauvegarde","sauvegarde seulement","journal.txt seulement"]}
+A_COMPLETER
+
+[Cas 3 — Lien qui ne marche pas]
+# Données : Depuis /home/awa/projet, on tape : ln -s ../notes.txt /tmp/n
+# Données : /home/awa/notes.txt existe, mais « cat /tmp/n » répond : Aucun fichier ou dossier de ce type.
+# Données : Pourquoi ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["La cible ../notes.txt est lue depuis /tmp, où elle ne mène à aucun fichier","ln -s ne fonctionne que dans le dossier courant","cat ne sait pas lire à travers un lien symbolique"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 12 — Diagnostic d’une séance</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c3-e15-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le nombre de lignes de sauvegarde/journal.txt à la fin des cinq commandes. Cas 2 : choisissez ce que contient /home/awa/projet à la fin des cinq commandes. Cas 3 : choisissez pourquoi « cat /tmp/n » répond « Aucun fichier ou dossier de ce type ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un camarade a tapé une série de commandes dans /home/awa/projet et ne comprend ni ce qu’il y a dans sa sauvegarde, ni pourquoi son lien ne marche pas.</p>
+<p><strong>Donnée.</strong> Départ : /home/awa/projet contient journal.txt (deux lignes) et un dossier sauvegarde, vide. Commandes dans /home/awa/projet :</p>
+<pre>1. echo "debut" &gt; journal.txt
+2. echo "milieu" &gt;&gt; journal.txt
+3. cp journal.txt sauvegarde
+4. echo "fin" &gt;&gt; journal.txt
+5. rm journal.txt
+Puis, depuis /home/awa/projet : ln -s ../notes.txt /tmp/n ; /home/awa/notes.txt existe.</pre>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le nombre de lignes de sauvegarde/journal.txt à la fin des cinq commandes. Cas 2 : choisissez ce que contient /home/awa/projet à la fin des cinq commandes. Cas 3 : choisissez pourquoi « cat /tmp/n » répond « Aucun fichier ou dossier de ce type ».</p>
+<p><strong>Exemple.</strong> Pour un fichier recréé avec &gt; (une ligne), puis complété trois fois avec &gt;&gt;, il compte quatre lignes. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : un nombre ; cas 2 : le contenu du dossier ; cas 3 : la cause de l’erreur du lien.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un fichier recréé avec &gt; (une ligne), puis complété trois fois avec &gt;&gt;, il compte quatre lignes.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>La commande 1 utilise un seul chevron : que devient le contenu de départ ?</li>
+        <li>cp fait une copie à l’instant où on la tape : elle ne suit pas les modifications suivantes ; rm ne touche qu’au fichier désigné.</li>
+        <li>Une cible de lien écrite en relatif se lit depuis le dossier du lien, ici /tmp.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>7. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Dans ls -a /home, quelle forme fréquente de commande est illustrée ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">COMMANDE OPTIONS ARGUMENTS</button>
-        <button class="opt">OPTIONS ARGUMENTS COMMANDE</button>
-        <button class="opt">ARGUMENTS COMMANDE OPTIONS</button>
-      </div>
-      <div class="q__exp">Ici, ls est la commande, -a une option et /home un argument ; l’ordre et les éléments requis varient selon la commande.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait pwd ?</p>
-      <div class="opts">
-        <button class="opt">Change de répertoire</button>
-        <button class="opt" data-correct="1">Affiche l’emplacement courant</button>
-        <button class="opt">Liste les fichiers</button>
-      </div>
-      <div class="q__exp">pwd (print working directory) affiche l’emplacement où l’on se situe dans la hiérarchie.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande crée un fichier vide ?</p>
-      <div class="opts">
-        <button class="opt">mkdir</button>
-        <button class="opt">cat</button>
-        <button class="opt" data-correct="1">touch</button>
-      </div>
-      <div class="q__exp">touch change la date de modification d’un fichier — et le crée vide s’il n’existe pas.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">echo "x" &gt; f et echo "x" &gt;&gt; f : quelle différence ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">&gt; écrase, &gt;&gt; ajoute à la fin</button>
-        <button class="opt">Aucune</button>
-        <button class="opt">&gt; ajoute, &gt;&gt; écrase</button>
-      </div>
-      <div class="q__exp">Un chevron écrase le contenu, deux chevrons suffisent au fichier.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait mv fichier3 /home/fichier4 ?</p>
-      <div class="opts">
-        <button class="opt">Copie fichier3 vers /home en laissant l’original en place</button>
-        <button class="opt">Supprime fichier3 du répertoire courant</button>
-        <button class="opt" data-correct="1">Renomme et déplace fichier3 en /home/fichier4 en une seule fois</button>
-      </div>
-      <div class="q__exp">mv renomme ou déplace : renommer est un déplacement dans le même répertoire.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi rm -rf est-elle dangereuse ?</p>
-      <div class="opts">
-        <button class="opt">Elle est lente et consomme beaucoup de ressources</button>
-        <button class="opt" data-correct="1">Elle peut supprimer tout le système de fichiers, irréversiblement</button>
-        <button class="opt">Elle chiffre définitivement les fichiers supprimés</button>
-      </div>
-      <div class="q__exp">Le cours l’avertit : avec -f ou -rf, rm peut endommager voire détruire le système de fichiers sans retour.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle option de ln crée un lien symbolique ?</p>
-      <div class="opts">
-        <button class="opt">-a</button>
-        <button class="opt" data-correct="1">-s</button>
-        <button class="opt">-l</button>
-      </div>
-      <div class="q__exp">ln -s crée un lien symbolique (raccourci) au lieu d’un lien physique ; c’est documenté dans man ln.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Après modification de la source, que voit-on via le lien symbolique ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le contenu mis à jour de la source</button>
-        <button class="opt">L’ancien contenu</button>
-        <button class="opt">Une erreur</button>
-      </div>
-      <div class="q__exp">La cible n’est pas un fichier stocké : elle pointe vers la source et reflète son contenu courant.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait find /tmp -type f ?</p>
-      <div class="opts">
-        <button class="opt">Liste les répertoires de /tmp</button>
-        <button class="opt">Vide /tmp</button>
-        <button class="opt" data-correct="1">Trouve tous les fichiers de /tmp</button>
-      </div>
-      <div class="q__exp">-type f filtre sur les fichiers ordinaires ; sans critère, find listerait tout.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel critère de find filtre par propriétaire ?</p>
-      <div class="opts">
-        <button class="opt">-name</button>
-        <button class="opt">-perm</button>
-        <button class="opt" data-correct="1">-user</button>
-      </div>
-      <div class="q__exp">-user filtre par propriétaire (-group par groupe, -perm par permissions).</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>8. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Confondre cd et pwd</strong> : l’un déplace, l’autre affiche.</li>
-      <li><strong>Chevron unique par habitude</strong> : &gt; écrase un fichier existant sans avertissement.</li>
-      <li><strong>Supprimer avec rm sans réfléchir</strong> : -f / -rf sont irréversibles.</li>
-      <li><strong>Ln sans -s attendu symbolique</strong> : sans option, ln crée un lien physique.</li>
-      <li><strong>find sans répertoire</strong> : GNU find cherche dans le répertoire courant ; vérifiez le point de départ souhaité.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">cmd.cat</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.cp</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.mv</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.rm</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.rmdir</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.mkdir</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.touch</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.head</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.tail</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.more</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.man</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.ln</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.ln-s</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.find</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.find-name</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.find-type</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.ls-a</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">construct.redirect</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.cp-r</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.rm-r</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.rm-f</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.syntaxe-commande</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.lien-symbolique</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.lien-physique</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.joker</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>9. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Construire une ligne de commande fiable</div>
-    <ol>
-      <li><strong>Nommer l’intention</strong> : chercher, créer, copier, déplacer, supprimer, afficher.</li>
-      <li><strong>Choisir le verbe</strong> (la commande) avant les options : find, touch, cp, mv, rm, cat.</li>
-      <li><strong>Ajouter les options</strong> qui affinent : -a pour les cachés, -s pour un lien symbolique.</li>
-      <li><strong>Cibler précisément</strong> : chemin absolu quand le contexte change, relatif sinon.</li>
-      <li><strong>Relire avant de valider</strong> — surtout si la ligne contient rm ou &gt;.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Forme fréquente COMMANDE OPTIONS ARGUMENTS : ls -a /home ; la syntaxe varie selon la commande.</li>
-      <li>pwd affiche, cd déplace, ls liste ; mkdir/rmdir et touch gèrent répertoires et fichiers vides.</li>
-      <li>cp copie, mv renomme/déplace, rm supprime — -f/-rf sont irréversibles.</li>
-      <li>echo avec &gt; écrase, avec &gt;&gt; il ajoute ; cat, more, head, tail lisent ; man documente tout.</li>
-      <li>ln -s crée un lien symbolique ; find répertoire critères cherche par -name, -type, -size, -user, -perm ; sans chemin, GNU find part de .</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je décompose une commande en commande, options, arguments.</li>
-      <li>Je crée, copie, déplace, supprime sans ambiguïté (touch, cp, mv, rm).</li>
-      <li>Je crée un lien symbolique et j’explique ce qu’il reflète.</li>
-      <li>Je construis une recherche find avec les critères -name, -type, -size, -user.</li>
-    </ul>
-    <h3>Les 9 notions à connaître absolument</h3>
-    <ol>
-      <li>commande</li><li>option</li><li>argument</li><li>répertoire courant</li><li>lien symbolique</li><li>find</li><li>critère</li><li>redirection</li><li>manuel</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>11. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>12. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Refaites le tableau des commandes avec un exemple par ligne.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Entraînez-vous à écrire les commandes des exercices find du TP.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : décrivez ce que voit cat fichiercible après chaque modification.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 4, la installation de Debian 12.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 et 2, puis refaites les exercices guidés en tapant chaque commande.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites les manipulations : créer, copier, renommer, supprimer, puis écrire avec &gt; et &gt;&gt;.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez la différence entre lien physique et lien symbolique, et ce qui casse un lien.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 4, « Installer Debian 12 ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Installer Debian 12 <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : le support « Système Linux B1 ITA &amp; ITB » du Dr Abasse KPEGOUNI (système, fichiers, Debian 12, commandes de base, utilisateurs et groupes, TP droits d’accès).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Installer Debian 12 <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

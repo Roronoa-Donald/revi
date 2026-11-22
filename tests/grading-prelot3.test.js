@@ -15,9 +15,9 @@ test('la notation de code est active pour 100 % du catalogue vérifié (0 suspen
   const items = catalogue.listExercises();
   const code = items.filter(item => item.language !== 'analyse');
   const grids = items.filter(item => item.language === 'analyse');
-  assert.equal(code.length, 424);
-  assert.equal(grids.length, 859);
-  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 424);
+  assert.equal(code.length, 443); // Vague 2 chapitre 6 : + 5 terminaux simulés (lx-c6-e5, e7, e9, e11, e12) ; raison : le chapitre 6 reconstruit ajoute ces exercices de code ; 427 + 5 terminaux simulés du Ch.3 de b1-linux + 2 du Ch.4 (lx-c4-e5, lx-c4-e9) + 4 terminaux simulés du Ch.5 de b1-linux (lx-c5-e5, e8, e9, e12) (Vague 2, chapitre 5 : le catalogue de code passe de 434 à 438)
+  assert.equal(grids.length, 893); // Vague 2 chapitre 6 : + 5 grilles (lx-c6-e4, e6, e8, e10, e13) ; raison : le chapitre 6 reconstruit ajoute ces exercices ; 867 + 7 grilles du Ch.3 de b1-linux + 8 du Ch.4 (lx-c4-e4, e6, e7, e8, e10, e11, e12, e13) ; Vague 2 chapitre 5 : + 6 grilles (lx-c5-e4, e6, e7, e10, e11, e13)
+  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 443); // Vague 2 chapitre 6 : + 5 terminaux simulés (lx-c6-e5, e7, e9, e11, e12), aucun suspendu
   assert.equal(code.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(grids.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(policy.isGradingSuspended('b1-python', 'nouvel-exercice'), true);
@@ -54,12 +54,12 @@ test('les exercices sans preuve montrent leur suspension dans le rendu', () => {
   assert.match(rendered, /preuves de fiabilité des tests sont incomplètes ou périmées/);
 });
 
-test('les 424 fiches de code et les empreintes runtime ont une preuve à jour', () => {
+test('les 443 fiches de code et les empreintes runtime ont une preuve à jour', () => {
   const evidence = require('../server/exercises/grading-evidence.json');
   const runtimeEvidence = require('../server/exercises/grading-runtime-evidence.json');
   const code = catalogue.listExercises().filter(item => item.language !== 'analyse');
-  assert.equal(Object.keys(evidence).length, 424);
-  assert.equal(code.length, 424);
+  assert.equal(Object.keys(evidence).length, 443); // Vague 2 chapitre 6 : + 5 fiches de code (terminaux simulés lx-c6-e5, e7, e9, e11, e12)
+  assert.equal(code.length, 443); // Vague 2 chapitre 6 : + 5 terminaux simulés (lx-c6-e5, e7, e9, e11, e12) ; raison : le chapitre 6 reconstruit ajoute ces exercices de code ; 427 + 5 terminaux simulés du Ch.3 de b1-linux + 2 du Ch.4 (lx-c4-e5, lx-c4-e9) + 4 terminaux simulés du Ch.5 de b1-linux (lx-c5-e5, e8, e9, e12) (Vague 2, chapitre 5 : le catalogue de code passe de 434 à 438)
   for (const ex of code) {
     assert.equal(evidence[ex.id], policy.exerciseFingerprint(ex), ex.id);
     assert.equal(policy.isGradingSuspended(ex.course, ex.id), false, ex.id);

@@ -13,7 +13,7 @@ Relecture : sonnet-reviewer (indépendant de l'auteur), effort `high`, a compar�
 | `tests/chapitres1-lot3d.test.js` (quotient plancher) | La garantie « le cours explique le quotient plancher et la convention d'arrondi de la remise » a été supprimée avec les exercices durée/remise retirés du Ch.1. Elle n'existe plus dans aucune page. | Exigence **reportée, pas perdue** : elle est inscrite au plan Vague 2 (`STEP2_PLAN/04_PLAN_PAR_VAGUES.md`, Ch.2 algo : `DIV`/`MOD`, bornes 59/60/3600, « on arrondit la remise vers le bas avant de la soustraire »). Un nouveau test échoue si ces énoncés disparaissent du plan. Il devra être remplacé par une assertion sur la page du Ch.2 quand celui-ci sera reconstruit. | `node --test tests/chapitres1-lot3d.test.js` : 8/8 |
 | `tests/exercise-solutions.test.js` (exemple shell-sim) | L'exemple n'était plus rejoué du tout. | Les exemples qui montrent la machine du simulateur (utilisateur `awa`) sont maintenant **rejoués** dans le simulateur et leur sortie comparée. Pour les autres (autre machine « tom »), seul reste le contrôle « chaque commande montrée est enseignée au plus tard à ce chapitre ». Le premier essai de rejeu a échoué à cause d'un défaut de mon test (il rejouait la solution au lieu des commandes de l'exemple) ; corrigé, l'exemple de lx-c1-e7 passe. | `node --test tests/exercise-solutions.test.js` : 9380/9380 |
 
-Réserve restante sur ce dernier point : les exemples de lx-c1-e6 et lx-c1-e11 décrivent la machine « tom » et ne peuvent pas être rejoués sans simulateur paramétrable (décision d'architecture, non prise).
+**Réserve levée (décision 5, 2026-11-21)** : les exemples « tom » (lx-c1-e6, lx-c1-e11) déclarent désormais leur machine (`examples[].machine`) et sont TOUS rejoués par `tests/exercise-solutions.test.js` (sortie montrée = sortie du terminal, utilisateur de l'invite = utilisateur de la machine). Le harnais gère aussi `machine` par test et par exercice.
 
 ## 2. Liste complète des tests modifiés
 
@@ -52,3 +52,13 @@ Verdicts du relecteur : L = légitime, R = renforcé, X = relâchement (traité 
 - `npm test` après les corrections du cycle 1 : voir `PILOTE_RAPPORT.md` (résultat de la dernière exécution complète).
 - Tests ciblés : `pratiques-lot2` 7/7, `chapitres1-lot3d` 8/8, `test-lot2-php-linux` 5/5, `test-lot2-algo` 16/16, `exercise-solutions` 9380/9380, `shell-sim-submit` 4/4.
 - Non exécutés : 3 tests « SKIP » de la suite (confinement d'audit du moteur d'exécution : worker historique, moteur SQL du banc, sondes hostiles).
+
+## 3. Tests ajoutés après les décisions du propriétaire (2026-11-21), relus par sonnet-reviewer (effort `high`)
+
+| Fichier | Ce qu'il verrouille |
+|---|---|
+| `tests/retired-exercises.test.js` (nouveau) | Retirés absents du catalogue, remplaçants présents ; équivalence de tâche rejouée (e1 -> e10) ; règles de fusion (report, écart, `last_code` jamais reporté, MAX et non somme, note cohérente) ; base en mémoire sans fuite entre cours ; **routes** : submit et reveal répondent 400 et `/sync` n'écrit rien pour un identifiant retiré |
+| `tests/shell-sim-machine.test.js` (nouveau) | `~` refusé par défaut et développé si enseigné (y compris avant `;` `&` `\|`) ; machine par exercice/test/défaut ; validation du catalogue (dossier personnel, dossier de départ) ; `data-machine` sans attendu ni solution ni test ; **POST /api/execute authentifié ignore `machine` et `options.fs/user`** (contrôle négatif réalisé : le test échoue si la route la transmet) |
+| `tests/course-dictates-exercise.test.js` (ajouts) | Linter étendu au terminal simulé : séance de l'exemple (invites `$` et `#`, chemins à espaces), `state.expectCmds`, `allow` de la machine, des tests et des exemples ; contrôle négatif sur chaque source |
+| `scripts/smoke-code-lab.js` | Marqueur b1-algo Ch.1 : avec `position` (e10..e12 en tête), le premier labo est `algo-c1-e10` ; le marqueur est un extrait de son code de départ (« ranger l'aire dans aire »), vérifié dans l'éditeur Monaco. Ce n'est pas un affaiblissement : même contrôle (le code de départ du premier labo est affiché), autre exercice |
+| `tests/exam-end-to-end.test.js` (nouveau, 2026-11-21 soir) | Passage d'examen de bout en bout : démarrage, soumission (score forgé ignoré), score recalculé indépendamment, résultat relu dans `/api/progress`, faux examen par `/sync` sans effet, rejeu sans effet, isolation entre élèves ; **contrôle négatif exécuté** (enregistrement neutralisé -> le test échoue) |

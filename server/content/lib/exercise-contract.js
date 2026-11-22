@@ -34,6 +34,9 @@ function entry(spec, chapter) {
   return {
     id: spec.id,
     chapter,
+    // Rang d'affichage explicite dans le chapitre (facultatif) : les exercices qui en ont un passent avant les autres, qui
+    // restent triés par identifiant (voir scripts/generate-code-labs.js).
+    ...(spec.position ? { position: spec.position } : {}),
     level: LEVEL_CLASS[c.level],
     language: spec.language,
     title: spec.title,
@@ -43,6 +46,7 @@ function entry(spec, chapter) {
     hints: c.hints,
     examples: spec.examples,
     tests: spec.tests,
+    ...(spec.machine ? { machine: spec.machine } : {}),
     solution: spec.solution,
     takeaway: spec.takeaway,
     contract: Object.assign({ id: spec.id }, c)

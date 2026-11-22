@@ -46,7 +46,7 @@ function runJavaScript() {
   return unavailable('javascript');
 }
 
-function runInWorker(kind, code, stdin, timeoutMs) {
+function runInWorker(kind, code, stdin, timeoutMs, machine) {
   const limitMs = Math.max(50, Number(timeoutMs) || DEFAULT_LOCAL_TIMEOUT_MS);
 
   return new Promise(resolve => {
@@ -55,7 +55,8 @@ function runInWorker(kind, code, stdin, timeoutMs) {
       workerData: {
         kind,
         code: String(code || ''),
-        stdin: String(stdin || '')
+        stdin: String(stdin || ''),
+        machine: machine && typeof machine === 'object' ? machine : undefined
       }
     });
 
@@ -154,7 +155,7 @@ function runSql(code, stdin, options = {}) {
 }
 
 function runShellSim(code, stdin, options = {}) {
-  return runInWorker('shellsim', code, stdin, options.timeoutMs);
+  return runInWorker('shellsim', code, stdin, options.timeoutMs, options.machine);
 }
 
 function matchAnalyseHeader(trimmed) {
@@ -288,6 +289,8 @@ function runAnalyse(code, stdin) {
 function run(payload) {
   const language = String((payload && (payload.language || payload.languageId)) || '').toLowerCase().trim();
   const options = payload && payload.timeoutMs ? { timeoutMs: payload.timeoutMs } : {};
+  // La machine simulée ne vient que du catalogue (runner d'exercices) : la route publique /api/execute ne la transmet jamais.
+  if (payload && payload.machine && typeof payload.machine === 'object') options.machine = payload.machine;
   if (language === 'analyse') return runAnalyse(payload.code, payload.stdin);
   if (ALGO_LANGUAGE_IDS.has(language)) return runPseudoCode(payload.code, payload.stdin, options);
   if (SQL_LANGUAGE_IDS.has(language)) return runSql(payload.code, payload.stdin, options);

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chapitre 6 — Droits d’accès et scripts shell (TP) | Linux B1</title>
-<meta name="description" content="Chapitre 6 du cours de Linux B1 : Lire rwxr-xr-x, calculer et modifier les droits (chmod, chown, chgrp), écrire ses premiers scripts Bash. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta name="description" content="Chapitre 6 du cours de Linux B1 : Lire les droits d’un fichier avec ls -l, les convertir et les modifier avec chmod, changer propriétaire et groupe avec chown et chgrp, comprendre les droits d’un dossier, rendre un script exécutable. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-linux/chapitres/chapitre6.html">
 <meta property="og:title" content="Chapitre 6 — Droits d’accès et scripts shell (TP) | Linux B1">
-<meta property="og:description" content="Chapitre 6 du cours de Linux B1 : Lire rwxr-xr-x, calculer et modifier les droits (chmod, chown, chgrp), écrire ses premiers scripts Bash. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta property="og:description" content="Chapitre 6 du cours de Linux B1 : Lire les droits d’un fichier avec ls -l, les convertir et les modifier avec chmod, changer propriétaire et groupe avec chown et chgrp, comprendre les droits d’un dossier, rendre un script exécutable. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -51,119 +51,1636 @@
 </div></header>
 
 <main id="content" class="lxwrap">
-<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 6</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 6</span>
-    <span class="tag tag--time">≈ 3 h de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 6</p>
 
 <h1>Chapitre 6 — Droits d’accès et scripts shell (TP)</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Dernière ligne droite du TP : comprendre qui peut lire, écrire, exécuter — et pourquoi. Les droits d’accès se lisent sur la sortie de ls -l, se calculent en octal, se modifient avec chmod, chown et chgrp. Puis on assemble tout le semestre dans un script shell : shebang, lecture, boucle, rapport.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>lire une chaîne de droits -rwxr-x--- classe par classe (propriétaire, groupe, autres) ;</li>
-      <li>convertir entre notation symbolique et octale et inversement ;</li>
-      <li>modifier droits et propriétés avec chmod (symbolique et octal), chown et chgrp ;</li>
-      <li>écrire un script shell : shebang, lecture d’entrée, boucle et rapport conditionnel.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. Lire les droits : trois triplets rwx</h2>
-
-<p>Sur la sortie de <code>ls -l</code>, chaque ligne commence par dix caractères : le type, puis neuf droits en trois triplets — <strong>propriétaire (u)</strong>, <strong>groupe (g)</strong>, <strong>autres (o)</strong> :</p>
-<pre><code>- r w x r - x r - -
-│  │  │  └── autres (o)      : lecture et… rien, pas d’exécution
-│  │  └── groupe (g)         : r-x, lire et exécuter
-│  └── propriétaire (u)      : rwx, tout
-└── type : - fichier, d répertoire</code></pre>
-<p>Chaque position vaut une lettre ou un tiret : <strong>r</strong> (read, 4), <strong>w</strong> (write, 2), <strong>x</strong> (execute, 1). La conversion octale additionne par triplet : <code>rwx</code> = 4+2+1 = 7, <code>r-x</code> = 5, <code>---</code> = 0. Ainsi <code>rwxr-x---</code> se note <code>750</code>.</p>
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « u go, o stop »</div>
-    <p>Trois classes dans l’ordre <strong>u, g, o</strong> — le propriétaire, son groupe, puis le reste du monde. Lire de gauche à droite, toujours trois caractères par classe, jamais un de plus. Le tiret à la place d’une lettre = droit absent.</p>
-  </div>
-
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Sur une machine partagée, tout fichier appartient à quelqu’un et tout le monde ne peut pas tout faire : lire un devis, le modifier, lancer un script. Les droits d’accès décident, fichier par fichier, qui a le droit de faire quoi. Ce dernier chapitre du cours apprend à les lire, à les calculer et à les modifier.</p><p><strong>Fil du TP.</strong> Le service comptable d’un cabinet partage un dossier de travail : root le possède encore, et seuls les membres du groupe compta doivent y lire et écrire. Vous le préparez pas à pas (blocs 1 à 4), puis un collègue vous laisse un script de relevé que vous devez rendre exécutable (bloc 5).</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §7</strong> — <code>ls</code> liste un dossier : une option lui fait afficher, pour chaque entrée, bien plus que son nom.</li>
+  <li><strong>Ch.3 §5</strong> — <code>cat</code> affiche le contenu d’un fichier : il faut le droit de lecture pour y réussir.</li>
+  <li><strong>Ch.2 §4</strong> — <code>cd</code> change de dossier courant : c’est une des actions que les droits d’un dossier autorisent ou refusent.</li>
+  <li><strong>Ch.1 §7</strong> — <code>echo</code> affiche un texte : c’est la commande qui remplit les scripts d’exemple du bloc 5.</li>
+  <li><strong>Ch.4 §4</strong> — Le compte root n’est pas arrêté par les droits des fichiers ; les utilisateurs ordinaires, si.</li>
+  <li><strong>Ch.4 §4</strong> — <code>sudo commande</code> exécute une seule commande en administrateur : changer le propriétaire d’un fichier en fait partie.</li>
+  <li><strong>Ch.5 §5</strong> — Un compte appartient à un groupe principal et à des groupes secondaires : les droits « du groupe » concernent tous ses membres, par l’un ou l’autre.</li>
+</ul>
 </section>
 
-<section class="sec">
-
-<h2>2. chmod : symbolique et octal</h2>
-
-<p><code>chmod</code> modifie les droits, dans les deux notations du TP :</p>
-<table>
-    <tr><th>Notation</th><th>Exemple</th><th>Effet</th></tr>
-    <tr><td>symbolique</td><td><code>chmod o-r toto</code></td><td>retire la lecture aux autres</td></tr>
-    <tr><td>symbolique</td><td><code>chmod ug=rwx dossier</code></td><td>fixe exactement rwx pour u et g</td></tr>
-    <tr><td>octale</td><td><code>chmod 770 toto</code></td><td>rwxrwx--- : tout pour u et g, rien aux autres</td></tr>
-  </table>
-<p>La forme symbolique combine <strong>classe</strong> (u, g, o, a = toutes), <strong>action</strong> (+ ajouter, - retirer, = fixer exactement) et <strong>lettres</strong> (r, w, x). Les classes se cumulent : <code>ug+x</code> touche le propriétaire et le groupe, <code>go+w</code> le groupe et les autres. L’option <code>-R</code> rend l’opération <strong>récursive</strong> : <code>chmod -R ug=rwx dossier</code> applique les mêmes droits au dossier et à tout son contenu.</p>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — = n’ajoute pas</div>
-    <p>+ ajoute un droit, - en retire un, mais <strong>= fixe la classe exactement</strong> : tout droit non mentionné disparaît. Depuis <code>440</code>, <code>ug=rwx</code> donne <code>770</code> et <code>ug+wx</code> donne aussi <code>770</code>. Depuis <code>400</code>, les résultats sont respectivement <code>770</code> et <code>730</code> : les droits initiaux comptent. Les exercices de l’atelier testent les deux opérations.</p>
-  </div>
-
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>lire</strong> une ligne de <code>ls -l</code> (type, trois triplets rwx, propriétaire, groupe) et dire ce que peut faire un compte donné ; <span class="tpl-covers">Évalué par : q1, q2, lx-c6-e4, lx-c6-e5</span></li>
+  <li><strong>convertir</strong> des droits entre notation symbolique et octale, et les <strong>modifier</strong> avec <code>chmod</code> ; <span class="tpl-covers">Évalué par : q3, q4, q5, lx-c6-e6, lx-c6-e7</span></li>
+  <li><strong>changer</strong> le propriétaire et le groupe d’un fichier ou d’un dossier avec <code>chown</code> et <code>chgrp</code>, en administrateur ; <span class="tpl-covers">Évalué par : q6, q7, q8, lx-c6-e8, lx-c6-e9</span></li>
+  <li><strong>appliquer</strong> les droits r, w et x à un <strong>dossier</strong> et monter un dossier partagé par un groupe ; <span class="tpl-covers">Évalué par : q9, q10, lx-c6-e10, lx-c6-e12</span></li>
+  <li><strong>rendre un script exécutable</strong> et le lancer de deux façons, avec <code>bash</code> et avec <code>./</code>. <span class="tpl-covers">Évalué par : q11, q12, q13, lx-c6-e11, lx-c6-e13</span></li>
+</ol>
 </section>
 
-<section class="sec">
-
-<h2>3. chown et chgrp : changer de propriétaire</h2>
-
-<p>Chaque fichier a un <strong>propriétaire</strong> et un <strong>groupe propriétaire</strong>, visibles dans <code>ls -l</code>. Le TP les fait manipuler :</p>
-<pre><code>chown tpsysteme toto           transfère toto à l’utilisateur tpsysteme
-chown -R tpsysteme dossier     récursif : dossier et tout son contenu
-chown tpsysteme:root dossier   propriétaire ET groupe en une commande
-chgrp tpsysteme toto           change seulement le groupe propriétaire
-chgrp -R tpsysteme dossier     récursif, groupe seulement</code></pre>
-<p>Après chaque série, le TP fait revérifier avec <code>ls -l</code> et <code>ls -Rl</code> : la preuve se lit sur la sortie, pas dans la tête. Un fichier créé par root appartient à root — tant que chown ne dit pas le contraire, les droits restent ceux de la création.</p>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Le fil du TP2 en résumé</div>
-    <p>Créer deux utilisateurs, créer <code>toto</code>, lire ses propriétaires avec <code>ls -l</code>, transférer avec <code>chown</code>, jouer <code>chgrp</code> et <code>chown -R</code> sur un dossier complet, puis <code>chmod o-r</code>, <code>chmod 770</code>, <code>chmod -R ug=rwx</code>. Toute la matière du chapitre en une séance de TP.</p>
-  </div>
-
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Lire les droits : ls -l, rwx et les trois classes</h2>
+<div class="tpl-explain"><p>Les <strong>droits d’accès</strong> d’un fichier disent qui peut le lire, le modifier ou l’exécuter. On les lit avec <code>ls -l</code>, qui affiche une ligne par entrée :</p><pre>-rw-rw-r-- 1 jade labo 840 3 mars 14:05 notes.md
+│└┬┘└┬┘└┬┘ │  │    │    │    │          └ nom
+│ │  │  │  │  │    │    │    └ date de dernière modification
+│ │  │  │  │  │    │    └ taille, en octets
+│ │  │  │  │  │    └ groupe propriétaire
+│ │  │  │  │  └ propriétaire
+│ │  │  │  └ nombre de liens (1 pour un fichier ordinaire)
+│ │  │  └ droits des autres
+│ │  └ droits du groupe
+│ └ droits du propriétaire
+└ type : - fichier ordinaire, d dossier, l lien symbolique</pre><p>Les dix premiers caractères forment le type, puis <strong>trois triplets</strong> de trois lettres, pour trois <strong>classes</strong> : le <strong>propriétaire</strong> (u, comme user), le <strong>groupe</strong> propriétaire (g) et <strong>tous les autres</strong> (o, comme others). Dans chaque triplet, une lettre signale un droit accordé et un tiret un droit refusé : <strong>r</strong> pour lire (read), <strong>w</strong> pour modifier (write), <strong>x</strong> pour exécuter (execute). Ici, <code>rw-</code> veut dire lecture et écriture, pas d’exécution.</p><p>Une seule classe s’applique à un utilisateur donné, la première qui le concerne : le propriétaire s’il l’est, sinon le groupe s’il en est membre (principal ou secondaire), sinon les autres. Les droits ne s’additionnent pas d’une classe à l’autre. Le compte root n’est pas arrêté par ces droits de lecture et d’écriture.</p><p>Quand on liste un dossier avec <code>ls -l</code>, la première ligne, « total », donne la place occupée par ses entrées. Dans le terminal simulé du cours, la date est une valeur fixe, « 12 nov. 09:30 » : seule la forme compte.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un immeuble de bureaux avec trois sortes de badges. Chaque porte porte trois étiquettes : ce que peut faire le <strong>locataire</strong>, ce que peut faire <strong>l’équipe</strong> de l’étage, ce que peut faire <strong>un visiteur</strong>. Le gardien lit l’étiquette de la première catégorie à laquelle vous appartenez et s’arrête là : être de l’équipe ne vous donne pas aussi les droits du visiteur.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — dire ce que peuvent faire sam et ines sur un fichier</h3>
+  <ol>
+      <li><span class="tpl-step__label">Séparer les dix caractères</span> <span class="tpl-step__state">Avant : <code>-rw-rw-r-- 1 jade labo 840 3 mars 14:05 notes.md</code> · Après : <code>type -, puis les triplets rw-, rw-, r--</code></span></li>
+      <li><span class="tpl-step__label">Lire le type et les identités</span> <span class="tpl-step__state">Avant : <code>-  jade  labo</code> · Après : <code>un fichier ordinaire, propriétaire jade, groupe labo</code></span></li>
+      <li><span class="tpl-step__label">Trouver la classe de sam (membre de labo)</span> <span class="tpl-step__state">Avant : <code>sam n’est pas jade, mais il appartient à labo</code> · Après : <code>la classe groupe s’applique : rw-, il peut lire et modifier, pas exécuter</code></span></li>
+      <li><span class="tpl-step__label">Trouver la classe d’ines (aucun lien avec le fichier)</span> <span class="tpl-step__state">Avant : <code>ines n’est ni jade, ni membre de labo</code> · Après : <code>la classe autres s’applique : r--, elle peut lire seulement</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève, propriétaire d’un fichier en <code>r--rw-rw-</code>, croit pouvoir le modifier parce que son groupe a le droit d’écrire.</span></p>
+  <p><strong>Correction :</strong> <span>Une seule classe s’applique, et pour le propriétaire c’est la première : ses droits sont <code>r--</code>, il ne peut pas écrire. Le propriétaire peut toutefois changer les droits du fichier avec <code>chmod</code> (bloc 2).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>Dix caractères</strong> : le type, puis <strong>u g o</strong> (propriétaire, groupe, autres), trois lettres chacun, <strong>r w x</strong> ou un tiret. <strong>Une seule classe</strong> s’applique : la première qui vous concerne.</p>
+<p class="tpl-practice">Pratique guidée : lx-c6-e4, lx-c6-e5</p>
 </section>
 
-<section class="sec">
-
-<h2>4. Écrire ses premiers scripts Bash</h2>
-
-<p>Un <strong>script shell</strong> est un fichier texte contenant des commandes. Sa première ligne est le <strong>shebang</strong> : <code>#!/bin/bash</code> — elle indique quel interpréteur exécuter le fichier. S’ajoutent ensuite les lectures d’entrée (<code>read</code>), les variables, les tests (<code>if</code>, <code>case</code>), les boucles (<code>for</code>, <code>while read</code>).</p>
-<pre><code>#!/bin/bash
-read -r n
-ok=0
-for ((i=0; i&lt;n; i++)); do
-  read -r niveau
-  if [ "$niveau" = "OK" ]; then ok=$((ok + 1)); fi
-done
-echo "ok : $ok"
-[ "$ok" -ge 1 ] &amp;&amp; echo "surveillance" || echo "nominal"</code></pre>
-<p>Les mêmes réflexes qu’en Python dans ce cours : lire les entrées <strong>dans l’ordre de l’énoncé</strong>, initialiser les compteurs <strong>avant</strong> la boucle, afficher le bilan <strong>après</strong>. Les tests comparent la sortie exactement : un espace de trop dans <code>echo "ok : $ok"</code> est une faute.</p>
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Ce que l’atelier fait tourner réellement</div>
-    <p>Chaque chapitre de ce cours se termine par trois exercices Bash exécutés dans la page : chemins et arborescence (chapitre 1 et 2), recherche et liens (chapitre 3), comptes simulés (chapitre 5), droits et rapports (chapitre 6). Le même bash que celui de la salle TP — seule la machine change.</p>
-  </div>
-
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. chmod : symbolique et octal</h2>
+<div class="tpl-explain"><p>La commande <code>chmod</code> (change mode) modifie les droits d’un fichier ; le propriétaire peut le faire pour ses fichiers, root pour tous. Elle accepte deux écritures.</p><p>La <strong>notation octale</strong> donne un chiffre par classe, dans l’ordre propriétaire, groupe, autres. Chaque chiffre est la somme des poids des droits accordés : <strong>r vaut 4, w vaut 2, x vaut 1</strong>, un tiret ne compte pas.</p><table>
+    <tr><th>Triplet</th><th>Calcul</th><th>Chiffre</th></tr>
+    <tr><td><code>rwx</code></td><td>4 + 2 + 1</td><td>7</td></tr>
+    <tr><td><code>rw-</code></td><td>4 + 2</td><td>6</td></tr>
+    <tr><td><code>r-x</code></td><td>4 + 1</td><td>5</td></tr>
+    <tr><td><code>r--</code></td><td>4</td><td>4</td></tr>
+    <tr><td><code>---</code></td><td>0</td><td>0</td></tr>
+  </table><p>Ainsi <code>rwxr-x---</code> se note 750 : <code>chmod 750 fichier</code>. L’octal fixe les trois classes d’un coup.</p><p>La <strong>notation symbolique</strong> décrit un changement : une <strong>classe</strong> (u, g, o, ou a pour toutes), une <strong>action</strong> (<code>+</code> ajoute, <code>-</code> retire, <code>=</code> fixe exactement) et des <strong>lettres</strong> (r, w, x). Les classes se cumulent : <code>ug+x</code> agit sur le propriétaire et le groupe, <code>go-w</code> sur le groupe et les autres, <code>u=rw,g=r,o=</code> règle les trois classes d’un coup (une classe suivie de rien n’a aucun droit). Écrivez toujours la classe : c’est plus lisible, et le résultat ne dépend alors de rien d’autre.</p><p>Piège classique : <code>=</code> remplace tous les droits de la classe, alors que <code>+</code> n’ajoute que ceux que l’on cite. Depuis le mode 440, « <code>ug=rwx</code> » donne 770 et « <code>ug+wx</code> » donne aussi 770 ; depuis 400, ils donnent respectivement 770 et 730 : les droits de départ comptent.</p><p>L’option <code>-R</code> rend la commande <strong>récursive</strong> : <code>chmod -R 750 dossier</code> applique le mode au dossier et à tout ce qu’il contient. Attention : elle donne le même mode aux fichiers et aux sous-dossiers.</p><p>Après chaque changement, on contrôle avec <code>ls -l</code> : la preuve se lit sur la sortie.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la carte d’accès d’un cabinet. L’<strong>octal</strong> est la carte remplie d’un seul coup : trois chiffres, un par catégorie de personnes. La <strong>notation symbolique</strong> est la retouche : « retirer l’accès aux visiteurs », « ajouter l’écriture à l’équipe ». Le signe <code>=</code> réécrit toute la case de la catégorie ; <code>+</code> et <code>-</code> n’y changent qu’une ligne.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — fermer un dossier à tout le monde, sauf à son groupe en lecture</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire les droits de départ</span> <span class="tpl-step__state">Avant : <code>ls -l → drwxr-xr-x 2 jade labo 4096 3 mars 14:05 projet</code> · Après : <code>rwx pour jade, r-x pour le groupe, r-x pour les autres</code></span></li>
+      <li><span class="tpl-step__label">Choisir le résultat voulu</span> <span class="tpl-step__state">Avant : <code>propriétaire tout, groupe lecture et traversée, autres rien</code> · Après : <code>rwxr-x--- : 7, 5, 0</code></span></li>
+      <li><span class="tpl-step__label">Écrire la commande en octal</span> <span class="tpl-step__state">Avant : <code>chmod 750 projet</code> · Après : <code>trois chiffres : les droits des trois classes sont fixés d’un coup</code></span></li>
+      <li><span class="tpl-step__label">Ou la retouche symbolique, avec le même résultat</span> <span class="tpl-step__state">Avant : <code>chmod o-rx projet</code> · Après : <code>seuls les droits r et x des autres sont retirés</code></span></li>
+      <li><span class="tpl-step__label">Contrôler</span> <span class="tpl-step__state">Avant : <code>ls -l</code> · Après : <code>drwxr-x--- 2 jade labo 4096 3 mars 14:05 projet</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un élève veut ajouter l’écriture au groupe d’un fichier et tape <code>chmod g=w fichier</code> : le groupe perd la lecture qu’il avait.</span></p>
+  <p><strong>Correction :</strong> <span>Le signe <code>=</code> remplace tous les droits de la classe : seul <code>w</code> reste. Pour ajouter sans rien retirer, on écrit <code>chmod g+w fichier</code>. Contrôlez toujours le résultat avec <code>ls -l</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>r4 w2 x1</strong> : on additionne par triplet, trois chiffres dans l’ordre <strong>u g o</strong>. En symbolique : <strong>+</strong> ajoute, <strong>-</strong> retire, <strong>=</strong> remplace. <strong>-R</strong> descend dans le dossier.</p>
+<p class="tpl-practice">Pratique guidée : lx-c6-e6, lx-c6-e7</p>
 </section>
 
-  <section class="sec">
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. chown et chgrp : propriétaire et groupe d’un fichier</h2>
+<div class="tpl-explain"><p>Chaque fichier a un <strong>propriétaire</strong> et un <strong>groupe propriétaire</strong>, visibles dans <code>ls -l</code>. Un fichier créé par root appartient à root tant qu’on ne l’a pas donné à quelqu’un d’autre.</p><table>
+    <tr><th>Commande</th><th>Effet</th></tr>
+    <tr><td><code>sudo chown jade fichier</code></td><td>change le propriétaire, pas le groupe</td></tr>
+    <tr><td><code>sudo chown jade:labo fichier</code></td><td>change le propriétaire et le groupe, en une seule commande</td></tr>
+    <tr><td><code>sudo chgrp labo fichier</code></td><td>change seulement le groupe propriétaire</td></tr>
+    <tr><td><code>sudo chown -R jade:labo dossier</code></td><td>idem pour le dossier et tout son contenu</td></tr>
+  </table><p>Donner un fichier à un autre compte est réservé à l’administrateur : un utilisateur ordinaire reçoit « Opération non permise » ; on précède donc la commande de <code>sudo</code>. L’option <code>-R</code> fonctionne comme pour <code>chmod</code> : la commande descend dans le dossier et touche chaque entrée. <code>chgrp -R</code> en fait autant pour le seul groupe.</p><p>Le groupe n’est pas le seul réglage utile : chown et chgrp changent <em>qui</em> possède le fichier, mais pas <em>ce qu’il peut faire</em>. Le plus souvent, on enchaîne les deux : on donne le fichier à un groupe, puis on règle ses droits avec <code>chmod</code>.</p><p>Dans le terminal simulé du cours, <code>sudo</code> ne demande aucun mot de passe, et chown et chgrp n’acceptent que des noms de comptes et de groupes (pas de numéros UID ni GID).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un registre de propriété. <code>chown</code> change le nom du <strong>titulaire</strong> sur la carte grise, ce que seule la préfecture (root) a le droit d’inscrire ; <code>chgrp</code> change la mention « <strong>attribué à l’équipe</strong> ». Changer le titulaire ne dit pas ce que le conducteur a le droit de faire de la voiture : c’est <code>chmod</code> qui règle cela.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — donner un fichier créé par root à jade et au groupe labo</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire la situation</span> <span class="tpl-step__state">Avant : <code>ls -l → -rw-r----- 1 root root 300 3 mars 14:05 facture.txt</code> · Après : <code>propriétaire root, groupe root</code></span></li>
+      <li><span class="tpl-step__label">Changer propriétaire et groupe d’un coup</span> <span class="tpl-step__state">Avant : <code>sudo chown jade:labo facture.txt</code> · Après : <code>une seule commande règle les deux, avec sudo</code></span></li>
+      <li><span class="tpl-step__label">Contrôler</span> <span class="tpl-step__state">Avant : <code>ls -l</code> · Après : <code>-rw-r----- 1 jade labo 300 3 mars 14:05 facture.txt</code></span></li>
+      <li><span class="tpl-step__label">Étendre à un dossier entier</span> <span class="tpl-step__state">Avant : <code>sudo chown -R jade:labo factures</code> · Après : <code>le dossier et chaque entrée qu’il contient passent à jade et à labo</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un élève tape <code>chown jade facture.txt</code> sans <code>sudo</code>, lit « Opération non permise » et croit avoir mal écrit la commande.</span></p>
+  <p><strong>Correction :</strong> <span>La syntaxe est correcte : c’est le droit qui manque, car seul root donne un fichier à un autre compte. Refaites la commande avec <code>sudo</code> devant, puis contrôlez avec <code>ls -l</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>chown</strong> : le <strong>propriétaire</strong> (own), et le groupe avec <code>utilisateur:groupe</code>. <strong>chgrp</strong> : le <strong>groupe</strong> seulement. <strong>-R</strong> pour tout le dossier ; pour changer le propriétaire, <strong>sudo</strong> devant (seul l’administrateur le peut).</p>
+<p class="tpl-practice">Pratique guidée : lx-c6-e8, lx-c6-e9</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Les droits d’un dossier et le dossier partagé</h2>
+<div class="tpl-explain"><p>Les lettres r, w et x n’ont pas le même sens sur un <strong>dossier</strong> que sur un fichier :</p><table>
+    <tr><th>Droit</th><th>Sur un fichier</th><th>Sur un dossier</th></tr>
+    <tr><td><code>r</code></td><td>lire le contenu</td><td>lister les noms des entrées</td></tr>
+    <tr><td><code>w</code></td><td>modifier le contenu</td><td>créer, renommer ou supprimer des entrées (avec x)</td></tr>
+    <tr><td><code>x</code></td><td>exécuter le fichier</td><td>entrer dans le dossier et le traverser</td></tr>
+  </table><p>Le droit <strong>x</strong> d’un dossier est la porte : sans lui, on ne peut ni y entrer avec <code>cd</code>, ni atteindre ce qu’il contient par son chemin, et r et w ne servent plus à rien. Avec x seul, on peut traverser le dossier pour atteindre un fichier dont on connaît le chemin, mais on ne peut pas lister son contenu. Pour supprimer un fichier, ce sont les droits <strong>du dossier</strong> qui comptent (w et x), quels que soient ceux du fichier lui-même.</p><p>Pour voir la ligne de droits d’un dossier lui-même, et non la liste de son contenu, on ajoute l’option <code>-d</code> : <code>ls -ld dossier</code> affiche une seule ligne, celle du dossier.</p><pre>jade@debian:~$ ls -ld echanges
+drwxr-x--- 2 jade labo 4096 12 nov. 09:30 echanges</pre><p><strong>Monter un dossier partagé</strong> demande trois gestes, dans cet ordre : le donner au bon groupe (<code>chgrp</code>), régler ses droits (<code>chmod</code>), contrôler (<code>ls -ld</code> pour le dossier, <code>ls -l</code> pour son contenu). Avec <code>-R</code>, le groupe et les droits s’appliquent aussi aux fichiers qu’il contient : <code>sudo chgrp -R labo echanges</code>, <code>sudo chmod -R 770 echanges</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une salle d’archives fermée à clé. Le droit <strong>x</strong> est la clé de la porte : sans elle, on ne passe pas, et les autres droits sont inutiles. Le droit <strong>r</strong> permet de lire les étiquettes des cartons sur les étagères ; le droit <strong>w</strong> d’en ajouter, d’en retirer, d’en renommer.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — dire ce que sam et ines peuvent faire dans un dossier</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire la ligne du dossier</span> <span class="tpl-step__state">Avant : <code>ls -ld echanges → drwxr-x--- 2 jade labo 4096 12 nov. 09:30 echanges</code> · Après : <code>jade rwx, groupe labo r-x, autres ---</code></span></li>
+      <li><span class="tpl-step__label">Cas de sam (membre de labo)</span> <span class="tpl-step__state">Avant : <code>classe groupe : r-x</code> · Après : <code>il peut lister (r) et entrer avec cd (x), mais pas y créer de fichier (pas de w)</code></span></li>
+      <li><span class="tpl-step__label">Cas d’ines (ni jade, ni membre de labo)</span> <span class="tpl-step__state">Avant : <code>classe autres : ---</code> · Après : <code>ni lister, ni entrer, ni créer : tout est refusé</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève ouvre le droit de lecture d’un dossier à son groupe (<code>r--</code>) et s’étonne que <code>cd</code> soit refusé pour ses collègues.</span></p>
+  <p><strong>Correction :</strong> <span>Pour entrer dans un dossier, il faut le droit <strong>x</strong>, pas r : r seul permet de lister les noms. Un dossier de travail partagé a donc besoin de <code>rwx</code> pour le groupe.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Sur un dossier : <strong>r</strong> = lister, <strong>x</strong> = entrer, <strong>w</strong> = modifier le contenu. Sans x, rien d’autre ne sert. <strong>ls -ld</strong> : la ligne du dossier, pas son contenu.</p>
+<p class="tpl-practice">Pratique guidée : lx-c6-e10, lx-c6-e12</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Scripts shell : droit d’exécution, bash et ./</h2>
+<div class="tpl-explain"><p>Un <strong>script shell</strong> est un fichier texte qui contient des commandes, une par ligne, que le shell exécute dans l’ordre. Sa première ligne est en général le <strong>shebang</strong> : <code>#!</code> suivi du chemin du programme qui doit lire le script, par exemple <code>#!/bin/bash</code>.</p><pre>#!/bin/bash
+echo "Relevé terminé"</pre><p>Il y a deux façons de lancer un script.</p><table>
+    <tr><th>Commande</th><th>Droit nécessaire</th><th>Ce qui se passe</th></tr>
+    <tr><td><code>bash script.sh</code></td><td>lecture (r)</td><td>bash lit le fichier et exécute ses commandes ; le shebang n’intervient pas</td></tr>
+    <tr><td><code>./script.sh</code></td><td>exécution (x)</td><td>le système lit le shebang et lance le programme qu’il désigne</td></tr>
+  </table><p>Le <strong>droit d’exécution</strong> (x) n’est pas donné à la création : un script fraîchement écrit refuse de démarrer par son chemin avec « Permission non accordée ». On le lui ajoute avec <code>chmod u+x script.sh</code> (pour le seul propriétaire) ou <code>chmod a+x script.sh</code> (pour tout le monde), puis on le lance avec <code>./script.sh</code>. Le <code>./</code> signifie « le fichier du dossier courant » : le shell ne cherche pas les commandes dans le dossier courant, il faut donc lui donner le chemin.</p><p>Dans le terminal simulé du cours, un script ne contient que des commandes du simulateur (comme <code>echo</code>) : ni variables, ni boucles, ni tests, et il ne reçoit aucun argument. Pour lancer un fichier par son chemin, le terminal doit y autoriser l’exécution ; un exercice vous l’indique. Les ateliers historiques de ce chapitre, eux, utilisent un vrai Bash.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une recette de cuisine. Le fichier est la recette : n’importe qui peut la <strong>lire</strong> (r) et la faire exécuter par un cuisinier, c’est <code>bash recette.sh</code>. Pour qu’elle devienne un plat que le restaurant <strong>sert tout seul</strong> (<code>./recette.sh</code>), il faut en plus l’inscrire à la carte, c’est le droit <strong>x</strong>, et préciser qui la prépare, c’est le shebang.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — lancer un script qui vient d’être écrit</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lancer avec bash</span> <span class="tpl-step__state">Avant : <code>bash bonjour.sh</code> · Après : <code>Bonjour : le droit de lecture suffit</code></span></li>
+      <li><span class="tpl-step__label">Lancer par son chemin, sans droit x</span> <span class="tpl-step__state">Avant : <code>./bonjour.sh</code> · Après : <code>bash: ./bonjour.sh: Permission non accordée</code></span></li>
+      <li><span class="tpl-step__label">Ajouter le droit d’exécution au propriétaire</span> <span class="tpl-step__state">Avant : <code>chmod u+x bonjour.sh</code> · Après : <code>ls -l montre -rwxr--r-- : le x du propriétaire est apparu</code></span></li>
+      <li><span class="tpl-step__label">Relancer par son chemin</span> <span class="tpl-step__state">Avant : <code>./bonjour.sh</code> · Après : <code>Bonjour : le script s’exécute directement</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève ajoute le droit x à son script, puis tape <code>bonjour.sh</code> sans <code>./</code> : le shell répond « commande introuvable ».</span></p>
+  <p><strong>Correction :</strong> <span>Le shell ne cherche pas dans le dossier courant : il faut donner le chemin, donc <code>./bonjour.sh</code>. Le droit x ne suffit pas, il faut aussi désigner le fichier par son chemin.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Deux façons de lancer : <strong>bash fichier</strong> (il suffit de pouvoir <strong>lire</strong>) ou <strong>./fichier</strong> (il faut <strong>x</strong>, un shebang et le chemin). <strong>chmod u+x</strong> donne le droit au propriétaire.</p>
+<p class="tpl-practice">Pratique guidée : lx-c6-e11, lx-c6-e13</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>ls -l</strong> — dix caractères (type + trois triplets u, g, o), nombre de liens, propriétaire, groupe, taille, date, nom ; une seule classe s’applique <code>-rw-rw-r-- 1 jade labo 840 3 mars 14:05 notes.md</code></li>
+      <li><strong>Octal</strong> — r=4, w=2, x=1, un chiffre par classe dans l’ordre u g o <code>rwxr-x--- = 750</code></li>
+      <li><strong>chmod symbolique</strong> — classe (u g o a) + action (+ - =) + lettres (r w x) ; = remplace toute la classe, + ajoute ; -R pour un dossier <code>chmod g+w fichier</code></li>
+      <li><strong>chown et chgrp</strong> — chown change le propriétaire (utilisateur:groupe pour les deux), chgrp le groupe seul ; réservé à root : sudo ; -R pour un dossier <code>sudo chown -R jade:labo dossier</code></li>
+      <li><strong>Dossier</strong> — r = lister, x = entrer et traverser, w = créer ou supprimer des entrées (avec x) ; ls -ld montre la ligne du dossier <code>ls -ld echanges</code></li>
+      <li><strong>Script</strong> — shebang en première ligne ; bash fichier demande r, ./fichier demande x et le chemin ; chmod u+x donne le droit <code>chmod u+x script.sh</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Une seule classe s’applique : le propriétaire d’un fichier n’hérite pas des droits du groupe.</li>
+      <li>En octal, on additionne par triplet : 750 et non 7 + 5 + 0.</li>
+      <li>= remplace tous les droits de la classe, + n’ajoute que ceux que l’on cite.</li>
+      <li>chown et chgrp ne règlent pas les droits : c’est chmod qui le fait.</li>
+      <li>Sur un dossier, sans x, ni r ni w ne servent à rien.</li>
+      <li>Lancé seul, un script exige ./ devant son nom (./script.sh) ; avec bash, le nom suffit (bash script.sh).</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Que peut faire sur un fichier « -rwxr-x--- » un compte qui n’est ni son propriétaire ni membre de son groupe ?</p>
+      <div class="opts">
+        <button class="opt">Le lire et l’exécuter, comme le groupe</button>
+        <button class="opt">Le lire, sans pouvoir l’exécuter</button>
+        <button class="opt" data-correct="1">Rien : la classe des autres est ---</button>
+        <button class="opt">L’exécuter, sans pouvoir le lire</button>
+      </div>
+      <div class="q__exp">
+        <div>Seule la classe « autres » lui est applicable : son triplet est ---, aucun droit.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le lire et l’exécuter, comme… »</span> Faux : r-x est le triplet du groupe ; ce compte n’en fait pas partie, c’est la classe des autres qui s’applique.</li>
+        <li><span class="q__refut-label">« Le lire, sans pouvoir l’exécuter »</span> Faux : le droit de lecture manque aussi à la classe des autres, dont le triplet est ---.</li>
+        <li><span class="q__refut-label">« L’exécuter, sans pouvoir le lire »</span> Faux : l’exécution n’est pas accordée non plus aux autres ; tous les droits manquent.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans une ligne de ls -l, que désigne le « d » du début de « drwxr-xr-x » ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Un dossier</button>
+        <button class="opt">Un fichier ordinaire</button>
+        <button class="opt">Un lien symbolique</button>
+        <button class="opt">Un droit de suppression</button>
+      </div>
+      <div class="q__exp">
+        <div>Le premier caractère donne le type : d pour un dossier, - pour un fichier ordinaire, l pour un lien symbolique.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un fichier ordinaire »</span> Faux : un fichier ordinaire est signalé par un tiret en première position.</li>
+        <li><span class="q__refut-label">« Un lien symbolique »</span> Faux : un lien symbolique est signalé par la lettre l.</li>
+        <li><span class="q__refut-label">« Un droit de suppression »</span> Faux : les droits sont les lettres r, w et x des triplets suivants ; le premier caractère n’est pas un droit.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Que vaut rw-r----- en notation octale ?</p>
+      <div class="opts">
+        <button class="opt">644</button>
+        <button class="opt" data-correct="1">640</button>
+        <button class="opt">604</button>
+        <button class="opt">750</button>
+      </div>
+      <div class="q__exp">
+        <div>rw- = 4 + 2 = 6, r-- = 4, --- = 0 : on obtient 640.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 644 »</span> Faux : 644 donnerait aussi la lecture aux autres (r-- au lieu de ---).</li>
+        <li><span class="q__refut-label">« 604 »</span> Faux : 604 laisserait la lecture aux autres et la retirerait au groupe (rw-, ---, r--).</li>
+        <li><span class="q__refut-label">« 750 »</span> Faux : 750 est rwxr-x--- : le x est ajouté au propriétaire et au groupe (rwx au lieu de rw-, r-x au lieu de r--).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Un fichier est en mode 640. Quel mode a-t-il après « chmod g+w fichier » ?</p>
+      <div class="opts">
+        <button class="opt">620</button>
+        <button class="opt">640</button>
+        <button class="opt" data-correct="1">660</button>
+        <button class="opt">600</button>
+      </div>
+      <div class="q__exp">
+        <div>Le groupe avait r-- (4) ; l’ajout de w fait rw- (6) : le mode devient 660.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 620 »</span> Faux : 620 serait le résultat de g=w, qui remplace tout le triplet du groupe ; avec + on ajoute et le groupe garde sa lecture.</li>
+        <li><span class="q__refut-label">« 640 »</span> Faux : l’écriture est ajoutée au groupe, le mode change.</li>
+        <li><span class="q__refut-label">« 600 »</span> Faux : 600 retirerait au groupe tous ses droits ; la commande en ajoute un.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Un fichier est en mode 400. Quel mode a-t-il après « chmod ug+wx fichier » ?</p>
+      <div class="opts">
+        <button class="opt">770</button>
+        <button class="opt">700</button>
+        <button class="opt">430</button>
+        <button class="opt" data-correct="1">730</button>
+      </div>
+      <div class="q__exp">
+        <div>Le propriétaire passe de r-- à rwx (7) ; le groupe, qui n’avait rien, reçoit w et x seulement : -wx (3) ; les autres restent à 0 : 730.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 770 »</span> Faux : 770 serait le résultat de ug=rwx ; avec + on n’ajoute que w et x, et le groupe n’avait pas r.</li>
+        <li><span class="q__refut-label">« 700 »</span> Faux : le groupe reçoit aussi w et x, son chiffre n’est donc pas 0.</li>
+        <li><span class="q__refut-label">« 430 »</span> Faux : 430 ne correspond pas à ces droits ; le propriétaire reçoit w et x en plus de r, donc 7.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Qui peut changer le propriétaire d’un fichier avec chown ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Seul root, en pratique en préfixant la commande de sudo</button>
+        <button class="opt">Le propriétaire actuel du fichier</button>
+        <button class="opt">Tout membre du groupe du fichier</button>
+        <button class="opt">Tout utilisateur, du moment que le fichier est dans son dossier personnel</button>
+      </div>
+      <div class="q__exp">
+        <div>Changer le propriétaire d’un fichier est réservé à l’administrateur : on précède la commande de sudo. Un utilisateur ordinaire reçoit « Opération non permise ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le propriétaire actuel du fichier »</span> Faux : même le propriétaire actuel ne peut pas donner son fichier à un autre compte ; la commande est refusée.</li>
+        <li><span class="q__refut-label">« Tout membre du groupe du fichier »</span> Faux : l’appartenance au groupe du fichier ne donne pas ce droit.</li>
+        <li><span class="q__refut-label">« Tout utilisateur, du moment… »</span> Faux : le dossier où se trouve le fichier ne change rien à la règle.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Que fait « sudo chown -R awa:compta archives » ?</p>
+      <div class="opts">
+        <button class="opt">Il change seulement le propriétaire du dossier archives</button>
+        <button class="opt" data-correct="1">Il change le propriétaire et le groupe d’archives et de tout son contenu</button>
+        <button class="opt">Il change seulement le groupe des fichiers de archives</button>
+        <button class="opt">Il règle les droits d’archives en lecture seule</button>
+      </div>
+      <div class="q__exp">
+        <div>utilisateur:groupe change les deux d’un coup, et -R étend la commande au dossier et à tout ce qu’il contient.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il change seulement le propriétaire… »</span> Faux : la forme awa:compta change aussi le groupe, et -R étend la commande au contenu.</li>
+        <li><span class="q__refut-label">« Il change seulement le groupe… »</span> Faux : chown avec utilisateur:groupe change le propriétaire autant que le groupe, et le dossier lui-même est concerné.</li>
+        <li><span class="q__refut-label">« Il règle les droits d’archives… »</span> Faux : chown ne règle jamais les droits ; c’est chmod qui s’en occupe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Quelle commande change seulement le groupe propriétaire de rapport.txt, sans toucher à son propriétaire ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">sudo chgrp compta rapport.txt</button>
+        <button class="opt">sudo chown compta rapport.txt</button>
+        <button class="opt">sudo chmod compta rapport.txt</button>
+        <button class="opt">sudo chgrp rapport.txt compta</button>
+      </div>
+      <div class="q__exp">
+        <div>chgrp prend le nom du groupe puis celui du fichier, et ne modifie que le groupe.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« sudo chown compta rapport.txt »</span> Faux : chown compta rapport.txt ferait de compta le propriétaire du fichier, pas son groupe.</li>
+        <li><span class="q__refut-label">« sudo chmod compta rapport.txt »</span> Faux : chmod règle les droits et attend un mode, pas un nom de groupe.</li>
+        <li><span class="q__refut-label">« sudo chgrp rapport.txt compta »</span> Faux : l’ordre est inversé : chgrp attend d’abord le groupe, puis le fichier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Un dossier est en drwxr-x---, groupe compta. Que peut faire un membre de compta qui n’en est pas le propriétaire ?</p>
+      <div class="opts">
+        <button class="opt">Y créer et y supprimer des fichiers, comme le fait son propriétaire</button>
+        <button class="opt">Rien : seul le propriétaire y accède</button>
+        <button class="opt">Seulement le lister, sans y entrer</button>
+        <button class="opt" data-correct="1">Y entrer et le lister, sans y créer de fichier</button>
+      </div>
+      <div class="q__exp">
+        <div>La classe groupe est r-x : r permet de lister, x d’entrer ; sans w, il ne peut ni créer ni supprimer d’entrée.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Y créer et y supprimer… »</span> Faux : créer ou supprimer demande le droit w, que le groupe n’a pas ici.</li>
+        <li><span class="q__refut-label">« Rien : seul le propriétaire… »</span> Faux : le groupe a r-x, il accède au dossier ; seules les écritures lui sont refusées.</li>
+        <li><span class="q__refut-label">« Seulement le lister, sans y entrer »</span> Faux : x lui permet bien d’entrer dans le dossier, en plus de le lister.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Que permet le droit x sur un dossier ?</p>
+      <div class="opts">
+        <button class="opt">D’afficher la liste des noms qu’il contient</button>
+        <button class="opt" data-correct="1">D’y entrer et de le traverser pour atteindre ce qu’il contient</button>
+        <button class="opt">D’y créer des fichiers</button>
+        <button class="opt">De le copier ailleurs sans autre droit</button>
+      </div>
+      <div class="q__exp">
+        <div>x est le droit d’entrer dans un dossier et de le traverser, avec cd ou par un chemin qui passe par lui.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« D’afficher la liste des noms qu’il… »</span> Faux : lister les noms est le rôle du droit r.</li>
+        <li><span class="q__refut-label">« D’y créer des fichiers »</span> Faux : créer des fichiers demande le droit w (et x).</li>
+        <li><span class="q__refut-label">« De le copier ailleurs sans autre… »</span> Faux : copier un dossier ailleurs ne se règle pas par le seul droit x.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">À quoi sert la première ligne « #!/bin/bash » d’un script ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">À désigner le programme qui lit le script lancé par ./</button>
+        <button class="opt">À rendre le fichier exécutable pour tous les utilisateurs de la machine</button>
+        <button class="opt">À désactiver le script pour qu’il ne s’exécute jamais</button>
+        <button class="opt">À donner un nom au script, affiché à son lancement</button>
+      </div>
+      <div class="q__exp">
+        <div>Le shebang désigne l’interpréteur qui exécute le script lancé directement avec ./ : ici, bash.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« À rendre le fichier exécutable pour… »</span> Faux : le droit d’exécution se donne avec chmod, pas avec une ligne du fichier.</li>
+        <li><span class="q__refut-label">« À désactiver le script pour qu’il… »</span> Faux : cette ligne a bel et bien un rôle quand le script est lancé par son chemin.</li>
+        <li><span class="q__refut-label">« À donner un nom au script… »</span> Faux : le nom d’un script est celui du fichier, pas une ligne de son contenu.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Un script est en -rw-r--r--. Que donne « ./script.sh », tapé par son propriétaire ?</p>
+      <div class="opts">
+        <button class="opt">Le script s’exécute normalement, car le droit de lecture suffit pour cela</button>
+        <button class="opt">Le script s’ouvre dans un éditeur</button>
+        <button class="opt">Le message « Aucun fichier ou dossier de ce type »</button>
+        <button class="opt" data-correct="1">Le message « Permission non accordée » : le droit x manque</button>
+      </div>
+      <div class="q__exp">
+        <div>Lancer un fichier par son chemin demande le droit d’exécution, que ce mode ne donne à personne.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le script s’exécute normalement… »</span> Faux : c’est ce que ferait bash script.sh, qui lit le fichier ; avec ./, c’est le droit x qui compte.</li>
+        <li><span class="q__refut-label">« Le script s’ouvre dans un éditeur »</span> Faux : un script lancé n’est pas ouvert dans un éditeur.</li>
+        <li><span class="q__refut-label">« Le message « Aucun fichier… »</span> Faux : le fichier existe ; ce n’est pas son absence qui est en cause mais le droit x.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q13">
+      <p class="q__stem">Un script est en -rw-r--r-- et on tape « bash script.sh ». Que se passe-t-il ?</p>
+      <div class="opts">
+        <button class="opt">Il est refusé, comme avec ./script.sh</button>
+        <button class="opt" data-correct="1">Bash le lit et l’exécute, sans exiger le droit x</button>
+        <button class="opt">Bash rend le script exécutable</button>
+        <button class="opt">Bash affiche le contenu du script sans l’exécuter</button>
+      </div>
+      <div class="q__exp">
+        <div>bash lit le fichier : le droit de lecture suffit, et le droit x n’est pas requis.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il est refusé, comme avec ./script.sh »</span> Faux : le refus vient du droit x, qui ne concerne que le lancement par chemin ; bash n’en a pas besoin.</li>
+        <li><span class="q__refut-label">« Bash rend le script exécutable »</span> Faux : bash n’écrit rien dans le fichier ; les droits ne changent qu’avec chmod.</li>
+        <li><span class="q__refut-label">« Bash affiche le contenu du script… »</span> Faux : bash exécute les commandes du script, il ne se contente pas de les afficher.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>10. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Les exercices du terminal et des grilles donnent le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite. Les ateliers historiques, placés à la fin, sont des scripts Bash à l’énoncé plus court : ils emploient des constructions (lecture d’entrée, tests, boucles) que ce chapitre n’enseigne pas.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx-c6-e4" data-lab
+     data-exercise="lx-c6-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la ligne « -rwx------ 1 tom tom 120 12 nov. 09:30 liste.txt », la taille est 120 octets : on saisit 120.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c6-e4) — Lire une ligne de ls -l
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois éléments de la ligne]
+# Données : -rw-r----- 1 marc equipe 2048 12 nov. 09:30 devis.pdf
+# Données : Reliez chaque élément à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["marc","equipe","2048"],"right":["La taille du fichier, en octets","Le propriétaire du fichier","Le dernier compte qui a ouvert le fichier","Le groupe propriétaire du fichier"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Le type de l’entrée]
+# Données : drwxr-x--- 2 awa projet 4096 12 nov. 09:30 archives
+# Données : Que désigne le premier caractère de la ligne ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Un fichier ordinaire","Un lien symbolique","Un dossier"]}
+A_COMPLETER
+
+[Cas 3 — Ce qu’omar peut faire]
+# Données : -rw-r----- 1 nina compta 512 12 nov. 09:30 salaires.csv
+# Données : Le compte omar est membre du groupe compta ; il n’est pas le propriétaire.
+# Données : Que peut-il faire du fichier ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le lire et le modifier","Le lire seulement","Rien : ni lire, ni modifier"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Lire une ligne de ls -l</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c6-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément de la ligne à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez le type de l’entrée, donné par le premier caractère. Cas 3 : choisissez ce qu’omar peut faire du fichier.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On vous remet trois lignes affichées par ls -l sur un serveur de fichiers : avant de toucher à quoi que ce soit, vous vous entraînez à les lire.</p>
+<p><strong>Donnée.</strong> Cas 1 : la ligne « -rw-r----- 1 marc equipe 2048 12 nov. 09:30 devis.pdf », trois éléments à reconnaître et quatre rôles dont un est un intrus. Cas 2 : la ligne « drwxr-x--- 2 awa projet 4096 12 nov. 09:30 archives ». Cas 3 : la ligne « -rw-r----- 1 nina compta 512 12 nov. 09:30 salaires.csv », sachant que le compte omar est membre du groupe compta sans en être le propriétaire.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément de la ligne à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez le type de l’entrée, donné par le premier caractère. Cas 3 : choisissez ce qu’omar peut faire du fichier.</p>
+<p><strong>Exemple.</strong> Pour la ligne « -rwx------ 1 tom tom 120 12 nov. 09:30 liste.txt », le premier caractère « - » désigne un fichier ordinaire et la taille est 120 octets : si l’on demandait la taille, on saisirait 120. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le premier caractère « d » désigne un dossier ; cas 3 : la classe qui s’applique à omar est celle du groupe, soit r-- : lecture seule.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « -rwx------ 1 tom tom 120 12 nov. 09:30 liste.txt », la taille est 120 octets : on saisit 120.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Une ligne de ls -l se lit de gauche à droite : dix caractères de droits, le nombre de liens, le propriétaire, le groupe, la taille, la date, le nom.</li>
+        <li>Le premier des dix caractères donne le type : - pour un fichier ordinaire, d pour un dossier, l pour un lien symbolique ; les neuf suivants forment trois triplets : propriétaire, groupe, autres.</li>
+        <li>Une seule classe s’applique à un utilisateur : le propriétaire d’abord, sinon le groupe, sinon les autres.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e5" data-lab
+     data-exercise="lx-c6-e5"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;atelier&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nnadia:x:1001:1001:Nadia Roy:/home/nadia:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nnadia:x:1001:\nequipe:x:1002:awa,nadia\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/home/nadia&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;700&quot;,&quot;owner&quot;:&quot;nadia&quot;,&quot;group&quot;:&quot;nadia&quot;},&quot;/home/awa/photos&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/home/awa/plan.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Réunion lundi à 9 h\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;equipe&quot;},&quot;/home/awa/tarifs.csv&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;base;12\npro;30\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;nadia&quot;,&quot;group&quot;:&quot;equipe&quot;}},&quot;tilde&quot;:true,&quot;redirect&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;ls&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. La liste détaillée  2. Le contenu de plan.txt
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Terminal : relever les droits des fichiers</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez, dans cet ordre : la liste détaillée du dossier courant (avec droits, propriétaire et groupe) ; l’affichage du contenu du fichier plan.txt. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous reprenez le dossier personnel d’un poste partagé : avant de toucher aux droits, vous relevez qui possède quoi et qui peut lire quoi.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@atelier:~$ » est affiché ; vous êtes dans votre dossier personnel. Vous disposez de ls et de cat. Dans ce terminal simulé, la date de ls -l est une valeur fixe.</p>
+<p><strong>Attendu.</strong> Tapez, dans cet ordre : la liste détaillée du dossier courant (avec droits, propriétaire et groupe) ; l’affichage du contenu du fichier plan.txt. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « ls -l » puis « cat liste.txt » : la console afficherait le « total », la ligne « -rw-r--r-- 1 tom tom 16 12 nov. 09:30 liste.txt », puis le contenu « courses du jour ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche la liste détaillée de votre dossier personnel (une ligne par entrée), puis le contenu de plan.txt.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ ls -l
+total 4
+-rw-r--r-- 1 tom tom 16 12 nov. 09:30 liste.txt
+tom@poste-tom:~$ cat liste.txt
+courses du jour</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>ls affiche les noms ; une option lui fait ajouter les droits, le propriétaire, le groupe, la taille et la date.</li>
+        <li>cat affiche le contenu d’un fichier : donnez-lui le nom du fichier.</li>
+        <li>L’option de ls qui affiche le format détaillé est la lettre l.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e6" data-lab
+     data-exercise="lx-c6-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour le droit « rw-r--r-- » et le nombre « 644 », on relie le droit à son propre nombre : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c6-e6) — Convertir symbolique et octal
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois droits à convertir]
+# Données : Reliez chaque droit symbolique à son nombre octal. Un nombre est un intrus.
+# @widget:assoc {"left":["rw-rw-r--","rwx------","r-xr-xr-x"],"right":["700","664","555","744"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Du symbolique à l’octal]
+# Données : rwxrw-r--
+# Données : Saisissez le mode octal à trois chiffres.
+A_COMPLETER
+
+[Cas 3 — Retirer l’écriture]
+# Données : Un fichier est en mode 666 (rw-rw-rw-).
+# Données : Quelle commande retire l’écriture au groupe et aux autres, sans toucher à rien d’autre ?
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["chmod go-w fichier","chmod go=w fichier","chmod 600 fichier"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Convertir symbolique et octal</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c6-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque droit symbolique à son nombre octal, le nombre en trop reste non associé. Cas 2 : saisissez le mode octal à trois chiffres de rwxrw-r--. Cas 3 : choisissez la commande qui retire seulement l’écriture au groupe et aux autres.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Des droits s’écrivent de deux façons, les neuf caractères de ls -l ou un nombre à trois chiffres pour chmod : vous passez de l’une à l’autre.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois droits écrits en symbolique et quatre nombres octaux dont un est un intrus. Cas 2 : le droit « rwxrw-r-- ». Cas 3 : un fichier en mode 666 dont on veut retirer l’écriture au groupe et aux autres.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque droit symbolique à son nombre octal, le nombre en trop reste non associé. Cas 2 : saisissez le mode octal à trois chiffres de rwxrw-r--. Cas 3 : choisissez la commande qui retire seulement l’écriture au groupe et aux autres.</p>
+<p><strong>Exemple.</strong> Pour le droit « rw-r--r-- » et le nombre « 644 », on relie le droit à son propre nombre : rw- = 6, r-- = 4, r-- = 4. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois droits reliés au bon nombre, l’intrus laissé de côté ; cas 2 : un chiffre par triplet (r=4, w=2, x=1) ; cas 3 : la commande qui retire w au groupe et aux autres et ne touche à rien d’autre.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour le droit « rw-r--r-- » et le nombre « 644 », on relie le droit à son propre nombre : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour chaque triplet, additionnez les poids : r vaut 4, w vaut 2, x vaut 1 ; un tiret ne compte pas.</li>
+        <li>Le nombre octal a trois chiffres : propriétaire, groupe, autres, dans cet ordre.</li>
+        <li>Dans la notation symbolique, le signe - retire un droit et laisse les autres intacts ; le signe = remplace tous les droits de la classe.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e7" data-lab
+     data-exercise="lx-c6-e7"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;bureau&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nnadia:x:1001:1001:Nadia Roy:/home/nadia:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nnadia:x:1001:\nequipe:x:1002:awa,nadia\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/home/awa/rapport.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Chiffres du trimestre\n&quot;,&quot;mode&quot;:&quot;666&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;equipe&quot;},&quot;/home/awa/brouillon.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;a revoir\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;}},&quot;tilde&quot;:true,&quot;redirect&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;chmod&quot;,&quot;ls&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Régler les droits de rapport.txt  2. La ligne détaillée de rapport.txt
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Terminal : poser des droits avec chmod</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Réglez les droits de rapport.txt : vous gardez la lecture et l’écriture, le groupe peut seulement lire, les autres n’ont aucun droit. 2) Affichez la ligne détaillée de rapport.txt, que vous désignez par son nom simple. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Votre rapport trimestriel est lisible et modifiable par tout le monde : vous le fermez aux personnes qui n’ont pas à le voir.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@bureau:~$ » est affiché ; vous êtes dans votre dossier personnel et propriétaire du fichier rapport.txt, actuellement en mode 666. Vous disposez de chmod, ls et cat.</p>
+<p><strong>Attendu.</strong> 1) Réglez les droits de rapport.txt : vous gardez la lecture et l’écriture, le groupe peut seulement lire, les autres n’ont aucun droit. 2) Affichez la ligne détaillée de rapport.txt, que vous désignez par son nom simple. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom retirerait tout droit au groupe et aux autres sur liste.txt avec « chmod 600 liste.txt », puis taperait « ls -l liste.txt » : la console afficherait « -rw------- 1 tom tom 16 12 nov. 09:30 liste.txt ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche la ligne de rapport.txt avec les droits « -rw-r----- » ; le propriétaire et le groupe du fichier n’ont pas changé.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ chmod 600 liste.txt
+tom@poste-tom:~$ ls -l liste.txt
+-rw------- 1 tom tom 16 12 nov. 09:30 liste.txt</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>chmod accepte une notation octale à trois chiffres (propriétaire, groupe, autres) ou une notation symbolique ; le résultat est le même.</li>
+        <li>Traduisez les droits demandés en rwx pour chaque classe : propriétaire lecture et écriture, groupe lecture seule, autres rien.</li>
+        <li>Vérifiez avec ls -l suivi du nom du fichier.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e8" data-lab
+     data-exercise="lx-c6-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la tâche « afficher la ligne détaillée de note.txt » et la commande « ls -l note.txt », on relie la tâche à sa commande : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c6-e8) — Propriétaire et groupe : choisir la commande
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois tâches]
+# Données : Reliez chaque tâche à la commande qui la réalise. Une commande est un intrus.
+# @widget:assoc {"left":["Donner devis.txt au compte sam, sans toucher à son groupe","Changer seulement le groupe de devis.txt en compta","Donner devis.txt au compte sam et au groupe compta en une commande"],"right":["sudo chown sam devis.txt","sudo chgrp sam:compta devis.txt","sudo chown sam:compta devis.txt","sudo chgrp compta devis.txt"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Un dossier entier]
+# Données : Le dossier archives et tout son contenu doivent passer au compte awa.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["sudo chown awa archives","sudo chown -R awa archives","sudo chmod -R awa archives"]}
+A_COMPLETER
+
+[Cas 3 — Qui peut donner un fichier ?]
+# Données : Un utilisateur ordinaire voudrait donner l’un de ses fichiers à un collègue avec chown.
+# Données : Qui a le droit de changer le propriétaire d’un fichier ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le propriétaire actuel du fichier","Seul l’administrateur, root","Tout membre du groupe du fichier"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Propriétaire et groupe : choisir la commande</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c6-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui change le propriétaire du dossier et de tout son contenu. Cas 3 : choisissez qui peut donner un fichier à un autre propriétaire.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le fichier devis.txt, créé par root, doit changer de propriétaire et de groupe ; un dossier entier doit passer à votre compte.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois tâches sur le fichier devis.txt et quatre commandes dont une est un intrus. Cas 2 : le dossier archives et tout son contenu doivent passer au compte awa. Cas 3 : la règle d’administration des propriétaires de fichiers.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque tâche à la commande qui la réalise, la commande en trop reste non associée. Cas 2 : choisissez la commande qui change le propriétaire du dossier et de tout son contenu. Cas 3 : choisissez qui peut donner un fichier à un autre propriétaire.</p>
+<p><strong>Exemple.</strong> Pour la tâche « afficher la ligne détaillée de note.txt » et la commande « ls -l note.txt », on relie la tâche à sa propre commande. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois tâches reliées à la bonne commande, l’intrus laissé de côté ; cas 2 : la commande qui porte l’option de récursion ; cas 3 : seul l’administrateur change le propriétaire.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la tâche « afficher la ligne détaillée de note.txt » et la commande « ls -l note.txt », on relie la tâche à sa commande : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>chown change le propriétaire, et le groupe en même temps avec la forme utilisateur:groupe ; chgrp ne change que le groupe.</li>
+        <li>Pour un dossier et tout ce qu’il contient, ajoutez l’option de récursion, la lettre R en majuscule.</li>
+        <li>Donner un fichier à quelqu’un d’autre est une opération d’administration : on la fait précéder de sudo.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e9" data-lab
+     data-exercise="lx-c6-e9"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;comptoir&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nnina:x:1001:1001:Nina Faure:/home/nina:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nnina:x:1001:\ncompta:x:1003:nina\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/home/awa/archives&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/awa/archives/2023.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Total 2023\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/awa/archives/2024.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Total 2024\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;redirect&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;chown&quot;,&quot;chgrp&quot;,&quot;ls&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Propriétaire et groupe de archives et de son contenu  2. La liste détaillée d’archives
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Terminal : changer propriétaire et groupe d’un dossier</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) En administrateur, faites passer le dossier archives et tout son contenu au compte awa et au groupe compta. 2) Affichez la liste détaillée du contenu du dossier archives. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Les archives comptables ont été déposées par root dans votre dossier : elles doivent vous revenir, avec le groupe compta, pour que vous puissiez les classer.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@comptoir:~$ » est affiché ; awa est un utilisateur ordinaire. Le dossier archives (et les fichiers qu’il contient) appartient à root. Vous disposez de sudo, chown, chgrp et ls. Dans ce terminal simulé, sudo ne demande aucun mot de passe.</p>
+<p><strong>Attendu.</strong> 1) En administrateur, faites passer le dossier archives et tout son contenu au compte awa et au groupe compta. 2) Affichez la liste détaillée du contenu du dossier archives. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « sudo chgrp club fiche.txt » puis « ls -l fiche.txt » : la console afficherait « -rw-r--r-- 1 root club 6 12 nov. 09:30 fiche.txt » (le groupe a changé, pas le propriétaire). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche la liste détaillée d’archives avec le propriétaire awa et le groupe compta sur chaque ligne ; chaque entrée de archives, y compris dans ses sous-dossiers, a changé.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ sudo chgrp club fiche.txt
+tom@poste-tom:~$ ls -l fiche.txt
+-rw-r--r-- 1 root club 6 12 nov. 09:30 fiche.txt</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Changer le propriétaire d’un fichier est réservé à l’administrateur : faites précéder la commande de sudo.</li>
+        <li>chown accepte utilisateur:groupe pour tout changer d’un coup ; une option en majuscule étend la commande au dossier et à tout son contenu.</li>
+        <li>ls -l suivi du nom d’un dossier liste le contenu de ce dossier.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e10" data-lab
+     data-exercise="lx-c6-e10"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour un dossier « drwx------ » dont vous êtes propriétaire, la classe propriétaire a rwx : vous pouvez lister, entrer et créer ; on choisit l’option qui le dit.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c6-e10) — Les droits d’un répertoire
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Le groupe sur archives]
+# Données : drwxr-x--- 2 nina compta 4096 12 nov. 09:30 archives
+# Données : Le compte ravi est membre du groupe compta.
+# Données : Laquelle de ces actions lui est refusée ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Lister le contenu d’archives avec ls","Créer un fichier dans archives avec touch","Entrer dans archives avec cd"]}
+A_COMPLETER
+
+[Cas 2 — Traverser sans lister]
+# Données : d--x--x--x 2 root root 4096 12 nov. 09:30 passage
+# Données : Le dossier contient le fichier note.txt (-rw-r--r--) ; vous n’êtes ni root, ni propriétaire, ni dans le groupe root.
+# Données : Que pouvez-vous faire ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Lister passage avec ls, mais pas lire note.txt","Lire note.txt avec cat passage/note.txt, mais pas lister passage","Ni lister passage, ni lire note.txt"]}
+A_COMPLETER
+
+[Cas 3 — Le dossier lui-même]
+# Données : On veut voir la ligne de droits du dossier archives, et non la liste de son contenu.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["ls -l archives","ls -ld archives","ls -la archives"]}
+A_COMPLETER
+
+[Cas 4 — Un dossier et son contenu]
+# Données : Le dossier chantier et tout son contenu doivent passer au mode 750.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["chmod 750 chantier","chmod -R 750 chantier","chown -R 750 chantier"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Les droits d’un répertoire</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c6-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : choisissez l’action refusée à ravi. Cas 2 : choisissez ce que vous pouvez faire. Cas 3 : choisissez la commande qui affiche la ligne du dossier et non celle de son contenu. Cas 4 : choisissez la commande qui applique le mode au dossier et à tout son contenu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un dossier se gouverne par ses propres droits : on vous demande de dire ce que chacun peut y faire, et de poser des droits sur un dossier partagé.</p>
+<p><strong>Donnée.</strong> Cas 1 : le dossier « drwxr-x--- 2 nina compta 4096 12 nov. 09:30 archives » ; le compte ravi est membre du groupe compta. Cas 2 : le dossier « d--x--x--x 2 root root 4096 12 nov. 09:30 passage », qui contient le fichier note.txt en « -rw-r--r-- » ; vous n’êtes ni root ni membre de son groupe. Cas 3 : la commande qui affiche la ligne détaillée d’un dossier lui-même. Cas 4 : le dossier chantier et tout son contenu doivent passer au mode 750.</p>
+<p><strong>Attendu.</strong> Cas 1 : choisissez l’action refusée à ravi. Cas 2 : choisissez ce que vous pouvez faire. Cas 3 : choisissez la commande qui affiche la ligne du dossier et non celle de son contenu. Cas 4 : choisissez la commande qui applique le mode au dossier et à tout son contenu.</p>
+<p><strong>Exemple.</strong> Pour un dossier « drwx------ » dont vous êtes propriétaire, vous pouvez y entrer, le lister et y créer des fichiers : la classe propriétaire a rwx, donc les trois. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : créer un fichier demande w, que le groupe n’a pas ; cas 2 : x seul permet de traverser sans pouvoir lister ; cas 3 : ls -ld ; cas 4 : la commande qui porte l’option de récursion.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un dossier « drwx------ » dont vous êtes propriétaire, la classe propriétaire a rwx : vous pouvez lister, entrer et créer ; on choisit l’option qui le dit.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Sur un dossier, r permet d’en lister les noms, x d’y entrer et de traverser, w d’y créer ou supprimer des entrées (avec x).</li>
+        <li>Une seule classe s’applique : ravi n’est pas propriétaire, mais il est membre du groupe, c’est donc le triplet du groupe qui compte.</li>
+        <li>Pour atteindre un fichier par son chemin, il suffit de pouvoir traverser le dossier qui le contient (x), sans pouvoir le lister.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e11" data-lab
+     data-exercise="lx-c6-e11"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;labo&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/home/awa/releve.sh&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;#!/bin/bash\necho \&quot;Relevé terminé\&quot;\necho \&quot;3 fichiers vérifiés\&quot;\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;}},&quot;tilde&quot;:true,&quot;redirect&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;bash&quot;,&quot;chmod&quot;,&quot;ls&quot;,&quot;echo&quot;,&quot;exec&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Lancer releve.sh avec bash  2. Le rendre exécutable pour son propriétaire  3. Le lancer directement
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Terminal : lancer un script</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Lancez releve.sh sans changer ses droits, en le faisant lire par bash. 2) Rendez releve.sh exécutable pour son seul propriétaire. 3) Lancez-le directement, par son chemin relatif. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un collègue vous a laissé un script de relevé, releve.sh. Vous le lancez d’abord sans le modifier, puis vous le rendez directement exécutable.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@labo:~$ » est affiché ; vous êtes dans votre dossier personnel et propriétaire de releve.sh, qui n’est pas exécutable. Vous disposez de bash, chmod, ls et echo. Dans ce terminal simulé, un script ne contient que des commandes du simulateur, et vous pouvez lancer un fichier par son chemin (./nom).</p>
+<p><strong>Attendu.</strong> 1) Lancez releve.sh sans changer ses droits, en le faisant lire par bash. 2) Rendez releve.sh exécutable pour son seul propriétaire. 3) Lancez-le directement, par son chemin relatif. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « bash salut.sh » puis « ls -l salut.sh » : la console afficherait « coucou », puis la ligne « -rw-r--r-- 1 tom tom 24 12 nov. 09:30 salut.sh ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche deux fois les lignes du script ; releve.sh finit en mode rwxr--r-- (exécutable pour le seul propriétaire).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ bash salut.sh
+coucou
+tom@poste-tom:~$ ls -l salut.sh
+-rw-r--r-- 1 tom tom 24 12 nov. 09:30 salut.sh</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>bash suivi du nom d’un fichier lit ce fichier comme un script, sans que le droit d’exécution soit nécessaire.</li>
+        <li>Pour que le seul propriétaire puisse exécuter le fichier, ajoutez le droit x à la classe u ; ls -l montrerait le x en quatrième position.</li>
+        <li>Un fichier du dossier courant se lance directement avec son chemin relatif, c’est-à-dire précédé de ./.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e12" data-lab
+     data-exercise="lx-c6-e12"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;cabinet&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nawa:x:1000:1000:Awa Diop:/home/awa:/bin/bash\nnina:x:1001:1001:Nina Faure:/home/nina:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:awa\nawa:x:1000:\nnina:x:1001:\ncompta:x:1003:awa,nina\n&quot;,&quot;mode&quot;:&quot;644&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;awa&quot;,&quot;group&quot;:&quot;awa&quot;},&quot;/srv&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/srv/partage&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;750&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/srv/partage/notes.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Point du lundi\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/srv/partage/budget.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;Reste 1200\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;redirect&quot;:true,&quot;permissions&quot;:true,&quot;cwd&quot;:&quot;/srv&quot;,&quot;allow&quot;:[&quot;sudo&quot;,&quot;chown&quot;,&quot;chgrp&quot;,&quot;chmod&quot;,&quot;ls&quot;,&quot;cat&quot;,&quot;cd&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Groupe compta et droits sur partage et son contenu  2. La ligne du dossier partage  3. Le contenu de notes.txt
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Terminal : monter un dossier partagé</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) En administrateur, donnez au groupe compta tous les droits (lecture, écriture, exécution) sur le dossier partage et sur chacun de ses fichiers, y compris ceux de ses sous-dossiers, sans aucun droit pour les autres ; le propriétaire reste root. Chaque fichier et le dossier doivent finir en rwxrwx--- (770). 2) Affichez la ligne détaillée du dossier partage lui-même, que vous désignez par son nom simple. 3) Affichez le contenu du fichier notes.txt qu’il contient. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le service comptable travaille sur un dossier commun, partage : root le possède, mais seuls les membres du groupe compta doivent y entrer, lire et écrire.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@cabinet:/srv$ » est affiché ; vous êtes dans /srv et awa est membre du groupe compta et utilisateur ordinaire. Le dossier partage et les fichiers qu’il contient appartiennent à root, groupe root. Vous disposez de sudo, chown, chgrp, chmod, ls, cat et cd. Dans ce terminal simulé, sudo ne demande aucun mot de passe.</p>
+<p><strong>Attendu.</strong> 1) En administrateur, donnez au groupe compta tous les droits (lecture, écriture, exécution) sur le dossier partage et sur chacun de ses fichiers, y compris ceux de ses sous-dossiers, sans aucun droit pour les autres ; le propriétaire reste root. Chaque fichier et le dossier doivent finir en rwxrwx--- (770). 2) Affichez la ligne détaillée du dossier partage lui-même, que vous désignez par son nom simple. 3) Affichez le contenu du fichier notes.txt qu’il contient. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom réserverait son dossier classeur à lui seul avec « chmod 700 classeur », puis taperait « ls -ld classeur » : la console afficherait « drwx------ 2 tom tom 4096 12 nov. 09:30 classeur ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche « drwxrwx--- » avec le propriétaire root et le groupe compta pour le dossier partage, puis le contenu de notes.txt ; chaque fichier de partage est en rwxrwx--- et au groupe compta.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ chmod 700 classeur
+tom@poste-tom:~$ ls -ld classeur
+drwx------ 2 tom tom 4096 12 nov. 09:30 classeur</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Deux réglages sont nécessaires : le groupe propriétaire (chgrp ou chown) et les droits (chmod) ; avec la récursion, ils s’appliquent à tout le contenu.</li>
+        <li>Tous les droits pour un groupe et rien pour les autres : rwx, rwx, ---, soit trois chiffres en octal.</li>
+        <li>ls -l liste le contenu d’un dossier ; une option de plus lui fait afficher le dossier lui-même.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c6-e13" data-lab
+     data-exercise="lx-c6-e13"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la ligne « -rw-r--r-- 1 tom tom 9 12 nov. 09:30 note.txt », les droits rw-r--r-- se notent 644 en octal : on saisit 644.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c6-e13) — Diagnostiquer des droits et un script
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Du symbolique à l’octal]
+# Données : -r-xr-x--- 1 sara dev 3120 12 nov. 09:30 deploiement.sh
+# Données : Saisissez le mode octal à trois chiffres de la ligne.
+A_COMPLETER
+
+[Cas 2 — Ouvrir en écriture au groupe]
+# Données : -rw-r----- 1 nina compta 512 12 nov. 09:30 devis.txt
+# Données : Vous êtes nina. Le groupe compta doit pouvoir modifier devis.txt ; le propriétaire et les autres ne changent pas.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["chmod g+w devis.txt","chmod g=w devis.txt","chmod o+w devis.txt"]}
+A_COMPLETER
+
+[Cas 3 — Un script qui refuse de démarrer]
+# Données : -rw-r--r-- 1 awa awa 80 12 nov. 09:30 inventaire.sh
+# Données : awa tape ./inventaire.sh et lit : bash: ./inventaire.sh: Permission non accordée
+# Données : Quelle commande lui permet de lancer le script directement ?
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["chmod u+x inventaire.sh","chmod u+r inventaire.sh","bash ./inventaire.sh"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 10 — Diagnostiquer des droits et un script</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c6-e13-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le mode octal de la ligne. Cas 2 : choisissez la commande. Cas 3 : choisissez la commande qui permet à awa de lancer le script directement.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On vous remet trois situations vues sur un poste de travail : un mode à convertir, un partage à ouvrir, un script qui refuse de démarrer.</p>
+<p><strong>Donnée.</strong> Cas 1 : la ligne « -r-xr-x--- 1 sara dev 3120 12 nov. 09:30 deploiement.sh ». Cas 2 : la ligne « -rw-r----- 1 nina compta 512 12 nov. 09:30 devis.txt » ; vous êtes nina, et le groupe compta doit pouvoir modifier le fichier sans que rien d’autre ne change. Cas 3 : la ligne « -rw-r--r-- 1 awa awa 80 12 nov. 09:30 inventaire.sh » ; awa tape ./inventaire.sh et lit « bash: ./inventaire.sh: Permission non accordée ».</p>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le mode octal de la ligne. Cas 2 : choisissez la commande. Cas 3 : choisissez la commande qui permet à awa de lancer le script directement.</p>
+<p><strong>Exemple.</strong> Pour la ligne « -rw-r--r-- 1 tom tom 9 12 nov. 09:30 note.txt », les droits rw-r--r-- se notent 644 en octal, un chiffre par triplet. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : 550 ; cas 2 : la commande qui ajoute w à la seule classe groupe ; cas 3 : la commande qui ajoute x au propriétaire.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « -rw-r--r-- 1 tom tom 9 12 nov. 09:30 note.txt », les droits rw-r--r-- se notent 644 en octal : on saisit 644.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Convertissez triplet par triplet : r vaut 4, w vaut 2, x vaut 1, un tiret ne compte pas.</li>
+        <li>Pour ajouter un droit à une classe sans toucher aux autres, utilisez le signe + : le signe = remplacerait tous les droits de la classe.</li>
+        <li>Lancer un fichier par son chemin demande le droit x ; ici le message dit que ce droit manque au propriétaire.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e1" data-lab
+     data-exercise="lx-c1-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="/home/user/docs&#10;3&#10;/etc/passwd&#10;cours/linux&#10;./notes.txt&#10;">
+  <script type="text/plain" data-lab-starter>read -r cwd
+read -r n
+for ((i=0; i<n; i++)); do
+  read -r chemin
+  # À compléter : afficher « absolu » ou « relatif → chemin résolu ».
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 11 — Chemins absolus ou relatifs</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Classifier des chemins et résoudre un chemin relatif depuis un répertoire courant.</p>
+    <div class="lab__brief"><p>Le script lit d'abord le <strong>répertoire courant</strong> (une ligne), puis <strong>n chemins</strong> (une ligne chacun). Pour chaque chemin, il affiche <code>absolu</code> s'il commence par <code>/</code>, sinon <code>relatif</code> suivi, après « <code> → </code> », de sa résolution depuis le répertoire courant : <code>/home/user/docs</code> + <code>cours/linux</code> donnent <code>relatif → /home/user/docs/cours/linux</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/home/user/docs
+3
+/etc/passwd
+cours/linux
+./notes.txt
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>absolu
+relatif → /home/user/docs/cours/linux
+relatif → /home/user/docs/./notes.txt</pre></div>
+    </div>
+    <p class="lab__note">Seul le premier caractère décide ; ./notes.txt reste relatif.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un chemin est absolu exactement quand son premier caractère est « / » : test ${chemin:0:1} = "/".</li>
+        <li>Un chemin relatif se résout en le collant au répertoire courant : <code>"$cwd/$chemin"</code>.</li>
+        <li>Premier caractère « / » → affichez « absolu » ; sinon « relatif → » suivi du répertoire courant, d'un slash et du chemin tel quel, sans normaliser « ./ ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e2" data-lab
+     data-exercise="lx-c1-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="/tmp&#10;/home&#10;/donnees&#10;">
+  <script type="text/plain" data-lab-starter>while read -r chemin; do
+  case "$chemin" in
+    # À compléter : un motif par répertoire, avec son rôle.
+  esac
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 12 — Fonctions d'une arborescence</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Associer chaque répertoire standard à son rôle et retrouver le rôle d'un chemin demandé.</p>
+    <div class="lab__brief"><p>Le script lit <strong>une requête par ligne</strong> (jusqu'à la fin de l'entrée) : un chemin standard (<code>/home</code>, <code>/tmp</code>, <code>/etc</code>, <code>/var</code>, <code>/bin</code>, <code>/usr</code>, <code>/root</code>, <code>/dev</code>). Pour chacune il affiche son rôle exactement comme ci-dessous ; un chemin inconnu donne <code>inconnu</code>.</p>
+<p>Rôles attendus : /home → <code>repertoires personnels</code> ; /tmp → <code>fichiers temporaires</code> ; /etc → <code>configuration</code> ; /var → <code>donnees variables</code> ; /bin → <code>binaires essentiels</code> ; /usr → <code>applications et librairies</code> ; /root → <code>repertoire de root</code> ; /dev → <code>fichiers de peripheriques</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>/tmp
+/home
+/donnees
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>fichiers temporaires
+repertoires personnels
+inconnu</pre></div>
+    </div>
+    <p class="lab__note">Les rôles, dans l'ordre des requêtes.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Le case de bash : "*) ... ;;" pour l'inconnu, en dernier motif.</li>
+        <li>Chaque branche affiche exactement la chaîne demandée : pas d'accent dans les sorties attendues.</li>
+        <li>Lisez une requête par ligne jusqu'à la fin de l'entrée ; chaque chemin standard affiche son rôle exact, sans accent, et toute autre valeur affiche « inconnu ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c1-e3" data-lab
+     data-exercise="lx-c1-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="6&#10;mkdir /home/user&#10;touch /etc/passwd&#10;ls&#10;mkdir /var/log&#10;touch /var/log/syslog&#10;ls&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r op chemin
+  # À compléter : mémoriser chaque création, répondre au ls.
+done
+# À compléter : afficher le bilan.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 13 — Arborescence artificielle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Maintenir une arborescence simulée : créer, lister et compter les éléments par type.</p>
+    <div class="lab__brief"><p>Le script gère une arborescence en texte. Il lit <strong>n lignes</strong> d'opérations : <code>mkdir chemin</code>, <code>touch chemin</code> (création), ou <code>ls</code> (lister). À chaque <code>ls</code> il affiche les chemins créés, dans l'ordre de création, sous la forme <code>repertoire: chemin</code> ou <code>fichier: chemin</code> selon le type. La dernière ligne affiche le bilan : <code>bilan : R repertoire(s) F fichier(s)</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
+mkdir /home/user
+touch /etc/passwd
+ls
+mkdir /var/log
+touch /var/log/syslog
+ls
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>repertoire: /home/user
+fichier: /etc/passwd
+repertoire: /home/user
+fichier: /etc/passwd
+repertoire: /var/log
+fichier: /var/log/syslog
+bilan : 2 repertoire(s) 2 fichier(s)</pre></div>
+    </div>
+    <p class="lab__note">Chaque ls rejoue toute la création depuis le début.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Deux tableaux (ou deux chaînes) suffisent : un pour les répertoires, un pour les fichiers, remplis dans l'ordre.</li>
+        <li>Pour ls, parcourir les deux tableaux dans l'ordre de création ; le bilan compte les éléments de chacun.</li>
+        <li>mkdir et touch enregistrent le chemin dans le tableau de son type ; ls reliste répertoires puis fichiers dans l'ordre de création ; la fin affiche « bilan : R repertoire(s) F fichier(s) ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c2-e1" data-lab
+     data-exercise="lx-c2-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="2&#10;-rw-r--r-- notes.txt&#10;drwxr-x--- dossier&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r droits nom
+  # À compléter : découper les neuf caractères en trois triplets.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 14 — Lire une ligne ls -l</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Décoder les neuf caractères de droits d'une ligne ls -l en classes utilisateur/groupe/autres.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> au format ls -l réduit : <code>DROITS NOM</code> (ex. <code>-rw-r--r-- notes.txt</code>). Le premier caractère est le type (<code>-</code> fichier, <code>d</code> répertoire) ; les neuf suivants sont les droits. Pour chaque ligne il affiche : <code>NOM : TYPE, u=DROITSu, g=DROITSg, o=DROITSo</code> où DROITSu/g/o sont les triplets (ex. <code>rw-</code>).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+-rw-r--r-- notes.txt
+drwxr-x--- dossier
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>notes.txt : fichier, u=rw-, g=r--, o=r--
+dossier : repertoire, u=rwx, g=r-x, o=---</pre></div>
+    </div>
+    <p class="lab__note">Un fichier et un répertoire classiques.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Les triplets se découpent par positions : <code>${droits:1:3}</code>, <code>${droits:4:3}</code>, <code>${droits:7:3}</code>.</li>
+        <li>Le type est ${droits:0:1} : traduire - en « fichier » et d en « repertoire ».</li>
+        <li>Pour chaque ligne : type au premier caractère, puis trois coupes de trois caractères ; affichez « NOM : type, u=…, g=…, o=… » avec fichier ou repertoire.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c2-e2" data-lab
+     data-exercise="lx-c2-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="3&#10;-rw-rw-r-- liste&#10;drwx------ prive&#10;-r-xr-x--- vue&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r droits nom
+  # À compléter : convertir chaque triplet en un chiffre octal.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 15 — Compter les permissions</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Convertir chaque triplet symbolique en valeur octale et produire les trois chiffres de chmod.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> <code>DROITS NOM</code> comme au format ls -l (<code>-rw-r--r-- notes.txt</code>). Pour chacune il calcule la <strong>valeur octale</strong> des droits (r = 4, w = 2, x = 1, par triplet) et affiche <code>NOM : octal</code> — par exemple <code>rw-r--r--</code> donne <code>644</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+-rw-rw-r-- liste
+drwx------ prive
+-r-xr-x--- vue
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>liste : 664
+prive : 700
+vue : 550</pre></div>
+    </div>
+    <p class="lab__note">rw- = 6, rw- = 6, r-- = 4 ; rwx = 7 ; r-x = 5.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour un triplet, additionner : 4 si le premier caractère est r, 2 si le second est w, 1 si le troisième est x.</li>
+        <li>Boucler sur les trois positions du triplet avec une coupe ${triplet:i:1}, et construire la chaîne octale chiffre par chiffre.</li>
+        <li>Par triplet, additionnez 4 pour r, 2 pour w, 1 pour x et ignorez les tirets ; affichez « NOM : » suivi des trois chiffres obtenus, sans espace.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c2-e3" data-lab
+     data-exercise="lx-c2-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="3&#10;texte texte.txt&#10;texte.txt fichier&#10;doc texte&#10;1&#10;fichier&#10;doc&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+declare -A liens
+for ((i=0; i<n; i++)); do
+  read -r lien destination
+  liens["$lien"]="$destination"
+done
+read -r m
+declare -A fichiers
+for ((i=0; i<m; i++)); do
+  read -r fichier
+  fichiers[$fichier]=1
+done
+read -r depart
+# À compléter : suivre la chaîne jusqu'au fichier final.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 16 — Liens symboliques simulés</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Suivre une chaîne de liens symboliques vers un fichier, une destination absente ou un cycle.</p>
+    <div class="lab__brief"><p>Le script lit d'abord <strong>n</strong>, puis <strong>n lignes</strong> <code>lien destination</code> décrivant des liens : <code>ln -s destination lien</code> crée un lien qui pointe vers sa destination. Il lit ensuite <strong>m</strong>, puis <strong>m lignes</strong> contenant chacune le nom d'un fichier existant, et enfin le <strong>point de départ</strong>. Les noms sont des mots non vides sans espace ; les noms des liens sont distincts et ne figurent pas parmi les fichiers existants. Ces tables simulent le système de fichiers.</p><p>Suivre les liens et afficher le nom du fichier final s'il existe dans la liste. Si le nom final, y compris le point de départ, n'est ni un lien ni un fichier existant, afficher <code>casse</code>. Si un nom de lien est rencontré à nouveau, afficher <code>boucle</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+texte texte.txt
+texte.txt fichier
+doc texte
+1
+fichier
+doc
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>fichier</pre></div>
+    </div>
+    <p class="lab__note">doc → texte → texte.txt → fichier ; fichier figure dans la liste des fichiers existants.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Tant que le nom courant est une clé de liens[${entree}], avancer vers sa destination.</li>
+        <li>Mémoriser les noms de liens déjà visités : une répétition signale un cycle. Sinon, vérifier si le nom final figure dans fichiers.</li>
+        <li>Pour afficher le nom final, printf évite que echo interprète un nom comme -n comme une option.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e1" data-lab
+     data-exercise="lx-c3-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="4&#10;/tmp/fichier1&#10;/tmp/fichier2&#10;/home/testfichier1&#10;/etc/passwd&#10;prefixe:fichier&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+chemins=()
+for ((i=0; i<n; i++)); do
+  read -r chemin
+  chemins+=("$chemin")
+done
+read -r motif
+# À compléter : filtrer selon le motif, sur le nom de base.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 17 — find -name simulé</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Filtrer des chemins par motif de nom : commencent par, finissent par, contiennent.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n chemins</strong> (une ligne chacun), puis <strong>un motif</strong> : <code>prefixe:X</code> (noms de base commençant par X), <code>suffixe:X</code> (finissant par X) ou <code>contient:X</code>. Il affiche les chemins retenus, dans l'ordre d'entrée, puis la dernière ligne <code>trouves : K</code>. Le motif porte sur le <strong>nom de base</strong> (après le dernier <code>/</code>), jamais sur les répertoires parents.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+/tmp/fichier1
+/tmp/fichier2
+/home/testfichier1
+/etc/passwd
+prefixe:fichier
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>/tmp/fichier1
+/tmp/fichier2
+trouves : 2</pre></div>
+    </div>
+    <p class="lab__note">Le /home/testfichier1 a « test » devant : pas de correspondance de préfixe.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Le nom de base s'obtient avec ${chemin##*/} : tout supprimer jusqu'au dernier /.</li>
+        <li>Trois formes de motif : <code>${base#"$X"} != "$base"</code> (commence), <code>${base%"$X"} != "$base"</code> (finit), ou un test de sous-chaîne.</li>
+        <li>Lisez d'abord les n chemins, puis le motif ; testez le nom de base selon le motif (commence, finit, contient), affichez les chemins retenus puis « trouves : K ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e2" data-lab
+     data-exercise="lx-c3-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="1M&#10;4&#10;gros.txt 3M&#10;moyen.log 500K&#10;petit.txt 100&#10;image.png 2M&#10;">
+  <script type="text/plain" data-lab-starter>read -r seuil
+read -r n
+n=$((10#$n))
+for ((i=0; i<n; i++)); do
+  read -r nom taille
+  # À compléter : convertir, filtrer, mémoriser.
+done
+# À compléter : afficher le rapport trié puis le total.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 18 — find par taille</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Convertir des tailles en octets, filtrer par seuil et trier le résultat.</p>
+    <div class="lab__brief"><p>Le script lit d'abord <strong>un seuil</strong>, puis <strong>n</strong> et <strong>n lignes</strong> <code>NOM TAILLE</code>. Le seuil et TAILLE s'écrivent <code>123</code> (octets), <code>45K</code> ou <code>2M</code>. Les nombres sont des entiers décimaux non négatifs ; les zéros initiaux sont autorisés, y compris pour n. Dans cette simulation, K représente 1024 octets (1 Kio) et M représente 1048576 octets (1 Mio), à distinguer des préfixes décimaux kilo et méga. Après conversion, les tailles et le seuil ne dépassent pas <code>9223372036854775807</code> octets. Il affiche les fichiers dont la taille est <strong>strictement supérieure</strong> au seuil, convertis en octets sous la forme <code>NOM OCTETS</code>, triés de la plus grosse taille à la plus petite (tailles égales : ordre d'entrée). La dernière ligne : <code>total : K fichier(s)</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>1M
+4
+gros.txt 3M
+moyen.log 500K
+petit.txt 100
+image.png 2M
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>gros.txt 3145728
+image.png 2097152
+total : 2 fichier(s)</pre></div>
+    </div>
+    <p class="lab__note">3M et 2M dépassent 1M ; 500K et 100 octets restent sous le seuil.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Le seuil arrive en première ligne : le lire avant n, sinon la boucle le prend pour un fichier.</li>
+        <li>Conversion : retirer K ou M, lire le nombre en base 10 avec 10#, puis multiplier par 1024 ou 1024 × 1024.</li>
+        <li>Un tri simple à la main : boucler en prenant à chaque tour le maximum restant, ou trier le tableau par insertion.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c3-e3" data-lab
+     data-exercise="lx-c3-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="4&#10;root:0:0:/bin/bash&#10;sys:99:99:/usr/sbin/nologin&#10;alice:1000:1000:/bin/bash&#10;bob:1001:1001:/bin/sh&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+systeme=0
+humains=0
+for ((i=0; i<n; i++)); do
+  read -r ligne
+  # À compléter : découper les champs, compter, mémoriser.
+done
+# À compléter : afficher les trois comptes puis les logins humains.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 19 — Squelette de /etc/passwd</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Analyser le format login:x:UID:GID:... du fichier passwd : filtrer, compter, retrouver.</p>
+    <div class="lab__brief"><p>Dans cette simulation, la convention choisie classe comme système tout UID inférieur à 1000 et comme humain tout UID supérieur ou égal à 1000 ; les plages réelles sont configurables. Le script lit <strong>n lignes</strong> au format <code>/etc/passwd</code> réduit : <code>login:UID:GID:shell</code> (quatre champs séparés par <code>:</code>). Il affiche trois lignes : <code>utilisateurs : K</code> (total), <code>systeme : S</code> (UID &lt; 1000) et <code>humains : H</code> (UID ≥ 1000), puis la liste des logins humains, un par ligne, dans l'ordre d'entrée.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+root:0:0:/bin/bash
+sys:99:99:/usr/sbin/nologin
+alice:1000:1000:/bin/bash
+bob:1001:1001:/bin/sh
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>utilisateurs : 4
+systeme : 2
+humains : 2
+alice
+bob</pre></div>
+    </div>
+    <p class="lab__note">UID 0 et 99 sont système ; 1000 et 1001 sont humains.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Découper par deux-points : IFS=":" read -r login uid gid shell &lt;&lt;&lt; "$ligne".</li>
+        <li>Un test arithmétique [ "$uid" -lt 1000 ] sépare comptes système et comptes humains.</li>
+        <li>Pour chaque ligne, découpez les quatre champs au deux-points ; comptez tous les utilisateurs, répartissez selon UID inférieur à 1000 ; listez enfin les logins humains dans l'ordre.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e1" data-lab
+     data-exercise="lx-c4-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="2&#10;644 notes.txt&#10;755 run.sh&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r octal nom
+  # À compléter : convertir chaque chiffre en triplet rwx.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 20 — chmod octal → symbolique</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Traduire les trois chiffres octaux de chmod en droits symboliques type ls -l.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> <code>OCTAL NOM</code> (ex. <code>644 notes.txt</code>). Pour chacune il affiche la chaîne de droits complète type ls -l : le caractère de type <code>-</code> (fichiers uniquement ici), puis les neuf caractères. <code>644</code> donne <code>rw-r--r--</code>. La sortie est <code>NOM : -DROITS</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+644 notes.txt
+755 run.sh
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>notes.txt : -rw-r--r--
+run.sh : -rwxr-xr-x</pre></div>
+    </div>
+    <p class="lab__note">6 = rw-, 4 = r--, 5 = r-x.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour un chiffre : le 4 vaut r, le 2 vaut w, le 1 vaut x — construire le triplet caractère par caractère.</li>
+        <li>Isoler chaque chiffre avec <code>${octal:0:1}</code>, <code>${octal:1:1}</code>, <code>${octal:2:1}</code> et une petite fonction ou trois tests.</li>
+        <li>Pour chaque chiffre, reconstruisez le triplet : 4 donne r, le reste 2 donne w, le reste 1 donne x, sinon tiret ; préfixez le type et affichez « NOM : -DROITS ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e2" data-lab
+     data-exercise="lx-c4-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="2&#10;rw-r--r-- o-r&#10;rwxr-xr-x go+w&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r droits modif
+  # À compléter : appliquer l'action aux classes visées.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 21 — chmod symbolique simple</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Appliquer une modification symbolique (une ou plusieurs classes u/g/o/a, suivies de + ou - et de rwx) à des droits existants.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> <code>DROITS MODIF</code> où DROITS est une chaîne de neuf caractères (sans le type) et MODIF s'écrit <code>classe action lettres</code>, sans espaces : classe est composée d'une ou plusieurs lettres <code>u</code>, <code>g</code>, <code>o</code> ou <code>a</code> (toutes), dans n'importe quel ordre ; les répétitions sont sans effet. Action vaut <code>+</code> ou <code>-</code>, lettres valent une à trois lettres parmi r, w, x (ex. <code>o-r</code>, <code>ug+x</code>). Il applique la modification et affiche les neuf nouveaux caractères.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+rw-r--r-- o-r
+rwxr-xr-x go+w
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>rw-r-----
+rwxrwxrwx</pre></div>
+    </div>
+    <p class="lab__note">o-r retire la lecture des autres ; go+w ajoute écriture au groupe et aux autres.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Positions des classes : u = 0-2, g = 3-5, o = 6-8 ; a désigne les trois. Combiner les positions de toutes les lettres de classe.</li>
+        <li>Pour + : poser la lettre si la position correspond ; pour - : la remplacer par -. Parcourir les lettres demandées une à une.</li>
+        <li>Lisez les neuf droits et la modification ; pour chaque classe visée et chaque lettre demandée, posez ou retirez le droit à sa position ; affichez les neuf caractères obtenus.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e3" data-lab
+     data-exercise="lx-c4-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="rw-r-x---&#10;4&#10;u w&#10;g x&#10;o r&#10;g w&#10;">
+  <script type="text/plain" data-lab-starter>read -r droits
+read -r m
+for ((i=0; i<m; i++)); do
+  read -r classe lettre
+  # À compléter : décider selon la position de la lettre dans le triplet.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 22 — Droits et accès : qui peut quoi</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Décider, pour chaque demande d'accès (r, w ou x) par un propriétaire, un groupe ou un autre, si elle est accordée.</p>
+    <div class="lab__brief"><p>Le script lit d'abord <strong>une ligne de droits</strong> (neuf caractères, ex. <code>rw-r-x---</code>), puis <strong>m demandes</strong> : <code>classe lettre</code> (classe = u, g ou o ; lettre = r, w ou x). Pour chaque demande il affiche <code>accordé</code> ou <code>refusé</code>. Rappel : pour la classe u ce sont les caractères 0-2, g les 3-5, o les 6-8 ; <code>r</code> en première position du triplet, <code>w</code> en deuxième, <code>x</code> en troisième.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>rw-r-x---
+4
+u w
+g x
+o r
+g w
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>accordé
+accordé
+refusé
+refusé</pre></div>
+    </div>
+    <p class="lab__note">Le groupe a r-x : exécution accordée, écriture refusée ; les autres n'ont rien.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Décaler la base selon la classe : u → 0, g → 3, o → 6 ; puis r → +0, w → +1, x → +2 dans le triplet.</li>
+        <li>Un seul test suffit : le caractère à la position calculée vaut-il la lettre demandée ?</li>
+        <li>Lisez les neuf droits, puis chaque demande : calculez la position (classe + rang de la lettre) et comparez le caractère à la lettre ; « accordé » en cas d'égalité, sinon « refusé ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e1" data-lab
+     data-exercise="lx-c5-e1"
+     data-language="shell"
+     data-height="300"
+     data-stdin="6&#10;useradd alice&#10;useradd bob&#10;ls&#10;userdel alice&#10;ls&#10;useradd carol&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r op login
+  # À compléter : maintenir les comptes et répondre aux ls.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 23 — useradd et /etc/passwd simulés</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Générer les lignes /etc/passwd à partir d'opérations useradd/userdel, avec UID automatique.</p>
+    <div class="lab__brief"><p>Le script simule la gestion des comptes, avec une convention propre à cet exercice : les plages réelles d’UID sont configurables. Il lit <strong>n opérations</strong> : <code>useradd login</code> (crée le compte avec le prochain UID libre à partir de 1000, GID = UID), <code>userdel login</code> (supprime), ou <code>ls</code>. À chaque <code>ls</code>, il affiche les lignes <code>passwd</code> des comptes courants, dans l'ordre de création : <code>login:x:UID:GID:/home/login:/bin/bash</code>. Un <code>useradd</code> d'un login existant affiche <code>existe</code> ; un <code>userdel</code> d'un login absent affiche <code>inconnu</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
+useradd alice
+useradd bob
+ls
+userdel alice
+ls
+useradd carol
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>alice:x:1000:1000:/home/alice:/bin/bash
+bob:x:1001:1001:/home/bob:/bin/bash
+bob:x:1001:1001:/home/bob:/bin/bash
+</pre></div>
+    </div>
+    <p class="lab__note">Après suppression d'alice, seul bob reste ; carol est créée après le dernier ls.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un tableau des logins créés + un compteur d'UID : le prochain UID est 1000 + le nombre de créations réussies.</li>
+        <li>Pour userdel, chercher la position du login dans le tableau et retirer l'élément ; pour ls, rejouer le tableau.</li>
+        <li>useradd ajoute une ligne passwd avec UID et GID égaux à 1000 + créations réussies (doublon → « existe ») ; userdel retire le login (« inconnu » sinon) ; ls rejoue les lignes restantes.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e2" data-lab
+     data-exercise="lx-c5-e2"
+     data-language="shell"
+     data-height="300"
+     data-stdin="6&#10;groupadd etudiants&#10;groupadd profs&#10;usermod etudiants alice&#10;usermod profs alice&#10;groups alice&#10;groups bob&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+for ((i=0; i<n; i++)); do
+  read -r op arg1 arg2
+  # À compléter : maintenir les groupes et répondre aux requêtes.
+done
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 24 — groupadd et appartenance</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Gérer des groupes simulés : créer, ajouter des membres, répondre aux requêtes d'appartenance.</p>
+    <div class="lab__brief"><p>Le script lit <strong>n opérations</strong> : <code>groupadd groupe</code>, <code>usermod groupe login</code> (ajoute login au groupe), ou <code>groups login</code>. À chaque <code>groups login</code> il affiche, séparés par des virgules, les <strong>groupes dont login est membre</strong>, dans l'ordre de création des groupes — ou <code>aucun</code> si l'utilisateur n'appartient à rien. Un <code>usermod</code> vers un groupe inexistant affiche <code>groupe inconnu</code> ; ajouter deux fois le même membre ne duplique pas.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6
+groupadd etudiants
+groupadd profs
+usermod etudiants alice
+usermod profs alice
+groups alice
+groups bob
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>etudiants,profs
+aucun</pre></div>
+    </div>
+    <p class="lab__note">alice est dans les deux groupes, bob dans aucun.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un tableau associatif groupe → liste de membres (séparés par des espaces) garde l'ordre des groupes.</li>
+        <li>Pour groups, parcourir les groupes dans l'ordre de création et tester la présence du login dans la liste.</li>
+        <li>groupadd enregistre un groupe vide ; usermod ajoute le login à sa liste de membres ; groups affiche les groupes du login séparés par des virgules, ou « aucun ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c5-e3" data-lab
+     data-exercise="lx-c5-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="4&#10;root:$6$sel$hash&#10;sys:*&#10;ancien:!!&#10;vide:&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+n=$((10#$n))
+for ((i=0; i<n; i++)); do
+  read -r ligne
+  # À compléter : classer chaque champ.
+done
+# À compléter : afficher l'audit.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 25 — Audit des comptes</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n4">Niveau 4 — Examen</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Examiner des champs de mot de passe shadow simulés sans conclure au statut global du compte.</p>
+    <div class="lab__brief"><p>Le script lit d'abord <strong>n</strong>, puis <strong>n lignes</strong> <code>login:champ-mdp</code> représentant deux champs de /etc/shadow simulés. Dans ce modèle limité, un champ commençant par <code>!</code> ou égal à <code>*</code> empêche l'usage d'un mot de passe Unix. Un champ vide ne contient pas de mot de passe ; certaines applications peuvent néanmoins refuser cet accès. Les autres champs non vides ne sont pas analysés et leur validité n'est pas supposée. D'autres méthodes de connexion peuvent rester possibles selon la configuration : le script ne déduit pas le statut global du compte. Le nombre n est décimal, non négatif et peut commencer par des zéros.</p><p>Afficher <code>total : K</code>, <code>mdp_bloques : D</code> pour les marqueurs ! et *, <code>champs_vides : R</code>, puis les logins dont le champ est vide, un par ligne et dans l'ordre — ou <code>aucun</code> si R vaut 0.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+root:$6$sel$hash
+sys:*
+ancien:!!
+vide:
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>total : 4
+mdp_bloques : 2
+champs_vides : 1
+vide</pre></div>
+    </div>
+    <p class="lab__note">Deux champs portent un marqueur de mot de passe bloqué ; le champ vide est signalé séparément.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Couper au premier deux-points : <code>login="${ligne%%:*}"</code>, <code>champ="${ligne#*:}"</code>.</li>
+        <li>Compter le champ * et les préfixes ! pour les mots de passe Unix ; relever séparément les champs vides.</li>
+        <li>Pour chaque ligne : champ vide → compteur et login mémorisés ; champ commençant par ! ou valant * → compteur des bloqués ; affichez les trois totaux puis la liste (ou « aucun »).</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="lx-c6-e1" data-lab
      data-exercise="lx-c6-e1"
      data-language="shell"
@@ -175,7 +1692,7 @@ read -r mot
 # À compléter : les trois lignes attendues.
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Le shebang et la syntaxe</h3>
+    <h3 class="lab__title">Exercice 26 — Le shebang et la syntaxe</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
@@ -216,7 +1733,7 @@ done
 # À compléter : afficher le rapport et le verdict.
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Compteurs dans une boucle de surveillance</h3>
+    <h3 class="lab__title">Exercice 27 — Compteurs dans une boucle de surveillance</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
@@ -263,7 +1780,7 @@ done
 # À complémenter : afficher le rapport.
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Rapport de parc</h3>
+    <h3 class="lab__title">Exercice 28 — Rapport de parc</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
@@ -298,192 +1815,182 @@ max : BMW 50000000</pre></div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Dans -rwxr-x---, que peut faire le groupe ?</p>
-      <div class="opts">
-        <button class="opt">Tout</button>
-        <button class="opt" data-correct="1">Lire et exécuter</button>
-        <button class="opt">Rien</button>
-      </div>
-      <div class="q__exp">Le triplet du groupe est r-x : lecture et exécution, pas d’écriture.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut rwxr-x--- en octal ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">750</button>
-        <button class="opt">754</button>
-        <button class="opt">740</button>
-      </div>
-      <div class="q__exp">Chaque triplet se convertit : rwx = 7, r-x = 5, --- = 0, d’où 750. 754 laisserait aux autres un droit de lecture inexistant, et 740 priverait le groupe d’exécuter.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait chmod o-r toto ?</p>
-      <div class="opts">
-        <button class="opt">Ajoute la lecture aux autres</button>
-        <button class="opt">Retire la lecture au propriétaire</button>
-        <button class="opt" data-correct="1">Retire la lecture aux autres</button>
-      </div>
-      <div class="q__exp">o = autres (others), - = retirer, r = lecture.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fixe chmod 770 toto ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">rwxrwx---</button>
-        <button class="opt">rwx------</button>
-        <button class="opt">rwxr-xr-x</button>
-      </div>
-      <div class="q__exp">7=rwx pour u, 7=rwx pour g, 0=--- pour o.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle différence entre ug=rwx et ug+x ?</p>
-      <div class="opts">
-        <button class="opt">Aucune : les deux notations ajoutent les mêmes droits</button>
-        <button class="opt" data-correct="1">= fixe exactement (retire le reste), + ajoute seulement</button>
-        <button class="opt">+ fixe les droits, tandis que = se contente d’ajouter</button>
-      </div>
-      <div class="q__exp">Avec =, tout droit non listé disparaît ; + ne fait qu’ajouter au droit existant.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait chown tpsysteme:root dossier ?</p>
-      <div class="opts">
-        <button class="opt">Change seulement le propriétaire du dossier</button>
-        <button class="opt" data-correct="1">Change propriétaire et groupe en une commande</button>
-        <button class="opt">C’est une erreur de syntaxe refusée par le shell</button>
-      </div>
-      <div class="q__exp">La syntaxe utilisateur:groupe change les deux à la fois.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert l’option -R de chmod ou chown ?</p>
-      <div class="opts">
-        <button class="opt">À rendre le fichier exécutable par tous</button>
-        <button class="opt">À rien : l’option est ignorée sur un dossier</button>
-        <button class="opt" data-correct="1">À appliquer récursivement au dossier et à son contenu</button>
-      </div>
-      <div class="q__exp">-R descend dans l’arborescence : dossier, sous-dossiers, fichiers.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait chgrp tpsysteme toto ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Change le groupe propriétaire de toto</button>
-        <button class="opt">Change le propriétaire de toto</button>
-        <button class="opt">Crée le groupe tpsysteme</button>
-      </div>
-      <div class="q__exp">chgrp (change group) ne touche que le groupe ; chown change le propriétaire.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert la ligne #!/bin/bash ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">À indiquer l’interpréteur qui exécute le script</button>
-        <button class="opt">À commenter la première ligne du script</button>
-        <button class="opt">À définir une variable d’environnement</button>
-      </div>
-      <div class="q__exp">Le shebang désigne l’interpréteur : bash ici.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Où initialiser un compteur utilisé dans une boucle Bash ?</p>
-      <div class="opts">
-        <button class="opt">Dans la boucle</button>
-        <button class="opt" data-correct="1">Avant la boucle</button>
-        <button class="opt">Après la boucle</button>
-      </div>
-      <div class="q__exp">Avant, sinon il repart à zéro à chaque tour ; le bilan s’affiche après la boucle.</div>
-    </div>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">cmd.chmod</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.chmod-R</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chown</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.chown-R</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chgrp</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.chgrp-R</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.ls-l</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.droits-rwx</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.classes-ugo</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.droits-octal</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.chmod-symbolique</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.droits-repertoire</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.ls-d</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.script-shell</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.shebang</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.droit-execution</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.exec-script</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.bash</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  </section>
+<section class="sec tpl-annexe" id="annexe-ateliers">
+<h2>12. Annexe : leçons des ateliers historiques</h2>
+<p>Ces leçons accompagnent les ateliers historiques de ce chapitre ; elles ne font pas partie du parcours ci-dessus.</p>
+<h3>Le fichier /etc/passwd</h3>
+<p>Le fichier <code>/etc/passwd</code> contient les informations relatives à tous les utilisateurs du système : chaque ligne concerne un utilisateur, les champs sont séparés par le signe deux-points :</p>
+<pre><code>login:mot-de-passe:UID:GID:info-utilisateur:répertoire-principal:shell
 
-<section class="sec">
-
-<h2>7. Erreurs classiques — récapitulatif</h2>
-
+alice:x:1000:1000:Alice Diallo:/home/alice:/bin/bash
+  │    │    │    │        │                  │           │
+  │    │    │    │        │                  │           └ interpréteur lancé après connexion
+  │    │    │    │        │                  └ maison de l’utilisateur (généralement /home/toto)
+  │    │    │    │        └ nom complet, numéro de poste… (séparés par des virgules)
+  │    │    │    └ GID : identifiant du groupe principal
+  │    │    └ UID : identifiant numérique unique ; root = 0
+  │    └ mot de passe (voir ci-dessous)
+  └ identifiant de connexion</code></pre>
+<p>Le champ <strong>mot-de-passe</strong> de <code>/etc/passwd</code> prend plusieurs significations :</p>
+<table>
+    <tr><th>Valeur</th><th>Signification</th></tr>
+    <tr><td><code>x</code></td><td>le vérificateur se trouve dans /etc/shadow</td></tr>
+    <tr><td><code>*</code> ou <code>!</code></td><td>valeur inutilisable comme mot de passe Unix</td></tr>
+    <tr><td>champ vide</td><td>aucun mot de passe renseigné ; l’accès dépend de la politique d’authentification</td></tr>
+  </table>
+<p>Dans <code>/etc/shadow</code>, un champ commençant par <code>!</code> verrouille le mot de passe ; cela n’interdit pas nécessairement les autres moyens de connexion, comme une clé SSH si la politique du système l’autorise. Root possède l’UID 0. La valeur 1000 est une convention fréquente pour le début des UID ordinaires, mais <code>UID_MIN</code> et les autres plages sont configurables. L’atelier utilise explicitement 1000 comme règle de simulation, pas comme preuve universelle de la nature d’un compte.</p>
   <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Lire quatre caractères pour un triplet</strong> : trois par classe, toujours.</li>
-      <li><strong>Additionner 7+5+0</strong> : l’octal se calcule par triplet, pas en additionnant les classes.</li>
-      <li><strong>Confondre + et =</strong> : = remplace toute la classe, + ajoute un droit.</li>
-      <li><strong>chown et chgrp intervertis</strong> : chown change le propriétaire, chgrp le groupe.</li>
-      <li><strong>Bilan affiché dans la boucle</strong> : le rapport s’écrit après, avec les compteurs finaux.</li>
-    </ul>
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — pourquoi passwd est lisible par tous</div>
+    <p><code>/etc/passwd</code> est accessible à tout le monde car certaines commandes ont besoin de la liste des utilisateurs ou de la correspondance login/UID. Les vérificateurs de mots de passe sont en général dans /etc/shadow — c’est le <code>x</code> du champ.</p>
   </div>
+<h3>/etc/shadow et /etc/group</h3>
+<p>Le fichier <code>/etc/shadow</code>, à accès restreint, contient généralement un vérificateur issu d’un <strong>hachage de mot de passe</strong> avec un <strong>sel</strong>. Le système vérifie le mot de passe proposé en recalculant ce vérificateur : il ne le déchiffre pas. Le champ peut aussi contenir une valeur de verrouillage plutôt qu’une empreinte.</p>
+<p>Le fichier <code>/etc/group</code> décrit les groupes. La syntaxe d’une ligne :</p>
+<pre><code>groupe:*:GID:utilisateurs
 
+dev:*:1010:alice,bob
+  │  │   │      │
+  │  │   │      └ liste des membres, séparés par des virgules
+  │  │   └ identifiant numérique unique du groupe
+  │  └ champ historique, vide ou * ou x
+  └ nom du groupe</code></pre>
+  <div class="box box--mnemo">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « passwd décrit, shadow protège, group regroupe »</div>
+    <p>Trois fichiers, trois verbes : <strong>décrit</strong> (passwd, lisible par tous), <strong>protège</strong> (shadow, réservé à l’administrateur), <strong>regroupe</strong> (group, la liste des membres par groupe).</p>
+  </div>
+<h3>Créer, modifier, supprimer des comptes</h3>
+<p>Les commandes d’administration (en root) :</p>
+<table>
+    <tr><th>Action</th><th>Commande</th><th>Détail</th></tr>
+    <tr><td>ajouter un utilisateur</td><td><code>useradd options login</code></td><td>ex. <code>useradd toto</code> crée toto</td></tr>
+    <tr><td>supprimer un utilisateur</td><td><code>userdel options login</code></td><td>le répertoire n’est pas supprimé ; ajouter <code>-r</code> pour tout retirer</td></tr>
+    <tr><td>modifier un compte</td><td><code>usermod options login</code></td><td>options propres à usermod (-d, -m, -l, -aG…)</td></tr>
+    <tr><td>changer un mot de passe</td><td><code>passwd options login</code></td><td>ex. <code>passwd toto</code> ; sans login, c’est l’utilisateur courant</td></tr>
+  </table>
+<p>Exemples de <code>usermod</code> du cours : <code>usermod -d /home/toto -m tutu</code> change le répertoire personnel de tutu en /home/toto en déplaçant le contenu de l’ancien dossier et en ajustant les droits ; <code>usermod -l toto tutu</code> renomme l’utilisateur tutu en toto — ce qui suppose que tutu n’est pas connecté au moment de la commande. Pour être effectives, les modifications imposent à l’utilisateur de se déloguer puis reloguer.</p>
+<p>Côté consultation : <code>whoami</code> affiche l’identité de l’utilisateur courant ; <code>who</code>, <code>users</code> et <code>w</code> listent les utilisateurs connectés sur la machine. L’administrateur peut changer n’importe quel mot de passe ; un utilisateur normal ne peut changer que le sien (l’ancien lui est alors demandé).</p>
+<h3>Créer et gérer des groupes</h3>
+<p>Créer un groupe : <code>groupadd option groupe</code> — ex. <code>groupadd modem</code>. Le supprimer : <code>groupdel groupe</code> (ou <code>groupdel GID</code>), avec une contrainte importante : <strong>on ne peut pas supprimer un groupe qui est le groupe principal</strong> d’un utilisateur.</p>
+<p>Rattacher un utilisateur à un groupe passe par <code>usermod</code>, et le fichier <code>/etc/group</code> montre alors le login dans la liste des membres. L’atelier simule toute cette chaîne : créer des groupes, y rattacher des utilisateurs, répondre aux requêtes d’appartenance dans l’ordre de création des groupes — le même travail que les commandes réelles, sur une arborescence de texte.</p>
+  <div class="box box--tech">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Le cycle complet en une séance</div>
+    <p><code>useradd tpsysteme</code> puis <code>useradd userVoisin</code>, vérifier dans <code>/etc/passwd</code>, créer le groupe de projet avec <code>groupadd</code>, y rattacher les deux comptes avec <code>usermod</code>, contrôler dans <code>/etc/group</code>. Ce cycle est exactement celui du TP noté.</p>
+  </div>
+<h3>Écrire ses premiers scripts Bash</h3>
+<p>Un <strong>script shell</strong> est un fichier texte contenant des commandes. Sa première ligne est le <strong>shebang</strong> : <code>#!/bin/bash</code> — elle indique quel interpréteur exécuter le fichier. S’ajoutent ensuite les lectures d’entrée (<code>read</code>), les variables, les tests (<code>if</code>, <code>case</code>), les boucles (<code>for</code>, <code>while read</code>).</p>
+<pre><code>#!/bin/bash
+read -r n
+ok=0
+for ((i=0; i&lt;n; i++)); do
+  read -r niveau
+  if [ "$niveau" = "OK" ]; then ok=$((ok + 1)); fi
+done
+echo "ok : $ok"
+[ "$ok" -ge 1 ] &amp;&amp; echo "surveillance" || echo "nominal"</code></pre>
+<p>Les mêmes réflexes qu’en Python dans ce cours : lire les entrées <strong>dans l’ordre de l’énoncé</strong>, initialiser les compteurs <strong>avant</strong> la boucle, afficher le bilan <strong>après</strong>. Les tests comparent la sortie exactement : un espace de trop dans <code>echo "ok : $ok"</code> est une faute.</p>
+  <div class="box box--objectifs">
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Ce que l’atelier fait tourner réellement</div>
+    <p>Les ateliers historiques, classés à la suite des exercices de ce chapitre, sont des scripts Bash exécutés dans la page : chemins et arborescence, recherche et liens, comptes simulés, droits et rapports. Le même bash que celui de la salle TP — seule la machine change.</p>
+  </div>
+<h3>Se repérer dans l’arborescence : chemins et répertoires standard</h3>
+<p>Avant d’écrire la moindre commande, il faut savoir <em>où</em> l’on est. Le système de fichiers de Linux est un <strong>arbre</strong> qui part d’une racine unique, notée <code>/</code>. Chaque fichier ou répertoire s’y désigne par un <strong>chemin</strong> :</p><ul><li>un chemin <strong>absolu</strong> commence par <code>/</code> et se lit depuis la racine : <code>/home/user/docs</code> ;</li><li>un chemin <strong>relatif</strong> ne commence pas par <code>/</code> et se lit depuis le <strong>répertoire courant</strong> (celui où vous êtes, affiché par <code>pwd</code>) : depuis <code>/home/user/docs</code>, le chemin <code>cours/linux</code> désigne <code>/home/user/docs/cours/linux</code> ;</li><li><code>.</code> désigne le répertoire courant et <code>..</code> son parent : depuis <code>/var/log</code>, <code>../cache</code> mène à <code>/var/cache</code>.</li></ul><p>Quelques répertoires standard, à reconnaître au premier regard (le chapitre 2 les détaille) :</p><ul><li><code>/home</code> : répertoires personnels des utilisateurs ; <code>/root</code> : répertoire personnel de l’administrateur ;</li><li><code>/etc</code> : fichiers de configuration ; <code>/var</code> : données qui changent (journaux, files d’attente) ; <code>/tmp</code> : fichiers temporaires ;</li><li><code>/bin</code> : binaires essentiels (les commandes de base) ; <code>/usr</code> : applications et bibliothèques ; <code>/dev</code> : fichiers représentant les périphériques.</li></ul><p>Trois commandes suffisent pour commencer : <code>mkdir chemin</code> crée un répertoire, <code>touch chemin</code> crée un fichier vide et <code>ls</code> liste le contenu du répertoire courant.</p>
+<h3>Convention simplifiée de l’atelier sur les chemins</h3>
+<p>Dans l’atelier sur les chemins uniquement, « résoudre » un chemin relatif signifie afficher la concaténation textuelle du répertoire courant, d’une barre oblique et du chemin fourni. Ainsi, <code>/srv/app</code> et <code>../donnees</code> produisent <code>/srv/app/../donnees</code>, et la racine suivie de <code>etc</code> produit <code>//etc</code>. Ce n’est pas une normalisation ni une vérification de l’existence du chemin ou des liens symboliques. En usage réel, <code>..</code> désigne le répertoire parent ; la résolution dépend du système de fichiers.</p>
+<h3>Avant les ateliers : la structure minimale d’un script Bash</h3>
+<div class="box box--tech"><div class="box__title">Premier script : pas à pas</div><p>Un script contient des commandes pour le shell Bash. Commencez par lire une seule ligne puis l’afficher :</p><pre><code>#!/bin/bash
+read -r prenom
+echo "Bonjour $prenom"</code></pre><p>La première ligne choisit l’interpréteur. <code>read -r prenom</code> lit une ligne et <code>echo</code> affiche une phrase. Si l’entrée est <code>Awa</code>, la sortie est <code>Bonjour Awa</code>. Essayez de remplacer le prénom avant de poursuivre.</p></div><details><summary>Pour plus tard : repères sur les conditions, boucles et tableaux (chapitre 6)</summary><div class="box box--tech"><div class="box__title">Lire et écrire un court script Bash (approfondi au chapitre 6, §4)</div><p>Vous venez de voir que le <strong>shell</strong> interprète les commandes. Dans les ateliers interactifs de ce cours, vos réponses sont écrites dans un script shell Bash. Voici les huit éléments dont vous aurez besoin :</p><ul><li><code>#!/bin/bash</code> (le <em>shebang</em>, en ligne 1) indique au système d’utiliser l’interpréteur Bash ;</li><li><code>read -r ma_variable</code> lit une ligne de texte sur l’entrée standard et la range dans <code>ma_variable</code> ; <code>echo "$ma_variable"</code> affiche son contenu ;</li><li><code>if [ "$x" = "valeur" ]; then ... else ... fi</code> teste une condition ; <code>case "$x" in motif) ... ;; *) ... ;; esac</code> distingue plusieurs cas (<code>*</code> attrape tous les autres) ;</li><li><code>for ((i=0; i&lt;n; i++)); do ... done</code> répète <code>n</code> fois ; <code>while read -r ligne; do ... done</code> lit l’entrée ligne par ligne jusqu’à sa fin ;</li><li><code>"${chemin:0:1}"</code> extrait le premier caractère de <code>chemin</code> (0 = position de départ, 1 = longueur) ;</li><li><code>"$cwd/$chemin"</code> colle deux variables avec un <code>/</code> entre elles ;</li><li>un <strong>tableau</strong> garde plusieurs valeurs : <code>liste=()</code> le crée vide, <code>liste+=("a")</code> ajoute un élément, <code>"${liste[@]}"</code> donne tous les éléments et <code>${#liste[@]}</code> leur nombre ;</li><li>un script lit ses données au clavier ou sur l’entrée standard : c’est ce que les tests des ateliers lui envoient.</li></ul></div></details>
+<h3>Les liens symboliques</h3>
+<p>La commande <code>ln</code> crée un <strong>lien physique</strong> ou <strong>symbolique</strong> (raccourci) vers un fichier ou un répertoire. L’option <code>-s</code> (voir <code>man ln</code>) crée le lien symbolique :</p>
+<pre><code>echo "contenu" &gt; fichiersource
+ln -s fichiersource fichiercible
+cat fichiercible          → contenu
+echo "contenu2" &gt;&gt; fichiersource
+cat fichiercible          → contenu
+                            contenu2</code></pre>
+<p><code>fichiercible</code> n’est <strong>pas un fichier stocké physiquement</strong> sur le disque : c’est juste un lien vers <code>fichiersource</code>. Toute modification de la source se lit à travers la cible — c’est exactement ce que simule l’exercice « liens symboliques » de l’atelier, en suivant la chaîne de liens jusqu’au fichier réel.</p>
+<h3>find : chercher selon tous les critères</h3>
+<p>La commande <code>find</code> cherche un fichier sous Linux. Une forme fréquente est :</p>
+<pre><code>find répertoire critères</code></pre>
+<p>Le répertoire est le chemin où la recherche s’exécute ; sans chemin explicite, GNU find utilise le répertoire courant. Les critères affinent la recherche. Les options les plus utilisées :</p>
+<table>
+    <tr><th>Critère</th><th>Filtre</th></tr>
+    <tr><td><code>-name</code></td><td>par rapport au nom du fichier</td></tr>
+    <tr><td><code>-type</code></td><td>par rapport au type du fichier</td></tr>
+    <tr><td><code>-size</code></td><td>par rapport à la taille du fichier</td></tr>
+    <tr><td><code>-ctime</code> / <code>-atime</code> / <code>-mtime</code></td><td>dernier changement d’état de l’inode / dernier accès / dernière modification du contenu</td></tr>
+    <tr><td><code>-user</code> / <code>-group</code></td><td>propriétaire / groupe du fichier</td></tr>
+    <tr><td><code>-perm</code></td><td>permissions du fichier</td></tr>
+  </table>
+<p>Par exemple, <code>chmod</code> peut modifier l’état de l’inode et donc le ctime sans changer le contenu ni son mtime. Le ctime n’est pas la date de création.</p>
+<p>Les exercices du cours de TP s’y entraînent : créer <code>fichier1</code>, <code>fichier2</code> et <code>testfichier1</code> dans <code>/tmp</code> puis trouver ceux qui commencent par « fich » (<code>find /tmp -name "fich*"</code>), trouver ceux qui commencent par « fich » ou « test », trouver tous les fichiers (<code>find /tmp -type f</code>). À la maison, l’atelier rejoue ces filtres en Bash sur une arborescence simulée.</p>
+<h3>Motifs Bash, unités binaires et /etc/passwd pour l’atelier</h3>
+<p>Les exercices de fin de chapitre simulent ces opérations en Bash sans toucher au disque réel. Quatre réflexes permettent de les aborder sans bloquer sur la syntaxe :</p>
+<ul>
+    <li><strong>Découper un chemin ou un champ sans boucle</strong> : en Bash, <code>${chemin##*/}</code> retire tout jusqu’au dernier <code>/</code> (comme <code>basename</code>), <code>${motif%%:*}</code> extrait ce qui précède <code>:</code> et <code>${motif#*:}</code> ce qui suit.</li>
+    <li><strong>Lire plusieurs champs séparés par <code>:</code></strong> : un fichier comme <code>/etc/passwd</code> range les comptes sur le modèle <code>login:UID:GID:shell</code>. L’idiome <code>IFS=":" read -r login uid gid shell &lt;&lt;&lt; "$ligne"</code> sépare directement les quatre variables.</li>
+    <li><strong>Convention des comptes sous Debian</strong> : les comptes système ont un <code>UID &lt; 1000</code> (ex. <code>root</code> à 0) et les comptes utilisateurs humains commencent à <code>UID ≥ 1000</code>.</li>
+    <li><strong>Unités binaires et zéros initiaux</strong> : dans les calculs de taille de l’atelier, <code>1 K = 1024</code> octets (1 Kio) et <code>1 M = 1048576</code> octets (1 Mio, à ne pas confondre avec le kilo décimal à 1000). Si un entier peut commencer par <code>0</code> (ex. <code>08</code>), écrire <code>$((10#$n))</code> force la base 10 et évite l’erreur octale.</li>
+  </ul>
+<pre><code># Extraire nom de base et décoder une ligne passwd :
+chemin="/var/log/syslog"
+base="${chemin##*/}"     # → syslog
+IFS=":" read -r login uid gid shell &lt;&lt;&lt; "alice:1000:1000:/bin/bash"</code></pre>
 </section>
 
-<section class="sec">
-
-<h2>8. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Résoudre un exercice de droits</div>
-    <ol>
-      <li><strong>Séparer les dix caractères</strong> : type puis trois triplets u, g, o.</li>
-      <li><strong>Convertir triplet par triplet</strong> : r=4, w=2, x=1, tiret=0.</li>
-      <li><strong>Traduire l’opération</strong> : + ajoute, - retire, = fixe exactement ; -R pour la récursion.</li>
-      <li><strong>Choisir la commande</strong> : chmod pour les droits, chown le propriétaire, chgrp le groupe.</li>
-      <li><strong>Vérifier sur ls -l</strong> : la preuve est dans la sortie, jamais dans l’intuition.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Dix caractères : un type (- ou d) puis neuf droits en triplets u, g, o.</li>
-      <li>r=4, w=2, x=1 : rwx=7, r-x=5, rw-=6, ---=0 ; rwxr-x--- = 750.</li>
-      <li>chmod symbolique (u/g/o/a + ou - ou =, lettres rwx) ou octal (770) ; -R rend l’opération récursive.</li>
-      <li>chown change le propriétaire (utilisateur:groupe en une fois), chgrp le groupe ; ls -l et ls -Rl vérifient.</li>
-      <li>Un script Bash commence par #!/bin/bash : read, boucles, tests, puis le bilan après la boucle.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je lis une chaîne de droits et je décris ce que chaque classe peut faire.</li>
-      <li>Je convertis symbolique → octal et octal → symbolique sans erreur.</li>
-      <li>J’applique chmod, chown, chgrp avec récursion quand il faut.</li>
-      <li>J’écris un script avec shebang, lectures ordonnées, boucle et bilan final.</li>
-    </ul>
-    <h3>Les 11 notions à connaître absolument</h3>
-    <ol>
-      <li>droits</li><li>triplet</li><li>propriétaire</li><li>groupe</li><li>octal</li><li>chmod</li><li>chown</li><li>chgrp</li><li>récursif</li><li>shebang</li><li>script</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>13. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Refaites le tableau r=4, w=2, x=1 et convertissez dix chaînes.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites les exercices du TP2 avec ls -l à chaque étape.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : écrivez le script de surveillance de l’atelier de mémoire.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : le cours est terminé, passez aux examens blancs et au projet.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 et 2, puis convertissez dix triplets en chiffres octaux et dix chiffres en triplets.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites les exercices avec ls -l à chaque étape, puis relisez les blocs 3 et 4 (chown, chgrp, droits d’un dossier).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez la différence entre chmod g=w et chmod g+w, et entre bash script.sh et ./script.sh.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : le cours est terminé, passez aux examens blancs et au projet intégrateur du cours.</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="../atelier.html">Atelier de scripts <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : le support « Système Linux B1 ITA &amp; ITB » du Dr Abasse KPEGOUNI (système, fichiers, Debian 12, commandes de base, utilisateurs et groupes, TP droits d’accès).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="../atelier.html">Atelier de scripts <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

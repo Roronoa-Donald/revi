@@ -41,8 +41,16 @@ function assertOnlyIncorrectAnswers(name, expression) {
   }
 }
 
+// Un chapitre est soit « historique » (sections : { title, html }), soit au gabarit V2 (blocks : { title, explanation }, Vague 1/2) :
+// les mêmes exigences s'appliquent au texte d'explication du bloc.
+//
+// Vague 2, chapitre 6 (dernier chapitre) : le chapitre V2 déclare À LA FOIS des blocs (parcours de l'élève) et des `sections` (annexe des leçons
+// historiques que les ateliers conservés supposent, par exemple « find : » pour F96). La recherche regarde d'abord les blocs, puis les sections :
+// l'exigence reste la même sur le texte trouvé (raison de la modification : sans cela, F96 ne verrait plus la leçon find du chapitre 6).
 function section(chapter, expression) {
-  const item = chapter.sections.find(candidate => expression.test(candidate.title));
+  const fromBlocks = (chapter.blocks || []).map(block => ({ title: block.title, html: block.explanation }));
+  const sections = fromBlocks.concat(chapter.sections || []);
+  const item = sections.find(candidate => expression.test(candidate.title));
   assert.ok(item, `Section absente : ${expression}`);
   return text(parse5.parseFragment(item.html));
 }
@@ -50,8 +58,14 @@ function section(chapter, expression) {
 function question(chapter, expression) {
   const item = chapter.questions.find(candidate => expression.test(candidate.stem || candidate.q));
   assert.ok(item, `Question absente : ${expression}`);
-  assert.ok(Number.isInteger(item.correct) && item.correct >= 0 && item.correct < item.opts.length);
+  const correct = correctIndex(item);
+  assert.ok(Number.isInteger(correct) && correct >= 0 && correct < item.opts.length);
   return item;
+}
+
+// QCM historique : `correct` ; QCM du gabarit V2 : `answer`.
+function correctIndex(item) {
+  return item.answer !== undefined ? item.answer : item.correct;
 }
 
 function card(chapter, expression) {
@@ -168,17 +182,20 @@ test('F94 : noms dans les répertoires, métadonnées dans l’inode', () => {
 
 test('F95 : le plafond de quatre entrées concerne MBR, pas GPT', () => {
   const chapter = firstB1[1];
-  const lesson = section(chapter, /Partitions, montage/);
+  const lesson = section(chapter, /partitions(?:,| et) montage/i);
   const item = question(chapter, /partitions principales.*MBR/i);
   assert.match(lesson, /MBR.{0,200}(?:quatre|4)/is);
   assert.match(lesson, /étendue.{0,100}(?:occupe|utilise).{0,60}(?:entrée|emplacement)/is);
   assert.match(lesson, /GPT.{0,150}(?:autre|différent|plus de quatre)/is);
-  assert.equal(item.opts[item.correct], 'Quatre');
+  assert.equal(item.opts[correctIndex(item)], 'Quatre');
   assert.match(page('b1-linux/chapitres/chapitre2.html'), /GPT.{0,150}(?:autre|différent|plus de quatre)/is);
 });
 
 test('F96 : ctime concerne l’état de l’inode, pas la création', () => {
-  const lesson = section(firstB1[2], /find :/);
+  // Vague 2 : le chapitre 3 est reconstruit au gabarit V2 (find : -name et -type seulement). La leçon historique « find : chercher selon
+  // tous les critères » (avec -ctime, et chmod qui n'est enseigné qu'au chapitre 6) a été déplacée TELLE QUELLE dans les sections du chapitre 6 :
+  // l'exigence est inchangée, seul le chapitre qui porte le texte a changé.
+  const lesson = section(secondB1[2], /find :/);
   assert.match(lesson, /-ctime.{0,80}(?:état|statut).{0,60}inode/is);
   assert.match(lesson, /chmod.{0,120}(?:ctime|état)/is);
   assert.doesNotMatch(lesson, /-ctime.{0,80}création\s*\//is);
@@ -202,7 +219,8 @@ test('F105 : syntaxe usuelle et chemin implicite de GNU find', { skip: toolsAvai
   assert.match(syntax, /(?:forme|modèle).{0,50}(?:fréquent|courant)/i);
   assert.match(syntax, /(?:varie|dépend).{0,40}commande/i);
   assert.match(find, /sans.{0,40}chemin.{0,80}répertoire courant/i);
-  assert.match(item.opts[item.correct], /COMMANDE OPTIONS ARGUMENTS/);
+  // Gabarit V2 (chapitre 3 reconstruit) : le champ de la bonne réponse s'appelle `answer` (même adaptation que F95).
+  assert.match(item.opts[correctIndex(item)], /COMMANDE OPTIONS ARGUMENTS/);
   temporary(directory => {
     const result = spawnSync('/usr/bin/find', ['-maxdepth', '0', '-print'], { cwd: directory, encoding: 'utf8', timeout: 5000 });
     assert.equal(result.status, 0, result.stderr);
@@ -216,12 +234,17 @@ test('F98 : le swap est initialisé et activé, non monté comme ext4', () => {
   assert.match(lesson, /swap.{0,120}(?:initialisé|initialisée).{0,60}activé/is);
   assert.match(lesson, /swap.{0,150}(?:pas|ne).{0,35}monté/is);
   assert.match(lesson, /swapon --show/i);
-  assert.doesNotMatch(chapter.summary.join(' '), /chaque partition.{0,100}point de montage/i);
+  // Vague 2 : le chapitre 4 est reconstruit au gabarit V2, qui n'a pas de `summary` ; la même exigence (ne pas affirmer que chaque
+  // partition a un point de montage, le swap n'en a pas) porte sur la carte mémo du chapitre (items et pièges) : l'exigence est inchangée.
+  const summary = chapter.summary || chapter.memo.items.map(item => item.line).concat(chapter.memo.pitfalls || []);
+  assert.doesNotMatch(summary.join(' '), /chaque partition.{0,100}point de montage/i);
   assert.match(page('b1-linux/chapitres/chapitre4.html'), /swapon --show/i);
 });
 
 test('F99 : verrouillage du mot de passe distinct du compte', () => {
-  for (const [chapter, title, filename] of [[secondB1[1], /fichier \/etc\/passwd/, 'b1-linux/chapitres/chapitre5.html'],
+  // Vague 2 (Ch.5 reconstruit au gabarit V2) : le marqueur ! ou * et la distinction « mot de passe / autre moyen d'authentification » sont
+  // enseignés dans le bloc « /etc/shadow » (et non plus dans celui de /etc/passwd) : la recherche de section suit la leçon, l'exigence est inchangée.
+  for (const [chapter, title, filename] of [[secondB1[1], /\/etc\/shadow/, 'b1-linux/chapitres/chapitre5.html'],
     [firstB2[2], /Comptes et groupes/, 'linux/chapitres/chapitre3.html']]) {
     const lesson = section(chapter, title);
     assert.match(lesson, /!|\*/);
@@ -240,7 +263,8 @@ test('F100 : seuil UID 1000 documenté comme convention configurable', () => {
     assert.match(lesson, /1000.{0,140}(?:convention|configur|exemple)/is);
   }
   assert.match(exercise(exercisesB1, 'lx-c3-e3').brief, /(?:convention|simulation).{0,100}1000/is);
-  assert.match(secondB1[1].objectives.join(' '), /plages UID.{0,30}configurables/i);
+  // Vague 2 (Ch.5, gabarit V2) : les objectifs sont des objets {text, covers}, pas des chaînes ; l'exigence sur le texte est inchangée.
+  assert.match(secondB1[1].objectives.map(o => o.text || o).join(' '), /plages UID.{0,30}configurables/i);
   assert.match(page('b1-linux/chapitres/formules.html'), /UID_MIN/);
   assert.match(page('linux/chapitres/formules.html'), /UID_MIN/);
 });
@@ -265,7 +289,8 @@ test('F102 : la différence entre = et + dépend des droits initiaux', { skip: t
 });
 
 test('F106 : shadow contient des vérificateurs hachés, pas des mots de passe déchiffrables', () => {
-  const first = section(secondB1[1], /shadow et \/etc\/group/i);
+  // Vague 2 (Ch.5, gabarit V2) : le bloc de leçon sur shadow s'intitule « Les mots de passe : /etc/shadow… » ; même exigence sur son texte.
+  const first = section(secondB1[1], /\/etc\/shadow/i);
   const second = section(firstB2[2], /Comptes et groupes/i);
   for (const lesson of [first, second]) {
     assert.match(lesson, /hach(?:age|é)/i);

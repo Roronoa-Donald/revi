@@ -36,10 +36,13 @@ function extractCourseQcmIndices(courseDir) {
 
 describe('Distribution équilibrée des QCM (cours B1 autonomes + absence data-correct en examen)', () => {
   for (const course of HANDWRITTEN_B1) {
-    it(`${course} : aucune option A/B/C/D ne dépasse 45 % des bonnes réponses (et >= 10 % chacune)`, () => {
+    it(`${course} : aucune option A/B/C/D ne dépasse 45 % des bonnes réponses (et >= 15 % chacune)`, () => {
       const { counts, maxArity, total, fourOptions } = extractCourseQcmIndices(course);
       assert.ok(total >= 30, `${course} : trop peu de questions QCM extraites (${total})`);
       assert.ok(maxArity === 3 || maxArity === 4, `${course} : arité inattendue (${maxArity})`);
+      // La lettre D n'est jugée que sur les questions à 4 options : l'échantillon doit rester assez grand pour que 15 % / 45 % aient
+      // un sens (sinon le test passerait ou échouerait au hasard d'une seule question).
+      if (maxArity === 4) assert.ok(fourOptions >= 8, `${course} : seulement ${fourOptions} question(s) à 4 options, trop peu pour juger la lettre D`);
       for (let i = 0; i < maxArity; i++) {
         // La lettre D n'existe que dans les questions à 4 options : on la rapporte à elles seules (mêmes seuils 15 % / 45 %).
         const ratio = counts[i] / (i === 3 ? fourOptions : total);

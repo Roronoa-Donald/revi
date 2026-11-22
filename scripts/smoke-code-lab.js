@@ -55,8 +55,19 @@ const PAGES = [
   { url: '/b1-linux/atelier.html', labs: 1, marker: 'inventaire d’un répertoire simulé' },
   // Pilote Vague 1 : Ch.1 reconstruit (9 ateliers : grilles d'analyse + terminal simulé) ; lx-c1-e1..e3 sont désormais au Ch.2.
   { url: '/b1-linux/chapitres/chapitre1.html', labs: 9, marker: 'cas 1' },
-  { url: '/b1-linux/chapitres/chapitre2.html', labs: 6, marker: '« absolu » ou « relatif' },
-  { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'Algorithme Rectangle' },
+  // Vague 2 : Ch.2 reconstruit (11 ateliers : 8 grilles + 3 terminaux simulés) ; le premier, par identifiant, est lx-c2-e4 (grille).
+  { url: '/b1-linux/chapitres/chapitre2.html', labs: 11, marker: 'Répertoires et rôles' },
+  // Vague 2 : Ch.3 reconstruit (12 ateliers : 7 grilles + 5 terminaux simulés) ; le premier, par identifiant, est lx-c3-e4 (grille).
+  { url: '/b1-linux/chapitres/chapitre3.html', labs: 12, marker: 'Les trois éléments de la ligne' },
+  // Vague 2 : Ch.4 reconstruit (10 ateliers : 8 grilles + 2 terminaux simulés) ; le premier, par identifiant, est lx-c4-e4 (grille, premier cas : « Trois termes »).
+  { url: '/b1-linux/chapitres/chapitre4.html', labs: 10, marker: 'Trois termes' },
+  // Vague 2 : Ch.5 reconstruit (10 ateliers : 6 grilles + 4 terminaux simulés) ; le premier, par identifiant, est lx-c5-e4 (grille, premier cas : « Trois champs de la ligne »).
+  { url: '/b1-linux/chapitres/chapitre5.html', labs: 10, marker: 'Trois champs de la ligne' },
+  // Vague 2 : Ch.6 reconstruit (10 ateliers V2 : 5 grilles + 5 terminaux simulés, affichés en premier par `position`) suivis des 18 ateliers historiques (scripts Bash
+  // lx-c1-e1..e3 à lx-c6-e1..e3, classés au Ch.6 avec leur identifiant d'origine) : 28 au total ; le premier est lx-c6-e4 (grille, premier cas : « Trois éléments de la ligne »).
+  { url: '/b1-linux/chapitres/chapitre6.html', labs: 28, marker: 'Trois éléments de la ligne' },
+  // Premier labo de la page = algo-c1-e4, une grille « analyse » (labos triés par identifiant : e10..e12 suivent e9).
+  { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'ranger l\'aire dans aire' },
   { url: '/b1-git/atelier.html', labs: 1, marker: 'journal de commits' },
   { url: '/b1-git/chapitres/chapitre1.html', labs: 3, marker: 'répondre aux status' },
   { url: '/b1-cyber/atelier.html', labs: 1, marker: 'cas d\'application libre' },

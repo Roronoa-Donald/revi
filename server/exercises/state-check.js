@@ -8,7 +8,7 @@
  *
  *   { expectStdout?: string,
  *     expectCwd?: string,
- *     expectFs?: [{ path, exists?: boolean, type?, mode?, content?, linkTo? }],
+ *     expectFs?: [{ path, exists?: boolean, type?, mode?, owner?, group?, content?, linkTo? }],
  *     expectCmds?: [string] }          // chaque commande attendue doit figurer dans cmdLog, dans cet ordre
  *
  * Fonction pure : aucune E/S, aucune exécution. Le tout reste côté serveur (les attentes sont des tests cachés).
@@ -17,7 +17,8 @@
 
 /** Normalise une commande saisie : espaces réduits, guillemets ôtés (la sortie, elle, est comparée séparément). */
 function normalizeCmd(value) {
-  return String(value == null ? '' : value).replace(/["']/g, '').trim().split(/\s+/).join(' ');
+  // Une barre oblique finale ne change pas le chemin désigné (« cd /var/log/ » = « cd /var/log ») ; « / » seul est conservé.
+  return String(value == null ? '' : value).replace(/["']/g, '').trim().split(/\s+/).map((word) => (word.length > 1 ? word.replace(/\/+$/, '') || '/' : word)).join(' ');
 }
 
 function normalizeStdout(value) {
@@ -72,7 +73,7 @@ function checkState(result, spec) {
         continue;
       }
       if (!node) { failures.push('fs:' + want.path + ':absent'); continue; }
-      for (const field of ['type', 'mode', 'content', 'linkTo']) {
+      for (const field of ['type', 'mode', 'owner', 'group', 'content', 'linkTo']) {
         if (want[field] !== undefined && node[field] !== want[field]) failures.push('fs:' + want.path + ':' + field);
       }
     }

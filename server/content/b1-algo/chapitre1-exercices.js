@@ -6,7 +6,8 @@
  * Écrire pour la sortie, Lire pour l'entrée, structure Algorithme / Variable / Début / Fin. Aucun Python,
  * aucun Pascal, ni DIV/MOD, ni Afficher, ni tableau (chapitre 6).
  *
- * Identifiants : algo-c1-e1 à e3 CONSERVÉS (règle R6) mais réécrits ; e4 à e9 nouveaux.
+ * Identifiants : e4 à e12, TOUS nouveaux (décision du propriétaire) : les anciens algo-c1-e1..e3 sont retirés du catalogue et listés dans
+ * server/exercises/aliases.js (e1 -> e10 avec report de progression, tâche identique ; e2 et e3 conservés sans report, tâches différentes).
  * Les chapitres 2 à 10 du catalogue (algo-c2-e1…) ne sont pas touchés ici (Vague 2).
  *
  * Deux formats : « pseudo-code » (éditeur, correction par jeux de tests cachés ; moteur :
@@ -160,7 +161,8 @@ const exercises = [
 
   /* ---------- niveau semi-guidé ---------- */
   entry({
-    id: 'algo-c1-e1',
+    id: 'algo-c1-e10',
+    position: 1, // décision du propriétaire : les trois exercices réécrits ouvrent la liste du chapitre
     title: 'Le rectangle de la cantine',
     language: 'algo',
     contract: {
@@ -189,7 +191,8 @@ const exercises = [
   }),
 
   entry({
-    id: 'algo-c1-e2',
+    id: 'algo-c1-e11',
+    position: 2,
     title: 'Repas et commandes',
     language: 'algo',
     contract: {
@@ -252,7 +255,8 @@ const exercises = [
 
   /* ---------- niveau autonome ---------- */
   entry({
-    id: 'algo-c1-e3',
+    id: 'algo-c1-e12',
+    position: 3,
     title: 'Permuter deux valeurs',
     language: 'algo',
     contract: {
@@ -312,4 +316,13 @@ const exercises = [
   })
 ];
 
-module.exports = exercises;
+// Ordre du catalogue = ordre d'affichage voulu (`position` d'abord, puis le reste dans l'ordre de ce fichier). Le cours est classé
+// d'après son premier exercice (tests/native-exercise-component.test.js) : il doit s'ouvrir sur un exercice de code, pas une grille.
+module.exports = exercises
+  .map((exercise, index) => ({ exercise, index }))
+  .sort((a, b) => {
+    const pa = Number.isInteger(a.exercise.position) ? a.exercise.position : Infinity;
+    const pb = Number.isInteger(b.exercise.position) ? b.exercise.position : Infinity;
+    return pa === pb ? a.index - b.index : pa - pb;
+  })
+  .map(({ exercise }) => exercise);

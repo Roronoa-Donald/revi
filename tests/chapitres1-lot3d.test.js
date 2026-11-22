@@ -85,8 +85,9 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
 
 test('SQL annonce les requêtes dans les objectifs et Linux signale sa convention', () => {
   const sql = require('../server/content/b1-sql/chapitres-1-3')[0];
-  // La convention simplifiée accompagne l'atelier sur les chemins (lx-c1-e1, déplacé au chapitre 2 par le pilote Vague 1).
-  const linux = require('../server/content/b1-linux/chapitres-1-3')[1];
+  // La convention simplifiée accompagne l'atelier sur les chemins (lx-c1-e1, déplacé au chapitre 2 par le pilote Vague 1, puis au chapitre 6
+  // en Vague 2 : le chapitre 2 est au gabarit V2 et n'enseigne plus ce que cet atelier suppose ; la leçon l'a suivi).
+  const linux = require('../server/content/b1-linux/chapitres-4-6').find(chapter => chapter.n === 6);
   assert.ok(sql.objectives.some(objective => /SELECT.*DISTINCT.*ORDER BY/.test(objective)));
   assert.match(sql.sections[0].html, /Un tableur peut aussi organiser, filtrer et partager/);
   assert.match(linux.sections.map(section => section.html).join(' '), /Ce n’est pas une normalisation/);
@@ -101,7 +102,7 @@ test('le chapitre algorithmique enseigne Écrire, l’affectation et la trace da
   assert.match(lesson, /l’ancienne valeur est perdue|l'ancienne valeur est perdue/);
   assert.match(lesson, /Piège : une valeur écrasée est perdue/);
   assert.doesNotMatch(lesson, /Pascal|Python|readln|:=/);
-  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
+  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e11'), false);
 });
 
 test('le cours C distingue pointeur vers le tableau et adresse du scalaire', () => {
@@ -114,9 +115,9 @@ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', () 
   assert.doesNotMatch(exercise.hints.join(' '), /seule variable/);
 });
 
-test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e3)', async () => {
+test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e12)', async () => {
   const localRunner = require('../server/services/execution/local-runner');
-  const exercise = catalogue.getExercise('algo-c1-e3');
+  const exercise = catalogue.getExercise('algo-c1-e12');
   assert.equal(policy.isGradingSuspended(exercise.course, exercise.id), false);
   const mutant = exercise.solution.replace('b ← tmp', 'b ← a');
   assert.notEqual(mutant, exercise.solution);

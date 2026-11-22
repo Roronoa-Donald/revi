@@ -1,3 +1,121 @@
+diff --git a/corrections/outils/test-lot2-algo.js b/corrections/outils/test-lot2-algo.js
+index 8bbc4218..cb9e9b51 100644
+--- a/corrections/outils/test-lot2-algo.js
++++ b/corrections/outils/test-lot2-algo.js
+@@ -135,9 +135,10 @@ async function wrongOnAtLeastOneTest(item, variant) {
+ }
+ 
+ test('F107 : distinguer continuation TantQue et arrêt Répéter', () => {
+-  const chapter = document('b1-algo/chapitres/chapitre1.html');
+-  const row = unique(all(chapter, node => node.tagName === 'tr' && /Boucle/.test(normalized(node))), 'ligne Boucle');
+-  assert.match(normalized(row), /TantQue.*vraie.*Répéter.*arrête.*vraie/i);
++  // Pilote Vague 1 : le Ch.1 ne présente plus de tableau des structures avec TantQue/Répéter (mots-clés non enseignés à ce stade) ;
++  // la distinction continuation / arrêt est portée par le Ch.5, où ces boucles sont enseignées, et le Ch.1 ne les cite plus.
++  assert.doesNotMatch(normalized(document('b1-algo/chapitres/chapitre1.html')), /TantQue|Répéter/);
++  assert.match(normalized(document('b1-algo/chapitres/chapitre5.html')), /TantQue.*vraie.*Répéter.*vraie/i);
+   const example = codeContaining(document('b1-algo/chapitres/chapitre5.html'), 'choix = int(input(');
+   expectOutput(example, '3\n1\n', 'Entrez 1 pour continuer : Entrez 1 pour continuer :');
+   expectOutput(example, '1\n', 'Entrez 1 pour continuer :');
+diff --git a/corrections/outils/test-lot2-php-linux.js b/corrections/outils/test-lot2-php-linux.js
+index a44ad4e8..e548697f 100644
+--- a/corrections/outils/test-lot2-php-linux.js
++++ b/corrections/outils/test-lot2-php-linux.js
+@@ -163,18 +163,29 @@ test('F68 — réponse visible sur mobile et ordinateur', async context => {
+ });
+ 
+ test('F92 — frise, exercice, QCM et corrigé cohérents à la source et dans les pages', () => {
++  // Chapitre 1 reconstruit au gabarit V2 (pilote Vague 1) : mêmes exigences (dates 1985/1989/1992 exactes, sources officielles,
++  // pas de « System V 1980 », QCM et corrigé d'examen cohérents), portées sur les blocs du gabarit au lieu des anciennes sections.
+   const chapters = require(path.join(root, 'server/content/b1-linux/chapitres-1-3'));
+   const chapter = only(chapters.filter(item => item.n === 1), 'Chapitre Linux 1');
+-  const section = only(chapter.sections.filter(item => item.title.includes('D’UNIX à Linux')), 'Section historique');
+-  const sourceDocument = parse5.parseFragment(section.html);
++  const block = only(chapter.blocks.filter(item => item.title.includes('D’UNIX à Linux')), 'Bloc historique');
++  const sourceDocument = parse5.parseFragment(block.explanation);
+   const generatedDocument = parseFile(linuxChapterPath);
+-  const sourceEntries = chronology(sourceDocument);
+-  const generatedEntries = chronology(generatedDocument);
+-  assertChronology(sourceEntries);
+-  assertChronology(generatedEntries);
+-  assert.deepEqual(generatedEntries, sourceEntries, 'La frise générée diffère de sa source');
+-  assert.doesNotMatch(chapter.summary.join(' '), /System V.{0,40}1980/i);
+-  assert.doesNotMatch(normalized(generatedDocument), /System V.{0,40}1980/i);
++  const sourceText = normalized(sourceDocument);
++  const generatedText = normalized(generatedDocument);
++  for (const text of [sourceText, generatedText]) {
++    assert.match(text, /1969.*1973.*1984.*1991/);
++    assert.match(text, /1983 \(manuel UNIX System V\).*1985 \(la FSF\).*1989 \(première version de la GPL, publiée en février\).*1992 \(le noyau Linux passe sous GPL\)/);
++    assert.doesNotMatch(text, /1985 \([^)]*GPL/);
++    assert.doesNotMatch(text, /System V.{0,40}1980/i);
++  }
++  assert.doesNotMatch(JSON.stringify(chapter.memo), /System V.{0,40}1980/i);
++  // Garde d'origine rétablie : la ligne 1991 (naissance du noyau) ne cite pas la GPL, adoptée en 1992 seulement.
++  for (const document of [sourceDocument, generatedDocument]) {
++    const rows = findAll(document, node => node.tagName === 'tr').map(normalized);
++    const row1991 = only(rows.filter(text => text.includes('Linus Torvalds, étudiant finlandais')), 'Ligne 1991');
++    assert.match(row1991, /^1991/);
++    assert.doesNotMatch(row1991, /GPL/);
++  }
+ 
+   const officialUrls = [
+     'https://www.fsf.org/bulletin/2024/fall/tracing-the-fsfs-footsteps',
+@@ -186,23 +197,17 @@ test('F92 — frise, exercice, QCM et corrigé cohérents à la source et dans l
+     for (const url of officialUrls) assert.ok(links.includes(url), `Source officielle absente : ${url}`);
+   }
+ 
+-  const sourceMethod = only(chapter.method.filter(item => item.includes('Reconstruire la frise')), 'Exercice source');
+-  const generatedMethod = only(findAll(generatedDocument, node => node.tagName === 'li' &&
+-    normalized(node).includes('Reconstruire la frise')), 'Exercice généré');
+-  const methodText = normalized(parse5.parseFragment(sourceMethod));
+-  assert.equal(normalized(generatedMethod), methodText);
+-  assert.match(methodText, /1983.*1985.*1989.*1991.*1992/);
+-
+-  const sourceQuestion = only(chapter.questions.filter(item => item.stem.startsWith('Qui a créé le noyau Linux')), 'QCM source');
++  const sourceQuestion = only(chapter.questions.filter(item => item.stem.startsWith('Un journaliste écrit')), 'QCM source');
+   const generatedQuestion = only(findAll(generatedDocument, node => hasClass(node, 'q') &&
+     normalized(node).includes(sourceQuestion.stem)), 'QCM généré');
+   const generatedExplanation = normalized(only(findAll(generatedQuestion, node => hasClass(node, 'q__exp')), 'Explication du QCM'));
+-  assert.equal(generatedExplanation, normalized(parse5.parseFragment(sourceQuestion.exp)));
+   assert.match(generatedExplanation, /1991.*GPL en 1992/);
++  assert.ok(generatedExplanation.includes(normalized(parse5.parseFragment(sourceQuestion.exp))), 'Explication générée différente de la source');
+   const correctButton = only(findAll(generatedQuestion, node => node.tagName === 'button' &&
+     attribute(node, 'data-correct') === '1'), 'Bonne réponse du QCM');
+-  assert.equal(normalized(correctButton), sourceQuestion.opts[sourceQuestion.correct]);
+-  assert.equal(normalized(correctButton), 'Linus Torvalds, 1991');
++  assert.equal(normalized(correctButton), sourceQuestion.opts[sourceQuestion.answer]);
++  // La bonne réponse est aussi vérifiée contre le FAIT, pas seulement contre sa source : Torvalds (1991) et Stallman (GNU, 1984).
++  assert.match(normalized(correctButton), /Torvalds \(1991\).*Stallman.*GNU en 1984/);
+ 
+   const course = require(path.join(root, 'server/content/b1-linux'));
+   const kit = require(path.join(root, 'scripts/course-kit'));
+@@ -231,19 +236,17 @@ test('F92 — frise et corrigés visibles dans Chromium', async context => {
+     const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
+     await page.route(/^https?:/, route => route.abort());
+     await page.goto(pathToFileURL(linuxChapterPath).href);
+-    const timeline = page.locator('pre').filter({ hasText: 'Stallman fonde la FSF' });
++    // Frise reconstruite au gabarit V2 : tableau des quatre dates + phrase « pour situer » (1985, 1989, 1992).
++    const timeline = page.locator('table').filter({ hasText: 'Linus Torvalds, étudiant finlandais' });
+     assert.equal(await timeline.count(), 1);
+     assert.equal(await timeline.isVisible(), true);
+-    const lines = (await timeline.innerText()).split('\n');
+-    const event1985 = lines.find(line => line.trimStart().startsWith('1985'));
+-    const event1989 = lines.find(line => line.trimStart().startsWith('1989'));
+-    const event1992 = lines.find(line => line.trimStart().startsWith('1992'));
+-    assert.match(event1985 || '', /FSF/);
+-    assert.doesNotMatch(event1985, /GPL/);
+-    assert.match(event1989 || '', /première version.*GPL.*février/);
+-    assert.match(event1992 || '', /Linux.*GPL/);
++    const situate = (await page.locator('p').filter({ hasText: 'Pour situer' }).first().innerText()).replace(/\s+/g, ' ');
++    assert.match(situate, /1985 \(la FSF\)/);
++    assert.doesNotMatch(situate, /1985 \([^)]*GPL/);
++    assert.match(situate, /1989 \(première version de la GPL, publiée en février\)/);
++    assert.match(situate, /1992 \(le noyau Linux passe sous GPL\)/);
+ 
+-    const question = page.locator('.q').filter({ hasText: 'Qui a créé le noyau Linux, et quand ?' });
++    const question = page.locator('.q').filter({ hasText: 'Un journaliste écrit' });
+     assert.equal(await question.count(), 1);
+     await question.locator('button[data-correct="1"]').click();
+     const explanation = question.locator('.q__exp');
 diff --git a/tests/algo-f116-f118-contre-verification-lot2.test.js b/tests/algo-f116-f118-contre-verification-lot2.test.js
 index 97fba058..25993dc2 100644
 --- a/tests/algo-f116-f118-contre-verification-lot2.test.js
@@ -109,10 +227,10 @@ index be904ec8..1a09e042 100644
    assert.deepEqual(unexpected, [], 'nouveaux starters qui valident déjà un test : ' + unexpected.join(', '));
    const fixed = [...KNOWN_STARTER_VALIDATES].filter((id) => !offenders.includes(id));
 diff --git a/tests/chapitres1-lot3d.test.js b/tests/chapitres1-lot3d.test.js
-index 41a5e5b4..abcbd444 100644
+index 41a5e5b4..3c01a312 100644
 --- a/tests/chapitres1-lot3d.test.js
 +++ b/tests/chapitres1-lot3d.test.js
-@@ -85,17 +85,22 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
+@@ -85,18 +85,23 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
  
  test('SQL annonce les requêtes dans les objectifs et Linux signale sa convention', () => {
    const sql = require('../server/content/b1-sql/chapitres-1-3')[0];
@@ -132,27 +250,46 @@ index 41a5e5b4..abcbd444 100644
    const lesson = fs.readFileSync(path.join(__dirname, '../b1-algo/chapitres/chapitre1.html'), 'utf8');
 -  assert.match(lesson, /-7 \/\/ 4<\/code> vaut <code>-2/);
 -  assert.match(lesson, /arrondit la remise vers le bas avant de la soustraire/);
+-  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
 +  assert.match(lesson, /Écrire "2 \+ 3"|Écrire "4 \+ 1"/);
 +  assert.match(lesson, /l’ancienne valeur est perdue|l'ancienne valeur est perdue/);
 +  assert.match(lesson, /Piège : une valeur écrasée est perdue/);
 +  assert.doesNotMatch(lesson, /Pascal|Python|readln|:=/);
-   assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
++  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e11'), false);
  });
  
+ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', () => {
 @@ -109,11 +114,11 @@ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', ()
    assert.doesNotMatch(exercise.hints.join(' '), /seule variable/);
  });
  
 -test('une mutation de la division des minutes est désormais interceptée par la suite de tests', async () => {
-+test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e3)', async () => {
++test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e12)', async () => {
    const localRunner = require('../server/services/execution/local-runner');
-   const exercise = catalogue.getExercise('algo-c1-e3');
+-  const exercise = catalogue.getExercise('algo-c1-e3');
++  const exercise = catalogue.getExercise('algo-c1-e12');
    assert.equal(policy.isGradingSuspended(exercise.course, exercise.id), false);
 -  const mutant = exercise.solution.replace('reste DIV 60', 'reste DIV 61');
 +  const mutant = exercise.solution.replace('b ← tmp', 'b ← a');
    assert.notEqual(mutant, exercise.solution);
    const provider = async ({ code, stdin }) => {
      const res = await localRunner.runPseudoCode(code, stdin);
+@@ -128,3 +133,15 @@ test('une mutation de la division des minutes est désormais interceptée par la
+   const execution = await runTests(exercise, mutant, { execute: provider });
+   assert.equal(execution.stop?.reason, 'wrong_output');
+ });
++
++test('exigence reportée : le quotient plancher et la convention de remise sont inscrits au plan de la Vague 2 (Ch.2 algo)', () => {
++  // Pilote Vague 1 : le Ch.1 algo n'enseigne plus DIV ; l'ancienne garantie (quotient plancher, remise arrondie vers le bas)
++  // est reportée au chapitre où la division entière est enseignée. Ce test empêche de la perdre : elle doit rester dans le plan
++  // tant que le Ch.2 n'est pas reconstruit, puis être remplacée par une assertion sur la page du Ch.2.
++  const fs = require('node:fs');
++  const path = require('node:path');
++  const plan = fs.readFileSync(path.join(__dirname, '../STEP2_PLAN/04_PLAN_PAR_VAGUES.md'), 'utf8');
++  assert.match(plan, /quotient plancher/);
++  assert.match(plan, /arrondit la remise vers le bas avant de la soustraire/);
++  assert.match(plan, /bornes 59\/60\/3600/);
++});
 diff --git a/tests/code-lab-formative-lot1-partie3.test.js b/tests/code-lab-formative-lot1-partie3.test.js
 index 7a8ae677..114a8c1d 100644
 --- a/tests/code-lab-formative-lot1-partie3.test.js
@@ -189,6 +326,47 @@ index 7a8ae677..114a8c1d 100644
    if (repeatedLongAnswers.length) {
      testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
    }
+diff --git a/tests/course-dictates-exercise.test.js b/tests/course-dictates-exercise.test.js
+index e6cb2d43..e9d6fe61 100644
+--- a/tests/course-dictates-exercise.test.js
++++ b/tests/course-dictates-exercise.test.js
+@@ -258,3 +258,36 @@ test('revue R-01 : le chapitre sentinelle de b1-linux est déclaré et rapporté
+   const res = lintCourse('b1-linux');
+   assert.ok(res.findings.filter((f) => f.taughtAt === 7).length === 0);
+ });
++
++test('terminal simulé (Vague 1) : séance de l\'exemple, commandes attendues par les tests d\'état et commandes autorisées sont contrôlées', () => {
++  const real = require('../server/exercises').listExercises().filter((e) => e.language === 'shell-sim');
++  assert.ok(real.length >= 3, 'les exercices terminal du catalogue sont couverts');
++  const reference = lintCourse('b1-linux', { exercises: real });
++  assert.equal(reference.checked, real.length, 'le terminal simulé n\'est plus « non couvert »');
++  assert.deepEqual(reference.findings.filter((f) => f.blocking), [], 'les exercices terminal réels n\'utilisent que des notions enseignées');
++
++  // Contrôle négatif : une commande jamais enseignée à ce chapitre est signalée dans CHACUNE des sources propres au terminal.
++  const base = real.find((e) => e.id === 'lx-c1-e6');
++  const bad = {
++    ...base,
++    solution: 'whoami\ncp a b\n',
++    examples: [{ stdin: '', expected: 'tom@debian:~$ chmod 755 x\ntom@debian:~$ whoami\ntom' }],
++    tests: [{ expected: 'x', state: { expectCmds: ['whoami', 'rm -r a'] } }],
++    machine: { allow: ['whoami', 'mv'] }
++  };
++  const findings = lintCourse('b1-linux', { exercises: [bad] }).findings.filter((f) => f.chapter === 1);
++  assert.ok(has(findings, 'lx-c1-e6', 'chmod', 'example'), 'séance de l\'exemple');
++  assert.ok(has(findings, 'lx-c1-e6', 'rm', 'state'), 'commandes attendues par un test d\'état');
++  assert.ok(has(findings, 'lx-c1-e6', 'mv', 'machine'), 'commandes autorisées de la machine');
++  assert.ok(has(findings, 'lx-c1-e6', 'cp', 'solution'), 'solution');
++  assert.ok(findings.every((f) => f.blocking), 'chapitre migré : bloquant');
++});
++
++test('terminal simulé (relecture) : allow d\'un test ou d\'un exemple, invite root « # » et chemin avec espaces sont aussi contrôlés', () => {
++  const base = require('../server/exercises').listExercises().find((e) => e.id === 'lx-c1-e6');
++  const probe = (patch) => lintCourse('b1-linux', { exercises: [{ ...base, ...patch }] }).findings.filter((f) => f.chapter === 1);
++  assert.ok(has(probe({ tests: [{ expected: 'x', machine: { allow: ['whoami', 'chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un test');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'x', machine: { allow: ['chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un exemple');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'root@debian:~# chmod 755 x\nroot@debian:~# whoami\nroot' }] }), 'lx-c1-e6', 'chmod', 'example'), 'invite root #');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'tom@debian:/home/tom/mon dossier$ chmod 755 x' }] }), 'lx-c1-e6', 'chmod', 'example'), 'chemin avec espace');
++});
 diff --git a/tests/course-rendering-lot1.test.js b/tests/course-rendering-lot1.test.js
 index 35b92d9e..84514cb1 100644
 --- a/tests/course-rendering-lot1.test.js
@@ -297,10 +475,29 @@ index 00000000..20ab59e0
 +  assert.equal(ok('1', '05/06/2025'), false);
 +});
 diff --git a/tests/exercise-solutions.test.js b/tests/exercise-solutions.test.js
-index c1480208..5a2121ca 100644
+index c1480208..cb75b200 100644
 --- a/tests/exercise-solutions.test.js
 +++ b/tests/exercise-solutions.test.js
-@@ -341,7 +341,8 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+@@ -150,8 +150,9 @@ function prepare(language, code) {
+   if (tool.kind === 'shellsim') {
+     // Terminal simulé : exécution par le moteur lui-même ; l'état final est exposé pour les tests « par état ».
+     return {
+-      run: async stdin => {
+-        const r = await ShellSimEngine.execute(code, stdin || '', {});
++      // `machine` : celle du test, à défaut celle de l'exercice (comme server/exercises/runner.js) ; défaut du moteur sinon.
++      run: async (stdin, machine) => {
++        const r = await ShellSimEngine.execute(code, stdin || '', machine || {});
+         return { ok: r.status === 'success', stdout: r.stdout || '', stderr: r.stderr || '', state: r };
+       }
+     };
+@@ -335,13 +336,14 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+ 
+     for (const testCase of exercise.tests) {
+       await t.test(`${exercise.id} · ${testCase.label}`, async () => {
+-        const run = await prepared.run(testCase.stdin);
++        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
+         assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
+         assert.ok(
            matchOutputs(run.stdout, testCase.expected, testCase, exercise),
            `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
          );
@@ -310,7 +507,7 @@ index c1480208..5a2121ca 100644
            const verdict = checkState(run.state, testCase.state);
            assert.deepEqual(verdict, { ok: true, failures: [] }, `${exercise.id} : test par état refusé`);
          }
-@@ -356,6 +357,23 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+@@ -356,6 +358,40 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
            checks++;
            return;
          }
@@ -324,16 +521,51 @@ index c1480208..5a2121ca 100644
 +          for (const notion of registry.notions) {
 +            if (notion.kind === 'command' && notion.chapter <= exercise.chapter) for (const m of notion.match) taught.add(String(m).split(/\s+/)[0]);
 +          }
++          const typedCommands = [];
++          const shownOutputs = [];
++          const users = new Set();
 +          for (const line of example.expected.split('\n')) {
-+            const typed = /^[^@\s]+@[^:\s]+:[^$]*\$ (.+)$/.exec(line);
-+            if (typed) assert.ok(taught.has(typed[1].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[1]} » n'est pas enseignée à ce chapitre`);
++            const typed = /^([^@\s]+)@[^:\s]+:[^$]*\$ (.+)$/.exec(line);
++            if (typed) {
++              users.add(typed[1]);
++              typedCommands.push(typed[2].trim());
++              assert.ok(taught.has(typed[2].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[2]} » n'est pas enseignée à ce chapitre`);
++            } else if (line.length) shownOutputs.push(line);
 +          }
++          // La séance montrée est TOUJOURS rejouée dans le simulateur, sur la machine de l'exemple (`example.machine`, à défaut la machine
++          // de l'exercice puis celle par défaut) : la sortie affichée aux élèves doit être exactement celle que le terminal produit.
++          const sim = await require('../server/services/execution/local-runner').runShellSim(
++            typedCommands.join('\n'), '', { machine: example.machine || exercise.machine });
++          assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
++          assert.ok(typedCommands.length > 0, `${exercise.id} : l'exemple ne montre aucune commande tapée`);
++          assert.equal(normalizeOutput(sim.data.stdout), normalizeOutput(shownOutputs.join('\n')),
++            `${exercise.id} : l'exemple montré diffère du comportement du terminal`);
++          assert.ok(users.size === 1, `${exercise.id} : l'exemple mélange plusieurs utilisateurs`);
++          assert.equal([...users][0], (example.machine || exercise.machine || {}).user || 'awa', `${exercise.id} : l'invite de l'exemple ne correspond pas à sa machine`);
 +          checks++;
 +          return;
 +        }
          const run = await prepared.run(example.stdin);
          assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
          assert.ok(
+@@ -378,7 +414,7 @@ test('corrigés : le code de départ échoue au moins un test', async t => {
+       assert.ok(!prepared.compileError, `${exercise.id} : le code de départ ne compile pas — ${prepared.compileError}`);
+       const outcomes = [];
+       for (const testCase of exercise.tests) {
+-        const run = await prepared.run(testCase.stdin);
++        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
+         outcomes.push(run.ok && matchOutputs(run.stdout, testCase.expected, testCase, exercise));
+       }
+       assert.ok(
+@@ -401,7 +437,7 @@ test('corrigés : le code de départ se termine normalement (pas d’erreur bloq
+       const prepared = prepare(exercise.language, exercise.starter);
+       assert.ok(!prepared.compileError, `le code de départ ne compile pas : ${prepared.compileError}`);
+       for (const example of exercise.examples) {
+-        const run = await prepared.run(example.stdin);
++        const run = await prepared.run(example.stdin, example.machine || exercise.machine);
+         assert.ok(run.ok, `le code de départ plante : ${run.stderr.split('\n').slice(-3).join(' ')}`);
+       }
+     });
 diff --git a/tests/exercises.test.js b/tests/exercises.test.js
 index 28280196..42a39fab 100644
 --- a/tests/exercises.test.js
@@ -494,22 +726,32 @@ index 673efc55..fffe4b43 100644
    const courseRes = await app.inject({
      method: 'GET',
 diff --git a/tests/pratiques-lot2.test.js b/tests/pratiques-lot2.test.js
-index 092e93f0..eb8e8f4f 100644
+index 092e93f0..5251049e 100644
 --- a/tests/pratiques-lot2.test.js
 +++ b/tests/pratiques-lot2.test.js
-@@ -73,13 +73,17 @@ test('F168 : les quatre valeurs et les seuils fictifs sont recalculés', async (
+@@ -73,7 +73,11 @@ test('F168 : les quatre valeurs et les seuils fictifs sont recalculés', async (
  });
  
  test('F34 : un premier pas guidé précède les notions avancées', () => {
 -  const section = linux.sections.find(item => /Avant les ateliers/i.test(item.title));
--  assert.match(section.html, /pas à pas/i);
--  assert.match(section.html, /read -r/);
--  assert.match(section.html, /echo/);
--  assert.match(section.html, /(?:plus tard|chapitre 6)/i);
--  const { spawnSync } = require('node:child_process');
--  const execution = spawnSync('/bin/bash', ['-c', 'read -r prenom\necho "Bonjour $prenom"'], { input: 'Awa\n', encoding: 'utf8' });
--  assert.equal(execution.status, 0, execution.stderr);
--  assert.equal(execution.stdout, 'Bonjour Awa\n');
++  // Pilote Vague 1 : les ateliers Bash lx-c1-e1..e3 sont au chapitre 2 ; la section « Avant les ateliers » (pas à pas, read -r)
++  // y est donc réinstallée et l'exigence d'origine est contrôlée À L'IDENTIQUE sur ce chapitre.
++  const chapter2 = require('../server/content/b1-linux/chapitres-1-3').find(item => item.n === 2);
++  const section = chapter2.sections.find(item => /Avant les ateliers/i.test(item.title));
++  assert.ok(section, 'section « Avant les ateliers » absente du chapitre 2');
+   assert.match(section.html, /pas à pas/i);
+   assert.match(section.html, /read -r/);
+   assert.match(section.html, /echo/);
+@@ -82,4 +86,23 @@ test('F34 : un premier pas guidé précède les notions avancées', () => {
+   const execution = spawnSync('/bin/bash', ['-c', 'read -r prenom\necho "Bonjour $prenom"'], { input: 'Awa\n', encoding: 'utf8' });
+   assert.equal(execution.status, 0, execution.stderr);
+   assert.equal(execution.stdout, 'Bonjour Awa\n');
++  // Les trois notions que les ateliers du chapitre 2 utilisent sont enseignées dans la leçon, avant les exercices.
++  const lesson = chapter2.sections.map(item => item.html).join(' ');
++  for (const notion of [/read -r/, /mkdir/, /touch/, /chemin relatif/i, /tableau/i]) assert.match(lesson, notion);
++});
++
++test('F34 (pilote) : au chapitre 1 Linux, la progression guidé -> semi-guidé -> autonome ne recule jamais', () => {
 +  // Chapitre 1 reconstruit au gabarit V2 (pilote Vague 1) : la progression guidé -> semi-guidé -> autonome est portée par le
 +  // contrat de chaque exercice (le gabarit la contrôle aussi) ; le « pas à pas » avec read -r, qui appartenait à l'ancien
 +  // chapitre 1, sera enseigné avec la lecture d'entrée dans son chapitre (Vague 3).
@@ -595,6 +837,48 @@ index 84ae00d4..02716b2e 100644
 +    assert.notEqual(r.status, 'success', code);
 +  }
 +});
+diff --git a/tests/qcm-distribution.test.js b/tests/qcm-distribution.test.js
+index 63172b45..f6204ec9 100644
+--- a/tests/qcm-distribution.test.js
++++ b/tests/qcm-distribution.test.js
+@@ -13,6 +13,7 @@ function extractCourseQcmIndices(courseDir) {
+   const counts = [0, 0, 0, 0];
+   let maxArity = 0;
+   let total = 0;
++  let fourOptions = 0; // questions à 4 options : seule base valable pour la lettre D (arité mixte, pilote Vague 1)
+ 
+   for (const name of fs.readdirSync(chapDir).sort()) {
+     if (!/^chapitre\d+\.html$/.test(name)) continue;
+@@ -22,6 +23,7 @@ function extractCourseQcmIndices(courseDir) {
+       const opts = [...m[0].matchAll(/<button\b[^>]*class="[^"]*\bopt\b[^"]*"[^>]*>/g)];
+       if (opts.length !== 3 && opts.length !== 4) continue;
+       if (opts.length > maxArity) maxArity = opts.length;
++      if (opts.length === 4) fourOptions++;
+       const correctIdx = opts.findIndex((o) => /data-correct="1"/.test(o[0]));
+       if (correctIdx >= 0 && correctIdx < opts.length) {
+         counts[correctIdx]++;
+@@ -29,17 +31,18 @@ function extractCourseQcmIndices(courseDir) {
+       }
+     }
+   }
+-  return { counts, maxArity, total };
++  return { counts, maxArity, total, fourOptions };
+ }
+ 
+ describe('Distribution équilibrée des QCM (cours B1 autonomes + absence data-correct en examen)', () => {
+   for (const course of HANDWRITTEN_B1) {
+     it(`${course} : aucune option A/B/C/D ne dépasse 45 % des bonnes réponses (et >= 10 % chacune)`, () => {
+-      const { counts, maxArity, total } = extractCourseQcmIndices(course);
++      const { counts, maxArity, total, fourOptions } = extractCourseQcmIndices(course);
+       assert.ok(total >= 30, `${course} : trop peu de questions QCM extraites (${total})`);
+       assert.ok(maxArity === 3 || maxArity === 4, `${course} : arité inattendue (${maxArity})`);
+       for (let i = 0; i < maxArity; i++) {
+-        const ratio = counts[i] / total;
++        // La lettre D n'existe que dans les questions à 4 options : on la rapporte à elles seules (mêmes seuils 15 % / 45 %).
++        const ratio = counts[i] / (i === 3 ? fourOptions : total);
+         assert.ok(
+           ratio <= 0.45 && ratio >= 0.15,
+           `${course} : déséquilibre QCM [A=${counts[0]}, B=${counts[1]}, C=${counts[2]}, D=${counts[3]}] sur ${total} (indice ${i} = ${(ratio * 100).toFixed(1)} %)`
 diff --git a/tests/qcm-eval-001.test.js b/tests/qcm-eval-001.test.js
 new file mode 100644
 index 00000000..77d1c99b
@@ -881,6 +1165,88 @@ index 8d114baf..da709dee 100644
 +    await app.close();
 +  }
 +});
+diff --git a/tests/shell-sim-submit.test.js b/tests/shell-sim-submit.test.js
+new file mode 100644
+index 00000000..2c6a4a39
+--- /dev/null
++++ b/tests/shell-sim-submit.test.js
+@@ -0,0 +1,76 @@
++'use strict';
++
++/**
++ * Pilote Vague 1 : un exercice RÉEL du catalogue au format shell-sim (lx-c1-e6, lx-c1-e7) est corrigé de bout en bout par
++ * POST /api/exercise/submit (route, runner, terminal simulé, tests par état), sans aucun mock du moteur.
++ * Seuls l'accès base (session et compte) est simulé, comme dans tests/sec-001-progress.test.js.
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const jwt = require('jsonwebtoken');
++
++process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-shell-sim-submit';
++
++const db = require('../server/db');
++const { buildApp } = require('../server/app');
++
++async function withApp(fn) {
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  db.getSessionByJti = async () => ({ jti: 'jti-shellsim', user_id: 901, is_valid: true });
++  db.getUserById = async () => ({ id: 901, is_active: true, level: 'b3', subscription_status: 'active' });
++  const app = buildApp({ logger: false });
++  const cookies = { auth_token: jwt.sign({ userId: 901, jti: 'jti-shellsim' }, process.env.JWT_SECRET) };
++  try {
++    await fn((exerciseId, code) => app.inject({ method: 'POST', url: '/api/exercise/submit', cookies, payload: { exerciseId, code } }));
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++}
++
++test('shell-sim : la bonne séance est acceptée (lx-c1-e6 : whoami, pwd, ls)', async () => {
++  await withApp(async submit => {
++    const res = await submit('lx-c1-e6', 'whoami\npwd\nls');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.equal(body.passed, body.total, JSON.stringify(body));
++    assert.ok(body.total >= 2);
++    assert.equal(body.stop, null);
++    assert.ok(!('state' in body) && !JSON.stringify(body).includes('fsState'), 'l\'état interne du terminal ne doit pas sortir');
++  });
++});
++
++test('shell-sim : une commande refusée par le terminal n\'est pas acceptée et reste expliquée', async () => {
++  await withApp(async submit => {
++    const res = await submit('lx-c1-e6', 'whoami\npwd\nrm -rf cours');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.ok(body.passed < body.total, JSON.stringify(body));
++    assert.ok(body.stop, 'un arrêt (première erreur) est rapporté');
++    assert.ok(!JSON.stringify(body).includes('fsState'));
++  });
++});
++
++test('shell-sim : bonne sortie obtenue sans taper les commandes attendues -> refusé (« on ne répond pas de mémoire »)', async () => {
++  await withApp(async submit => {
++    // echo restitue la sortie de whoami, pwd et ls sans jamais les taper : le test par état doit refuser.
++    const res = await submit('lx-c1-e6', 'echo awa\necho /home/awa\necho cours notes.txt photos');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.ok(body.passed < body.total, JSON.stringify(body));
++    assert.match(body.stop.userMessage, /commandes attendues n’ont pas toutes été tapées/, 'le refus nomme la vraie raison, pas un défaut de format');
++  });
++});
++
++test('shell-sim : exercice de commande et d\'option (lx-c1-e7) accepté, une option erronée refusée', async () => {
++  await withApp(async submit => {
++    const good = (await submit('lx-c1-e7', 'echo Bonjour Linux\nuname -r')).json();
++    assert.equal(good.passed, good.total, JSON.stringify(good));
++    const bad = (await submit('lx-c1-e7', 'echo Bonjour Linux\nuname')).json();
++    assert.ok(bad.passed < bad.total, JSON.stringify(bad));
++  });
++});
 diff --git a/tests/suspension-visibilite-lot3.test.js b/tests/suspension-visibilite-lot3.test.js
 index c99b4bfa..0f31ad2d 100644
 --- a/tests/suspension-visibilite-lot3.test.js
@@ -895,3 +1261,110 @@ index c99b4bfa..0f31ad2d 100644
      } finally {
        for (const [id, sol] of originals.entries()) {
          catalogue.getExercise(id).solution = sol;
+diff --git a/tests/exam-end-to-end.test.js b/tests/exam-end-to-end.test.js
+new file mode 100644
+index 00000000..7c7faa68
+--- /dev/null
++++ b/tests/exam-end-to-end.test.js
+@@ -0,0 +1,101 @@
++'use strict';
++
++/**
++ * Passage d'un examen de bout en bout (propriétaire, pilote Vague 1, suite de D1).
++ *
++ * Question posée : après la fermeture de la faille /sync (qui ignore les examens déclarés par le navigateur), le résultat d'un
++ * examen est-il TOUJOURS enregistré côté serveur ? Oui : le chemin est /api/qcm/session/start puis /api/qcm/submit, le serveur
++ * recalcule le score et le stocke dans qcm_exam_sessions ; GET /api/progress le relit. Ce test enchaîne les étapes avec un
++ * élève authentifié, puis tente de forger un résultat par /sync.
++ *
++ * Limite assumée : base en mémoire (aucune connexion PostgreSQL ici). La persistance SQL elle-même est couverte par
++ * tests/persistence-db.test.js (schéma) ; elle n'est pas vérifiée contre la base de production.
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const jwt = require('jsonwebtoken');
++
++process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-exam-e2e';
++
++const db = require('../server/db');
++const { buildApp } = require('../server/app');
++
++function authenticateAs(userId) {
++  db.getSessionByJti = async jti => ({ jti, user_id: userId, is_valid: true });
++  db.getUserById = async id => ({ id, is_active: true, level: 'b3', subscription_status: 'active' });
++  return { auth_token: jwt.sign({ userId, jti: 'jti-exam-' + userId }, process.env.JWT_SECRET) };
++}
++
++test('examen : démarrage, soumission, résultat relu dans /api/progress, et /sync ne peut ni le forger ni l\'écraser', async () => {
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  const app = buildApp({ logger: false });
++  const course = 'b1-sql';
++  try {
++    const student = authenticateAs(9101);
++
++    // Avant : aucun examen enregistré.
++    const before = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: student })).json();
++    assert.deepEqual(before.exams, []);
++    assert.equal(before.stats.examsCount, 0);
++
++    // 1. Démarrage de la session d'examen (serveur).
++    const start = await app.inject({ method: 'POST', url: '/api/qcm/session/start', cookies: student, payload: { courseId: course, chapter: 'exam', durationMinutes: 30 } });
++    assert.equal(start.statusCode, 200, start.body);
++    const { sessionId, totalQuestions } = start.json();
++    assert.ok(sessionId && totalQuestions > 0);
++
++    // 2. Soumission : toutes les réponses « 0 », avec un score et un « passed » forgés dans le corps de la requête.
++    const answers = Array.from({ length: totalQuestions }, (_, index) => ({ index, selected: 0 }));
++    const submit = await app.inject({ method: 'POST', url: '/api/qcm/submit', cookies: student, payload: { sessionId, answers, score: 9999, percentage: 100, passed: true } });
++    assert.equal(submit.statusCode, 200, submit.body);
++    const graded = submit.json();
++    assert.equal(graded.status, 'submitted');
++
++    // Le score attendu est recalculé de façon indépendante à partir de la correction officielle (route de relecture).
++    const review = (await app.inject({ method: 'GET', url: '/api/qcm/exam/review/' + sessionId, cookies: student })).json();
++    const expectedScore = review.review.filter(item => item.correctChoice === 0).length;
++    assert.equal(graded.score, expectedScore, 'le serveur recalcule le score ; le « 9999 » du client est ignoré');
++    assert.equal(graded.percentage, Math.round((expectedScore / totalQuestions) * 100));
++    assert.ok(graded.score < totalQuestions, 'le jeu de réponses de ce test ne doit pas être parfait, sinon le forgeage ne serait pas détectable');
++
++    // 3. Le résultat est relu par la progression de l'élève (c'est ce que l'interface affiche).
++    for (const url of ['/api/progress', '/api/progress?course=' + course]) {
++      const progress = (await app.inject({ method: 'GET', url, cookies: student })).json();
++      assert.equal(progress.exams.length, 1, url);
++      assert.equal(progress.exams[0].sessionId, sessionId);
++      assert.equal(progress.exams[0].score, expectedScore);
++      assert.equal(progress.exams[0].percentage, graded.percentage);
++      assert.equal(progress.stats.examsCount, 1);
++      assert.equal(progress.stats.averageScore, graded.percentage);
++    }
++
++    // 4. Le navigateur envoie un faux résultat « parfait » par /sync (c'est ce que fait l'événement rd:exam-completed) : refusé.
++    const sync = await app.inject({
++      method: 'POST', url: '/api/progress/sync', cookies: student,
++      payload: { exams: [{ courseId: course, clientExamKey: 'forge', score: totalQuestions, total: totalQuestions, passed: true }] }
++    });
++    assert.equal(sync.statusCode, 200, sync.body);
++    assert.equal(sync.json().synced.exams, 0);
++    assert.equal(sync.json().ignored.exams, 1);
++    const after = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: student })).json();
++    assert.equal(after.exams.length, 1, 'aucun examen ajouté par /sync');
++    assert.equal(after.exams[0].percentage, graded.percentage, 'le résultat serveur n\'a pas été écrasé');
++
++    // 5. Rejouer la soumission ne change pas le résultat (le résultat est définitif).
++    const replay = await app.inject({ method: 'POST', url: '/api/qcm/submit', cookies: student, payload: { sessionId, answers: answers.map(a => ({ index: a.index, selected: 1 })) } });
++    assert.equal(replay.json().alreadySubmitted, true);
++    assert.equal(replay.json().score, expectedScore);
++
++    // 6. Un autre élève ne voit pas cet examen.
++    const other = authenticateAs(9102);
++    const otherProgress = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: other })).json();
++    assert.deepEqual(otherProgress.exams, []);
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++});

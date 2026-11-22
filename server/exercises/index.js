@@ -121,12 +121,68 @@ function toClient(exercise) {
 }
 
 /**
+ * Contrôle d'une « machine » de terminal simulé (exercice, test ou exemple) : utilisateur, nom d'hôte, noyau, dossier de départ,
+ * fichiers, commandes autorisées, tilde enseigné. Renvoie la liste des anomalies (vide si valide). Les valeurs viennent du catalogue
+ * serveur uniquement ; ces bornes protègent aussi le moteur (taille, noms).
+ */
+function machineProblems(machine, where) {
+  const problems = [];
+  if (!machine || typeof machine !== 'object' || Array.isArray(machine)) return [`${where} : machine invalide`];
+  const allowedKeys = new Set(['user', 'host', 'kernel', 'cwd', 'fs', 'allow', 'tilde', 'redirect', 'permissions', 'sudoers']);
+  for (const key of Object.keys(machine)) if (!allowedKeys.has(key)) problems.push(`${where} : champ de machine inconnu « ${key} »`);
+  if (machine.user !== undefined && !/^[a-z_][a-z0-9_-]{0,31}$/.test(String(machine.user))) problems.push(`${where} : utilisateur de machine invalide`);
+  if (machine.host !== undefined && !/^[a-z0-9][a-z0-9.-]{0,62}$/.test(String(machine.host))) problems.push(`${where} : nom de machine invalide`);
+  if (machine.kernel !== undefined && !/^[0-9][0-9A-Za-z._+-]{0,63}$/.test(String(machine.kernel))) problems.push(`${where} : noyau de machine invalide`);
+  if (machine.tilde !== undefined && typeof machine.tilde !== 'boolean') problems.push(`${where} : tilde doit être booléen`);
+  if (machine.redirect !== undefined && typeof machine.redirect !== 'boolean') problems.push(`${where} : redirect doit être booléen`);
+  if (machine.permissions !== undefined && typeof machine.permissions !== 'boolean') problems.push(`${where} : permissions doit être booléen`);
+  if (machine.sudoers !== undefined && (!Array.isArray(machine.sudoers) || machine.sudoers.length > 20 ||
+      machine.sudoers.some(name => typeof name !== 'string' || !/^[a-z_][a-z0-9_-]{0,31}$/.test(name)))) {
+    problems.push(`${where} : liste sudoers invalide`);
+  }
+  if (machine.allow !== undefined && (!Array.isArray(machine.allow) || machine.allow.length > 20 ||
+      machine.allow.some(name => typeof name !== 'string' || !/^[a-z][a-z0-9_-]{0,31}$/.test(name)))) {
+    problems.push(`${where} : liste de commandes autorisées invalide`);
+  }
+  if (machine.fs !== undefined) {
+    const fs = machine.fs;
+    if (!fs || typeof fs !== 'object' || Array.isArray(fs)) problems.push(`${where} : fichiers de machine invalides`);
+    else {
+      const paths = Object.keys(fs);
+      if (paths.length > 300) problems.push(`${where} : machine trop grande (plus de 300 entrées)`);
+      for (const path of paths) {
+        const node = fs[path];
+        if (!path.startsWith('/') || path.includes('//') || (path.length > 1 && path.endsWith('/')) || /(^|\/)\.\.?(\/|$)/.test(path)) problems.push(`${where} : chemin « ${path} » non normalisé`);
+        if (!node || typeof node !== 'object' || !['dir', 'file', 'link'].includes(node.type)) { problems.push(`${where} : entrée « ${path} » invalide`); continue; }
+        if (node.mode !== undefined && !/^[0-7]{3,4}$/.test(String(node.mode))) problems.push(`${where} : mode de « ${path} » invalide`);
+        for (const field of ['owner', 'group']) {
+          if (node[field] !== undefined && !/^[a-z_][a-z0-9_-]{0,31}$/.test(String(node[field]))) problems.push(`${where} : ${field === 'owner' ? 'propriétaire' : 'groupe'} de « ${path} » invalide`);
+        }
+        if (node.content !== undefined && (typeof node.content !== 'string' || node.content.length > 2000)) problems.push(`${where} : contenu de « ${path} » invalide`);
+        const parent = path.slice(0, path.lastIndexOf('/')) || '/';
+        if (path !== '/' && (!fs[parent] || fs[parent].type !== 'dir')) problems.push(`${where} : le dossier parent de « ${path} » est absent`);
+      }
+      if (typeof machine.cwd === 'string' && (!fs[machine.cwd] || fs[machine.cwd].type !== 'dir')) problems.push(`${where} : dossier de départ « ${machine.cwd} » absent de la machine`);
+      // Sans dossier de départ explicite, le moteur démarre dans /home/<utilisateur> : il doit exister dans les fichiers fournis.
+      if (machine.cwd === undefined) {
+        const home = '/home/' + (machine.user || 'awa');
+        if (!fs[home] || fs[home].type !== 'dir') problems.push(`${where} : dossier personnel « ${home} » absent de la machine (ou indiquez cwd)`);
+      }
+    }
+  } else if (typeof machine.cwd === 'string' && machine.cwd !== '/home/' + (machine.user || 'awa')) {
+    problems.push(`${where} : cwd fourni sans fichiers : seul le dossier personnel de la machine par défaut existe`);
+  }
+  return problems;
+}
+
+/**
  * Contrôle d'intégrité du catalogue, utilisé par les tests.
  * @returns {string[]} liste des anomalies (vide si tout est cohérent)
  */
 function validateCatalogue() {
   const problems = [];
   const seen = new Set();
+  const positions = new Set();
 
   for (const exercise of listExercises()) {
     const where = exercise.id;
@@ -134,6 +190,14 @@ function validateCatalogue() {
     seen.add(where);
 
     if (!/^[a-z0-9-]+$/.test(where)) problems.push(`${where} : identifiant non conforme`);
+    if (exercise.position !== undefined) {
+      if (!Number.isInteger(exercise.position) || exercise.position < 1) problems.push(`${where} : position d'affichage invalide`);
+      else {
+        const slot = `${exercise.course}#${exercise.chapter}#${exercise.position}`;
+        if (positions.has(slot)) problems.push(`${where} : position d'affichage ${exercise.position} déjà prise dans le chapitre`);
+        positions.add(slot);
+      }
+    }
     if (!exercise.title) problems.push(`${where} : titre manquant`);
     if (!exercise.brief) problems.push(`${where} : énoncé manquant`);
     if (typeof exercise.chapter !== 'number') problems.push(`${where} : chapitre manquant`);
@@ -156,6 +220,16 @@ function validateCatalogue() {
 
     for (const test of exercise.tests || []) {
       if (typeof test.expected !== 'string') problems.push(`${where} : test sans sortie attendue`);
+    }
+
+    // Machine simulée : réservée au terminal simulé ; exercice, tests et exemples peuvent chacun avoir la leur.
+    const carriers = [['machine', exercise.machine]]
+      .concat((exercise.tests || []).map((test, i) => [`test ${i + 1}`, test.machine]))
+      .concat((exercise.examples || []).map((example, i) => [`exemple ${i + 1}`, example.machine]));
+    for (const [label, machine] of carriers) {
+      if (machine === undefined) continue;
+      if (exercise.language !== 'shell-sim') problems.push(`${where} : ${label} déclare une machine alors que le langage n'est pas shell-sim`);
+      else problems.push(...machineProblems(machine, `${where} (${label})`));
     }
 
     // Le code de départ ne doit pas déjà contenir le corrigé entier. On compare
@@ -208,4 +282,4 @@ function buildTakeaway(exercise) {
   return `Objectif clé : ${goal}. Réflexe à retenir : ${pitfall}${hint}`;
 }
 
-module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue };
+module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue, machineProblems };

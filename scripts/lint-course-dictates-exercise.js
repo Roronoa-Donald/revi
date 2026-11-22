@@ -27,7 +27,8 @@ const python = require('./lib/lint/python');
 const ROOT = path.resolve(__dirname, '..');
 
 // Langage d'exercice (catalogue) -> langage du registre.
-const LANG_OF = { shell: 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python' };
+// « shell-sim » (terminal simulé, Vague 1) : mêmes commandes et options que bash, contrôlées contre le même registre.
+const LANG_OF = { shell: 'bash', 'shell-sim': 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python' };
 const FORBIDDEN_NAMES = { python: 'Python', pascal: 'Pascal' };
 const TEXT_SOURCES = [
   { source: 'brief', pick: (ex) => ex.brief },
@@ -115,8 +116,37 @@ function uncoveredOf(exercises) {
 }
 
 /** Unités à analyser pour un exercice : code (starter, solution) et spans/prose de consigne. */
+/** Commandes tapées dans une séance affichée « utilisateur@machine:chemin$ commande » (une par ligne). */
+function typedCommandsOf(session) {
+  return String(session || '').split('\n')
+    .map((line) => /^[a-z_][a-z0-9_-]*@[a-z0-9.-]+:[^$#]*[$#] (.*)$/.exec(line))
+    .filter(Boolean).map((m) => m[1]);
+}
+
+/**
+ * Sources propres au terminal simulé : la séance de l'exemple visible, les commandes attendues par les tests « par état »
+ * (state.expectCmds) et les commandes autorisées de la machine. Tout ce que l'élève peut voir ou devoir taper doit être enseigné.
+ */
+function terminalUnitsOf(ex) {
+  const units = [];
+  (ex.examples || []).forEach((example, i) => {
+    const typed = typedCommandsOf(example && example.expected);
+    if (typed.length) units.push({ exercise: ex.id, source: 'example', kind: 'code', text: typed.join('\n') });
+  });
+  (ex.tests || []).forEach((test) => {
+    const cmds = test && test.state && Array.isArray(test.state.expectCmds) ? test.state.expectCmds : [];
+    if (cmds.length) units.push({ exercise: ex.id, source: 'state', kind: 'code', text: cmds.join('\n') });
+  });
+  // Commandes autorisées : machine de l'exercice, de chaque test et de chaque exemple (toutes visibles ou exécutées).
+  const machines = [ex.machine].concat((ex.tests || []).map((t) => t && t.machine), (ex.examples || []).map((e) => e && e.machine));
+  const allow = [...new Set(machines.flatMap((m) => (m && Array.isArray(m.allow) ? m.allow : [])))];
+  if (allow.length) units.push({ exercise: ex.id, source: 'machine', kind: 'code', text: allow.join('\n') });
+  return units;
+}
+
 function unitsOf(ex, lang) {
   const units = [];
+  if (ex.language === 'shell-sim') units.push(...terminalUnitsOf(ex));
   for (const { source, pick } of CODE_SOURCES) {
     const raw = pick(ex);
     if (typeof raw === 'string' && raw.trim()) units.push({ exercise: ex.id, source, kind: 'code', text: raw });
@@ -222,6 +252,24 @@ function lintCourse(course, opts = {}) {
     if (run.fatal) errors.push(course + ' : ' + run.fatal);
   }
 
+  // Ateliers historiques (registre `legacy`) : scripts Bash conservés tels quels pour la progression des élèves (identifiants figés), hors
+  // programme du chapitre reconstruit. Leurs constats restent RAPPORTÉS (marqués `legacy`) mais ne bloquent pas. Garde-fous : la liste est
+  // explicite, motivée, ne désigne que des exercices existants du cours écrits en `shell` (jamais un exercice V2 : terminal simulé ou grille).
+  const legacy = new Set();
+  if (reg.legacy !== undefined) {
+    const list = reg.legacy && Array.isArray(reg.legacy.exercises) ? reg.legacy.exercises : null;
+    if (!list || typeof reg.legacy.reason !== 'string' || !reg.legacy.reason.trim()) {
+      errors.push(course + ' : « legacy » doit porter une raison et une liste d\'exercices');
+    } else {
+      for (const id of list) {
+        const target = exercises.find((e) => e.id === id);
+        if (!target) errors.push(course + ' : atelier historique inconnu « ' + id + ' »');
+        else if (target.language !== 'shell') errors.push(course + ' : « ' + id + ' » n\'est pas un atelier Bash (langage ' + target.language + ') : exemption refusée');
+        else if (Number.isInteger(target.position) || target.contract) errors.push(course + ' : « ' + id + ' » est un exercice V2 (position ou contrat) : exemption refusée');
+        else legacy.add(id);
+      }
+    }
+  }
   const exceptions = Array.isArray(reg.exceptions) ? reg.exceptions : [];
   const usedExceptions = new Set();
   const seen = new Set();
@@ -229,7 +277,7 @@ function lintCourse(course, opts = {}) {
 
   for (const unit of units) {
     const ex = unit.ex;
-    const migrated = isMigrated(reg, ex.chapter);
+    const migrated = isMigrated(reg, ex.chapter) && !legacy.has(ex.id);
     const { elements, parseError } = elementsOf(unit, lang, index, pyResults);
     if (parseError) {
       const message = ex.id + ' (' + unit.source + ') : ' + parseError;
@@ -256,7 +304,8 @@ function lintCourse(course, opts = {}) {
           item: cand.item,
           // Chapitre sentinelle déclaré (review.sentinelChapter) = notion absente des leçons réelles : « jamais enseigné ».
           taughtAt: cand.entry && cand.entry.chapter !== (reg.review && reg.review.sentinelChapter) ? cand.entry.chapter : null,
-          blocking: migrated
+          blocking: migrated,
+          ...(legacy.has(ex.id) ? { legacy: true } : {})
         });
       }
     }
@@ -373,7 +422,7 @@ function formatReport(result, strict) {
     for (const f of r.findings) {
       const where = f.exercise ? f.exercise + ' ' + f.source : f.file + ':' + f.line;
       const taught = f.taughtAt ? 'enseigné au Ch.' + f.taughtAt : 'jamais enseigné';
-      lines.push('  ' + (f.blocking ? '[BLOQUANT] ' : '') + '[ch.' + (f.chapter ?? '-') + '] ' + where + ' : ' +
+      lines.push('  ' + (f.blocking ? '[BLOQUANT] ' : '') + (f.legacy ? '[ATELIER HISTORIQUE] ' : '') + '[ch.' + (f.chapter ?? '-') + '] ' + where + ' : ' +
         f.kind + ' ' + f.item + (f.kind === 'langage-interdit' ? '' : ' (' + taught + ')'));
     }
     for (const e of r.errors) lines.push('  ERREUR : ' + e);

@@ -1116,7 +1116,21 @@ async function upsertExerciseAttempt(userId, exerciseId, data = {}) {
   return memRow;
 }
 
+// Lecture d'une tentative avec report de progression des exercices retirés (server/exercises/aliases.js) : lecture seule,
+// aucune ligne n'est écrite ni supprimée.
 async function getExerciseAttempt(userId, exerciseId) {
+  if (userId == null || !exerciseId) return null;
+  const aliases = require('./exercises/aliases');
+  const own = await getExerciseAttemptRow(userId, exerciseId);
+  const sources = [];
+  for (const retiredId of aliases.carriedSources(exerciseId)) {
+    const row = await getExerciseAttemptRow(userId, retiredId);
+    if (row) sources.push(row);
+  }
+  return sources.length ? aliases.mergeCarried(own, sources, exerciseId) : own;
+}
+
+async function getExerciseAttemptRow(userId, exerciseId) {
   if (userId == null || !exerciseId) return null;
   const uid = toDbUserId(userId);
   const memKey = `${uid}::${exerciseId}`;
@@ -1544,12 +1558,16 @@ async function getUserPracticeExams(userId, courseId = null) {
 
 async function getUserProgressSummary(userId, courseId = null) {
   if (userId == null) throw new Error('userId requis');
-  const [chapters, allExercises, flashcards, exams] = await Promise.all([
+  const [chapters, allAttempts, flashcards, exams] = await Promise.all([
     getChapterProgress(userId, courseId),
     getUserExerciseAttempts(userId),
     getFlashcardsLeitner(userId, courseId),
     getUserExamSessions(userId, courseId)
   ]);
+
+  // Exercices retirés : reportés sur leur remplaçant quand la tâche est la même, sinon écartés des totaux (jamais comptés dans un
+  // autre cours : une ligne d'identifiant inconnu du catalogue est sinon rattachée à tous les cours).
+  const allExercises = require('./exercises/aliases').foldAttemptRows(allAttempts).rows;
 
   let exercisesCatalog = null;
   try {

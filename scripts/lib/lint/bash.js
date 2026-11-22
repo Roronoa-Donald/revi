@@ -119,6 +119,20 @@ function extractBashCode(code) {
         words.shift();
       }
       if (!words.length || ['for', 'case', 'select'].includes(words[0])) continue;
+      // « sudo commande options » : sudo est une commande à part entière, et la commande qu'il lance est analysée à son tour
+      // (sans cela, « sudo useradd -m x » donnerait l'option « sudo -m » et ignorerait useradd).
+      // Les options de sudo (-u, -E…), les affectations NOM=valeur, « -- » et un sudo imbriqué sont consommés un à un : chacune de ces
+      // formes est enregistrée (option « sudo -u » hors registre = violation), et la commande qui suit reste analysée.
+      while (words[0] === 'sudo') {
+        out.push({ kind: 'command', item: 'sudo' });
+        words = words.slice(1);
+        while (words.length && (/^-/.test(words[0]) || /^[A-Za-z_]\w*=/.test(words[0]))) {
+          const w = words.shift();
+          if (w === '--') break;
+          if (/^-/.test(w)) out.push({ kind: 'option', item: 'sudo ' + w, cmd: 'sudo', flag: w });
+        }
+      }
+      if (!words.length) continue;
       const cmd = words[0];
       if (cmd === '[' || cmd === '[[' || SHELL_WORDS.has(cmd) || userFuncs.has(cmd)) continue;
       if (!/^[A-Za-z_][\w.-]*$/.test(cmd)) continue;

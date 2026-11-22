@@ -138,7 +138,8 @@ test('F107 : distinguer continuation TantQue et arrêt Répéter', () => {
   // Pilote Vague 1 : le Ch.1 ne présente plus de tableau des structures avec TantQue/Répéter (mots-clés non enseignés à ce stade) ;
   // la distinction continuation / arrêt est portée par le Ch.5, où ces boucles sont enseignées, et le Ch.1 ne les cite plus.
   assert.doesNotMatch(normalized(document('b1-algo/chapitres/chapitre1.html')), /TantQue|Répéter/);
-  assert.match(normalized(document('b1-algo/chapitres/chapitre5.html')), /TantQue.*vraie.*Répéter.*vraie/i);
+  // Exigence d'origine rétablie (avec « arrête ») : TantQue continue tant que vraie, Répéter s'arrête quand vraie.
+  assert.match(normalized(document('b1-algo/chapitres/chapitre5.html')), /TantQue.*vraie.*Répéter.*arrête.*vraie/i);
   const example = codeContaining(document('b1-algo/chapitres/chapitre5.html'), 'choix = int(input(');
   expectOutput(example, '3\n1\n', 'Entrez 1 pour continuer : Entrez 1 pour continuer :');
   expectOutput(example, '1\n', 'Entrez 1 pour continuer :');

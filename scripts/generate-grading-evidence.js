@@ -409,7 +409,7 @@ function createExecutor() {
     return entry;
   }
 
-  async function execute({ language, code, stdin }) {
+  async function execute({ language, code, stdin, machine }) {
     if (language === 'algo') {
       const res = await localRunner.runPseudoCode(code, stdin);
       return {
@@ -495,7 +495,9 @@ function createExecutor() {
 
     if (language === 'shell-sim') {
       // Terminal simulé : l'état final (répertoire, journal des commandes, fichiers) accompagne la sortie, comme en production.
-      const res = await localRunner.runShellSim(code, stdin);
+      // Machine de l'exercice ou du test (catalogue serveur), comme en production (server/exercises/runner.js) : sans elle, un exercice
+      // dont l'arbre ou les commandes autorisées diffèrent de la machine par défaut serait rejoué sur la mauvaise machine.
+      const res = await localRunner.runShellSim(code, stdin, machine && typeof machine === 'object' ? { machine } : {});
       return {
         ok: res.ok && res.data.exit_code === 0,
         status: res.ok && res.data.exit_code === 0 ? 'success' : (res.data.compile_error ? 'compile_error' : 'runtime_error'),

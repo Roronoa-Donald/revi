@@ -1,8 +1,8 @@
 diff --git a/STEP2_PLAN/04_PLAN_PAR_VAGUES.md b/STEP2_PLAN/04_PLAN_PAR_VAGUES.md
-index 04d3f904..643dff1f 100644
+index 04d3f904..718935e7 100644
 --- a/STEP2_PLAN/04_PLAN_PAR_VAGUES.md
 +++ b/STEP2_PLAN/04_PLAN_PAR_VAGUES.md
-@@ -90,6 +90,13 @@ Cahier des charges `b1-algo` Ch.1 (à confirmer avec le propriétaire, voir `05`
+@@ -90,6 +90,18 @@ Cahier des charges `b1-algo` Ch.1 (à confirmer avec le propriétaire, voir `05`
  
  ## 5. Vague 2 — Cours déjà analysés en profondeur (C1-C6)
  
@@ -11,11 +11,48 @@ index 04d3f904..643dff1f 100644
 +> - **`b1-algo` Ch.2 (pourcentages)** : l'ancien `algo-c1-e2` « Repas et commandes » avec **remise en pourcentage** (total plein, remise `DIV 100`, convention « on arrondit la remise vers le bas avant de la soustraire », 3 tests : 0 %, 1 unité, 50 %) a été remplacé au Ch.1 par un total + frais fixes. La version remise est à reprendre au Ch.2 (nouvel identifiant).
 +> - **`b1-linux` Ch.2** : `lx-c1-e1..e3` y sont déplacés (identifiants conservés, `idChapter: 1`) ; la « convention simplifiée de l'atelier sur les chemins » est déjà insérée en section du Ch.2 ; à réécrire au gabarit V2 avec leur contrat.
 +> - **`b1-linux` Ch.6** : le « pas à pas `read -r` / `echo` » de l'ancien Ch.1 (test F34) est à ré-enseigner avec la lecture d'entrée.
-+> - **Progression existante** : `algo-c1-e1..e3` gardent leur identifiant mais l'énoncé a changé ; décision du propriétaire sur l'invalidation de `solved`/`last_code` stockés par `(user, exercise_id)` (voir `STEP3_LOG/PILOTE/`).
++> - **Progression existante (décision du propriétaire, 2026-11-21)** : `algo-c1-e1..e3` sont **retirés** et remplacés par `algo-c1-e10..e12` ; l'ancienne progression reste en base, jamais supprimée (`server/exercises/aliases.js`) : `e1 -> e10` reportée (même tâche, preuve exécutable), `e2` et `e3` non reportées (ils reviennent au Ch.2, voir ci-dessus). Les `lx-c1-e1..e3` déplacés au Ch.2 gardent leurs identifiants (énoncés, tests et solutions identiques : seul le chapitre change) ; leur réécriture au gabarit V2 au Ch.2 recevra de **nouveaux** identifiants avec alias, par le même mécanisme, avant publication.
++> - **Exception temporaire `b1-algo` Ch.1 (décision du propriétaire 3)** : page écrite à la main au gabarit V2. **Migration vers le générateur en Vague 2** (premier chantier de `b1-algo`), pour que les pages et les labs ne dérivent plus ; l'exception prend fin à cette migration.
++> - **Terminal simulé (décision 5)** : machine paramétrable par exercice (`machine` : utilisateur, hôte, noyau, dossier, fichiers, `allow`, `tilde`) livrée au pilote ; `~` refusé tant que le cours ne l'a pas enseigné (`tilde: true` à poser avec la notion). **Linter étendu au terminal simulé : fait** (séance de l'exemple, `state.expectCmds`, `machine.allow`). **Reste à faire avant la Vague 3 : extension aux grilles `analyse`** (859 exercices non couverts).
++> - **Générateur (décision 4)** : phrase d'introduction des exercices conditionnée au niveau réel ; régénération faite en une fois.
++> - **Ordre d'affichage (propriétaire, 2026-11-21)** : `algo-c1-e10..e12` ouvrent le Ch.1 de `b1-algo` (champ facultatif `position`). À arbitrer : ces trois exercices sont de niveau n2, la progression « du plus guidé au plus autonome » n'est donc pas tenue (voir `PILOTE_RAPPORT.md` § 10.9 b).
++> - **Condition d'entrée de la Vague 2 (restante)** : le bouton « Exécuter » du terminal simulé, dans son repli serveur, n'a pas la machine de l'exercice (sa sortie peut différer de celle du navigateur ; la note n'est pas touchée). À régler avant que les exercices terminal simulé se multiplient.
 +
  | Cours | Format principal (`02`) | Chapitres restants | Exercices actuels | État Décision 1 (`00` §3.3) | Chantiers spécifiques |
  |---|---|---:|---:|---|---|
  | `b1-linux` | Terminal simulé | 5 (Ch.2-6) | 15 | 15/18 violations | `shell-sim` étendu (`cd cp mv rm mkdir rmdir touch cat head tail ln -s find chmod chown chgrp useradd groupadd usermod`) ; chemins déplacés au Ch.2 ; scripts Bash (`read if case for`) au Ch.6 ; bug `droits:7:1` ; `pages.js:643,690` (`printf`, `declare -A`) |
+diff --git a/assets/js/code-lab.js b/assets/js/code-lab.js
+index aaf3021d..e082123c 100644
+--- a/assets/js/code-lab.js
++++ b/assets/js/code-lab.js
+@@ -552,6 +552,12 @@
+     this.previewMode = root.getAttribute('data-preview') || '';
+     this.language = root.getAttribute('data-language') || 'python';
+     this.isAnalyse = this.language === 'analyse';
++    // Machine du terminal simulé propre à l'exercice (JSON dans data-machine) ; absente = machine par défaut du moteur.
++    this.machine = null;
++    try {
++      var machineAttr = root.getAttribute('data-machine');
++      if (machineAttr) this.machine = JSON.parse(machineAttr);
++    } catch (machineError) { this.machine = null; }
+     // Jamais d'éditeur Monaco en lecture seule : un lab data-readonly affiche son code statiquement.
+     this.readonly = root.hasAttribute('data-readonly');
+     this.staticEl = null;
+@@ -1797,7 +1803,13 @@
+       if (isPseudoLanguage(self.language) && (!router || !router.supportsBrowser || !router.supportsBrowser(self.language))) {
+         return runPseudoInBrowser(code, self.stdinEl.value, { timeoutMs: 6000 });
+       }
+-      return router.execute(self.language, code, self.stdinEl.value, { timeoutMs: 6000 });
++      var runOptions = { timeoutMs: 6000 };
++      if (self.machine && self.language === 'shell-sim') {
++        ['user', 'host', 'kernel', 'cwd', 'fs', 'allow', 'tilde'].forEach(function (key) {
++          if (self.machine[key] !== undefined) runOptions[key] = self.machine[key];
++        });
++      }
++      return router.execute(self.language, code, self.stdinEl.value, runOptions);
+     }).then(function (payload) {
+       if (self.activeRun !== activeRun) return;
+       self.lastOutcome = payload;
 diff --git a/assets/js/engines/pseudo-code-engine.js b/assets/js/engines/pseudo-code-engine.js
 index 04b6646b..bf062327 100644
 --- a/assets/js/engines/pseudo-code-engine.js
@@ -52,6 +89,96 @@ index 04b6646b..bf062327 100644
            }
          } else if (normalized === 'FIN') {
            // « Fin » : mot-clé en début de ligne ou suivi de Si/Pour/Tant que/Fonction/Selon/Procédure.
+diff --git a/assets/js/engines/shell-sim-engine.js b/assets/js/engines/shell-sim-engine.js
+index da262f90..d406e4b4 100644
+--- a/assets/js/engines/shell-sim-engine.js
++++ b/assets/js/engines/shell-sim-engine.js
+@@ -8,8 +8,11 @@
+  *   ShellSimEngine.execute(script, stdin, options) -> Promise<résultat>
+  *   ShellSimEngine.createSession(options) -> { exec(line), state() }
+  *
+- * options = { fs, user, host, cwd, allow, maxSteps, timeoutMs, kernel }
++ * options = { fs, user, host, cwd, allow, maxSteps, timeoutMs, kernel, tilde }
+  *   - allow : noms de commandes autorisées (défaut : whoami, pwd, echo, uname, ls) ;
++ *   - tilde : true si le cours a enseigné « ~ » (répertoire personnel). Alors « ~ » et « ~/chemin » en début de mot se développent
++ *     vers le dossier personnel (« ~utilisateur » reste refusé). Sinon un « ~ » non protégé en début de mot est REFUSÉ : jamais
++ *     de « ~ » affiché à la place du répertoire ;
+  *   - maxSteps : nombre maximal de commandes exécutées ;
+  *   - timeoutMs : budget de temps simulé, 1 ms par commande exécutée.
+  *
+@@ -32,6 +35,7 @@
+ 
+   var MAX_LINE_CHARS = 2000;
+   var MAX_SCRIPT_LINES = 200;
++  var MAX_FS_ENTRIES = 300;
+   var DEFAULT_MAX_STEPS = 5000;
+   var DEFAULT_TIMEOUT_MS = 2000;
+   var DEFAULT_ALLOW = ['whoami', 'pwd', 'echo', 'uname', 'ls'];
+@@ -161,7 +165,7 @@
+    * Renvoie { error: jeton } si la syntaxe n'est pas prise en charge,
+    * sinon { segments: [{ op, words, raw }] } (op = opérateur qui précède le segment).
+    */
+-  function parseLine(line) {
++  function parseLine(line, tildeHome) {
+     var segments = [];
+     var seg = { op: null, words: [], raw: '' };
+     var word = '';
+@@ -232,6 +236,17 @@
+         continue;
+       }
+ 
++      // Développement du tilde non simulé : refusé tant que le cours ne l'a pas enseigné (jamais afficher « ~ » à la place du dossier).
++      if (c === '~' && !inWord) {
++        if (!tildeHome) return { error: c };
++        var after = line.charAt(i + 1);
++        if (after !== '' && after !== ' ' && after !== '\t' && after !== '/' && after !== ';' && after !== '&' && after !== '|') return { error: '~' + after }; // ~utilisateur : non simulé
++        word += tildeHome;
++        inWord = true;
++        i++;
++        continue;
++      }
++
+       if (FORBIDDEN_CHARS.indexOf(c) !== -1) return { error: c };
+ 
+       word += c;
+@@ -326,7 +341,7 @@
+   }
+ 
+   function runLine(st, line) {
+-    var parsed = parseLine(line);
++    var parsed = parseLine(line, st.tilde === true ? st.home : null);
+     if (parsed.error !== undefined) {
+       st.err += 'bash: syntaxe non prise en charge dans ce cours : ' + parsed.error + '\n';
+       st.lastExit = 2;
+@@ -371,9 +386,12 @@
+     var o = options || {};
+     var user = typeof o.user === 'string' && o.user ? o.user : PILOT_USER;
+     var host = typeof o.host === 'string' && o.host ? o.host : PILOT_HOST;
++    if (!/^[a-z_][a-z0-9_-]{0,31}$/.test(user)) return { error: 'nom d\u2019utilisateur de la machine invalide' };
++    if (!/^[a-z0-9][a-z0-9.-]{0,62}$/.test(host)) return { error: 'nom de la machine invalide' };
+     var home = '/home/' + user;
+     var kernel = typeof o.kernel === 'string' ? o.kernel : PILOT_KERNEL;
+     var fsSource = o.fs && typeof o.fs === 'object' ? o.fs : defaultFsSource(home);
++    if (Object.keys(fsSource).length > MAX_FS_ENTRIES) return { error: 'machine trop grande (plus de ' + MAX_FS_ENTRIES + ' entrées)' };
+     var fs = buildFs(fsSource);
+     var startPath = typeof o.cwd === 'string' && o.cwd ? resolvePath('/', o.cwd) : home;
+     var cwdFound = lookup(fs, startPath);
+@@ -393,6 +411,7 @@
+       cwd: cwdFound.path,
+       fs: fs,
+       allow: allow,
++      tilde: o.tilde === true,
+       maxSteps: isCount(o.maxSteps) ? o.maxSteps : DEFAULT_MAX_STEPS,
+       timeoutMs: isCount(o.timeoutMs) ? o.timeoutMs : DEFAULT_TIMEOUT_MS
+     };
+@@ -407,6 +426,7 @@
+       cwd: opts.cwd,
+       fs: opts.fs,
+       allow: opts.allow,
++      tilde: opts.tilde,
+       maxSteps: opts.maxSteps,
+       timeoutMs: opts.timeoutMs,
+       out: '',
 diff --git a/assets/js/pseudo-grammar.js b/assets/js/pseudo-grammar.js
 index b253989a..adc774c7 100644
 --- a/assets/js/pseudo-grammar.js
@@ -83,7 +210,7 @@ index 63e3163a..81ba50fd 100644
  [data-theme="dark"] .math-block { background: var(--surface); border-color: var(--line); box-shadow: none; }
  [data-theme="dark"] .bandrow--low { background: rgba(186, 26, 26, 0.18); }
 diff --git a/b1-algo/chapitres/chapitre1.html b/b1-algo/chapitres/chapitre1.html
-index 7ed8a4ad..f32ff503 100644
+index 7ed8a4ad..90442004 100644
 --- a/b1-algo/chapitres/chapitre1.html
 +++ b/b1-algo/chapitres/chapitre1.html
 @@ -4,13 +4,14 @@
@@ -274,7 +401,7 @@ index 7ed8a4ad..f32ff503 100644
  
    <div class="pseudo"><b>Pseudo-code séquentiel</b><br>
    Variable a, b, somme, doubleSomme : Entier<br>
-@@ -165,58 +198,62 @@
+@@ -165,72 +198,76 @@
    </table>
    <div class="out">16</div>
  
@@ -307,11 +434,13 @@ index 7ed8a4ad..f32ff503 100644
 -  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
 -  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
 -  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+-<div class="lab" id="algo-c1-e1" data-lab
+-     data-exercise="algo-c1-e1"
 +  <h2>7. Exercices de code</h2>
-+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
++  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
 +  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
- <div class="lab" id="algo-c1-e1" data-lab
-      data-exercise="algo-c1-e1"
++<div class="lab" id="algo-c1-e10" data-lab
++     data-exercise="algo-c1-e10"
       data-language="algo"
       data-height="300"
       data-stdin="5&#10;3">
@@ -363,8 +492,12 @@ index 7ed8a4ad..f32ff503 100644
        </ol>
      </details>
    </div>
-@@ -226,11 +263,11 @@ Fin
-      data-exercise="algo-c1-e2"
+ </div>
+ 
+-<div class="lab" id="algo-c1-e2" data-lab
+-     data-exercise="algo-c1-e2"
++<div class="lab" id="algo-c1-e11" data-lab
++     data-exercise="algo-c1-e11"
       data-language="algo"
       data-height="300"
 -     data-stdin="2500&#10;3&#10;10">
@@ -380,7 +513,7 @@ index 7ed8a4ad..f32ff503 100644
  Fin
  </script>
    <div class="lab__head">
-@@ -241,21 +278,23 @@ Fin
+@@ -241,135 +278,563 @@ Fin
      </div>
    </div>
    <div class="lab__body">
@@ -413,8 +546,12 @@ index 7ed8a4ad..f32ff503 100644
        </ol>
      </details>
    </div>
-@@ -265,111 +304,537 @@ Fin
-      data-exercise="algo-c1-e3"
+ </div>
+ 
+-<div class="lab" id="algo-c1-e3" data-lab
+-     data-exercise="algo-c1-e3"
++<div class="lab" id="algo-c1-e12" data-lab
++     data-exercise="algo-c1-e12"
       data-language="algo"
       data-height="300"
 -     data-stdin="3723">
@@ -1069,7 +1206,7 @@ index 874d1340..ae9e1a22 100644
    </div>
  
 diff --git a/b1-linux/chapitres/chapitre1.html b/b1-linux/chapitres/chapitre1.html
-index a86a9e0f..52e202fa 100644
+index a86a9e0f..a395ccb9 100644
 --- a/b1-linux/chapitres/chapitre1.html
 +++ b/b1-linux/chapitres/chapitre1.html
 @@ -4,10 +4,10 @@
@@ -1085,7 +1222,7 @@ index a86a9e0f..52e202fa 100644
  <meta property="og:type" content="article">
  <meta name="twitter:card" content="summary">
  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-@@ -51,461 +51,846 @@
+@@ -51,461 +51,850 @@
  </div></header>
  
  <main id="content" class="lxwrap">
@@ -2119,9 +2256,13 @@ index a86a9e0f..52e202fa 100644
 +<p><strong>Exemple.</strong> Fiche d’une autre machine : tom, /home/tom, 5.10.0-9-amd64, docs film.avi. Les valeurs diffèrent ici. Ce cas voisin n’est pas celui évalué.</p>
 +<p><strong>Réussite.</strong> La console affiche awa, /home/awa, 6.1.0-18-amd64, puis cours notes.txt photos ; les quatre commandes ont bien été tapées : on ne peut pas répondre de mémoire.</p></div>
 +    <div class="lab__sample">
-+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom
++      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@debian:~$ whoami
++tom
++tom@debian:~$ pwd
 +/home/tom
++tom@debian:~$ uname -r
 +5.10.0-9-amd64
++tom@debian:~$ ls
 +docs film.avi</pre></div>
 +    </div>
 +    <details class="lab__hints">
@@ -2888,7 +3029,7 @@ index 953c0dfc..6d8cbb5d 100644
    }
    return {
 diff --git a/scripts/generate-code-labs.js b/scripts/generate-code-labs.js
-index 4f270990..8f6ff0da 100644
+index 4f270990..3e1b5372 100644
 --- a/scripts/generate-code-labs.js
 +++ b/scripts/generate-code-labs.js
 @@ -118,7 +118,12 @@ function renderLab(exercise, index) {
@@ -2905,7 +3046,16 @@ index 4f270990..8f6ff0da 100644
      '    <div class="lab__sample">\n' +
      '      <div class="lab__sample-part"><b>' + (isAnalyse ? 'Cas d’exemple' : 'Entrée du programme') + '</b><pre>' +
          escText(example.stdin === '' ? '(aucune)' : example.stdin) + '</pre></div>\n' +
-@@ -162,10 +167,18 @@ function renderLab(exercise, index) {
+@@ -153,6 +158,8 @@ function renderLab(exercise, index) {
+     (gradingSuspended ? '     data-grading-suspended="1"\n' : '') +
+     (exercise.preview ? '     data-preview="' + escAttr(exercise.preview) + '"\n' : '') +
+     '     data-language="' + escAttr(exercise.language) + '"\n' +
++    // Machine propre à l'exercice (terminal simulé) : informations visibles de l'élève (utilisateur, fichiers), jamais d'attendu.
++    (exercise.language === 'shell-sim' && exercise.machine ? '     data-machine="' + escAttr(JSON.stringify(exercise.machine)) + '"\n' : '') +
+     '     data-height="300"\n' +
+     '     data-stdin="' + escAttr(example.stdin) + '">\n' +
+     '  <script type="text/plain" data-lab-starter>' + escRawText(exercise.starter) + '</script>\n' +
+@@ -162,10 +169,27 @@ function renderLab(exercise, index) {
    );
  }
  
@@ -2917,22 +3067,39 @@ index 4f270990..8f6ff0da 100644
 +  return Boolean(reg && reg.migrated && reg.migrated[String(chapter)] === true);
 +}
 +
++/** Ordre d'affichage d'un chapitre : `position` explicite d'abord (croissant), puis les autres par identifiant (tri naturel). */
++function byDisplayOrder(a, b) {
++  const hasA = Number.isInteger(a.position);
++  const hasB = Number.isInteger(b.position);
++  if (hasA && hasB) return a.position - b.position;
++  if (hasA !== hasB) return hasA ? -1 : 1;
++  return a.id.localeCompare(b.id, 'fr', { numeric: true });
++}
++
  function renderSection(courseId, chapter) {
    const list = exercises.listExercises()
      .filter(exercise => exercise.course === courseId && exercise.chapter === chapter)
 -    .sort((a, b) => a.id.localeCompare(b.id));
-+    .sort((a, b) => a.id.localeCompare(b.id, 'fr', { numeric: true }));
++    .sort(byDisplayOrder);
  
    const allAnalyse = list.length > 0 && list.every(exercise => exercise.language === 'analyse');
    const sectionSuspended = list.length > 0 && list.every(exercise => exercise.language !== 'analyse' &&
-@@ -173,7 +186,13 @@ function renderSection(courseId, chapter) {
+@@ -173,7 +197,21 @@ function renderSection(courseId, chapter) {
    const partialSuspension = !isGradingSuspended(courseId) &&
      !sectionSuspended && list.some(exercise => isGradingSuspended(exercise.course, exercise.id));
  
 -  const intro = isGradingSuspended(courseId)
 +  const migrated = isMigratedChapter(courseId, chapter);
++  // La promesse « du plus guidé au plus autonome » n'est faite que si elle est vraie dans l'ordre d'affichage (identifiants triés) :
++  // les niveaux n1 < n2 < n3 ne doivent jamais reculer. Sinon la phrase renvoie au niveau affiché sur chaque exercice.
++  const levelRanks = list.map(exercise => Number(String(exercise.level).replace(/\D/g, '')));
++  const progressiveLevels = levelRanks.length > 0 && levelRanks.every(rank => Number.isInteger(rank)) &&
++    levelRanks.every((rank, index) => index === 0 || rank >= levelRanks[index - 1]);
 +  const intro = migrated
-+    ? '  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. ' +
++    ? '  <p class="lead">' + (progressiveLevels
++      ? 'Les exercices de ce chapitre vont du plus guidé au plus autonome'
++      : 'Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun)') +
++      ' et se font directement dans la page. ' +
 +      'Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>\n' +
 +      '  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. ' +
 +      'Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>\n'
@@ -2940,6 +3107,14 @@ index 4f270990..8f6ff0da 100644
      ? '  <p class="lead">' + escText(suspensionMessage) + ' Les énoncés et les exemples restent disponibles.</p>\n'
      : sectionSuspended
      ? '  <p class="lead">La correction automatique des exercices de cette section est temporairement suspendue. Les énoncés et les exemples restent disponibles.</p>\n'
+@@ -369,6 +407,7 @@ module.exports = {
+   finalizeChapter,
+   finalizePage,
+   renderSection,
++  renderLab,
+   START,
+   END
+ };
 diff --git a/scripts/generate-grading-evidence.js b/scripts/generate-grading-evidence.js
 index 2026cecf..c7865504 100644
 --- a/scripts/generate-grading-evidence.js
@@ -2976,11 +3151,63 @@ index 2026cecf..c7865504 100644
          for (let idx = 0; idx < ex.examples.length; idx++) {
            const example = ex.examples[idx];
            if (typeof example.expected !== 'string') continue;
+diff --git a/scripts/lint-course-dictates-exercise.js b/scripts/lint-course-dictates-exercise.js
+index 461b689b..ede30a95 100644
+--- a/scripts/lint-course-dictates-exercise.js
++++ b/scripts/lint-course-dictates-exercise.js
+@@ -27,7 +27,8 @@ const python = require('./lib/lint/python');
+ const ROOT = path.resolve(__dirname, '..');
+ 
+ // Langage d'exercice (catalogue) -> langage du registre.
+-const LANG_OF = { shell: 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python' };
++// « shell-sim » (terminal simulé, Vague 1) : mêmes commandes et options que bash, contrôlées contre le même registre.
++const LANG_OF = { shell: 'bash', 'shell-sim': 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python' };
+ const FORBIDDEN_NAMES = { python: 'Python', pascal: 'Pascal' };
+ const TEXT_SOURCES = [
+   { source: 'brief', pick: (ex) => ex.brief },
+@@ -115,8 +116,37 @@ function uncoveredOf(exercises) {
+ }
+ 
+ /** Unités à analyser pour un exercice : code (starter, solution) et spans/prose de consigne. */
++/** Commandes tapées dans une séance affichée « utilisateur@machine:chemin$ commande » (une par ligne). */
++function typedCommandsOf(session) {
++  return String(session || '').split('\n')
++    .map((line) => /^[a-z_][a-z0-9_-]*@[a-z0-9.-]+:[^$#]*[$#] (.*)$/.exec(line))
++    .filter(Boolean).map((m) => m[1]);
++}
++
++/**
++ * Sources propres au terminal simulé : la séance de l'exemple visible, les commandes attendues par les tests « par état »
++ * (state.expectCmds) et les commandes autorisées de la machine. Tout ce que l'élève peut voir ou devoir taper doit être enseigné.
++ */
++function terminalUnitsOf(ex) {
++  const units = [];
++  (ex.examples || []).forEach((example, i) => {
++    const typed = typedCommandsOf(example && example.expected);
++    if (typed.length) units.push({ exercise: ex.id, source: 'example', kind: 'code', text: typed.join('\n') });
++  });
++  (ex.tests || []).forEach((test) => {
++    const cmds = test && test.state && Array.isArray(test.state.expectCmds) ? test.state.expectCmds : [];
++    if (cmds.length) units.push({ exercise: ex.id, source: 'state', kind: 'code', text: cmds.join('\n') });
++  });
++  // Commandes autorisées : machine de l'exercice, de chaque test et de chaque exemple (toutes visibles ou exécutées).
++  const machines = [ex.machine].concat((ex.tests || []).map((t) => t && t.machine), (ex.examples || []).map((e) => e && e.machine));
++  const allow = [...new Set(machines.flatMap((m) => (m && Array.isArray(m.allow) ? m.allow : [])))];
++  if (allow.length) units.push({ exercise: ex.id, source: 'machine', kind: 'code', text: allow.join('\n') });
++  return units;
++}
++
+ function unitsOf(ex, lang) {
+   const units = [];
++  if (ex.language === 'shell-sim') units.push(...terminalUnitsOf(ex));
+   for (const { source, pick } of CODE_SOURCES) {
+     const raw = pick(ex);
+     if (typeof raw === 'string' && raw.trim()) units.push({ exercise: ex.id, source, kind: 'code', text: raw });
 diff --git a/scripts/smoke-code-lab.js b/scripts/smoke-code-lab.js
-index e55d5c83..fb4a0029 100644
+index e55d5c83..a37dd79d 100644
 --- a/scripts/smoke-code-lab.js
 +++ b/scripts/smoke-code-lab.js
-@@ -53,7 +53,10 @@ const PAGES = [
+@@ -53,7 +53,11 @@ const PAGES = [
    { url: '/b1-robotique/atelier.html', labs: 1, marker: 'zone libre : simulez votre logique robotique' },
    { url: '/b1-robotique/chapitres/chapitre1.html', labs: 3, marker: 'cas 1' },
    { url: '/b1-linux/atelier.html', labs: 1, marker: 'inventaire d’un répertoire simulé' },
@@ -2988,16 +3215,17 @@ index e55d5c83..fb4a0029 100644
 +  // Pilote Vague 1 : Ch.1 reconstruit (9 ateliers : grilles d'analyse + terminal simulé) ; lx-c1-e1..e3 sont désormais au Ch.2.
 +  { url: '/b1-linux/chapitres/chapitre1.html', labs: 9, marker: 'cas 1' },
 +  { url: '/b1-linux/chapitres/chapitre2.html', labs: 6, marker: '« absolu » ou « relatif' },
-+  { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'Algorithme Rectangle' },
++  // Premier labo de la page = algo-c1-e4, une grille « analyse » (labos triés par identifiant : e10..e12 suivent e9).
++  { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'ranger l\'aire dans aire' },
    { url: '/b1-git/atelier.html', labs: 1, marker: 'journal de commits' },
    { url: '/b1-git/chapitres/chapitre1.html', labs: 3, marker: 'répondre aux status' },
    { url: '/b1-cyber/atelier.html', labs: 1, marker: 'cas d\'application libre' },
 diff --git a/server/content/b1-algo/chapitre1-exercices.js b/server/content/b1-algo/chapitre1-exercices.js
 new file mode 100644
-index 00000000..9a5d5530
+index 00000000..adfbe187
 --- /dev/null
 +++ b/server/content/b1-algo/chapitre1-exercices.js
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,319 @@
 +'use strict';
 +
 +/**
@@ -3006,7 +3234,8 @@ index 00000000..9a5d5530
 + * Écrire pour la sortie, Lire pour l'entrée, structure Algorithme / Variable / Début / Fin. Aucun Python,
 + * aucun Pascal, ni DIV/MOD, ni Afficher, ni tableau (chapitre 6).
 + *
-+ * Identifiants : algo-c1-e1 à e3 CONSERVÉS (règle R6) mais réécrits ; e4 à e9 nouveaux.
++ * Identifiants : e4 à e12, TOUS nouveaux (décision du propriétaire) : les anciens algo-c1-e1..e3 sont retirés du catalogue et listés dans
++ * server/exercises/aliases.js (e1 -> e10 avec report de progression, tâche identique ; e2 et e3 conservés sans report, tâches différentes).
 + * Les chapitres 2 à 10 du catalogue (algo-c2-e1…) ne sont pas touchés ici (Vague 2).
 + *
 + * Deux formats : « pseudo-code » (éditeur, correction par jeux de tests cachés ; moteur :
@@ -3160,7 +3389,8 @@ index 00000000..9a5d5530
 +
 +  /* ---------- niveau semi-guidé ---------- */
 +  entry({
-+    id: 'algo-c1-e1',
++    id: 'algo-c1-e10',
++    position: 1, // décision du propriétaire : les trois exercices réécrits ouvrent la liste du chapitre
 +    title: 'Le rectangle de la cantine',
 +    language: 'algo',
 +    contract: {
@@ -3189,7 +3419,8 @@ index 00000000..9a5d5530
 +  }),
 +
 +  entry({
-+    id: 'algo-c1-e2',
++    id: 'algo-c1-e11',
++    position: 2,
 +    title: 'Repas et commandes',
 +    language: 'algo',
 +    contract: {
@@ -3252,7 +3483,8 @@ index 00000000..9a5d5530
 +
 +  /* ---------- niveau autonome ---------- */
 +  entry({
-+    id: 'algo-c1-e3',
++    id: 'algo-c1-e12',
++    position: 3,
 +    title: 'Permuter deux valeurs',
 +    language: 'algo',
 +    contract: {
@@ -3609,10 +3841,10 @@ index b7f6cc19..b2f1a4f3 100644
   "exceptions": []
 diff --git a/server/content/b1-linux/chapitre1-exercices.js b/server/content/b1-linux/chapitre1-exercices.js
 new file mode 100644
-index 00000000..57a64649
+index 00000000..f0289dc3
 --- /dev/null
 +++ b/server/content/b1-linux/chapitre1-exercices.js
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,364 @@
 +'use strict';
 +
 +/**
@@ -3638,6 +3870,14 @@ index 00000000..57a64649
 +const { entry: contractEntry, grid, gridSolution } = require('../lib/exercise-contract');
 +
 +const entry = (spec) => contractEntry(spec, 1);
++
++// Machine « voisine » des exemples visibles (autre utilisateur, autres fichiers) : l'exemple est une vraie séance rejouée par les tests.
++const TOM_FS = {
++  '/': { type: 'dir' }, '/home': { type: 'dir' }, '/home/tom': { type: 'dir' },
++  '/home/tom/docs': { type: 'dir' }, '/home/tom/film.avi': { type: 'file', content: '' }
++};
++const MACHINE_TOM = { user: 'tom', host: 'debian', fs: TOM_FS };
++const MACHINE_TOM_NOYAU_ANCIEN = { user: 'tom', host: 'debian', kernel: '5.10.0-9-amd64', fs: TOM_FS };
 +
 +const TERMINAL_STARTER = (lines) => ['# Terminal simulé : machine debian, utilisateur awa.', '# Une commande par ligne ; lancez pour voir le résultat.']
 +  .concat(lines || []).join('\n') + '\n';
@@ -3741,7 +3981,7 @@ index 00000000..57a64649
 +      ]
 +    },
 +    starter: TERMINAL_STARTER(['# 1. Qui suis-je ?', '# 2. Où suis-je ?', '# 3. Qu’y a-t-il ici ?']),
-+    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ ls\ndocs film.avi' }],
++    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ ls\ndocs film.avi', machine: MACHINE_TOM }],
 +    tests: [
 +      { label: 'Sortie des trois commandes', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos' },
 +      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'ls'] } }
@@ -3859,7 +4099,7 @@ index 00000000..57a64649
 +      ]
 +    },
 +    starter: TERMINAL_STARTER(['# Fiche : 1. utilisateur  2. dossier courant  3. noyau  4. contenu']),
-+    examples: [{ stdin: '', expected: 'tom\n/home/tom\n5.10.0-9-amd64\ndocs film.avi' }],
++    examples: [{ stdin: '', expected: 'tom@debian:~$ whoami\ntom\ntom@debian:~$ pwd\n/home/tom\ntom@debian:~$ uname -r\n5.10.0-9-amd64\ntom@debian:~$ ls\ndocs film.avi', machine: MACHINE_TOM_NOYAU_ANCIEN }],
 +    tests: [
 +      { label: 'Sortie de la fiche', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos' },
 +      { label: 'Commandes tapées dans l’ordre', stdin: '', expected: 'awa\n/home/awa\n6.1.0-18-amd64\ncours notes.txt photos', hint: 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.', state: { expectCmds: ['whoami', 'pwd', 'uname -r', 'ls'] } }
@@ -4731,10 +4971,10 @@ index 34be7399..2c32179a 100644
     "kind": "command",
 diff --git a/server/content/lib/exercise-contract.js b/server/content/lib/exercise-contract.js
 new file mode 100644
-index 00000000..ba045eb5
+index 00000000..0dfcf714
 --- /dev/null
 +++ b/server/content/lib/exercise-contract.js
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,72 @@
 +'use strict';
 +
 +/**
@@ -4771,6 +5011,9 @@ index 00000000..ba045eb5
 +  return {
 +    id: spec.id,
 +    chapter,
++    // Rang d'affichage explicite dans le chapitre (facultatif) : les exercices qui en ont un passent avant les autres, qui
++    // restent triés par identifiant (voir scripts/generate-code-labs.js).
++    ...(spec.position ? { position: spec.position } : {}),
 +    level: LEVEL_CLASS[c.level],
 +    language: spec.language,
 +    title: spec.title,
@@ -4780,6 +5023,7 @@ index 00000000..ba045eb5
 +    hints: c.hints,
 +    examples: spec.examples,
 +    tests: spec.tests,
++    ...(spec.machine ? { machine: spec.machine } : {}),
 +    solution: spec.solution,
 +    takeaway: spec.takeaway,
 +    contract: Object.assign({ id: spec.id }, c)
@@ -4804,10 +5048,32 @@ index 00000000..ba045eb5
 +
 +module.exports = { LEVEL_CLASS, escapeHtml, briefFrom, entry, grid, gridSolution };
 diff --git a/server/db.js b/server/db.js
-index 75919d77..80cd20fc 100755
+index 75919d77..fa748a02 100755
 --- a/server/db.js
 +++ b/server/db.js
-@@ -1510,58 +1510,8 @@ async function getUserExamSessions(userId, courseId = null) {
+@@ -1116,7 +1116,21 @@ async function upsertExerciseAttempt(userId, exerciseId, data = {}) {
+   return memRow;
+ }
+ 
++// Lecture d'une tentative avec report de progression des exercices retirés (server/exercises/aliases.js) : lecture seule,
++// aucune ligne n'est écrite ni supprimée.
+ async function getExerciseAttempt(userId, exerciseId) {
++  if (userId == null || !exerciseId) return null;
++  const aliases = require('./exercises/aliases');
++  const own = await getExerciseAttemptRow(userId, exerciseId);
++  const sources = [];
++  for (const retiredId of aliases.carriedSources(exerciseId)) {
++    const row = await getExerciseAttemptRow(userId, retiredId);
++    if (row) sources.push(row);
++  }
++  return sources.length ? aliases.mergeCarried(own, sources, exerciseId) : own;
++}
++
++async function getExerciseAttemptRow(userId, exerciseId) {
+   if (userId == null || !exerciseId) return null;
+   const uid = toDbUserId(userId);
+   const memKey = `${uid}::${exerciseId}`;
+@@ -1510,58 +1524,8 @@ async function getUserExamSessions(userId, courseId = null) {
    return list;
  }
  
@@ -4868,12 +5134,12 @@ index 75919d77..80cd20fc 100755
  async function getUserPracticeExams(userId, courseId = null) {
    if (userId == null) return [];
    const uid = toDbUserId(userId);
-@@ -1594,12 +1544,11 @@ async function getUserPracticeExams(userId, courseId = null) {
+@@ -1594,14 +1558,17 @@ async function getUserPracticeExams(userId, courseId = null) {
  
  async function getUserProgressSummary(userId, courseId = null) {
    if (userId == null) throw new Error('userId requis');
 -  const [chapters, allExercises, flashcards, exams, practiceExams] = await Promise.all([
-+  const [chapters, allExercises, flashcards, exams] = await Promise.all([
++  const [chapters, allAttempts, flashcards, exams] = await Promise.all([
      getChapterProgress(userId, courseId),
      getUserExerciseAttempts(userId),
      getFlashcardsLeitner(userId, courseId),
@@ -4882,8 +5148,14 @@ index 75919d77..80cd20fc 100755
 +    getUserExamSessions(userId, courseId)
    ]);
  
++  // Exercices retirés : reportés sur leur remplaçant quand la tâche est la même, sinon écartés des totaux (jamais comptés dans un
++  // autre cours : une ligne d'identifiant inconnu du catalogue est sinon rattachée à tous les cours).
++  const allExercises = require('./exercises/aliases').foldAttemptRows(allAttempts).rows;
++
    let exercisesCatalog = null;
-@@ -1663,7 +1612,6 @@ async function getUserProgressSummary(userId, courseId = null) {
+   try {
+     exercisesCatalog = require('./exercises');
+@@ -1663,7 +1630,6 @@ async function getUserProgressSummary(userId, courseId = null) {
      flashcards,
      dueFlashcards,
      exams,
@@ -4891,7 +5163,7 @@ index 75919d77..80cd20fc 100755
      stats: {
        masteredChaptersCount: masteredChapters.length,
        completedChapters: masteredChapters.length,
-@@ -1816,7 +1764,6 @@ module.exports = {
+@@ -1816,7 +1782,6 @@ module.exports = {
    computeLeitnerSchedule,
    upsertFlashcardLeitner,
    getFlashcardsLeitner,
@@ -4900,7 +5172,7 @@ index 75919d77..80cd20fc 100755
    getUserProgressSummary,
    saveExamSession,
 diff --git a/server/exercises/b1-algo.js b/server/exercises/b1-algo.js
-index b76fd918..61c2ad7e 100644
+index b76fd918..960a004a 100644
 --- a/server/exercises/b1-algo.js
 +++ b/server/exercises/b1-algo.js
 @@ -26,129 +26,12 @@
@@ -5033,7 +5305,7 @@ index b76fd918..61c2ad7e 100644
 -  },
 +module.exports = [
 +  // Module 1 — Introduction à l'algorithmique : source unique server/content/b1-algo/chapitre1-exercices.js
-+  // (contrat pédagogique + catalogue ; ids algo-c1-e1..e3 conservés, e4..e9 ajoutés).
++  // (contrat pédagogique + catalogue ; ids algo-c1-e4..e12, anciens e1..e3 retirés : voir aliases.js).
 +  ...chapitre1,
  
    // ═══════════════════════════════════════════════════════════════════════
@@ -5082,8 +5354,111 @@ index 789d12b9..01c20aec 100644
      level: 'n2',
      language: 'shell',
      title: 'Arborescence artificielle',
+diff --git a/server/exercises/index.js b/server/exercises/index.js
+index 99ddb01d..8f1038aa 100644
+--- a/server/exercises/index.js
++++ b/server/exercises/index.js
+@@ -120,6 +120,52 @@ function toClient(exercise) {
+   };
+ }
+ 
++/**
++ * Contrôle d'une « machine » de terminal simulé (exercice, test ou exemple) : utilisateur, nom d'hôte, noyau, dossier de départ,
++ * fichiers, commandes autorisées, tilde enseigné. Renvoie la liste des anomalies (vide si valide). Les valeurs viennent du catalogue
++ * serveur uniquement ; ces bornes protègent aussi le moteur (taille, noms).
++ */
++function machineProblems(machine, where) {
++  const problems = [];
++  if (!machine || typeof machine !== 'object' || Array.isArray(machine)) return [`${where} : machine invalide`];
++  const allowedKeys = new Set(['user', 'host', 'kernel', 'cwd', 'fs', 'allow', 'tilde']);
++  for (const key of Object.keys(machine)) if (!allowedKeys.has(key)) problems.push(`${where} : champ de machine inconnu « ${key} »`);
++  if (machine.user !== undefined && !/^[a-z_][a-z0-9_-]{0,31}$/.test(String(machine.user))) problems.push(`${where} : utilisateur de machine invalide`);
++  if (machine.host !== undefined && !/^[a-z0-9][a-z0-9.-]{0,62}$/.test(String(machine.host))) problems.push(`${where} : nom de machine invalide`);
++  if (machine.kernel !== undefined && !/^[0-9][0-9A-Za-z._+-]{0,63}$/.test(String(machine.kernel))) problems.push(`${where} : noyau de machine invalide`);
++  if (machine.tilde !== undefined && typeof machine.tilde !== 'boolean') problems.push(`${where} : tilde doit être booléen`);
++  if (machine.allow !== undefined && (!Array.isArray(machine.allow) || machine.allow.length > 20 ||
++      machine.allow.some(name => typeof name !== 'string' || !/^[a-z][a-z0-9_-]{0,31}$/.test(name)))) {
++    problems.push(`${where} : liste de commandes autorisées invalide`);
++  }
++  if (machine.fs !== undefined) {
++    const fs = machine.fs;
++    if (!fs || typeof fs !== 'object' || Array.isArray(fs)) problems.push(`${where} : fichiers de machine invalides`);
++    else {
++      const paths = Object.keys(fs);
++      if (paths.length > 300) problems.push(`${where} : machine trop grande (plus de 300 entrées)`);
++      for (const path of paths) {
++        const node = fs[path];
++        if (!path.startsWith('/') || path.includes('//') || (path.length > 1 && path.endsWith('/')) || /(^|\/)\.\.?(\/|$)/.test(path)) problems.push(`${where} : chemin « ${path} » non normalisé`);
++        if (!node || typeof node !== 'object' || !['dir', 'file', 'link'].includes(node.type)) { problems.push(`${where} : entrée « ${path} » invalide`); continue; }
++        if (node.mode !== undefined && !/^[0-7]{3,4}$/.test(String(node.mode))) problems.push(`${where} : mode de « ${path} » invalide`);
++        if (node.content !== undefined && (typeof node.content !== 'string' || node.content.length > 2000)) problems.push(`${where} : contenu de « ${path} » invalide`);
++        const parent = path.slice(0, path.lastIndexOf('/')) || '/';
++        if (path !== '/' && (!fs[parent] || fs[parent].type !== 'dir')) problems.push(`${where} : le dossier parent de « ${path} » est absent`);
++      }
++      if (typeof machine.cwd === 'string' && (!fs[machine.cwd] || fs[machine.cwd].type !== 'dir')) problems.push(`${where} : dossier de départ « ${machine.cwd} » absent de la machine`);
++      // Sans dossier de départ explicite, le moteur démarre dans /home/<utilisateur> : il doit exister dans les fichiers fournis.
++      if (machine.cwd === undefined) {
++        const home = '/home/' + (machine.user || 'awa');
++        if (!fs[home] || fs[home].type !== 'dir') problems.push(`${where} : dossier personnel « ${home} » absent de la machine (ou indiquez cwd)`);
++      }
++    }
++  } else if (typeof machine.cwd === 'string' && machine.cwd !== '/home/' + (machine.user || 'awa')) {
++    problems.push(`${where} : cwd fourni sans fichiers : seul le dossier personnel de la machine par défaut existe`);
++  }
++  return problems;
++}
++
+ /**
+  * Contrôle d'intégrité du catalogue, utilisé par les tests.
+  * @returns {string[]} liste des anomalies (vide si tout est cohérent)
+@@ -127,6 +173,7 @@ function toClient(exercise) {
+ function validateCatalogue() {
+   const problems = [];
+   const seen = new Set();
++  const positions = new Set();
+ 
+   for (const exercise of listExercises()) {
+     const where = exercise.id;
+@@ -134,6 +181,14 @@ function validateCatalogue() {
+     seen.add(where);
+ 
+     if (!/^[a-z0-9-]+$/.test(where)) problems.push(`${where} : identifiant non conforme`);
++    if (exercise.position !== undefined) {
++      if (!Number.isInteger(exercise.position) || exercise.position < 1) problems.push(`${where} : position d'affichage invalide`);
++      else {
++        const slot = `${exercise.course}#${exercise.chapter}#${exercise.position}`;
++        if (positions.has(slot)) problems.push(`${where} : position d'affichage ${exercise.position} déjà prise dans le chapitre`);
++        positions.add(slot);
++      }
++    }
+     if (!exercise.title) problems.push(`${where} : titre manquant`);
+     if (!exercise.brief) problems.push(`${where} : énoncé manquant`);
+     if (typeof exercise.chapter !== 'number') problems.push(`${where} : chapitre manquant`);
+@@ -158,6 +213,16 @@ function validateCatalogue() {
+       if (typeof test.expected !== 'string') problems.push(`${where} : test sans sortie attendue`);
+     }
+ 
++    // Machine simulée : réservée au terminal simulé ; exercice, tests et exemples peuvent chacun avoir la leur.
++    const carriers = [['machine', exercise.machine]]
++      .concat((exercise.tests || []).map((test, i) => [`test ${i + 1}`, test.machine]))
++      .concat((exercise.examples || []).map((example, i) => [`exemple ${i + 1}`, example.machine]));
++    for (const [label, machine] of carriers) {
++      if (machine === undefined) continue;
++      if (exercise.language !== 'shell-sim') problems.push(`${where} : ${label} déclare une machine alors que le langage n'est pas shell-sim`);
++      else problems.push(...machineProblems(machine, `${where} (${label})`));
++    }
++
+     // Le code de départ ne doit pas déjà contenir le corrigé entier. On compare
+     // les formes normalisées en entier : le préambule de lecture d'entrée est
+     // légitimement commun aux deux, seule la solution complète serait fautive.
+@@ -208,4 +273,4 @@ function buildTakeaway(exercise) {
+   return `Objectif clé : ${goal}. Réflexe à retenir : ${pitfall}${hint}`;
+ }
+ 
+-module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue };
++module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue, machineProblems };
 diff --git a/server/exercises/runner.js b/server/exercises/runner.js
-index bb4da053..47827944 100644
+index bb4da053..a9a88a73 100644
 --- a/server/exercises/runner.js
 +++ b/server/exercises/runner.js
 @@ -121,15 +121,77 @@ function stripAccents(value) {
@@ -5251,7 +5626,22 @@ index bb4da053..47827944 100644
          return variants.some(v => matchAnalyseVariant(actual, v, opts));
        }
        return actual.trim() === '';
-@@ -366,7 +455,18 @@ async function runTests(exercise, code, deps) {
+@@ -329,10 +418,13 @@ async function runTests(exercise, code, deps) {
+ 
+     let outcome;
+     try {
++      const machine = test.machine || exercise.machine;
+       outcome = await execute({
+         language: exercise.language,
+         code,
+-        stdin: test.stdin || ''
++        stdin: test.stdin || '',
++        // Terminal simulé : la machine (utilisateur, fichiers, noyau) est celle du test, à défaut celle de l'exercice.
++        ...(machine ? { machine } : {})
+       });
+     } catch (error) {
+       // Panne de transport ou de configuration : ce n'est pas un échec de
+@@ -366,7 +458,18 @@ async function runTests(exercise, code, deps) {
        });
      }
  
@@ -5271,7 +5661,7 @@ index bb4da053..47827944 100644
      results.push({ label: test.label || `Test ${index + 1}`, ok: matched });
  
      if (!matched) {
-@@ -380,7 +480,9 @@ async function runTests(exercise, code, deps) {
+@@ -380,7 +483,9 @@ async function runTests(exercise, code, deps) {
          stderr: outcome.stderr || '',
          compileError: '',
          exitCode: outcome.exitCode,
@@ -5722,7 +6112,7 @@ index a7c9c196..be11d9f5 100644
      const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
      return {
 diff --git a/server/services/execution/index.js b/server/services/execution/index.js
-index 813403a8..1497d5b5 100644
+index 813403a8..817067c4 100644
 --- a/server/services/execution/index.js
 +++ b/server/services/execution/index.js
 @@ -361,7 +361,10 @@ function normalizeResponse(response, providerOverride) {
@@ -5737,6 +6127,83 @@ index 813403a8..1497d5b5 100644
    };
  }
  
+@@ -388,7 +391,10 @@ async function execute(input, deps = {}) {
+     const localRes = await localRunner.run({
+       language: payload.languageId,
+       code: payload.code,
+-      stdin: payload.stdin
++      stdin: payload.stdin,
++      // Machine d'un terminal simulé : champ interne du runner d'exercices, jamais lu depuis une requête publique (routes/execute.js
++      // construit son entrée champ par champ).
++      machine: payload.languageId === 'shell-sim' && input && input.machine && typeof input.machine === 'object' ? input.machine : undefined
+     });
+     const normalizedInput = localRes && localRes.httpStatus === 200 && localRes.data && typeof localRes.data === 'object'
+       ? { ...localRes, ok: true }
+diff --git a/server/services/execution/local-runner.js b/server/services/execution/local-runner.js
+index 6095ff9c..8eac604e 100644
+--- a/server/services/execution/local-runner.js
++++ b/server/services/execution/local-runner.js
+@@ -46,7 +46,7 @@ function runJavaScript() {
+   return unavailable('javascript');
+ }
+ 
+-function runInWorker(kind, code, stdin, timeoutMs) {
++function runInWorker(kind, code, stdin, timeoutMs, machine) {
+   const limitMs = Math.max(50, Number(timeoutMs) || DEFAULT_LOCAL_TIMEOUT_MS);
+ 
+   return new Promise(resolve => {
+@@ -55,7 +55,8 @@ function runInWorker(kind, code, stdin, timeoutMs) {
+       workerData: {
+         kind,
+         code: String(code || ''),
+-        stdin: String(stdin || '')
++        stdin: String(stdin || ''),
++        machine: machine && typeof machine === 'object' ? machine : undefined
+       }
+     });
+ 
+@@ -154,7 +155,7 @@ function runSql(code, stdin, options = {}) {
+ }
+ 
+ function runShellSim(code, stdin, options = {}) {
+-  return runInWorker('shellsim', code, stdin, options.timeoutMs);
++  return runInWorker('shellsim', code, stdin, options.timeoutMs, options.machine);
+ }
+ 
+ function matchAnalyseHeader(trimmed) {
+@@ -288,6 +289,8 @@ function runAnalyse(code, stdin) {
+ function run(payload) {
+   const language = String((payload && (payload.language || payload.languageId)) || '').toLowerCase().trim();
+   const options = payload && payload.timeoutMs ? { timeoutMs: payload.timeoutMs } : {};
++  // La machine simulée ne vient que du catalogue (runner d'exercices) : la route publique /api/execute ne la transmet jamais.
++  if (payload && payload.machine && typeof payload.machine === 'object') options.machine = payload.machine;
+   if (language === 'analyse') return runAnalyse(payload.code, payload.stdin);
+   if (ALGO_LANGUAGE_IDS.has(language)) return runPseudoCode(payload.code, payload.stdin, options);
+   if (SQL_LANGUAGE_IDS.has(language)) return runSql(payload.code, payload.stdin, options);
+diff --git a/server/services/execution/local-worker.js b/server/services/execution/local-worker.js
+index b222fe6d..a6466b3a 100644
+--- a/server/services/execution/local-worker.js
++++ b/server/services/execution/local-worker.js
+@@ -3,14 +3,17 @@
+ const { parentPort, workerData } = require('node:worker_threads');
+ 
+ async function runTask() {
+-  const { kind, code, stdin } = workerData || {};
++  const { kind, code, stdin, machine } = workerData || {};
+   try {
+     const engine = kind === 'sql'
+       ? require('../../../assets/js/engines/sql-wasm-engine')
+       : (kind === 'shellsim'
+         ? require('../../../assets/js/engines/shell-sim-engine')
+         : require('../../../assets/js/engines/pseudo-code-engine'));
+-    const res = await engine.execute(String(code || ''), String(stdin || ''));
++    // `machine` : options de la machine simulée (terminal simulé seulement), fournies par le catalogue serveur.
++    const res = kind === 'shellsim'
++      ? await engine.execute(String(code || ''), String(stdin || ''), machine && typeof machine === 'object' ? machine : undefined)
++      : await engine.execute(String(code || ''), String(stdin || ''));
+     parentPort.postMessage({ ok: true, res });
+   } catch (err) {
+     parentPort.postMessage({
 diff --git a/tests/algo-f116-f118-contre-verification-lot2.test.js b/tests/algo-f116-f118-contre-verification-lot2.test.js
 index 97fba058..25993dc2 100644
 --- a/tests/algo-f116-f118-contre-verification-lot2.test.js
@@ -5848,10 +6315,10 @@ index be904ec8..1a09e042 100644
    assert.deepEqual(unexpected, [], 'nouveaux starters qui valident déjà un test : ' + unexpected.join(', '));
    const fixed = [...KNOWN_STARTER_VALIDATES].filter((id) => !offenders.includes(id));
 diff --git a/tests/chapitres1-lot3d.test.js b/tests/chapitres1-lot3d.test.js
-index 41a5e5b4..406c1faf 100644
+index 41a5e5b4..3c01a312 100644
 --- a/tests/chapitres1-lot3d.test.js
 +++ b/tests/chapitres1-lot3d.test.js
-@@ -85,17 +85,22 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
+@@ -85,18 +85,23 @@ test('les limites de l’URL, de l’idempotence et des familles HTTP sont expli
  
  test('SQL annonce les requêtes dans les objectifs et Linux signale sa convention', () => {
    const sql = require('../server/content/b1-sql/chapitres-1-3')[0];
@@ -5871,21 +6338,24 @@ index 41a5e5b4..406c1faf 100644
    const lesson = fs.readFileSync(path.join(__dirname, '../b1-algo/chapitres/chapitre1.html'), 'utf8');
 -  assert.match(lesson, /-7 \/\/ 4<\/code> vaut <code>-2/);
 -  assert.match(lesson, /arrondit la remise vers le bas avant de la soustraire/);
+-  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
 +  assert.match(lesson, /Écrire "2 \+ 3"|Écrire "4 \+ 1"/);
 +  assert.match(lesson, /l’ancienne valeur est perdue|l'ancienne valeur est perdue/);
 +  assert.match(lesson, /Piège : une valeur écrasée est perdue/);
 +  assert.doesNotMatch(lesson, /Pascal|Python|readln|:=/);
-   assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e2'), false);
++  assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e11'), false);
  });
  
+ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', () => {
 @@ -109,11 +114,11 @@ test('le cours C distingue pointeur vers le tableau et adresse du scalaire', ()
    assert.doesNotMatch(exercise.hints.join(' '), /seule variable/);
  });
  
 -test('une mutation de la division des minutes est désormais interceptée par la suite de tests', async () => {
-+test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e3)', async () => {
++test('une mutation de la permutation est interceptée par les tests cachés (algo-c1-e12)', async () => {
    const localRunner = require('../server/services/execution/local-runner');
-   const exercise = catalogue.getExercise('algo-c1-e3');
+-  const exercise = catalogue.getExercise('algo-c1-e3');
++  const exercise = catalogue.getExercise('algo-c1-e12');
    assert.equal(policy.isGradingSuspended(exercise.course, exercise.id), false);
 -  const mutant = exercise.solution.replace('reste DIV 60', 'reste DIV 61');
 +  const mutant = exercise.solution.replace('b ← tmp', 'b ← a');
@@ -5944,6 +6414,47 @@ index 7a8ae677..114a8c1d 100644
    if (repeatedLongAnswers.length) {
      testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
    }
+diff --git a/tests/course-dictates-exercise.test.js b/tests/course-dictates-exercise.test.js
+index e6cb2d43..e9d6fe61 100644
+--- a/tests/course-dictates-exercise.test.js
++++ b/tests/course-dictates-exercise.test.js
+@@ -258,3 +258,36 @@ test('revue R-01 : le chapitre sentinelle de b1-linux est déclaré et rapporté
+   const res = lintCourse('b1-linux');
+   assert.ok(res.findings.filter((f) => f.taughtAt === 7).length === 0);
+ });
++
++test('terminal simulé (Vague 1) : séance de l\'exemple, commandes attendues par les tests d\'état et commandes autorisées sont contrôlées', () => {
++  const real = require('../server/exercises').listExercises().filter((e) => e.language === 'shell-sim');
++  assert.ok(real.length >= 3, 'les exercices terminal du catalogue sont couverts');
++  const reference = lintCourse('b1-linux', { exercises: real });
++  assert.equal(reference.checked, real.length, 'le terminal simulé n\'est plus « non couvert »');
++  assert.deepEqual(reference.findings.filter((f) => f.blocking), [], 'les exercices terminal réels n\'utilisent que des notions enseignées');
++
++  // Contrôle négatif : une commande jamais enseignée à ce chapitre est signalée dans CHACUNE des sources propres au terminal.
++  const base = real.find((e) => e.id === 'lx-c1-e6');
++  const bad = {
++    ...base,
++    solution: 'whoami\ncp a b\n',
++    examples: [{ stdin: '', expected: 'tom@debian:~$ chmod 755 x\ntom@debian:~$ whoami\ntom' }],
++    tests: [{ expected: 'x', state: { expectCmds: ['whoami', 'rm -r a'] } }],
++    machine: { allow: ['whoami', 'mv'] }
++  };
++  const findings = lintCourse('b1-linux', { exercises: [bad] }).findings.filter((f) => f.chapter === 1);
++  assert.ok(has(findings, 'lx-c1-e6', 'chmod', 'example'), 'séance de l\'exemple');
++  assert.ok(has(findings, 'lx-c1-e6', 'rm', 'state'), 'commandes attendues par un test d\'état');
++  assert.ok(has(findings, 'lx-c1-e6', 'mv', 'machine'), 'commandes autorisées de la machine');
++  assert.ok(has(findings, 'lx-c1-e6', 'cp', 'solution'), 'solution');
++  assert.ok(findings.every((f) => f.blocking), 'chapitre migré : bloquant');
++});
++
++test('terminal simulé (relecture) : allow d\'un test ou d\'un exemple, invite root « # » et chemin avec espaces sont aussi contrôlés', () => {
++  const base = require('../server/exercises').listExercises().find((e) => e.id === 'lx-c1-e6');
++  const probe = (patch) => lintCourse('b1-linux', { exercises: [{ ...base, ...patch }] }).findings.filter((f) => f.chapter === 1);
++  assert.ok(has(probe({ tests: [{ expected: 'x', machine: { allow: ['whoami', 'chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un test');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'x', machine: { allow: ['chmod'] } }] }), 'lx-c1-e6', 'chmod', 'machine'), 'allow d\'un exemple');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'root@debian:~# chmod 755 x\nroot@debian:~# whoami\nroot' }] }), 'lx-c1-e6', 'chmod', 'example'), 'invite root #');
++  assert.ok(has(probe({ examples: [{ stdin: '', expected: 'tom@debian:/home/tom/mon dossier$ chmod 755 x' }] }), 'lx-c1-e6', 'chmod', 'example'), 'chemin avec espace');
++});
 diff --git a/tests/course-rendering-lot1.test.js b/tests/course-rendering-lot1.test.js
 index 35b92d9e..84514cb1 100644
 --- a/tests/course-rendering-lot1.test.js
@@ -6052,10 +6563,29 @@ index 00000000..20ab59e0
 +  assert.equal(ok('1', '05/06/2025'), false);
 +});
 diff --git a/tests/exercise-solutions.test.js b/tests/exercise-solutions.test.js
-index c1480208..da745671 100644
+index c1480208..cb75b200 100644
 --- a/tests/exercise-solutions.test.js
 +++ b/tests/exercise-solutions.test.js
-@@ -341,7 +341,8 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+@@ -150,8 +150,9 @@ function prepare(language, code) {
+   if (tool.kind === 'shellsim') {
+     // Terminal simulé : exécution par le moteur lui-même ; l'état final est exposé pour les tests « par état ».
+     return {
+-      run: async stdin => {
+-        const r = await ShellSimEngine.execute(code, stdin || '', {});
++      // `machine` : celle du test, à défaut celle de l'exercice (comme server/exercises/runner.js) ; défaut du moteur sinon.
++      run: async (stdin, machine) => {
++        const r = await ShellSimEngine.execute(code, stdin || '', machine || {});
+         return { ok: r.status === 'success', stdout: r.stdout || '', stderr: r.stderr || '', state: r };
+       }
+     };
+@@ -335,13 +336,14 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+ 
+     for (const testCase of exercise.tests) {
+       await t.test(`${exercise.id} · ${testCase.label}`, async () => {
+-        const run = await prepared.run(testCase.stdin);
++        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
+         assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
+         assert.ok(
            matchOutputs(run.stdout, testCase.expected, testCase, exercise),
            `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
          );
@@ -6065,7 +6595,7 @@ index c1480208..da745671 100644
            const verdict = checkState(run.state, testCase.state);
            assert.deepEqual(verdict, { ok: true, failures: [] }, `${exercise.id} : test par état refusé`);
          }
-@@ -356,6 +357,38 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
+@@ -356,6 +358,40 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
            checks++;
            return;
          }
@@ -6090,20 +6620,40 @@ index c1480208..da745671 100644
 +              assert.ok(taught.has(typed[2].trim().split(/\s+/)[0]), `${exercise.id} : « ${typed[2]} » n'est pas enseignée à ce chapitre`);
 +            } else if (line.length) shownOutputs.push(line);
 +          }
-+          // Quand l'exemple montre la machine du simulateur (utilisateur awa), la séance est REJOUÉE : la sortie montrée doit
-+          // être exactement celle que le terminal produit (l'exemple ne peut pas mentir sur le comportement des commandes).
-+          if (users.size === 1 && users.has('awa')) {
-+            const sim = await require('../server/services/execution/local-runner').runShellSim(typedCommands.join('\n'), '');
-+            assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
-+            const replay = { stdout: sim.data.stdout };
-+            assert.equal(normalizeOutput(replay.stdout), normalizeOutput(shownOutputs.join('\n')), `${exercise.id} : l'exemple montré diffère du comportement du terminal : rejeu ${JSON.stringify(normalizeOutput(replay.stdout))}, montré ${JSON.stringify(normalizeOutput(shownOutputs.join('\n')))}`);
-+          }
++          // La séance montrée est TOUJOURS rejouée dans le simulateur, sur la machine de l'exemple (`example.machine`, à défaut la machine
++          // de l'exercice puis celle par défaut) : la sortie affichée aux élèves doit être exactement celle que le terminal produit.
++          const sim = await require('../server/services/execution/local-runner').runShellSim(
++            typedCommands.join('\n'), '', { machine: example.machine || exercise.machine });
++          assert.ok(sim.ok && sim.data && sim.data.exit_code === 0, `${exercise.id} : rejeu de l'exemple impossible : ${JSON.stringify(sim).slice(0, 200)}`);
++          assert.ok(typedCommands.length > 0, `${exercise.id} : l'exemple ne montre aucune commande tapée`);
++          assert.equal(normalizeOutput(sim.data.stdout), normalizeOutput(shownOutputs.join('\n')),
++            `${exercise.id} : l'exemple montré diffère du comportement du terminal`);
++          assert.ok(users.size === 1, `${exercise.id} : l'exemple mélange plusieurs utilisateurs`);
++          assert.equal([...users][0], (example.machine || exercise.machine || {}).user || 'awa', `${exercise.id} : l'invite de l'exemple ne correspond pas à sa machine`);
 +          checks++;
 +          return;
 +        }
          const run = await prepared.run(example.stdin);
          assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
          assert.ok(
+@@ -378,7 +414,7 @@ test('corrigés : le code de départ échoue au moins un test', async t => {
+       assert.ok(!prepared.compileError, `${exercise.id} : le code de départ ne compile pas — ${prepared.compileError}`);
+       const outcomes = [];
+       for (const testCase of exercise.tests) {
+-        const run = await prepared.run(testCase.stdin);
++        const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
+         outcomes.push(run.ok && matchOutputs(run.stdout, testCase.expected, testCase, exercise));
+       }
+       assert.ok(
+@@ -401,7 +437,7 @@ test('corrigés : le code de départ se termine normalement (pas d’erreur bloq
+       const prepared = prepare(exercise.language, exercise.starter);
+       assert.ok(!prepared.compileError, `le code de départ ne compile pas : ${prepared.compileError}`);
+       for (const example of exercise.examples) {
+-        const run = await prepared.run(example.stdin);
++        const run = await prepared.run(example.stdin, example.machine || exercise.machine);
+         assert.ok(run.ok, `le code de départ plante : ${run.stderr.split('\n').slice(-3).join(' ')}`);
+       }
+     });
 diff --git a/tests/exercises.test.js b/tests/exercises.test.js
 index 28280196..42a39fab 100644
 --- a/tests/exercises.test.js
@@ -6703,6 +7253,88 @@ index 8d114baf..da709dee 100644
 +    await app.close();
 +  }
 +});
+diff --git a/tests/shell-sim-submit.test.js b/tests/shell-sim-submit.test.js
+new file mode 100644
+index 00000000..2c6a4a39
+--- /dev/null
++++ b/tests/shell-sim-submit.test.js
+@@ -0,0 +1,76 @@
++'use strict';
++
++/**
++ * Pilote Vague 1 : un exercice RÉEL du catalogue au format shell-sim (lx-c1-e6, lx-c1-e7) est corrigé de bout en bout par
++ * POST /api/exercise/submit (route, runner, terminal simulé, tests par état), sans aucun mock du moteur.
++ * Seuls l'accès base (session et compte) est simulé, comme dans tests/sec-001-progress.test.js.
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const jwt = require('jsonwebtoken');
++
++process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-shell-sim-submit';
++
++const db = require('../server/db');
++const { buildApp } = require('../server/app');
++
++async function withApp(fn) {
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  db.getSessionByJti = async () => ({ jti: 'jti-shellsim', user_id: 901, is_valid: true });
++  db.getUserById = async () => ({ id: 901, is_active: true, level: 'b3', subscription_status: 'active' });
++  const app = buildApp({ logger: false });
++  const cookies = { auth_token: jwt.sign({ userId: 901, jti: 'jti-shellsim' }, process.env.JWT_SECRET) };
++  try {
++    await fn((exerciseId, code) => app.inject({ method: 'POST', url: '/api/exercise/submit', cookies, payload: { exerciseId, code } }));
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++}
++
++test('shell-sim : la bonne séance est acceptée (lx-c1-e6 : whoami, pwd, ls)', async () => {
++  await withApp(async submit => {
++    const res = await submit('lx-c1-e6', 'whoami\npwd\nls');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.equal(body.passed, body.total, JSON.stringify(body));
++    assert.ok(body.total >= 2);
++    assert.equal(body.stop, null);
++    assert.ok(!('state' in body) && !JSON.stringify(body).includes('fsState'), 'l\'état interne du terminal ne doit pas sortir');
++  });
++});
++
++test('shell-sim : une commande refusée par le terminal n\'est pas acceptée et reste expliquée', async () => {
++  await withApp(async submit => {
++    const res = await submit('lx-c1-e6', 'whoami\npwd\nrm -rf cours');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.ok(body.passed < body.total, JSON.stringify(body));
++    assert.ok(body.stop, 'un arrêt (première erreur) est rapporté');
++    assert.ok(!JSON.stringify(body).includes('fsState'));
++  });
++});
++
++test('shell-sim : bonne sortie obtenue sans taper les commandes attendues -> refusé (« on ne répond pas de mémoire »)', async () => {
++  await withApp(async submit => {
++    // echo restitue la sortie de whoami, pwd et ls sans jamais les taper : le test par état doit refuser.
++    const res = await submit('lx-c1-e6', 'echo awa\necho /home/awa\necho cours notes.txt photos');
++    assert.equal(res.statusCode, 200, res.body);
++    const body = res.json();
++    assert.ok(body.passed < body.total, JSON.stringify(body));
++    assert.match(body.stop.userMessage, /commandes attendues n’ont pas toutes été tapées/, 'le refus nomme la vraie raison, pas un défaut de format');
++  });
++});
++
++test('shell-sim : exercice de commande et d\'option (lx-c1-e7) accepté, une option erronée refusée', async () => {
++  await withApp(async submit => {
++    const good = (await submit('lx-c1-e7', 'echo Bonjour Linux\nuname -r')).json();
++    assert.equal(good.passed, good.total, JSON.stringify(good));
++    const bad = (await submit('lx-c1-e7', 'echo Bonjour Linux\nuname')).json();
++    assert.ok(bad.passed < bad.total, JSON.stringify(bad));
++  });
++});
 diff --git a/tests/suspension-visibilite-lot3.test.js b/tests/suspension-visibilite-lot3.test.js
 index c99b4bfa..0f31ad2d 100644
 --- a/tests/suspension-visibilite-lot3.test.js
@@ -6717,3 +7349,608 @@ index c99b4bfa..0f31ad2d 100644
      } finally {
        for (const [id, sol] of originals.entries()) {
          catalogue.getExercise(id).solution = sol;
+diff --git a/server/exercises/aliases.js b/server/exercises/aliases.js
+new file mode 100644
+index 00000000..e4cb5212
+--- /dev/null
++++ b/server/exercises/aliases.js
+@@ -0,0 +1,137 @@
++'use strict';
++
++/**
++ * Exercices RETIRÉS du catalogue et report de progression (décision du propriétaire, pilote Vague 1).
++ *
++ * Pourquoi : la progression est stockée par (utilisateur, identifiant d'exercice). Réécrire un exercice en gardant son identifiant
++ * ferait croire à un élève qu'il a réussi un autre énoncé. Les exercices réécrits reçoivent donc de NOUVEAUX identifiants ; les
++ * anciens sont retirés du catalogue et listés ici. Leurs lignes en base ne sont JAMAIS supprimées ni modifiées.
++ *
++ * Règles de lecture (pures, sans écriture) :
++ *  - un identifiant retiré avec `carriesProgress: true` et `replacedBy` : sa progression est reportée sur le remplaçant, car la
++ *    TÂCHE est la même (preuve exécutable : `sameTaskCases`, rejoués contre la solution du remplaçant par les tests) ;
++ *  - un identifiant retiré sans report : sa progression est conservée en base mais ne compte nulle part (ni exercices résolus, ni
++ *    essais, ni moyenne), dans aucun cours ;
++ *  - jamais reporté : `last_code` (l'ancien code est écrit dans l'ancienne notation et se rapporte à l'ancien énoncé).
++ *
++ * Aucun identifiant retiré ne peut recevoir de nouvelle progression : toute écriture est validée contre le catalogue
++ * (routes/progress.js, routes/exercises.js), et un identifiant retiré n'y figure plus.
++ */
++
++const RETIRED_EXERCISES = Object.freeze({
++  'algo-c1-e1': Object.freeze({
++    course: 'b1-algo',
++    title: 'Le rectangle de la cantine',
++    retiredOn: '2026-11-21',
++    replacedBy: 'algo-c1-e10',
++    carriesProgress: true,
++    reason: 'Même tâche (aire puis périmètre d’un rectangle, deux entiers en entrée) reformulée dans la notation du cours.',
++    // Jeu de l'ancien exercice (exemple + tests cachés), rejoué contre la solution du remplaçant : même entrée, même sortie.
++    sameTaskCases: Object.freeze([
++      Object.freeze({ stdin: '5\n3', expected: '15\n16' }),
++      Object.freeze({ stdin: '4\n4', expected: '16\n16' }),
++      Object.freeze({ stdin: '10\n2', expected: '20\n24' }),
++      Object.freeze({ stdin: '1\n7', expected: '7\n16' })
++    ])
++  }),
++  'algo-c1-e2': Object.freeze({
++    course: 'b1-algo',
++    title: 'Repas et commandes (avec remise en pourcentage)',
++    retiredOn: '2026-11-21',
++    replacedBy: null,
++    carriesProgress: false,
++    returnsIn: 'Vague 2, Ch.2 de b1-algo (division entière DIV)',
++    reason: 'Tâche différente de l’exercice qui la remplace dans le Ch.1 (frais fixes, sans remise) : aucun report.'
++  }),
++  'algo-c1-e3': Object.freeze({
++    course: 'b1-algo',
++    title: 'Découper une durée (heures, minutes, secondes)',
++    retiredOn: '2026-11-21',
++    replacedBy: null,
++    carriesProgress: false,
++    returnsIn: 'Vague 2, Ch.2 de b1-algo (DIV et MOD)',
++    reason: 'Division entière non enseignée au Ch.1 ; l’exercice qui prend ce rang (permutation) est une tâche différente : aucun report.'
++  })
++});
++
++function getRetired(exerciseId) {
++  return Object.prototype.hasOwnProperty.call(RETIRED_EXERCISES, exerciseId) ? RETIRED_EXERCISES[exerciseId] : null;
++}
++
++/** Identifiants retirés dont la progression est reportée sur `exerciseId`. */
++function carriedSources(exerciseId) {
++  return Object.keys(RETIRED_EXERCISES).filter(id => {
++    const entry = RETIRED_EXERCISES[id];
++    return entry.carriesProgress === true && entry.replacedBy === exerciseId;
++  });
++}
++
++function newerIso(a, b) {
++  if (!a) return b || null;
++  if (!b) return a;
++  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
++}
++
++/**
++ * Fusionne des lignes d'anciennes tentatives dans la ligne du remplaçant (ou une ligne virtuelle si elle n'existe pas).
++ * - solved, solution_revealed : OU logique ; best_passed, total_tests : maximum ;
++ * - attempts_count : MAXIMUM (jamais la somme : la route de révélation réécrit un compteur absolu issu de l'état fusionné,
++ *   une somme compterait deux fois les mêmes essais ; le maximum ne peut que sous-compter, jamais débloquer trop tôt) ;
++ * - last_code : celui du remplaçant uniquement.
++ */
++function mergeCarried(targetRow, sourceRows, targetId) {
++  const first = sourceRows[0];
++  const base = targetRow || {
++    user_id: first.user_id,
++    exercise_id: targetId,
++    attempts_count: 0,
++    solved: false,
++    best_passed: 0,
++    total_tests: 0,
++    last_code: null,
++    solution_revealed: false,
++    updated_at: first.updated_at || null
++  };
++  const merged = Object.assign({}, base);
++  for (const source of sourceRows) {
++    merged.solved = Boolean(merged.solved || source.solved);
++    merged.solution_revealed = Boolean(merged.solution_revealed || source.solution_revealed);
++    merged.best_passed = Math.max(Number(merged.best_passed || 0), Number(source.best_passed || 0));
++    merged.total_tests = Math.max(Number(merged.total_tests || 0), Number(source.total_tests || 0));
++    merged.attempts_count = Math.max(Number(merged.attempts_count || 0), Number(source.attempts_count || 0));
++    merged.updated_at = newerIso(merged.updated_at, source.updated_at);
++  }
++  // Résolu par report : la meilleure note ne peut pas être inférieure au total (sinon moyenne incohérente, ex. 3/5 « résolu »).
++  if (merged.solved && merged.best_passed < merged.total_tests) merged.best_passed = merged.total_tests;
++  merged.carried_from = sourceRows.map(row => row.exercise_id);
++  return merged;
++}
++
++/**
++ * Applique les alias à une liste de lignes de tentatives d'UN utilisateur.
++ * Retourne { rows, archived } : `rows` = lignes actives (retirés reportés ou écartés), `archived` = lignes retirées non reportées
++ * ou reportées (conservées en base, jamais comptées deux fois).
++ */
++function foldAttemptRows(rows) {
++  const active = [];
++  const archived = [];
++  for (const row of rows || []) {
++    if (row && getRetired(row.exercise_id)) archived.push(row);
++    else active.push(row);
++  }
++  const byTarget = new Map();
++  for (const row of archived) {
++    const entry = getRetired(row.exercise_id);
++    if (!entry.carriesProgress || !entry.replacedBy) continue;
++    if (!byTarget.has(entry.replacedBy)) byTarget.set(entry.replacedBy, []);
++    byTarget.get(entry.replacedBy).push(row);
++  }
++  for (const [targetId, sources] of byTarget) {
++    const index = active.findIndex(row => row && row.exercise_id === targetId);
++    if (index >= 0) active[index] = mergeCarried(active[index], sources, targetId);
++    else active.push(mergeCarried(null, sources, targetId));
++  }
++  return { rows: active, archived };
++}
++
++module.exports = { RETIRED_EXERCISES, getRetired, carriedSources, mergeCarried, foldAttemptRows };
+diff --git a/tests/retired-exercises.test.js b/tests/retired-exercises.test.js
+new file mode 100644
+index 00000000..040c0982
+--- /dev/null
++++ b/tests/retired-exercises.test.js
+@@ -0,0 +1,133 @@
++'use strict';
++
++/**
++ * Exercices retirés et report de progression (server/exercises/aliases.js, décision du propriétaire, pilote Vague 1).
++ * Données synthétiques uniquement ; base en mémoire (aucune connexion).
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++
++const aliases = require('../server/exercises/aliases');
++const catalogue = require('../server/exercises');
++const db = require('../server/db');
++const PseudoCodeEngine = require('../assets/js/engines/pseudo-code-engine');
++
++const normalize = text => String(text || '').replace(/\r\n?/g, '\n').trim();
++
++test('un identifiant retiré n\'est plus au catalogue, son remplaçant y est (donc aucune écriture possible sur l\'ancien)', () => {
++  for (const [id, entry] of Object.entries(aliases.RETIRED_EXERCISES)) {
++    assert.equal(catalogue.getExercise(id), null, `${id} doit être retiré du catalogue`);
++    if (entry.replacedBy) assert.ok(catalogue.getExercise(entry.replacedBy), `remplaçant ${entry.replacedBy} absent`);
++    assert.ok(entry.reason && entry.reason.length > 20, `${id} : raison manquante`);
++    if (!entry.carriesProgress) assert.ok(entry.returnsIn, `${id} : dire où l'exercice revient`);
++  }
++});
++
++test('le report n\'est autorisé que si la tâche est la même : l\'ancien jeu de tests passe sur la solution du remplaçant', async () => {
++  for (const [id, entry] of Object.entries(aliases.RETIRED_EXERCISES)) {
++    if (!entry.carriesProgress) continue;
++    assert.ok(entry.sameTaskCases && entry.sameTaskCases.length >= 3, `${id} : preuve d'équivalence insuffisante`);
++    const target = catalogue.getExercise(entry.replacedBy);
++    assert.equal(target.course, entry.course, 'le remplaçant doit rester dans le même cours');
++    for (const sample of entry.sameTaskCases) {
++      const run = await PseudoCodeEngine.execute(target.solution, sample.stdin);
++      assert.equal(run.status, 'success', `${id} → ${entry.replacedBy} : ${run.stderr}`);
++      assert.equal(normalize(run.stdout), normalize(sample.expected), `${id} → ${entry.replacedBy} : sortie différente pour ${JSON.stringify(sample.stdin)}`);
++    }
++  }
++});
++
++test('foldAttemptRows : report de la tâche identique, écart des autres, last_code jamais reporté, pas de double comptage', () => {
++  const rows = [
++    { user_id: 1, exercise_id: 'algo-c1-e1', attempts_count: 4, solved: true, best_passed: 3, total_tests: 3, last_code: 'ancien code', solution_revealed: true, updated_at: '2026-10-01T10:00:00.000Z' },
++    { user_id: 1, exercise_id: 'algo-c1-e2', attempts_count: 2, solved: true, best_passed: 3, total_tests: 3, last_code: 'x', solution_revealed: false, updated_at: '2026-10-02T10:00:00.000Z' },
++    { user_id: 1, exercise_id: 'algo-c1-e3', attempts_count: 9, solved: false, best_passed: 1, total_tests: 4, last_code: 'y', solution_revealed: false, updated_at: '2026-10-03T10:00:00.000Z' },
++    { user_id: 1, exercise_id: 'algo-c1-e4', attempts_count: 1, solved: false, best_passed: 0, total_tests: 2, last_code: 'z', solution_revealed: false, updated_at: '2026-10-04T10:00:00.000Z' }
++  ];
++  const { rows: active, archived } = aliases.foldAttemptRows(rows);
++  assert.equal(archived.length, 3, 'les trois retirés sont archivés (conservés en base)');
++  assert.deepEqual(active.map(row => row.exercise_id).sort(), ['algo-c1-e10', 'algo-c1-e4']);
++  const carried = active.find(row => row.exercise_id === 'algo-c1-e10');
++  assert.equal(carried.solved, true);
++  assert.equal(carried.solution_revealed, true);
++  assert.equal(carried.attempts_count, 4);
++  assert.equal(carried.last_code, null, 'l\'ancien code n\'est jamais reporté');
++  assert.deepEqual(carried.carried_from, ['algo-c1-e1']);
++
++  // La ligne du remplaçant existe déjà (essais sur le nouvel énoncé) : fusion sans somme.
++  const both = aliases.foldAttemptRows(rows.concat([{ user_id: 1, exercise_id: 'algo-c1-e10', attempts_count: 6, solved: false, best_passed: 1, total_tests: 3, last_code: 'nouveau', solution_revealed: false, updated_at: '2026-11-05T10:00:00.000Z' }])).rows;
++  const merged = both.find(row => row.exercise_id === 'algo-c1-e10');
++  assert.equal(merged.attempts_count, 6, 'maximum, pas 4 + 6');
++  assert.equal(merged.last_code, 'nouveau');
++  assert.equal(merged.solved, true);
++  assert.equal(merged.best_passed, 3);
++});
++
++test('base en mémoire : la progression reportée apparaît sur le remplaçant, les retirés sans report ne comptent dans aucun cours', async () => {
++  db.clearMemoryStoresForTest();
++  const user = 424242;
++  await db.upsertExerciseAttempt(user, 'algo-c1-e1', { solved: true, incrementAttempts: false, attemptsCount: 3, bestPassed: 3, totalTests: 3, lastCode: 'ancien' });
++  await db.upsertExerciseAttempt(user, 'algo-c1-e2', { solved: true, incrementAttempts: false, attemptsCount: 2, bestPassed: 3, totalTests: 3 });
++  await db.upsertExerciseAttempt(user, 'algo-c1-e3', { solved: true, incrementAttempts: false, attemptsCount: 5, bestPassed: 4, totalTests: 4 });
++
++  const carried = await db.getExerciseAttempt(user, 'algo-c1-e10');
++  assert.equal(carried.solved, true);
++  assert.equal(carried.attempts_count, 3);
++  assert.equal(carried.last_code, null);
++  assert.equal(await db.getExerciseAttempt(user, 'algo-c1-e11'), null, 'la tâche « commande » est différente : aucun report');
++  assert.equal(await db.getExerciseAttempt(user, 'algo-c1-e12'), null, 'la tâche « permutation » est différente : aucun report');
++
++  const algo = await db.getUserProgressSummary(user, 'b1-algo');
++  assert.equal(algo.exercises.length, 1);
++  assert.equal(algo.exercises[0].exercise_id, 'algo-c1-e10');
++  assert.equal(algo.stats.solvedExercisesCount !== undefined ? algo.stats.solvedExercisesCount : algo.exercises.filter(e => e.solved).length, 1);
++
++  // Avant le correctif, une ligne d'identifiant inconnu du catalogue était comptée dans le résumé de N'IMPORTE QUEL cours.
++  const linux = await db.getUserProgressSummary(user, 'b1-linux');
++  assert.equal(linux.exercises.length, 0, 'aucune fuite des exercices retirés vers un autre cours');
++  db.clearMemoryStoresForTest();
++});
++
++test('report (relecture) : une tâche reportée « résolue » n\'a jamais une meilleure note inférieure au total', () => {
++  const rows = [
++    { user_id: 1, exercise_id: 'algo-c1-e1', attempts_count: 2, solved: true, best_passed: 3, total_tests: 3, last_code: 'x', solution_revealed: false },
++    { user_id: 1, exercise_id: 'algo-c1-e10', attempts_count: 1, solved: false, best_passed: 1, total_tests: 5, last_code: 'y', solution_revealed: false }
++  ];
++  const merged = aliases.foldAttemptRows(rows).rows.find(row => row.exercise_id === 'algo-c1-e10');
++  assert.equal(merged.solved, true);
++  assert.equal(merged.best_passed, merged.total_tests, `${merged.best_passed}/${merged.total_tests}`);
++});
++
++test('routes : aucun identifiant retiré ne reçoit de progression (submit, reveal et sync refusent ou ignorent)', async () => {
++  const jwt = require('jsonwebtoken');
++  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-retired';
++  const { buildApp } = require('../server/app');
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  db.getSessionByJti = async () => ({ jti: 'jti-retired', user_id: 903, is_valid: true });
++  db.getUserById = async () => ({ id: 903, is_active: true, level: 'b3', subscription_status: 'active' });
++  const app = buildApp({ logger: false });
++  const cookies = { auth_token: jwt.sign({ userId: 903, jti: 'jti-retired' }, process.env.JWT_SECRET) };
++  try {
++    for (const id of Object.keys(aliases.RETIRED_EXERCISES)) {
++      const submit = await app.inject({ method: 'POST', url: '/api/exercise/submit', cookies, payload: { exerciseId: id, code: 'Algorithme X\nDébut\nFin' } });
++      assert.equal(submit.statusCode, 400, `submit ${id} : ${submit.body}`);
++      const reveal = await app.inject({ method: 'POST', url: '/api/exercise/reveal', cookies, payload: { exerciseId: id } });
++      assert.equal(reveal.statusCode, 400, `reveal ${id} : ${reveal.body}`);
++    }
++    const before = (await db.getUserProgressSummary(903)).exercises.length;
++    const sync = await app.inject({ method: 'POST', url: '/api/progress/sync', cookies,
++      payload: { exercises: Object.keys(aliases.RETIRED_EXERCISES).map(id => ({ exerciseId: id, lastCode: 'brouillon', solved: true })) } });
++    assert.equal(sync.statusCode, 200, sync.body);
++    for (const id of Object.keys(aliases.RETIRED_EXERCISES)) {
++      assert.equal(await db.getExerciseAttempt(903, id), null, `${id} a reçu une ligne par /sync`);
++    }
++    assert.equal((await db.getUserProgressSummary(903)).exercises.length, before);
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++});
+diff --git a/tests/shell-sim-machine.test.js b/tests/shell-sim-machine.test.js
+new file mode 100644
+index 00000000..fc9d7cd3
+--- /dev/null
++++ b/tests/shell-sim-machine.test.js
+@@ -0,0 +1,145 @@
++'use strict';
++
++/**
++ * Terminal simulé : machine paramétrable par exercice (utilisateur, hôte, noyau, fichiers) et refus de « ~ » tant qu'il n'est pas
++ * enseigné (décisions du propriétaire, pilote Vague 1). Machines synthétiques uniquement.
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++
++const ShellSim = require('../assets/js/engines/shell-sim-engine');
++const catalogue = require('../server/exercises');
++const execution = require('../server/services/execution');
++const { runTests } = require('../server/exercises/runner');
++const { buildApp } = require('../server/app');
++
++const TOM_FS = {
++  '/': { type: 'dir' }, '/home': { type: 'dir' }, '/home/tom': { type: 'dir' },
++  '/home/tom/docs': { type: 'dir' }, '/home/tom/film.avi': { type: 'file', content: '' }
++};
++
++test('tilde : refusé par défaut (jamais « ~ » affiché à la place du dossier), développé quand le cours l\'a enseigné', async () => {
++  const refused = await ShellSim.execute('echo ~', '');
++  assert.notEqual(refused.status, 'success');
++  assert.equal(refused.stdout, '');
++  assert.match(refused.stderr, /syntaxe non prise en charge dans ce cours : ~/);
++  assert.notEqual((await ShellSim.execute('ls ~', '')).status, 'success');
++
++  const taught = { tilde: true };
++  assert.equal((await ShellSim.execute('echo ~', '', taught)).stdout, '/home/awa\n');
++  assert.equal((await ShellSim.execute('echo ~/cours', '', taught)).stdout, '/home/awa/cours\n');
++  assert.equal((await ShellSim.execute('ls ~', '', taught)).stdout, 'cours notes.txt photos\n');
++  assert.notEqual((await ShellSim.execute('echo ~awa', '', taught)).status, 'success', '~utilisateur n\'est pas simulé');
++
++  // Comme dans un vrai shell : un tilde protégé ou au milieu d'un mot est littéral, dans les deux cas.
++  for (const options of [{}, taught]) {
++    assert.equal((await ShellSim.execute('echo "~"', '', options)).stdout, '~\n');
++    assert.equal((await ShellSim.execute('echo a~b', '', options)).stdout, 'a~b\n');
++  }
++});
++
++test('machine : utilisateur, hôte, noyau et fichiers viennent de l\'option ; valeurs invalides refusées', async () => {
++  const tom = await ShellSim.execute('whoami\npwd\nuname -r\nls', '', { user: 'tom', host: 'lab', kernel: '5.10.0-9-amd64', fs: TOM_FS });
++  assert.equal(tom.stdout, 'tom\n/home/tom\n5.10.0-9-amd64\ndocs film.avi\n');
++  for (const bad of [{ user: 'Tom X' }, { user: '../x' }, { host: 'a b' }]) {
++    const result = await ShellSim.execute('pwd', '', bad);
++    assert.equal(result.status, 'unsupported', JSON.stringify(bad));
++  }
++  const huge = {};
++  for (let i = 0; i < 400; i++) huge['/f' + i] = { type: 'file' };
++  assert.equal((await ShellSim.execute('pwd', '', { fs: huge })).status, 'unsupported', 'machine plafonnée');
++});
++
++test('catalogue : machine validée (champs, noms, dossier parent, dossier de départ) et réservée au terminal simulé', () => {
++  assert.deepEqual(catalogue.machineProblems({ user: 'tom', cwd: '/home/tom', fs: TOM_FS }, 'x'), []);
++  assert.ok(catalogue.machineProblems({ user: 'Tom X' }, 'x').length >= 1);
++  assert.ok(catalogue.machineProblems({ foo: 1 }, 'x').length >= 1, 'champ inconnu');
++  assert.ok(catalogue.machineProblems({ fs: { '/a/b': { type: 'file' } } }, 'x').length >= 1, 'parent absent');
++  assert.ok(catalogue.machineProblems({ fs: { '/': { type: 'dir' } }, cwd: '/nulle-part' }, 'x').length >= 1, 'dossier de départ absent');
++  assert.deepEqual(catalogue.validateCatalogue(), [], 'le catalogue réel reste valide');
++});
++
++test('runner : la machine d\'un test prime sur celle de l\'exercice, qui prime sur la machine par défaut', async () => {
++  const exercise = {
++    id: 'zz-machine-1', language: 'shell-sim', course: 'b1-linux', chapter: 1,
++    machine: { user: 'tom', host: 'lab', fs: TOM_FS },
++    tests: [
++      { label: 'machine de l\'exercice', stdin: '', expected: 'tom\n/home/tom\ndocs film.avi' },
++      { label: 'machine du test', stdin: '', expected: 'bob', machine: { user: 'bob', host: 'lab' } }
++    ]
++  };
++  const deps = { execute: payload => execution.execute(payload) };
++  // Même code sur deux machines : le test 1 (machine de l'exercice) passe, le test 2 (machine bob) change la sortie de whoami.
++  const mixed = await runTests(exercise, 'whoami\npwd\nls', deps);
++  assert.equal(mixed.passed, 1, JSON.stringify(mixed.stop));
++  assert.equal(mixed.stop.testIndex, 1);
++  const bobOnly = await runTests(Object.assign({}, exercise, { tests: [exercise.tests[1]] }), 'whoami', deps);
++  assert.equal(bobOnly.passed, 1);
++
++  // Sans machine déclarée : la machine par défaut (awa).
++  const plain = await runTests({ id: 'zz-machine-2', language: 'shell-sim', tests: [{ label: 'défaut', stdin: '', expected: 'awa' }] }, 'whoami', deps);
++  assert.equal(plain.passed, 1);
++});
++
++test('sécurité : une requête authentifiée ne peut PAS choisir la machine (POST /api/execute ignore `machine` et options.fs/user)', async () => {
++  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-shell-sim-machine';
++  const jwt = require('jsonwebtoken');
++  const db = require('../server/db');
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  db.getSessionByJti = async () => ({ jti: 'jti-machine', user_id: 902, is_valid: true });
++  db.getUserById = async () => ({ id: 902, is_active: true, level: 'b3', subscription_status: 'active' });
++  const app = buildApp({ logger: false });
++  const cookies = { auth_token: jwt.sign({ userId: 902, jti: 'jti-machine' }, process.env.JWT_SECRET) };
++  try {
++    const response = await app.inject({
++      method: 'POST', url: '/api/execute', cookies,
++      payload: { language: 'shell-sim', code: 'whoami\npwd', machine: { user: 'mallory', host: 'evil' }, options: { user: 'mallory', fs: { '/': { type: 'dir' } } } }
++    });
++    assert.equal(response.statusCode, 200, response.body);
++    const body = response.json();
++    assert.equal(body.stdout, 'awa\n/home/awa\n', 'la machine de la requête a été utilisée');
++    assert.ok(!JSON.stringify(body).includes('mallory'));
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++});
++
++test('tilde (relecture) : « ~ » suivi de ; & | est développé comme dans un vrai shell', async () => {
++  const options = { tilde: true };
++  assert.equal((await ShellSim.execute('ls ~;pwd', '', options)).stdout, 'cours notes.txt photos\n/home/awa\n');
++  assert.equal((await ShellSim.execute('ls ~ && pwd', '', options)).stdout, 'cours notes.txt photos\n/home/awa\n');
++  assert.equal((await ShellSim.execute('ls ~/', '', options)).status, 'success');
++});
++
++test('catalogue (relecture) : une machine dont le dossier personnel ou le dossier de départ manque est refusée AVANT l\'exécution', async () => {
++  const fsSansHome = { '/': { type: 'dir' }, '/data': { type: 'dir' } };
++  assert.ok(catalogue.machineProblems({ user: 'tom', fs: fsSansHome }, 'x').length >= 1, 'pas de /home/tom');
++  assert.ok(catalogue.machineProblems({ cwd: '/x' }, 'x').length >= 1, 'cwd sans fichiers');
++  assert.deepEqual(catalogue.machineProblems({ user: 'tom', cwd: '/data', fs: fsSansHome }, 'x'), []);
++  // Cohérence avec le moteur : ce que le catalogue accepte, le moteur l'exécute ; ce qu'il refuse, le moteur le refuserait.
++  assert.equal((await ShellSim.execute('pwd', '', { user: 'tom', fs: fsSansHome })).status, 'unsupported');
++  assert.equal((await ShellSim.execute('pwd', '', { user: 'tom', cwd: '/data', fs: fsSansHome })).stdout, '/data\n');
++});
++
++test('lab (relecture) : data-machine reprend la machine de l\'exercice et ne contient ni attendu, ni test, ni solution', () => {
++  const { renderLab } = require('../scripts/generate-code-labs');
++  const exercise = {
++    id: 'zz-machine-lab', course: 'b1-linux', chapter: 1, level: 'n1', language: 'shell-sim', title: 'Machine de test',
++    goal: 'but', brief: '<p>énoncé</p>', starter: '# départ\n', hints: ['indice'],
++    machine: { user: 'tom', host: 'lab', fs: TOM_FS, cwd: '/home/tom', tilde: true },
++    examples: [{ stdin: '', expected: 'tom@lab:~$ pwd\n/home/tom' }],
++    tests: [{ label: 'secret', stdin: '', expected: 'ATTENDU_SECRET', machine: { user: 'bob' } }],
++    solution: 'SOLUTION_SECRETE'
++  };
++  const html = renderLab(exercise, 0);
++  const match = /data-machine="([^"]*)"/.exec(html);
++  assert.ok(match, 'data-machine émis pour un exercice avec machine');
++  const decoded = JSON.parse(match[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
++  assert.deepEqual(decoded, exercise.machine);
++  for (const secret of ['ATTENDU_SECRET', 'SOLUTION_SECRETE', 'bob']) assert.ok(!html.includes(secret), `fuite : ${secret}`);
++});
+diff --git a/scripts/audit-progress-aliases.js b/scripts/audit-progress-aliases.js
+new file mode 100644
+index 00000000..20da881b
+--- /dev/null
++++ b/scripts/audit-progress-aliases.js
+@@ -0,0 +1,59 @@
++#!/usr/bin/env node
++/**
++ * Audit EN LECTURE SEULE : des élèves existants ont-ils de la progression sur les exercices retirés ou déplacés par le pilote
++ * (Vague 1) ? À lancer contre la base voulue : `DATABASE_URL=... node scripts/audit-progress-aliases.js`
++ * (sans variable, lit .env ; ne se connecte à rien d'autre).
++ *
++ * Garanties : transaction `READ ONLY` annulée à la fin ; aucun identifiant d'élève ni aucun code n'est affiché, seulement des
++ * comptes. Code de sortie : 0 = audit fait ; 2 = connexion impossible (NON VÉRIFIÉ).
++ */
++const path = require('path');
++
++try { require('dotenv').config({ path: path.join(__dirname, '..', '.env') }); } catch { /* dotenv facultatif */ }
++const { Client } = require('pg');
++const { RETIRED_EXERCISES } = require('../server/exercises/aliases');
++
++const MOVED = ['lx-c1-e1', 'lx-c1-e2', 'lx-c1-e3']; // même énoncé, passés du Ch.1 au Ch.2 (identifiants conservés)
++const RETIRED = Object.keys(RETIRED_EXERCISES);
++
++async function main() {
++  const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 8000, ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined });
++  try { await client.connect(); } catch (error) {
++    process.stdout.write('NON VÉRIFIÉ : connexion impossible (' + (error.code || error.message) + ')\n');
++    return 2;
++  }
++  try {
++    await client.query('BEGIN READ ONLY');
++    const host = (() => { try { return new URL(process.env.DATABASE_URL).hostname; } catch { return '?'; } })();
++    process.stdout.write('Base interrogée (hôte) : ' + host + '\n\n');
++
++    const ids = RETIRED.concat(MOVED);
++    const attempts = await client.query(
++      `SELECT exercise_id, COUNT(DISTINCT user_id)::int AS eleves, COALESCE(SUM(CASE WHEN solved THEN 1 ELSE 0 END), 0)::int AS resolus,
++              COALESCE(SUM(attempts_count), 0)::int AS essais, COALESCE(SUM(CASE WHEN solution_revealed THEN 1 ELSE 0 END), 0)::int AS corriges_vus
++         FROM user_exercise_attempts WHERE exercise_id = ANY($1) GROUP BY exercise_id ORDER BY exercise_id`, [ids]);
++    process.stdout.write('Exercices retirés (b1-algo) et déplacés (b1-linux Ch.1 -> Ch.2) :\n');
++    for (const id of ids) {
++      const row = attempts.rows.find(r => r.exercise_id === id) || { eleves: 0, resolus: 0, essais: 0, corriges_vus: 0 };
++      const kind = RETIRED.includes(id) ? 'RETIRÉ ' + (RETIRED_EXERCISES[id].carriesProgress ? '(report -> ' + RETIRED_EXERCISES[id].replacedBy + ')' : '(sans report)') : 'DÉPLACÉ (même énoncé)';
++      process.stdout.write('  ' + id.padEnd(11) + kind.padEnd(34) + row.eleves + ' élève(s), ' + row.resolus + ' résolu(s), ' + row.essais + ' essai(s), ' + row.corriges_vus + ' corrigé(s) vu(s)\n');
++    }
++
++    const mastery = await client.query(
++      `SELECT course_id, chapter_num, COUNT(DISTINCT user_id)::int AS eleves FROM user_chapter_progress
++        WHERE mastery_checked = TRUE AND ((course_id = 'b1-algo' AND chapter_num = 1) OR (course_id = 'b1-linux' AND chapter_num IN (1, 2)))
++        GROUP BY course_id, chapter_num ORDER BY course_id, chapter_num`);
++    process.stdout.write('\nCase « maîtrise » cochée (sur l\'ancien contenu pour b1-algo Ch.1 et b1-linux Ch.1) :\n');
++    if (!mastery.rows.length) process.stdout.write('  aucune\n');
++    for (const row of mastery.rows) process.stdout.write('  ' + row.course_id + ' Ch.' + row.chapter_num + ' : ' + row.eleves + ' élève(s)\n');
++
++    const total = await client.query('SELECT COUNT(DISTINCT user_id)::int AS eleves FROM user_exercise_attempts');
++    process.stdout.write('\nÉlèves ayant au moins une tentative (toute la base) : ' + total.rows[0].eleves + '\n');
++    await client.query('ROLLBACK');
++  } finally {
++    await client.end();
++  }
++  return 0;
++}
++
++main().then(code => { process.exitCode = code; }, error => { process.stderr.write(String(error && error.message || error) + '\n'); process.exitCode = 1; });
+diff --git a/tests/exam-end-to-end.test.js b/tests/exam-end-to-end.test.js
+new file mode 100644
+index 00000000..7c7faa68
+--- /dev/null
++++ b/tests/exam-end-to-end.test.js
+@@ -0,0 +1,101 @@
++'use strict';
++
++/**
++ * Passage d'un examen de bout en bout (propriétaire, pilote Vague 1, suite de D1).
++ *
++ * Question posée : après la fermeture de la faille /sync (qui ignore les examens déclarés par le navigateur), le résultat d'un
++ * examen est-il TOUJOURS enregistré côté serveur ? Oui : le chemin est /api/qcm/session/start puis /api/qcm/submit, le serveur
++ * recalcule le score et le stocke dans qcm_exam_sessions ; GET /api/progress le relit. Ce test enchaîne les étapes avec un
++ * élève authentifié, puis tente de forger un résultat par /sync.
++ *
++ * Limite assumée : base en mémoire (aucune connexion PostgreSQL ici). La persistance SQL elle-même est couverte par
++ * tests/persistence-db.test.js (schéma) ; elle n'est pas vérifiée contre la base de production.
++ */
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const jwt = require('jsonwebtoken');
++
++process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-exam-e2e';
++
++const db = require('../server/db');
++const { buildApp } = require('../server/app');
++
++function authenticateAs(userId) {
++  db.getSessionByJti = async jti => ({ jti, user_id: userId, is_valid: true });
++  db.getUserById = async id => ({ id, is_active: true, level: 'b3', subscription_status: 'active' });
++  return { auth_token: jwt.sign({ userId, jti: 'jti-exam-' + userId }, process.env.JWT_SECRET) };
++}
++
++test('examen : démarrage, soumission, résultat relu dans /api/progress, et /sync ne peut ni le forger ni l\'écraser', async () => {
++  const origSession = db.getSessionByJti;
++  const origUser = db.getUserById;
++  db.clearMemoryStoresForTest();
++  const app = buildApp({ logger: false });
++  const course = 'b1-sql';
++  try {
++    const student = authenticateAs(9101);
++
++    // Avant : aucun examen enregistré.
++    const before = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: student })).json();
++    assert.deepEqual(before.exams, []);
++    assert.equal(before.stats.examsCount, 0);
++
++    // 1. Démarrage de la session d'examen (serveur).
++    const start = await app.inject({ method: 'POST', url: '/api/qcm/session/start', cookies: student, payload: { courseId: course, chapter: 'exam', durationMinutes: 30 } });
++    assert.equal(start.statusCode, 200, start.body);
++    const { sessionId, totalQuestions } = start.json();
++    assert.ok(sessionId && totalQuestions > 0);
++
++    // 2. Soumission : toutes les réponses « 0 », avec un score et un « passed » forgés dans le corps de la requête.
++    const answers = Array.from({ length: totalQuestions }, (_, index) => ({ index, selected: 0 }));
++    const submit = await app.inject({ method: 'POST', url: '/api/qcm/submit', cookies: student, payload: { sessionId, answers, score: 9999, percentage: 100, passed: true } });
++    assert.equal(submit.statusCode, 200, submit.body);
++    const graded = submit.json();
++    assert.equal(graded.status, 'submitted');
++
++    // Le score attendu est recalculé de façon indépendante à partir de la correction officielle (route de relecture).
++    const review = (await app.inject({ method: 'GET', url: '/api/qcm/exam/review/' + sessionId, cookies: student })).json();
++    const expectedScore = review.review.filter(item => item.correctChoice === 0).length;
++    assert.equal(graded.score, expectedScore, 'le serveur recalcule le score ; le « 9999 » du client est ignoré');
++    assert.equal(graded.percentage, Math.round((expectedScore / totalQuestions) * 100));
++    assert.ok(graded.score < totalQuestions, 'le jeu de réponses de ce test ne doit pas être parfait, sinon le forgeage ne serait pas détectable');
++
++    // 3. Le résultat est relu par la progression de l'élève (c'est ce que l'interface affiche).
++    for (const url of ['/api/progress', '/api/progress?course=' + course]) {
++      const progress = (await app.inject({ method: 'GET', url, cookies: student })).json();
++      assert.equal(progress.exams.length, 1, url);
++      assert.equal(progress.exams[0].sessionId, sessionId);
++      assert.equal(progress.exams[0].score, expectedScore);
++      assert.equal(progress.exams[0].percentage, graded.percentage);
++      assert.equal(progress.stats.examsCount, 1);
++      assert.equal(progress.stats.averageScore, graded.percentage);
++    }
++
++    // 4. Le navigateur envoie un faux résultat « parfait » par /sync (c'est ce que fait l'événement rd:exam-completed) : refusé.
++    const sync = await app.inject({
++      method: 'POST', url: '/api/progress/sync', cookies: student,
++      payload: { exams: [{ courseId: course, clientExamKey: 'forge', score: totalQuestions, total: totalQuestions, passed: true }] }
++    });
++    assert.equal(sync.statusCode, 200, sync.body);
++    assert.equal(sync.json().synced.exams, 0);
++    assert.equal(sync.json().ignored.exams, 1);
++    const after = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: student })).json();
++    assert.equal(after.exams.length, 1, 'aucun examen ajouté par /sync');
++    assert.equal(after.exams[0].percentage, graded.percentage, 'le résultat serveur n\'a pas été écrasé');
++
++    // 5. Rejouer la soumission ne change pas le résultat (le résultat est définitif).
++    const replay = await app.inject({ method: 'POST', url: '/api/qcm/submit', cookies: student, payload: { sessionId, answers: answers.map(a => ({ index: a.index, selected: 1 })) } });
++    assert.equal(replay.json().alreadySubmitted, true);
++    assert.equal(replay.json().score, expectedScore);
++
++    // 6. Un autre élève ne voit pas cet examen.
++    const other = authenticateAs(9102);
++    const otherProgress = (await app.inject({ method: 'GET', url: '/api/progress?course=' + course, cookies: other })).json();
++    assert.deepEqual(otherProgress.exams, []);
++  } finally {
++    db.getSessionByJti = origSession;
++    db.getUserById = origUser;
++    await app.close();
++    db.clearMemoryStoresForTest();
++  }
++});

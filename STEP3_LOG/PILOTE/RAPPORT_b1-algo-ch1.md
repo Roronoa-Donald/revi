@@ -41,7 +41,7 @@ Niveau de la tâche : 3. Page **écrite à la main** (cours hors générateur) :
 
 | Id | Gravité | Constat |
 |---|---|---|
-| A-02 | P2 | L'ordre affiché n'est pas progressif (niveaux 2, 2, 2, 1, 1, 1, 2, 1, 3) alors que la phrase d'introduction, **commune à tous les cours**, promet « du plus guidé au plus autonome » ; les identifiants conservés (R6) imposent l'ordre. À arbitrer : renuméroter, ou rendre la phrase conditionnelle dans le générateur (touche ~138 pages) |
+| A-02 | P2 | L'ordre affiché n'est pas progressif (niveaux 2, 2, 2, 1, 1, 1, 2, 1, 3) alors que la phrase d'introduction, **commune à tous les cours**, promet « du plus guidé au plus autonome » ; les identifiants conservés (R6) imposent l'ordre. Décision du propriétaire (21 novembre) : phrase conditionnelle dans le générateur ; faite. *(Erratum : « ~138 pages » était faux, la phrase n'existe que dans la branche V2, 2 pages.)* |
 | A-05 | P2 | Le gabarit V2 n'est pas appliqué à cette page manuelle : pas de bloc prérequis, pas de matrice de notions, pas de mnémoniques, pas de tableau objectifs → items, pièges agrégés sans source |
 | A-01 (suite) | P2 | Doublons QCM/exercices (e7 cas 1 = q6 ; q4 = e5 cas 2) |
 | A-07 | P3 | q2 « cuit » : le distracteur « effectivité » est défendable ; 6 QCM sur 10 sont du rappel de vocabulaire |
@@ -56,3 +56,5 @@ Risques :
 - G1 non couvrant sur 5 exercices ; G3 non à 14/14 ; contrôle visuel du propriétaire non fait.
 
 Décisions du propriétaire : (a) A-05 acceptable pour une page manuelle, ou compléter la page ; (b) A-02 : renuméroter ou adapter la phrase générique ; (c) sort de la progression d'`algo-c1-e1..e3` ; (d) cycle 2 de correction autorisé ou non.
+
+**Mise à jour du 21 novembre** : `algo-c1-e1..e3` retirés, remplacés par `algo-c1-e10..e12` (alias de progression, voir `PILOTE_RAPPORT.md` § 10.1) ; ordre de la page = identifiants triés (les trois exercices renommés sont les n° 7 à 9).

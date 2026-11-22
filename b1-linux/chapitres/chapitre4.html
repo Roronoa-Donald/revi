@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chapitre 4 — Installer Debian 12 | Linux B1</title>
-<meta name="description" content="Chapitre 4 du cours de Linux B1 : Choisir une image et un support d’installation, partitionner le disque, configurer les dépôts et le réseau. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta name="description" content="Chapitre 4 du cours de Linux B1 : Choisir une image et un support, dérouler l’installateur et ses comptes, partitionner le disque, vérifier le résultat, configurer les dépôts et mettre à jour. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-linux/chapitres/chapitre4.html">
 <meta property="og:title" content="Chapitre 4 — Installer Debian 12 | Linux B1">
-<meta property="og:description" content="Chapitre 4 du cours de Linux B1 : Choisir une image et un support d’installation, partitionner le disque, configurer les dépôts et le réseau. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
+<meta property="og:description" content="Chapitre 4 du cours de Linux B1 : Choisir une image et un support, dérouler l’installateur et ses comptes, partitionner le disque, vérifier le résultat, configurer les dépôts et mettre à jour. Théorie, exemples détaillés, exercices Bash exécutables, QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -51,409 +51,1065 @@
 </div></header>
 
 <main id="content" class="lxwrap">
-<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 4</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 4</span>
-    <span class="tag tag--time">≈ 2 h de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 4</p>
 
 <h1>Chapitre 4 — Installer Debian 12</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>La théorie est posée : un arbre, des partitions, des montages. Place à la pratique du TP — installer une vraie distribution, Debian 12, sur une machine ou une machine virtuelle. C’est au cours de cette installation que le chapitre 2 devient concret : les partitions que l’on définit deviennent les points de montage de l’arborescence.</p>
-  </div></div>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> La théorie est posée : un arbre, des partitions, des montages, des commandes pour agir sur les fichiers. Place à la pratique du TP : installer une vraie distribution, Debian 12, sur une machine virtuelle. C’est au cours de cette installation que le chapitre 2 devient concret : les partitions que l’on définit deviennent les points de montage de l’arborescence.</p><p>Ce chapitre s’appuie sur ce que les chapitres précédents vous ont appris : ce qu’est une distribution, comment un disque se découpe en partitions que l’on monte, et comment lire ou copier un fichier de configuration depuis le terminal.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §6</strong> — Debian est une distribution : un noyau Linux et des logiciels assemblés ; c’est elle que l’on installe.</li>
+  <li><strong>Ch.2 §6</strong> — Une partition est un espace défini sur un disque ; l’installateur vous demande de choisir comment découper le disque.</li>
+  <li><strong>Ch.2 §6</strong> — Un système de fichiers se monte sur un répertoire de l’arborescence : chaque partition qui reçoit des fichiers aura son point de montage (le swap n’en a pas).</li>
+  <li><strong>Ch.2 §7</strong> — <code>df -h</code> montre l’occupation des systèmes de fichiers montés : on s’en sert, avec d’autres commandes, pour vérifier l’installation.</li>
+  <li><strong>Ch.3 §5</strong> — <code>cat</code> affiche un fichier : on relira ainsi les fichiers que l’installation a écrits (nom de la machine, dépôts, montages).</li>
+  <li><strong>Ch.3 §4</strong> — <code>cp</code> copie un fichier : on garde une copie d’un fichier de configuration avant de le modifier.</li>
+</ul>
+</section>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>préparer le support d’installation : image ISO, clé USB amorçable, machine virtuelle ;</li>
-      <li>dérouler l’installateur Debian : langue, réseau, comptes, partitionnement ;</li>
-      <li>justifier un schéma de partitionnement avec ses points de montage ;</li>
-      <li>configurer les dépôts via /etc/apt/sources.list et mettre le système à jour.</li>
-    </ol>
-  </div>
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>choisir</strong> un support d’installation (image ISO, image netinst, machine virtuelle) en justifiant le choix ; <span class="tpl-covers">Évalué par : q1, q2, q3, lx-c4-e4</span></li>
+  <li><strong>dérouler</strong> l’installateur dans l’ordre, <strong>distinguer</strong> le compte root de l’utilisateur ordinaire et <strong>agir</strong> en administrateur avec <code>su</code> et <code>sudo</code> ; <span class="tpl-covers">Évalué par : q4, q5, q6, lx-c4-e5, lx-c4-e6, lx-c4-e11</span></li>
+  <li><strong>justifier</strong> un schéma de partitionnement (racine, swap, <code>/home</code>, partition système EFI en UEFI) et ses points de montage ; <span class="tpl-covers">Évalué par : q7, q8, q9, lx-c4-e7</span></li>
+  <li><strong>vérifier</strong> le résultat avec <code>lsblk</code>, <code>swapon --show</code> et <code>/etc/fstab</code> ; <span class="tpl-covers">Évalué par : q10, q11, lx-c4-e8, lx-c4-e13</span></li>
+  <li><strong>configurer</strong> les dépôts dans <code>/etc/apt/sources.list</code> et <strong>mettre à jour</strong> le système avec <code>apt</code>. <span class="tpl-covers">Évalué par : q12, q13, q14, lx-c4-e9, lx-c4-e10, lx-c4-e12</span></li>
+</ol>
+</section>
 
-<section class="sec">
-
-<h2>1. Préparer le support d’installation</h2>
-
-<p>Debian 12 (nom de code <em>Bookworm</em>) se distribue sous forme d’<strong>image ISO</strong> à télécharger depuis le site officiel. Trois terrains de jeu possibles :</p>
-<table>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Préparer le support : image ISO, netinst et machine virtuelle</h2>
+<div class="tpl-explain"><p>Debian 12, de nom de code <strong>Bookworm</strong>, se télécharge sous forme d’<strong>image ISO</strong> : un fichier unique qui reproduit le contenu d’un support d’installation, un DVD par exemple. Il existe plusieurs images. Les images complètes embarquent beaucoup de paquets. L’image <strong>netinst</strong> (« net » pour réseau, « inst » pour installation) est la plus légère : elle contient l’installateur et un système de base, puis <strong>télécharge les autres paquets sur le réseau</strong>, depuis des serveurs Debian (les dépôts, expliqués au bloc 5). Avec netinst, le réseau compte donc dès l’installation.</p><p>Pour démarrer sur cette image, trois possibilités :</p><table>
     <tr><th>Support</th><th>Quand le choisir</th></tr>
-    <tr><td>clé USB amorçable</td><td>installation réelle sur un ordinateur dédié</td></tr>
-    <tr><td>machine virtuelle</td><td>TP en salle : sans risque pour la machine hôte</td></tr>
-    <tr><td>graveur de DVD</td><td>matériel ancien sans amorçage USB</td></tr>
-  </table>
-<p>L’image <em>netinst</em> est la plus légère : elle installe un système de base puis va chercher les paquets restants sur les <strong>dépôts</strong> en ligne. Une clé USB s’amorce après copie de l’ISO avec un outil dédié ; en VM, il suffit de monter l’ISO dans le lecteur virtuel et de démarrer.</p>
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique — « netinst = système minimum + réseau »</div>
-    <p>netinst installe le <strong>net</strong> minimum et tire le reste du <strong>réseau</strong>. D’où l’importance de la configuration réseau pendant l’installation : sans elle, pas de paquets.</p>
+    <tr><td>clé USB amorçable</td><td>installation sur un ordinateur réel : on copie l’image sur la clé avec un outil prévu pour cela, puis la machine démarre dessus</td></tr>
+    <tr><td>machine virtuelle</td><td>TP en salle : l’image est montée comme lecteur virtuel de la machine</td></tr>
+    <tr><td>DVD</td><td>matériel qui sait lire un DVD</td></tr>
+  </table><p>Une <strong>machine virtuelle</strong> est un ordinateur simulé par un logiciel, avec son propre <strong>disque virtuel</strong>. L’installateur écrit sur ce disque virtuel, pas sur les partitions de la machine qui l’héberge : on peut donc recommencer l’installation sans toucher à l’ordinateur de la salle.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un meuble en kit commandé en ligne. L’image complète est le gros carton qui contient presque toutes les pièces ; <strong>netinst</strong> est le petit carton avec la notice et les outils : les pièces manquantes sont livrées pendant le montage. La machine virtuelle est l’atelier d’essai : on monte, on démonte, on recommence, sans abîmer le salon.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — préparer une installation pour un TP en salle</h3>
+  <ol>
+      <li><span class="tpl-step__label">Choisir l’image</span> <span class="tpl-step__state">Avant : <code>ordinateur de salle partagé, réseau disponible</code> · Après : <code>image netinst de Debian 12 : légère à télécharger, le reste viendra du réseau</code></span></li>
+      <li><span class="tpl-step__label">Créer la machine</span> <span class="tpl-step__state">Avant : <code>logiciel de virtualisation de la salle</code> · Après : <code>une machine virtuelle avec un disque virtuel vide</code></span></li>
+      <li><span class="tpl-step__label">Brancher l’image</span> <span class="tpl-step__state">Avant : <code>fichier ISO téléchargé</code> · Après : <code>l’image est montée comme lecteur de la machine virtuelle</code></span></li>
+      <li><span class="tpl-step__label">Démarrer</span> <span class="tpl-step__state">Avant : <code>machine virtuelle allumée</code> · Après : <code>l’installateur Debian s’affiche, le disque de la salle n’est pas touché</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une machine virtuelle sans accès au réseau est installée avec netinst : l’élève attend des logiciels qui ne viennent jamais, car l’installateur ne peut pas télécharger les paquets absents de l’image.</span></p>
+  <p><strong>Correction :</strong> <span>Avec netinst, vérifiez que la machine virtuelle a accès au réseau avant de lancer l’installation, ou choisissez une image complète qui embarque davantage de paquets.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves ; le principe de l’image netinst est décrit sur le site de Debian</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>netinst</strong> = <strong>net</strong> + <strong>inst</strong>allation : l’image apporte l’installateur, le réseau apporte le reste. Une machine <strong>virtuelle</strong>, c’est un essai sans danger : on peut tout recommencer.</p>
+<p class="tpl-practice">Pratique guidée : lx-c4-e4</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. L’installateur pas à pas : nom de machine, comptes, logiciels et GRUB</h2>
+<div class="tpl-explain"><p>L’installateur pose ses questions dans un ordre habituel, que l’on retrouve d’une installation à l’autre (l’ordre exact peut varier un peu selon le mode d’installation) :</p><pre>1. langue, pays, clavier
+2. réseau, puis nom de la machine
+3. mot de passe du compte root, puis création d’un utilisateur ordinaire
+4. fuseau horaire
+5. partitionnement du disque (bloc 3)
+6. installation du système de base, puis choix d’un miroir (bloc 5)
+7. sélection de logiciels
+8. installation du chargeur d’amorçage GRUB
+9. redémarrage sur le système installé</pre><p>Le <strong>nom de machine</strong> (hostname) identifie l’ordinateur sur le réseau ; il est enregistré dans le fichier <code>/etc/hostname</code>. La <strong>sélection de logiciels</strong> (outil <code>tasksel</code>) propose des ensembles de paquets à cocher : un environnement de bureau, un serveur SSH, les utilitaires usuels du système… <strong>GRUB</strong> est le <strong>chargeur d’amorçage</strong> : le petit programme que la machine lance au démarrage pour charger le noyau Linux.</p><p>L’installateur prépare deux sortes de comptes. Le <strong>compte root</strong> (le super-utilisateur) a tous les droits ; son dossier personnel est <code>/root</code>. Un <strong>utilisateur ordinaire</strong> sert au travail quotidien ; son dossier personnel est sous <code>/home</code>. Si l’on laisse <strong>vide</strong> le mot de passe root, l’installateur désactive la connexion en root et donne à l’utilisateur initial le droit d’utiliser <code>sudo</code>.</p><p>Depuis un compte ordinaire, deux commandes permettent d’agir en administrateur. <code>su</code> change d’identité (par défaut pour devenir root) et demande le mot de passe <strong>de root</strong>. <code>sudo commande</code> exécute <strong>une seule commande</strong> avec les droits d’administrateur et demande le mot de passe <strong>de l’utilisateur</strong> qui la tape. Travailler en root en permanence est une faute d’administration : chaque faute de frappe devient une faute système.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un immeuble. Le compte root est le <strong>passe-partout du gardien</strong> : il ouvre tout, y compris ce qu’il ne faut pas toucher. L’utilisateur ordinaire a la clé de son appartement. <code>su</code>, c’est emprunter le passe-partout pour un moment, en donnant le code du gardien ; <code>sudo</code>, c’est demander au gardien d’ouvrir <strong>une seule porte</strong>, en prouvant que c’est bien vous.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — passer en administrateur selon la configuration</h3>
+  <ol>
+      <li><span class="tpl-step__label">Situation de départ</span> <span class="tpl-step__state">Avant : <code>sam est connecté dans son terminal</code> · Après : <code>il est utilisateur ordinaire : son prompt se termine par $</code></span></li>
+      <li><span class="tpl-step__label">Cas 1 : root a un mot de passe</span> <span class="tpl-step__state">Avant : <code>su</code> · Après : <code>on saisit le mot de passe de root ; le prompt se termine par # : on est root</code></span></li>
+      <li><span class="tpl-step__label">Cas 2 : mot de passe root laissé vide</span> <span class="tpl-step__state">Avant : <code>sudo ls /root</code> · Après : <code>on saisit le mot de passe de sam ; la commande s’exécute en administrateur, le prompt reste en $</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Après <code>su</code>, l’élève tape le mot de passe de son utilisateur ordinaire ; après <code>sudo</code>, celui de root : l’authentification est refusée dans les deux cas.</span></p>
+  <p><strong>Correction :</strong> <span><code>su</code> demande le mot de passe <strong>de root</strong> ; <code>sudo</code> demande celui de <strong>l’utilisateur qui le lance</strong>. En cas de doute, relisez la commande que vous venez de taper.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>su</strong> : je deviens root (avec son mot de passe). <strong>sudo</strong> : je fais UNE commande en administrateur (avec mon mot de passe). Au quotidien : toujours un utilisateur ordinaire. Un mot de passe root <strong>vide</strong> : c’est sudo qui sert.</p>
+<p class="tpl-practice">Pratique guidée : lx-c4-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Partitionner pour Debian : assistant, schéma et swap</h2>
+<div class="tpl-explain"><p>Le partitionnement est l’étape où le chapitre 2 s’applique : on décide comment découper le disque et sur quel répertoire chaque partition sera montée. L’installateur propose un partitionnement <strong>guidé</strong> (utiliser le disque entier, avec des variantes qui utilisent LVM, hors programme) ou un partitionnement <strong>manuel</strong>. En mode guidé, il propose notamment de tout mettre dans une seule partition, ou de séparer <code>/home</code>. Un schéma pédagogique courant pour un TP :</p><pre>partition   usage         système de fichiers
+/dev/sda1   /  (racine)   ext4
+/dev/sda2   swap          espace d’échange
+/dev/sda3   /home         ext4</pre><p>Les tailles dépendent du disque et des besoins : ce cours n’en impose aucune. Les partitions de <code>/</code> et de <code>/home</code> reçoivent un système de fichiers ext4, celui que l’installateur propose par défaut, monté sur leur point de montage. Une partition <strong>swap</strong> est initialisée comme espace d’échange puis activée ; elle n’est pas montée comme un système de fichiers ext4. On vérifie son activation avec <code>swapon --show</code> (bloc 4). Sa taille dépend des besoins : voyez la documentation de la version installée. Le noyau utilise cet <strong>espace d’échange</strong> pour y déplacer des données de la mémoire quand c’est nécessaire.</p><p>Séparer <code>/home</code> peut faciliter une réinstallation sans reformater cette partition, mais ne remplace pas une sauvegarde.</p><p>Le disque se prépare aussi selon le mode de démarrage de la machine : <strong>BIOS</strong> (ancien) ou <strong>UEFI</strong> (récent). En BIOS, on a le plus souvent une table de partitions MBR ; en UEFI, une table GPT et une petite <strong>partition système EFI</strong>, formatée en FAT et montée sur <code>/boot/efi</code>, où GRUB est installé. Une machine virtuelle démarre en BIOS ou en UEFI selon sa configuration.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le plan d’un immeuble à louer. Le disque est le terrain, les partitions sont les étages, et chaque étage reçoit une adresse (son point de montage). Le <strong>swap</strong> est le garde-meuble : on y range ce qui encombre la pièce principale (la mémoire), mais on n’y habite pas : il n’est pas monté.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — dessiner le partitionnement d’un disque pour un poste de TP</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lister les besoins</span> <span class="tpl-step__state">Avant : <code>poste de TP, documents des élèves à conserver après une réinstallation</code> · Après : <code>une racine, un espace d’échange et un /home séparé</code></span></li>
+      <li><span class="tpl-step__label">Découper le disque</span> <span class="tpl-step__state">Avant : <code>disque /dev/sda</code> · Après : <code>sda1 pour /, sda2 pour le swap, sda3 pour /home</code></span></li>
+      <li><span class="tpl-step__label">Choisir les systèmes de fichiers</span> <span class="tpl-step__state">Avant : <code>sda1 et sda3</code> · Après : <code>ext4 pour les deux, montés sur / et /home ; sda2 initialisée comme swap, sans point de montage</code></span></li>
+      <li><span class="tpl-step__label">Vérifier après l’installation</span> <span class="tpl-step__state">Avant : <code>swapon --show et lsblk</code> · Après : <code>le swap est actif, / et /home sont montés</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une élève sépare <code>/home</code> et conclut que ses documents sont désormais à l’abri : « c’est sauvegardé ».</span></p>
+  <p><strong>Correction :</strong> <span>Une partition séparée ne protège ni d’une erreur de manipulation, ni d’une panne du disque, ni d’un reformatage de cette partition : une sauvegarde reste nécessaire.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>/</strong>, <strong>swap</strong>, <strong>/home</strong> : le système, le garde-meuble, les affaires personnelles. Le swap n’est pas monté, il est <strong>activé</strong>. En UEFI, on ajoute la partition système EFI, montée sur <code>/boot/efi</code>.</p>
+<p class="tpl-practice">Pratique guidée : lx-c4-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Vérifier l’installation : lsblk, swapon --show et /etc/fstab</h2>
+<div class="tpl-explain"><p>Une fois le système installé, trois outils permettent de contrôler ce que l’installateur a décidé. <code>lsblk</code> (« list block devices ») affiche l’<strong>arbre des disques</strong> et de leurs partitions, avec le point de montage de chacune ; un espace d’échange actif y apparaît sous la forme <code>[SWAP]</code>. <code>swapon --show</code> liste les <strong>espaces d’échange actifs</strong>. <code>df -h</code> (chapitre 2) ne montre que les systèmes de fichiers montés : le swap n’y figure pas.</p><pre>awa@debian:~$ lsblk
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   30G  0 disk
+├─sda1   8:1    0   20G  0 part /
+├─sda2   8:2    0    2G  0 part [SWAP]
+└─sda3   8:3    0    8G  0 part /home
+awa@debian:~$ swapon --show
+NAME      TYPE      SIZE USED PRIO
+/dev/sda2 partition   2G   0B   -2</pre><p>Les montages décidés à l’installation sont écrits dans le fichier <code>/etc/fstab</code> : une ligne par système de fichiers, avec le périphérique, le <strong>point de montage</strong>, le <strong>type</strong>, les options, puis deux nombres. L’espace d’échange y a <code>none</code> pour point de montage et <code>swap</code> pour type. L’installateur écrit en général des UUID au lieu des noms <code>/dev/sdX</code> ; l’extrait ci-dessous est simplifié.</p><pre>awa@debian:~$ cat /etc/fstab
+# &lt;file system&gt; &lt;mount point&gt; &lt;type&gt; &lt;options&gt; &lt;dump&gt; &lt;pass&gt;
+/dev/sda1 / ext4 errors=remount-ro 0 1
+/dev/sda2 none swap sw 0 0
+/dev/sda3 /home ext4 defaults 0 2</pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le tableau d’affichage à l’entrée de l’immeuble. <code>lsblk</code> est le plan des étages, <code>swapon --show</code> la liste des garde-meubles ouverts, <code>/etc/fstab</code> le règlement qui dit quel étage s’ouvre à quelle adresse au démarrage.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — relire une installation terminée</h3>
+  <ol>
+      <li><span class="tpl-step__label">Voir l’arbre des disques</span> <span class="tpl-step__state">Avant : <code>lsblk</code> · Après : <code>sda avec trois partitions : / et /home montés, [SWAP] sur sda2</code></span></li>
+      <li><span class="tpl-step__label">Vérifier l’espace d’échange</span> <span class="tpl-step__state">Avant : <code>swapon --show</code> · Après : <code>/dev/sda2, de type partition, 2G : le swap est actif</code></span></li>
+      <li><span class="tpl-step__label">Relire les montages décidés</span> <span class="tpl-step__state">Avant : <code>cat /etc/fstab</code> · Après : <code>trois lignes : /, le swap (none, swap) et /home</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span><code>df -h</code> ne liste pas la partition d’échange : l’élève en conclut qu’elle n’existe pas ou n’a pas été créée.</span></p>
+  <p><strong>Correction :</strong> <span><code>df</code> ne montre que les systèmes de fichiers montés, et le swap n’en est pas un. Contrôlez-le avec <code>swapon --show</code> ou avec <code>lsblk</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>lsblk</strong> : le plan des disques. <strong>swapon --show</strong> : les garde-meubles ouverts. <strong>/etc/fstab</strong> : le règlement du démarrage. <strong>df -h</strong> : seulement ce qui est monté.</p>
+<p class="tpl-practice">Pratique guidée : lx-c4-e8</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Dépôts, sources.list et mise à jour avec apt</h2>
+<div class="tpl-explain"><p>Debian installe et met à jour ses logiciels à partir de <strong>dépôts</strong> : des serveurs qui distribuent des paquets. Le <strong>miroir</strong> choisi pendant l’installation en est un. La liste des dépôts utilisés est dans <code>/etc/apt/sources.list</code>. Une ligne s’écrit <code>deb adresse suite composantes</code>, une ligne par dépôt (l’extrait ci-dessous est simplifié : une vraie installation en contient plusieurs, par exemple pour <code>bookworm-updates</code> et <code>bookworm-security</code>) :</p><pre>deb http://deb.debian.org/debian bookworm main
+│   │                            │        └── composante : main
+│   │                            └── suite : bookworm (la version)
+│   └── adresse du dépôt
+└── deb : paquets binaires (deb-src désigne les sources)</pre><p>La <strong>suite</strong> nomme la version : on trouve aussi <code>bookworm-updates</code> et, sur le serveur de sécurité, <code>bookworm-security</code>. Les <strong>composantes</strong> sont <code>main</code> (les logiciels libres de Debian), <code>contrib</code>, <code>non-free</code> et, depuis Debian 12, <code>non-free-firmware</code> (microprogrammes non libres de certains matériels).</p><p><code>apt</code> gère les paquets. Ces commandes modifient le système : elles s’exécutent en root, ou avec <code>sudo</code> depuis un compte ordinaire. <code>apt update</code> <strong>rafraîchit la liste</strong> des paquets disponibles (il relit les dépôts de sources.list) ; <code>apt upgrade</code> <strong>installe les nouvelles versions</strong> des paquets déjà installés ; <code>apt install paquet</code> installe un paquet et ses dépendances (<code>sudo apt install vim</code> installe l’éditeur de texte vim, dont l’usage n’est pas au programme de ce chapitre). Après une installation, le rituel est : <code>apt update</code>, puis <code>apt upgrade</code>. Avant de modifier sources.list, on en garde une copie avec <code>cp</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un catalogue de libraire. <code>sources.list</code> : les adresses des librairies où l’on commande. <code>apt update</code> : recevoir le catalogue à jour de chacune. <code>apt upgrade</code> : remplacer les livres que l’on possède par leur dernière édition. <code>apt install</code> : commander un nouveau livre, avec les tomes dont il dépend.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — mettre à jour un poste fraîchement installé</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire les dépôts</span> <span class="tpl-step__state">Avant : <code>cat /etc/apt/sources.list</code> · Après : <code>une ligne par dépôt (extrait simplifié) : deb http://deb.debian.org/debian bookworm main</code></span></li>
+      <li><span class="tpl-step__label">Rafraîchir la liste</span> <span class="tpl-step__state">Avant : <code>sudo apt update</code> · Après : <code>la liste des paquets disponibles est à jour</code></span></li>
+      <li><span class="tpl-step__label">Mettre à jour</span> <span class="tpl-step__state">Avant : <code>sudo apt upgrade</code> · Après : <code>les paquets installés passent à leur version récente</code></span></li>
+      <li><span class="tpl-step__label">Installer un outil</span> <span class="tpl-step__state">Avant : <code>sudo apt install vim</code> · Après : <code>vim et ses dépendances sont installés</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Après avoir changé de dépôt, l’élève lance <code>apt upgrade</code> directement : apt ne propose aucune mise à jour alors qu’il en existe.</span></p>
+  <p><strong>Correction :</strong> <span><code>apt upgrade</code> travaille avec la liste locale des paquets, qui n’est rafraîchie que par <code>apt update</code>. Lancez toujours <code>apt update</code> d’abord.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>update</strong> = actualiser le catalogue ; <strong>upgrade</strong> = améliorer ce que l’on possède ; <strong>install</strong> = ajouter. Toujours le catalogue d’abord : update, puis upgrade.</p>
+<p class="tpl-practice">Pratique guidée : lx-c4-e5, lx-c4-e9, lx-c4-e10</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Support</strong> — image ISO = fichier d’installation ; netinst = image légère, le reste vient du réseau ; machine virtuelle = installation sur un disque virtuel <code>Debian 12 = Bookworm</code></li>
+      <li><strong>Installateur</strong> — langue, réseau et nom de machine, comptes, partitionnement, système de base, logiciels, GRUB, redémarrage <code>nom de machine : /etc/hostname</code></li>
+      <li><strong>Comptes</strong> — root a tous les droits (/root) ; l’utilisateur ordinaire travaille au quotidien (/home) ; su demande le mot de passe de root, sudo celui de l’utilisateur <code>sudo ls /root</code></li>
+      <li><strong>Partitionnement</strong> — guidé ou manuel ; /, /home en ext4 ; swap initialisé puis activé, non monté ; UEFI : partition système EFI sur /boot/efi <code>/dev/sda1 /, /dev/sda2 swap</code></li>
+      <li><strong>Vérifier</strong> — lsblk : arbre des disques ([SWAP]) · swapon --show : swap actif · /etc/fstab : montages au démarrage · df -h : montés seulement <code>swapon --show</code></li>
+      <li><strong>Dépôts</strong> — deb adresse suite composantes, dans /etc/apt/sources.list ; composantes main, contrib, non-free, non-free-firmware <code>deb http://deb.debian.org/debian bookworm main</code></li>
+      <li><strong>apt</strong> — update rafraîchit la liste · upgrade met à jour ce qui est installé · install ajoute un paquet ; root ou sudo <code>sudo apt update</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>netinst sans réseau : les paquets absents de l’image restent introuvables.</li>
+      <li>su demande le mot de passe de root, sudo celui de l’utilisateur.</li>
+      <li>Un /home séparé ne remplace pas une sauvegarde.</li>
+      <li>df -h ne montre pas le swap : utilisez swapon --show ou lsblk.</li>
+      <li>apt upgrade sans apt update : la liste des paquets est périmée.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quel est le rôle d’une image ISO d’installation de Debian ?</p>
+      <div class="opts">
+        <button class="opt">Elle remplace le BIOS ou l’UEFI et démarre la machine à leur place</button>
+        <button class="opt">Elle garantit des mises à jour de tous les paquets pour toujours</button>
+        <button class="opt" data-correct="1">Elle reproduit un support d’installation dans un fichier</button>
+        <button class="opt">Elle partitionne le disque sans poser aucune question à l’élève</button>
+      </div>
+      <div class="q__exp">
+        <div>Une image ISO est un fichier qui reproduit le contenu d’un support d’installation : on le monte dans une machine virtuelle ou on le copie sur une clé USB pour démarrer l’installateur.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle remplace le BIOS ou l’UEFI… »</span> Faux : le BIOS ou l’UEFI est le logiciel de démarrage de la machine ; l’image ISO est lue par lui, elle ne le remplace pas.</li>
+        <li><span class="q__refut-label">« Elle garantit des mises à jour… »</span> Faux : une image est figée à sa date de publication ; les mises à jour viennent ensuite des dépôts, avec apt.</li>
+        <li><span class="q__refut-label">« Elle partitionne le disque sans poser… »</span> Faux : l’installateur lancé depuis l’image demande comment partitionner le disque ; il ne décide pas à votre place sans question.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Une machine virtuelle a accès au réseau. Que fait l’image netinst une fois le système de base installé ?</p>
+      <div class="opts">
+        <button class="opt">Elle redémarre aussitôt, sans proposer de logiciels à installer</button>
+        <button class="opt" data-correct="1">Elle télécharge les paquets choisis depuis un miroir Debian</button>
+        <button class="opt">Elle demande d’insérer un second disque d’installation pour continuer</button>
+        <button class="opt">Elle efface l’image ISO du disque virtuel avant de continuer</button>
+      </div>
+      <div class="q__exp">
+        <div>netinst est une image légère : elle installe un système de base, puis télécharge sur le réseau les paquets que l’on a choisis.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle redémarre aussitôt, sans proposer… »</span> Faux : l’installateur propose une sélection de logiciels avant le redémarrage.</li>
+        <li><span class="q__refut-label">« Elle demande d’insérer un second disque… »</span> Faux : l’image netinst ne demande pas de second disque : le reste des paquets vient du réseau.</li>
+        <li><span class="q__refut-label">« Elle efface l’image ISO du disque… »</span> Faux : l’image ISO sert de lecteur d’installation à la machine virtuelle ; l’installateur ne l’efface pas.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Pourquoi installer Debian dans une machine virtuelle pour un TP en salle ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">L’installation écrit sur un disque virtuel, sans toucher aux partitions ni au système de l’hôte</button>
+        <button class="opt">Une machine virtuelle n’a pas besoin de partitions pour recevoir un système Linux</button>
+        <button class="opt">Une machine virtuelle ne peut pas utiliser le réseau de la salle du tout</button>
+        <button class="opt">Debian ne s’installe pas sur un ordinateur réel, seulement en machine virtuelle</button>
+      </div>
+      <div class="q__exp">
+        <div>Une machine virtuelle a son propre disque virtuel : on peut recommencer l’installation sans risque pour l’ordinateur de la salle.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Une machine virtuelle n’a pas besoin… »</span> Faux : le disque virtuel se partitionne comme un disque réel ; l’installateur pose les mêmes questions.</li>
+        <li><span class="q__refut-label">« Une machine virtuelle ne peut… »</span> Faux : une machine virtuelle peut être reliée au réseau, ce que netinst demande justement.</li>
+        <li><span class="q__refut-label">« Debian ne s’installe… »</span> Faux : Debian s’installe aussi sur un ordinateur réel, par exemple depuis une clé USB amorçable.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Dans quel fichier le nom de machine choisi à l’installation est-il enregistré ?</p>
+      <div class="opts">
+        <button class="opt">/etc/apt/hostname</button>
+        <button class="opt">/boot/hostname</button>
+        <button class="opt">/home/hostname</button>
+        <button class="opt" data-correct="1">/etc/hostname</button>
+      </div>
+      <div class="q__exp">
+        <div>Le nom de machine est enregistré dans le fichier /etc/hostname, que l’on peut afficher avec cat.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« /etc/apt/hostname »</span> Faux : le dossier /etc/apt contient la configuration d’apt (les dépôts), pas le nom de la machine.</li>
+        <li><span class="q__refut-label">« /boot/hostname »</span> Faux : le dossier /boot contient les fichiers de démarrage, comme le noyau.</li>
+        <li><span class="q__refut-label">« /home/hostname »</span> Faux : /home contient les dossiers personnels des utilisateurs, pas la configuration de la machine.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Pourquoi travaille-t-on au quotidien avec un utilisateur ordinaire plutôt qu’avec le compte root ?</p>
+      <div class="opts">
+        <button class="opt">Les commandes s’exécutent plus vite sous un utilisateur ordinaire</button>
+        <button class="opt">Root ne peut pas lire les fichiers personnels des utilisateurs</button>
+        <button class="opt" data-correct="1">Une faute de frappe y fait moins de dégâts que sous root</button>
+        <button class="opt">Le réseau ne fonctionne que pour un utilisateur ordinaire, pas pour root</button>
+      </div>
+      <div class="q__exp">
+        <div>Root a tous les droits : une commande mal ciblée peut abîmer tout le système. On passe root ponctuellement, au moment où l’on en a besoin.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Les commandes s’exécutent plus vite sous… »</span> Faux : la vitesse d’exécution d’une commande ne dépend pas du compte qui la lance.</li>
+        <li><span class="q__refut-label">« Root ne peut pas lire… »</span> Faux : root peut lire les fichiers de tous les utilisateurs, c’est ce qui le rend dangereux.</li>
+        <li><span class="q__refut-label">« Le réseau ne fonctionne que pour… »</span> Faux : le réseau fonctionne de la même façon pour root et pour un utilisateur ordinaire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Le mot de passe root est laissé vide pendant l’installation. Que prévoit l’installateur de Debian ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Root est désactivé ; le premier utilisateur utilise sudo</button>
+        <button class="opt">Le mot de passe root devient automatiquement le nom de la machine</button>
+        <button class="opt">L’installation est refusée tant qu’aucun mot de passe root n’est saisi</button>
+        <button class="opt">Tous les utilisateurs deviennent root à chaque connexion au système</button>
+      </div>
+      <div class="q__exp">
+        <div>Avec un mot de passe root vide, la connexion en root est désactivée et l’utilisateur initial reçoit le droit d’utiliser sudo pour agir en administrateur.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le mot de passe root devient… »</span> Faux : l’installateur ne fabrique aucun mot de passe à partir du nom de la machine.</li>
+        <li><span class="q__refut-label">« L’installation est refusée tant qu’aucun… »</span> Faux : l’installateur accepte un mot de passe root vide ; c’est même un choix prévu.</li>
+        <li><span class="q__refut-label">« Tous les utilisateurs deviennent root… »</span> Faux : un utilisateur ordinaire reste ordinaire ; il emprunte les droits d’administrateur commande par commande, avec sudo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Quelle option de l’installateur propose un schéma de partitions sans que l’on dessine chaque partition ?</p>
+      <div class="opts">
+        <button class="opt">Le choix du miroir</button>
+        <button class="opt">Le partitionnement manuel</button>
+        <button class="opt">La sélection de logiciels</button>
+        <button class="opt" data-correct="1">Le partitionnement guidé</button>
+      </div>
+      <div class="q__exp">
+        <div>Le partitionnement guidé propose des schémas prêts à l’emploi (tout dans une partition, /home séparé…) ; le manuel laisse tout dessiner soi-même.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le choix du miroir »</span> Faux : le miroir est le serveur Debian d’où l’on télécharge les paquets ; il ne concerne pas le disque.</li>
+        <li><span class="q__refut-label">« Le partitionnement manuel »</span> Faux : en partitionnement manuel, c’est vous qui créez chaque partition.</li>
+        <li><span class="q__refut-label">« La sélection de logiciels »</span> Faux : la sélection de logiciels choisit des ensembles de paquets à installer, pas le découpage du disque.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Que devient une partition d’échange (swap) lors de l’installation ?</p>
+      <div class="opts">
+        <button class="opt">Elle est montée sur /swap comme un système de fichiers ext4</button>
+        <button class="opt" data-correct="1">Elle est initialisée comme espace d’échange puis activée</button>
+        <button class="opt">Elle est supprimée dès que la mémoire suffit</button>
+        <button class="opt">Elle est montée sur /home pour les données</button>
+      </div>
+      <div class="q__exp">
+        <div>Le swap n’est pas un système de fichiers que l’on monte : la partition est initialisée comme espace d’échange, puis activée.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle est montée sur /swap comme… »</span> Faux : un espace d’échange n’est pas monté sur un répertoire ; il est activé.</li>
+        <li><span class="q__refut-label">« Elle est supprimée… »</span> Faux : la partition d’échange reste en place, même quand la mémoire suffit.</li>
+        <li><span class="q__refut-label">« Elle est montée sur /home pour… »</span> Faux : /home est le point de montage des dossiers personnels ; le swap n’est monté sur aucun répertoire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Quelle partition particulière une installation en mode UEFI réclame-t-elle ?</p>
+      <div class="opts">
+        <button class="opt">Une partition de reprise en ext4 montée sur /home</button>
+        <button class="opt">Une partition chiffrée montée sur /etc</button>
+        <button class="opt" data-correct="1">Une partition système EFI, montée sur /boot/efi</button>
+        <button class="opt">Une partition NTFS montée sur /boot</button>
+      </div>
+      <div class="q__exp">
+        <div>En UEFI, une petite partition système EFI, formatée en FAT et montée sur /boot/efi, reçoit le programme de démarrage GRUB.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Une partition de reprise en ext4… »</span> Faux : /home est le point de montage des dossiers personnels ; il n’est pas réservé à une reprise du système.</li>
+        <li><span class="q__refut-label">« Une partition chiffrée montée sur /etc »</span> Faux : /etc est un dossier de configuration de la racine ; le mode UEFI n’y réclame pas de partition.</li>
+        <li><span class="q__refut-label">« Une partition NTFS montée sur /boot »</span> Faux : la partition de démarrage UEFI est en FAT, montée sur /boot/efi ; NTFS est le système de fichiers de Windows.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Quel fichier indique quels systèmes de fichiers sont montés au démarrage, et où ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">/etc/fstab</button>
+        <button class="opt">/etc/hostname</button>
+        <button class="opt">/etc/apt/sources.list</button>
+        <button class="opt">/home/fstab</button>
+      </div>
+      <div class="q__exp">
+        <div>/etc/fstab contient une ligne par système de fichiers : périphérique, point de montage, type, options.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« /etc/hostname »</span> Faux : /etc/hostname contient seulement le nom de la machine.</li>
+        <li><span class="q__refut-label">« /etc/apt/sources.list »</span> Faux : /etc/apt/sources.list décrit les dépôts de paquets, pas les montages.</li>
+        <li><span class="q__refut-label">« /home/fstab »</span> Faux : /home contient les dossiers personnels ; la configuration des montages est sous /etc.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Quelle commande liste les espaces d’échange actifs ?</p>
+      <div class="opts">
+        <button class="opt">df -h /home</button>
+        <button class="opt">du -ks /var</button>
+        <button class="opt">mount /dev/sda2 /mnt</button>
+        <button class="opt" data-correct="1">swapon --show</button>
+      </div>
+      <div class="q__exp">
+        <div>swapon --show liste les espaces d’échange actifs ; lsblk les marque aussi [SWAP] dans l’arbre des disques.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« df -h /home »</span> Faux : df -h montre l’occupation de systèmes de fichiers montés, et le swap n’en est pas un.</li>
+        <li><span class="q__refut-label">« du -ks /var »</span> Faux : du -ks mesure l’espace occupé par une arborescence, pas les espaces d’échange.</li>
+        <li><span class="q__refut-label">« mount /dev/sda2 /mnt »</span> Faux : mount sert à monter un système de fichiers sur un répertoire ; il ne liste pas les espaces d’échange.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Que fait apt update ?</p>
+      <div class="opts">
+        <button class="opt">Il installe les nouvelles versions des paquets déjà installés</button>
+        <button class="opt" data-correct="1">Il rafraîchit la liste des paquets disponibles</button>
+        <button class="opt">Il ajoute un nouveau dépôt à sources.list</button>
+        <button class="opt">Il supprime les paquets que l’on n’utilise plus</button>
+      </div>
+      <div class="q__exp">
+        <div>apt update relit les dépôts et rafraîchit la liste des paquets disponibles ; apt upgrade applique ensuite les mises à jour.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il installe les nouvelles versions… »</span> Faux : installer les nouvelles versions des paquets installés est le rôle de apt upgrade.</li>
+        <li><span class="q__refut-label">« Il ajoute un nouveau dépôt… »</span> Faux : apt update lit sources.list, il ne l’écrit pas ; on ajoute un dépôt en éditant le fichier.</li>
+        <li><span class="q__refut-label">« Il supprime les paquets que l’on… »</span> Faux : apt update ne supprime aucun paquet : il met à jour une liste.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q13">
+      <p class="q__stem">Dans la ligne « deb http://deb.debian.org/debian bookworm main », que désigne « main » ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La composante, ici la section principale</button>
+        <button class="opt">L’adresse du serveur qui distribue les paquets</button>
+        <button class="opt">La suite : le nom de la version de Debian visée</button>
+        <button class="opt">Le type de paquets : binaires ou sources</button>
+      </div>
+      <div class="q__exp">
+        <div>Une ligne de sources.list s’écrit : deb, adresse, suite, composantes. « main » est la composante, ici la section principale.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’adresse du serveur qui distribue… »</span> Faux : l’adresse du dépôt est le deuxième mot, celui qui commence par http.</li>
+        <li><span class="q__refut-label">« La suite… »</span> Faux : la suite, c’est-à-dire la version, est « bookworm », le mot qui précède main.</li>
+        <li><span class="q__refut-label">« Le type de paquets : binaires… »</span> Faux : le type de paquets est le premier mot de la ligne : deb pour les binaires, deb-src pour les sources.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q14">
+      <p class="q__stem">Quelle commande, lancée en root, installe le paquet git avec ses dépendances ?</p>
+      <div class="opts">
+        <button class="opt">apt upgrade</button>
+        <button class="opt">apt update git</button>
+        <button class="opt" data-correct="1">apt install git</button>
+        <button class="opt">apt git</button>
+      </div>
+      <div class="q__exp">
+        <div>apt install suivi du nom du paquet installe ce paquet et les paquets dont il dépend.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« apt upgrade »</span> Faux : apt upgrade met à jour les paquets déjà installés ; il n’installe pas un nouveau paquet comme git.</li>
+        <li><span class="q__refut-label">« apt update git »</span> Faux : apt update rafraîchit la liste des paquets ; il n’installe rien.</li>
+        <li><span class="q__refut-label">« apt git »</span> Faux : apt attend une sous-commande (install, update, upgrade…) avant le nom du paquet.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-</section>
-
-<section class="sec">
-
-<h2>2. Dérouler l’installateur</h2>
-
-<p>L’installateur Debian pose les mêmes questions, dans le même ordre :</p>
-<pre><code>1. langue, pays, clavier
-2. nom de machine (hostname) et domaine
-3. comptes : mot de passe root, puis un utilisateur ordinaire
-4. horloge et fuseau horaire
-5. partitionnement du disque
-6. sélection des logiciels (tasksel) et environnement de bureau
-7. installateur d’amorçage GRUB
-8. redémarrage sur le nouveau système</code></pre>
-<p>Deux comptes se créent à cette étape et ils n’ont pas le même rôle : <strong>root</strong>, le super-utilisateur qui a tous les droits (sa maison est <code>/root</code>), et un <strong>utilisateur ordinaire</strong> pour le travail quotidien (sa maison est <code>/home/login</code>). Travailler en root en permanence est une faute d’administration : chaque faute de frappe devient une faute système.</p>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — mot de passe root et utilisateur</div>
-    <p>Retenir lequel des deux mots de passe sert à <code>su</code> (devenir root) et lequel sert à la connexion graphique. Les confondre est la première panne de TP ; l’exercice « audit des comptes » de l’atelier reproduit exactement ce genre de diagnostic.</p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>3. Partitionner pour Debian</h2>
-
-<p>Le partitionnement est l’étape où le chapitre 2 s’applique. L’installateur propose : disque entier, disque entier avec LVM, ou manuel. Un schéma pédagogique courant pour un TP :</p>
-<pre><code>partition   taille        usage
-/dev/sda1   ~30 Go        /          (racine, ext4)
-/dev/sda2   selon besoins swap       (échange mémoire)
-/dev/sda3   le reste      /home      (données personnelles)</code></pre>
-<p>Les partitions de <code>/</code> et <code>/home</code> reçoivent ici un système de fichiers ext4 monté sur leur point de montage. Une partition <strong>swap</strong> est initialisée comme espace d’échange puis activée ; elle n’est pas montée comme un système de fichiers ext4. Sa taille dépend des besoins. Séparer <code>/home</code> peut faciliter une réinstallation sans reformatage de cette partition, mais ne remplace pas une sauvegarde.</p>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Après l’installation : vérifier le montage</div>
-    <p><code>df -h</code> liste les partitions montées et leur occupation ; <code>lsblk</code> montre l’arbre des disques et partitions et <code>swapon --show</code> les espaces d’échange actifs. Vérifiez les montages attendus dans <code>/etc/fstab</code>.</p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>4. Dépôts, sources.list et mise à jour</h2>
-
-<p>Les paquets viennent de <strong>dépôts</strong> (repositories) décrits dans <code>/etc/apt/sources.list</code> — encore lui, le répertoire de configuration. Une ligne de sources liste une adresse de dépôt, la version (bookworm) et les composantes (main, contrib, non-free) ; il peut être utile de la modifier pour qu’elle pointe vers le dépôt backports ou un miroir proche.</p>
-<pre><code>apt update      rafraîchit la liste des paquets disponibles
-apt upgrade     installe les mises à jour des paquets installés
-apt install X   installe le paquet X et ses dépendances</code></pre>
-<p>Après installation, le rituel est immuable : <code>apt update</code> puis <code>apt upgrade</code>. C’est aussi le moment d’installer les outils du cours (vim, git, curl…). La gestion des <strong>utilisateurs et des groupes</strong> — le sujet du chapitre suivant — se fait alors sur un système à jour, en root ou avec <code>sudo</code>.</p>
-
-</section>
-
-  <section class="sec">
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx-c4-e1" data-lab
-     data-exercise="lx-c4-e1"
-     data-language="shell"
+  <h2>10. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx-c4-e4" data-lab
+     data-exercise="lx-c4-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="2&#10;644 notes.txt&#10;755 run.sh&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-for ((i=0; i<n; i++)); do
-  read -r octal nom
-  # À compléter : convertir chaque chiffre en triplet rwx.
-done
+     data-stdin="Pour « clé USB amorçable » et « un support physique sur lequel on copie l’image pour démarrer dessus », on relie le terme à sa description : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e4) — Choisir le support d’installation
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois termes]
+# Données : Reliez chaque terme à sa description. Une description est un intrus.
+# @widget:assoc {"left":["image ISO","machine virtuelle","Bookworm"],"right":["Un ordinateur simulé par logiciel, avec son propre disque virtuel","Un fichier qui reproduit le contenu d’un support d’installation","Un outil qui découpe un disque en partitions","Le nom de code de Debian 12"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Que fait netinst ?]
+# Données : Une image netinst est lancée sur une machine reliée au réseau.
+# Données : Que fait-elle ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Elle installe tout depuis l’image, sans jamais utiliser le réseau","Elle installe un système de base, puis télécharge les autres paquets sur le réseau","Elle copie Debian sur l’ordinateur voisin"]}
+A_COMPLETER
+
+[Cas 3 — Un TP sans risque]
+# Données : Le TP a lieu en salle : le disque de l’ordinateur de la salle ne doit pas être touché.
+# Données : Choisissez la façon d’installer.
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Installer directement sur le disque de l’ordinateur de la salle","Écraser le disque de l’ordinateur de la salle avec l’image","Installer dans une machine virtuelle, sur un disque virtuel"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — chmod octal → symbolique</h3>
+    <h3 class="lab__title">Exercice 1 — Choisir le support d’installation</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
-      <span class="badge badge--n2">Niveau 2 — Application</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Traduire les trois chiffres octaux de chmod en droits symboliques type ls -l.</p>
-    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> <code>OCTAL NOM</code> (ex. <code>644 notes.txt</code>). Pour chacune il affiche la chaîne de droits complète type ls -l : le caractère de type <code>-</code> (fichiers uniquement ici), puis les neuf caractères. <code>644</code> donne <code>rw-r--r--</code>. La sortie est <code>NOM : -DROITS</code>.</p></div>
+    <p class="lab__formative-notice" id="lx-c4-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque terme à sa description, la description en trop reste non associée. Cas 2 : choisissez ce que fait l’image netinst. Cas 3 : choisissez la façon d’installer qui ne touche pas au disque de l’ordinateur de la salle.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Votre classe doit installer Debian 12 pour un TP : avant de télécharger quoi que ce soit, vous vérifiez que vous savez de quoi l’on parle et ce que l’on peut risquer.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois termes (image ISO, machine virtuelle, Bookworm) et quatre descriptions dont une est un intrus. Cas 2 : une image netinst lancée sur une machine reliée au réseau. Cas 3 : un TP en salle, où l’on ne veut prendre aucun risque pour le disque de l’ordinateur de la salle.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque terme à sa description, la description en trop reste non associée. Cas 2 : choisissez ce que fait l’image netinst. Cas 3 : choisissez la façon d’installer qui ne touche pas au disque de l’ordinateur de la salle.</p>
+<p><strong>Exemple.</strong> Pour le terme « clé USB amorçable » et la description « un support physique sur lequel on copie l’image pour démarrer dessus », on relie le terme à sa propre description. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois termes reliés à la bonne description, l’intrus laissé de côté ; cas 2 : le rôle de l’image netinst ; cas 3 : l’installation qui écrit sur un disque virtuel.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
-644 notes.txt
-755 run.sh
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>notes.txt : -rw-r--r--
-run.sh : -rwxr-xr-x</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « clé USB amorçable » et « un support physique sur lequel on copie l’image pour démarrer dessus », on relie le terme à sa description : 1=1.</pre></div>
     </div>
-    <p class="lab__note">6 = rw-, 4 = r--, 5 = r-x.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Pour un chiffre : le 4 vaut r, le 2 vaut w, le 1 vaut x — construire le triplet caractère par caractère.</li>
-        <li>Isoler chaque chiffre avec <code>${octal:0:1}</code>, <code>${octal:1:1}</code>, <code>${octal:2:1}</code> et une petite fonction ou trois tests.</li>
-        <li>Pour chaque chiffre, reconstruisez le triplet : 4 donne r, le reste 2 donne w, le reste 1 donne x, sinon tiret ; préfixez le type et affichez « NOM : -DROITS ».</li>
+        <li>Une image ISO est un fichier ; une machine virtuelle est un ordinateur simulé par un logiciel.</li>
+        <li>Dans « netinst », « net » veut dire réseau : l’image seule ne contient pas tout.</li>
+        <li>Dans une machine virtuelle, l’installateur écrit sur un disque virtuel, pas sur les partitions de la machine qui l’héberge.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c4-e2" data-lab
-     data-exercise="lx-c4-e2"
-     data-language="shell"
+<div class="lab" id="lx-c4-e5" data-lab
+     data-exercise="lx-c4-e5"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;serveur-tp&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;serveur-tp\n&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/apt&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/apt/sources.list&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;deb http://ftp.fr.debian.org/debian bookworm main\ndeb http://security.debian.org/debian-security bookworm-security main\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;cat&quot;]}"
      data-height="300"
-     data-stdin="2&#10;rw-r--r-- o-r&#10;rwxr-xr-x go+w&#10;">
-  <script type="text/plain" data-lab-starter>read -r n
-for ((i=0; i<n; i++)); do
-  read -r droits modif
-  # À compléter : appliquer l'action aux classes visées.
-done
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# 1. Le nom de la machine
+# 2. La liste des dépôts
+# 3. Les dossiers personnels
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — chmod symbolique simple</h3>
+    <h3 class="lab__title">Exercice 2 — Terminal : relever ce que l’installation a enregistré</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
-      <span class="badge badge--n2">Niveau 2 — Application</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Appliquer une modification symbolique (une ou plusieurs classes u/g/o/a, suivies de + ou - et de rwx) à des droits existants.</p>
-    <div class="lab__brief"><p>Le script lit <strong>n lignes</strong> <code>DROITS MODIF</code> où DROITS est une chaîne de neuf caractères (sans le type) et MODIF s'écrit <code>classe action lettres</code>, sans espaces : classe est composée d'une ou plusieurs lettres <code>u</code>, <code>g</code>, <code>o</code> ou <code>a</code> (toutes), dans n'importe quel ordre ; les répétitions sont sans effet. Action vaut <code>+</code> ou <code>-</code>, lettres valent une à trois lettres parmi r, w, x (ex. <code>o-r</code>, <code>ug+x</code>). Il applique la modification et affiche les neuf nouveaux caractères.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Tapez, dans cet ordre : cat sur le fichier qui contient le nom de la machine ; cat sur le fichier qui liste les dépôts ; ls sur le dossier qui contient les dossiers personnels des utilisateurs. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous venez d’installer Debian 12 dans une machine virtuelle. Avant d’aller plus loin, vous relevez ce que l’installateur a enregistré : le nom de la machine, la liste des dépôts et les dossiers personnels.</p>
+<p><strong>Donnée.</strong> Le prompt « awa@serveur-tp:~$ » est affiché. Vous disposez de pwd, ls, cd et cat.</p>
+<p><strong>Attendu.</strong> Tapez, dans cet ordre : cat sur le fichier qui contient le nom de la machine ; cat sur le fichier qui liste les dépôts ; ls sur le dossier qui contient les dossiers personnels des utilisateurs. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom taperait « cat /etc/os-release » puis « ls /etc/ssh » : la console afficherait « PRETTY_NAME="Debian GNU/Linux 12 (bookworm)" » puis « ssh_config ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche le nom de la machine, « serveur-tp », puis les deux lignes de dépôt, puis le contenu du dossier des dossiers personnels, « awa ».</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
-rw-r--r-- o-r
-rwxr-xr-x go+w
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>rw-r-----
-rwxrwxrwx</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ cat /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+tom@poste-tom:~$ ls /etc/ssh
+ssh_config</pre></div>
     </div>
-    <p class="lab__note">o-r retire la lecture des autres ; go+w ajoute écriture au groupe et aux autres.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Positions des classes : u = 0-2, g = 3-5, o = 6-8 ; a désigne les trois. Combiner les positions de toutes les lettres de classe.</li>
-        <li>Pour + : poser la lettre si la position correspond ; pour - : la remplacer par -. Parcourir les lettres demandées une à une.</li>
-        <li>Lisez les neuf droits et la modification ; pour chaque classe visée et chaque lettre demandée, posez ou retirez le droit à sa position ; affichez les neuf caractères obtenus.</li>
+        <li>cat affiche le contenu d’un fichier, ls celui d’un dossier.</li>
+        <li>Repensez aux répertoires standard du chapitre 2 : la configuration du système est dans /etc, les dossiers personnels des utilisateurs sont sous /home.</li>
+        <li>Un chemin qui commence par une barre oblique se lit depuis la racine, quel que soit le dossier où vous êtes.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx-c4-e3" data-lab
-     data-exercise="lx-c4-e3"
-     data-language="shell"
+<div class="lab" id="lx-c4-e6" data-lab
+     data-exercise="lx-c4-e6"
+     data-language="analyse"
      data-height="300"
-     data-stdin="rw-r-x---&#10;4&#10;u w&#10;g x&#10;o r&#10;g w&#10;">
-  <script type="text/plain" data-lab-starter>read -r droits
-read -r m
-for ((i=0; i<m; i++)); do
-  read -r classe lettre
-  # À compléter : décider selon la position de la lettre dans le triplet.
-done
+     data-stdin="Pour « (1) allumer l’ordinateur (2) taper son mot de passe (3) ouvrir sa session », l’ordre est : 1 2 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e6) — L’installateur pas à pas et les comptes
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — L’ordre des écrans]
+# Données : Remettez dans l’ordre habituel les étapes de l’installateur.
+# @widget:order {"items":["Choisir la sélection de logiciels à installer","Choisir la langue, le pays et le clavier","Partitionner le disque","Créer le compte de l’utilisateur ordinaire","Installer le chargeur d’amorçage GRUB"]}
+A_COMPLETER
+
+[Cas 2 — Trois éléments]
+# Données : Reliez chaque élément à sa description. Une description est un intrus.
+# @widget:assoc {"left":["su","sudo","/etc/hostname"],"right":["Exécute une seule commande avec les droits de l’administrateur","Efface le disque avant l’installation","Fichier qui contient le nom de la machine","Change d’identité, en général pour devenir root"],"allowNone":true}
+A_COMPLETER
+
+[Cas 3 — Pourquoi un utilisateur ordinaire ?]
+# Données : Le compte root a tous les droits.
+# Données : Pourquoi crée-t-on aussi un utilisateur ordinaire ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Parce que root ne peut pas ouvrir de terminal","Pour travailler au quotidien : une faute de frappe y fait moins de dégâts","Parce que le compte root est supprimé après l’installation"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Droits et accès : qui peut quoi</h3>
+    <h3 class="lab__title">Exercice 3 — L’installateur pas à pas et les comptes</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : remettez les étapes dans l’ordre habituel de l’installateur. Cas 2 : associez chaque élément à sa description, la description en trop reste non associée. Cas 3 : choisissez la raison pour laquelle on crée un utilisateur ordinaire.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous préparez la fiche de l’installation de Debian 12 que vous ferez en salle : l’ordre des écrans, les comptes que l’on crée et les commandes pour agir en administrateur.</p>
+<p><strong>Donnée.</strong> Cas 1 : cinq étapes de l’installateur, mélangées. Cas 2 : trois éléments (su, sudo, le fichier /etc/hostname) et quatre descriptions dont une est un intrus. Cas 3 : le compte root a tous les droits ; on crée pourtant aussi un utilisateur ordinaire.</p>
+<p><strong>Attendu.</strong> Cas 1 : remettez les étapes dans l’ordre habituel de l’installateur. Cas 2 : associez chaque élément à sa description, la description en trop reste non associée. Cas 3 : choisissez la raison pour laquelle on crée un utilisateur ordinaire.</p>
+<p><strong>Exemple.</strong> Pour « (1) allumer l’ordinateur (2) taper son mot de passe (3) ouvrir sa session », l’ordre est 1, 2, 3 ; pour la commande pwd et la description « affiche le dossier courant », on relie la commande à sa propre description. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la langue d’abord, GRUB juste avant le redémarrage ; cas 2 : trois liens justes ; cas 3 : la raison liée aux conséquences d’une faute de frappe.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « (1) allumer l’ordinateur (2) taper son mot de passe (3) ouvrir sa session », l’ordre est : 1 2 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>L’installateur commence par la langue et le clavier ; le chargeur d’amorçage vient en dernier, avant le redémarrage.</li>
+        <li>su change d’identité ; sudo exécute une seule commande avec les droits de l’administrateur ; le nom de la machine est enregistré dans un fichier.</li>
+        <li>Root peut tout faire, y compris une erreur irréparable : on réserve ce compte aux moments où l’on en a besoin.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e7" data-lab
+     data-exercise="lx-c4-e7"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « /dev/sdb1 », une clé USB montée sur /mnt/cle, et l’usage « une clé USB montée sur /mnt/cle », on relie la partition à son usage : 1=1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e7) — Un schéma de partitionnement UEFI
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Quatre partitions]
+# Données : sda1 (formatée en FAT), sda2 (la racine /), sda3 (montée sur aucun répertoire) et sda4 (montée sur /home).
+# Données : Reliez /dev/sda1, /dev/sda3 et /dev/sda4 à leur usage. Un usage est un intrus.
+# @widget:assoc {"left":["/dev/sda1","/dev/sda3","/dev/sda4"],"right":["L’espace d’échange (swap), qui n’est pas monté","La partition système EFI, formatée en FAT","Les dossiers personnels des utilisateurs, montés sur /home","Le noyau Linux, monté sur /dev"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Réinstaller sans perdre ses documents]
+# Données : Une élève veut pouvoir réinstaller Debian sans toucher à ses documents personnels.
+# Données : Quel partitionnement choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Tout mettre dans une seule partition","Placer /home sur une partition séparée","Supprimer la partition d’échange"]}
+A_COMPLETER
+
+[Cas 3 — Système de fichiers par défaut]
+# Données : L’installateur propose un système de fichiers par défaut pour la racine.
+# Données : Saisissez son nom.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Un schéma de partitionnement UEFI</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez /dev/sda1, /dev/sda3 et /dev/sda4 à leur usage, l’usage en trop reste non associé. Cas 2 : choisissez le partitionnement adapté. Cas 3 : saisissez le nom du système de fichiers.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous installez Debian dans une machine virtuelle qui démarre en UEFI, avec un disque neuf : vous raisonnez sur le partitionnement avant de lancer l’installation.</p>
+<p><strong>Donnée.</strong> Cas 1 : le disque /dev/sda porte quatre partitions : sda1 est formatée en FAT, sda2 est la racine, sda3 n’est montée sur aucun répertoire et sda4 est montée sur /home ; il faut relier sda1, sda3 et sda4 à leur usage (un usage est en trop). Cas 2 : une élève veut pouvoir réinstaller Debian sans toucher à ses documents personnels. Cas 3 : le système de fichiers que l’installateur propose par défaut pour la racine.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez /dev/sda1, /dev/sda3 et /dev/sda4 à leur usage, l’usage en trop reste non associé. Cas 2 : choisissez le partitionnement adapté. Cas 3 : saisissez le nom du système de fichiers.</p>
+<p><strong>Exemple.</strong> Pour une partition /dev/sdb1 qui sert de clé USB montée sur /mnt/cle et l’usage « une clé USB montée sur /mnt/cle », on relie la partition à son propre usage. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois partitions reliées au bon usage ; cas 2 : le partitionnement avec /home séparé ; cas 3 : le nom du système de fichiers par défaut.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « /dev/sdb1 », une clé USB montée sur /mnt/cle, et l’usage « une clé USB montée sur /mnt/cle », on relie la partition à son usage : 1=1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Une partition système EFI est formatée en FAT ; l’espace d’échange (swap) n’est pas monté.</li>
+        <li>Garder ses documents d’une installation à l’autre suppose qu’ils soient sur une partition que l’on ne reformate pas.</li>
+        <li>La racine et /home reçoivent un système de fichiers de la famille ext vue au chapitre 2 : celui qui est proposé par défaut est le plus récent.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e8" data-lab
+     data-exercise="lx-c4-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour une ligne « └─sdc1   8:33   0   8G  0 part /mnt/cle », la partition sdc1 fait 8G : on saisit 8G.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e8) — Lire lsblk et choisir la bonne commande
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — La partition d’échange]
+# Données : NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+# Données : sda      8:0    0   40G  0 disk
+# Données : ├─sda1   8:1    0   36G  0 part /
+# Données : └─sda2   8:2    0    4G  0 part [SWAP]
+# Données : Choisissez la partition qui sert d’espace d’échange.
+# @widget:select {"options":["/dev/sda1","/dev/sda2"],"placeholder":"Choisir une partition…"}
+A_COMPLETER
+
+[Cas 2 — Trois commandes]
+# Données : Reliez chaque commande à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["lsblk","swapon --show","df -h"],"right":["Montre l’occupation des systèmes de fichiers montés","Affiche l’arbre des disques et de leurs partitions","Liste les espaces d’échange actifs","Détache un disque de l’arborescence"],"allowNone":true}
+A_COMPLETER
+
+[Cas 3 — Taille de la racine]
+# Données : Dans le même résultat de lsblk, quelle est la taille de la partition montée sur la racine ?
+# Données : Saisissez-la telle qu’elle est écrite.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Lire lsblk et choisir la bonne commande</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : choisissez la partition qui sert d’espace d’échange. Cas 2 : associez chaque commande (lsblk, swapon --show, df -h) à son rôle, le rôle en trop reste non associé. Cas 3 : saisissez la taille de la partition montée sur la racine, telle qu’elle est écrite.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> L’installation est terminée : vous contrôlez que les partitions et l’espace d’échange sont comme prévu.</p>
+<p><strong>Donnée.</strong> Résultat de lsblk :</p>
+<pre>NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0   40G  0 disk
+├─sda1   8:1    0   36G  0 part /
+└─sda2   8:2    0    4G  0 part [SWAP]</pre>
+<p><strong>Attendu.</strong> Cas 1 : choisissez la partition qui sert d’espace d’échange. Cas 2 : associez chaque commande (lsblk, swapon --show, df -h) à son rôle, le rôle en trop reste non associé. Cas 3 : saisissez la taille de la partition montée sur la racine, telle qu’elle est écrite.</p>
+<p><strong>Exemple.</strong> Pour une ligne « └─sdc1   8:33   0   8G  0 part /mnt/cle », la partition sdc1 fait 8G et est montée sur /mnt/cle. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la partition marquée [SWAP] ; cas 2 : trois commandes reliées au bon rôle ; cas 3 : la taille lue dans la colonne SIZE.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour une ligne « └─sdc1   8:33   0   8G  0 part /mnt/cle », la partition sdc1 fait 8G : on saisit 8G.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans la colonne MOUNTPOINTS, une partition d’échange active est marquée [SWAP].</li>
+        <li>lsblk montre l’arbre des disques, swapon --show les espaces d’échange actifs, df -h l’occupation des systèmes de fichiers montés.</li>
+        <li>La racine est le point de montage « / » : cherchez la ligne dont la dernière colonne est « / » et lisez sa colonne SIZE.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e9" data-lab
+     data-exercise="lx-c4-e9"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;awa&quot;,&quot;host&quot;:&quot;portail&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/boot&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/dev&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/lib&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/proc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/sbin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/hostname&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;&quot;},&quot;/home/awa&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/awa/notes.txt&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;revoir fstab\n&quot;},&quot;/etc/apt&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/apt/sources.list&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;deb http://ftp.es.debian.org/debian bookworm main\ndeb http://deb.debian.org/debian bookworm-updates main\n&quot;},&quot;/etc/fstab&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;# &lt;file system&gt; &lt;mount point&gt; &lt;type&gt; &lt;options&gt; &lt;dump&gt; &lt;pass&gt;\n/dev/sda1 / ext4 errors=remount-ro 0 1\n/dev/sda5 none swap sw 0 0\n&quot;}},&quot;tilde&quot;:true,&quot;allow&quot;:[&quot;pwd&quot;,&quot;ls&quot;,&quot;cd&quot;,&quot;cp&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : machine et utilisateur indiqués par le prompt. Commandes disponibles : voir l’énoncé.
+# Une commande par ligne ; lancez pour voir le résultat.
+# Vous êtes dans /home/awa.
+# 1. Copier la liste des dépôts  2. L’afficher  3. Afficher fstab  4. Lister votre dossier
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Terminal : sauvegarder les dépôts, relire fstab</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> 1) Copiez /etc/apt/sources.list dans votre dossier personnel sous le nom sources.list.sauv. 2) Affichez cette copie. 3) Affichez le fichier /etc/fstab. 4) Listez le contenu de votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous allez modifier la liste des dépôts de la machine : avant, vous en gardez une copie dans votre dossier personnel, puis vous relisez la liste des montages décidés à l’installation.</p>
+<p><strong>Donnée.</strong> Le terminal démarre dans /home/awa. Le fichier /etc/apt/sources.list liste les dépôts, le fichier /etc/fstab les montages. Vous disposez de pwd, ls, cd, cp et cat.</p>
+<p><strong>Attendu.</strong> 1) Copiez /etc/apt/sources.list dans votre dossier personnel sous le nom sources.list.sauv. 2) Affichez cette copie. 3) Affichez le fichier /etc/fstab. 4) Listez le contenu de votre dossier personnel. La console est comparée en entier : n’ajoutez aucune commande qui affiche quelque chose en plus de celles demandées (ls, pwd, cat…).</p>
+<p><strong>Exemple.</strong> Sur une autre machine, tom copierait « cp /etc/hostname nom.sauv », afficherait la copie avec « cat nom.sauv » (« poste-tom »), puis « ls » afficherait « nom.sauv ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La console affiche les deux lignes de dépôt de la copie, puis les trois lignes de fstab, puis « notes.txt sources.list.sauv » ; /etc/apt/sources.list est toujours en place.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>tom@poste-tom:~$ cp /etc/hostname nom.sauv
+tom@poste-tom:~$ cat nom.sauv
+poste-tom
+tom@poste-tom:~$ ls
+nom.sauv</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>cp source destination : la source est le fichier d’origine, la destination le nouveau nom (ici dans le dossier où vous êtes).</li>
+        <li>Un chemin qui commence par une barre oblique se lit depuis la racine ; la destination « sources.list.sauv » se lit depuis votre dossier courant.</li>
+        <li>Dans l’ordre : un cp, deux cat, un ls.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e10" data-lab
+     data-exercise="lx-c4-e10"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la ligne « deb http://deb.exemple.org/debian bookworm main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot : http://deb.exemple.org/debian.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e10) — Dépôts et apt
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois éléments]
+# Données : Reliez chaque élément à sa description. Une description est un intrus.
+# @widget:assoc {"left":["apt update","apt upgrade","sources.list"],"right":["Installe les nouvelles versions des paquets déjà installés","Supprime le système installé","Rafraîchit la liste des paquets disponibles","Le fichier qui décrit les dépôts"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Lire une ligne de dépôt]
+# Données : deb http://ftp.nl.debian.org/debian bookworm main
+# Données : Quel mot désigne la version de Debian ?
+# @widget:select {"options":["deb","http://ftp.nl.debian.org/debian","bookworm","main"],"placeholder":"Choisir un mot…"}
+A_COMPLETER
+
+[Cas 3 — Installer un paquet]
+# Données : Vous voulez installer le paquet tree et ses dépendances.
+# Données : Choisissez la commande.
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["apt update tree","apt upgrade tree","apt install tree"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Dépôts et apt</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous venez d’installer Debian 12 : il faut lire la liste des dépôts, puis mettre à jour et enrichir le système.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois éléments (apt update, apt upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.</p>
+<p><strong>Exemple.</strong> Pour la ligne « deb http://deb.exemple.org/debian bookworm main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot, qui commence par http. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le mot qui nomme la version ; cas 3 : la commande apt qui installe un paquet.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la ligne « deb http://deb.exemple.org/debian bookworm main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot : http://deb.exemple.org/debian.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>apt update ne change aucun logiciel : il rafraîchit une liste ; apt upgrade met à jour les logiciels déjà installés.</li>
+        <li>Une ligne de sources.list s’écrit : deb, adresse, suite (la version), composantes.</li>
+        <li>Pour ajouter un logiciel, on utilise la sous-commande d’apt dont le nom veut dire « installer ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e11" data-lab
+     data-exercise="lx-c4-e11"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « (1) acheter un billet (2) monter dans le train (3) descendre à destination », l’ordre est : 1 2 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e11) — Préparer l’installation d’un poste
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Ordre de quatre étapes]
+# Données : Remettez dans l’ordre habituel ces quatre étapes de l’installateur.
+# @widget:order {"items":["Redémarrer sur le système installé","Choisir le nom de la machine","Installer le chargeur d’amorçage GRUB","Partitionner le disque"]}
+A_COMPLETER
+
+[Cas 2 — Mot de passe root laissé vide]
+# Données : Léa laisse vide le mot de passe root pendant l’installation.
+# Données : Comment lancera-t-elle ensuite une commande d’administration ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["En tapant su, puis le mot de passe root","En faisant précéder la commande de sudo","Elle ne pourra pas : il faudra réinstaller"]}
+A_COMPLETER
+
+[Cas 3 — Mot de passe root défini]
+# Données : Marc a défini un mot de passe root pendant l’installation.
+# Données : Quelle commande lui permet de devenir root dans son terminal ?
+# @widget:select {"options":["su","lsblk","apt update"],"placeholder":"Choisir une commande…"}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Préparer l’installation d’un poste</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e11-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : remettez les étapes dans l’ordre habituel. Cas 2 : choisissez comment Léa lancera une commande d’administration. Cas 3 : choisissez la commande qui permet à Marc de devenir root dans son terminal.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Léa et Marc installent chacun un poste Debian 12 ; vous les aidez à repérer l’ordre des écrans et la façon d’agir en administrateur ensuite.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre étapes de l’installateur, mélangées. Cas 2 : Léa laisse vide le mot de passe root pendant l’installation. Cas 3 : Marc a défini un mot de passe root.</p>
+<p><strong>Attendu.</strong> Cas 1 : remettez les étapes dans l’ordre habituel. Cas 2 : choisissez comment Léa lancera une commande d’administration. Cas 3 : choisissez la commande qui permet à Marc de devenir root dans son terminal.</p>
+<p><strong>Exemple.</strong> Pour « (1) acheter un billet (2) monter dans le train (3) descendre à destination », l’ordre est 1, 2, 3 ; pour « quelle commande affiche le dossier courant ? », on choisit pwd parmi trois commandes. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : le nom de la machine avant le partitionnement, GRUB avant le redémarrage ; cas 2 : la commande qui sert avec un compte root désactivé ; cas 3 : la commande qui change d’identité.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « (1) acheter un billet (2) monter dans le train (3) descendre à destination », l’ordre est : 1 2 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Le nom de la machine se choisit avant le partitionnement ; le redémarrage clôt l’installation.</li>
+        <li>Quand le mot de passe root est laissé vide, le compte root est désactivé et le premier utilisateur reçoit le droit d’utiliser sudo.</li>
+        <li>Avec un mot de passe root défini, on devient root en changeant d’identité.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e12" data-lab
+     data-exercise="lx-c4-e12"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour « (1) écrire le message (2) l’envoyer », l’ordre est : 1 2.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e12) — Ajouter un dépôt et lire une ligne de sécurité
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Ajouter un dépôt]
+# Données : Remettez dans l’ordre ces trois gestes pour installer un paquet fourni par un nouveau dépôt.
+# @widget:order {"items":["Lancer apt install avec le nom du paquet","Ajouter la ligne du nouveau dépôt dans la liste des dépôts","Lancer apt update"]}
+A_COMPLETER
+
+[Cas 2 — Une ligne de sécurité]
+# Données : deb http://security.debian.org/debian-security bookworm-security main
+# Données : Reliez chaque mot à son rôle. Un rôle est un intrus.
+# @widget:assoc {"left":["deb","bookworm-security","main"],"right":["La suite : les mises à jour de sécurité de Bookworm","Le type : des paquets binaires","La composante : la section principale","L’adresse du disque dur de la machine"],"allowNone":true}
+A_COMPLETER
+
+[Cas 3 — Le fichier des dépôts]
+# Données : Quel est le chemin complet du fichier où l’on déclare les dépôts de la machine ?
+# Données : Saisissez-le.
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Ajouter un dépôt et lire une ligne de sécurité</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Décider, pour chaque demande d'accès (r, w ou x) par un propriétaire, un groupe ou un autre, si elle est accordée.</p>
-    <div class="lab__brief"><p>Le script lit d'abord <strong>une ligne de droits</strong> (neuf caractères, ex. <code>rw-r-x---</code>), puis <strong>m demandes</strong> : <code>classe lettre</code> (classe = u, g ou o ; lettre = r, w ou x). Pour chaque demande il affiche <code>accordé</code> ou <code>refusé</code>. Rappel : pour la classe u ce sont les caractères 0-2, g les 3-5, o les 6-8 ; <code>r</code> en première position du triplet, <code>w</code> en deuxième, <code>x</code> en troisième.</p></div>
+    <p class="lab__formative-notice" id="lx-c4-e12-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : remettez les gestes dans l’ordre. Cas 2 : associez chaque mot de la ligne (deb, bookworm-security, main) à son rôle, le rôle en trop reste non associé. Cas 3 : saisissez le chemin complet de ce fichier.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Sur un poste fraîchement installé, un collègue doit ajouter un dépôt, puis vérifier que la ligne des mises à jour de sécurité est bien celle qu’il croit.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois gestes mélangés pour ajouter un dépôt et installer un paquet qu’il fournit. Cas 2 : la ligne « deb http://security.debian.org/debian-security bookworm-security main » de sources.list, à décomposer. Cas 3 : le fichier de la machine où l’on déclare les dépôts.</p>
+<p><strong>Attendu.</strong> Cas 1 : remettez les gestes dans l’ordre. Cas 2 : associez chaque mot de la ligne (deb, bookworm-security, main) à son rôle, le rôle en trop reste non associé. Cas 3 : saisissez le chemin complet de ce fichier.</p>
+<p><strong>Exemple.</strong> Pour « (1) écrire le message (2) l’envoyer », l’ordre est 1, 2 ; pour le mot « main » d’une ligne et le rôle « la composante », on relie le mot à son propre rôle. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : la ligne ajoutée d’abord, la liste rafraîchie avant l’installation ; cas 2 : trois mots reliés à leur rôle ; cas 3 : le chemin /etc/apt/sources.list.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>rw-r-x---
-4
-u w
-g x
-o r
-g w
-</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>accordé
-accordé
-refusé
-refusé</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour « (1) écrire le message (2) l’envoyer », l’ordre est : 1 2.</pre></div>
     </div>
-    <p class="lab__note">Le groupe a r-x : exécution accordée, écriture refusée ; les autres n'ont rien.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Décaler la base selon la classe : u → 0, g → 3, o → 6 ; puis r → +0, w → +1, x → +2 dans le triplet.</li>
-        <li>Un seul test suffit : le caractère à la position calculée vaut-il la lettre demandée ?</li>
-        <li>Lisez les neuf droits, puis chaque demande : calculez la position (classe + rang de la lettre) et comparez le caractère à la lettre ; « accordé » en cas d'égalité, sinon « refusé ».</li>
+        <li>On ne peut pas installer un paquet que la liste locale ne connaît pas encore : il faut d’abord rafraîchir cette liste.</li>
+        <li>Dans la ligne, le premier mot dit quelle sorte de paquets, le troisième nomme la suite visée, le dernier la composante.</li>
+        <li>Le fichier est dans un dossier de /etc, nommé d’après le gestionnaire de paquets.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c4-e13" data-lab
+     data-exercise="lx-c4-e13"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour une ligne « /dev/sdc1 /mnt/cle vfat defaults 0 2 », la partition sdc1 est montée sur /mnt/cle.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx-c4-e13) — Diagnostiquer un fstab UEFI
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Montage de la partition EFI]
+# Données : # <file system> <mount point> <type> <options> <dump> <pass>
+# Données : /dev/sda2 / ext4 errors=remount-ro 0 1
+# Données : /dev/sda1 /boot/efi vfat defaults 0 1
+# Données : /dev/sda3 none swap sw 0 0
+# Données : /dev/sda4 /home ext4 defaults 0 2
+# Données : Saisissez le point de montage de la partition de type vfat.
+A_COMPLETER
+
+[Cas 2 — Lignes montées sur un répertoire]
+# Données : Dans le même fichier, combien de lignes montent un système de fichiers sur un répertoire ?
+# Données : Saisissez un nombre.
+A_COMPLETER
+
+[Cas 3 — Si la machine démarrait en BIOS]
+# Données : La même machine est réinstallée en démarrage BIOS.
+# Données : Laquelle de ces lignes n’aurait plus lieu d’être ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["La ligne de /home","La ligne de la partition système EFI","La ligne de l’espace d’échange"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 10 — Diagnostiquer un fstab UEFI</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx-c4-e13-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le point de montage de la partition système EFI, la seule de type vfat. Cas 2 : saisissez le nombre de lignes qui montent un système de fichiers sur un répertoire. Cas 3 : choisissez la ligne qui n’aurait plus lieu d’être si la même machine démarrait en BIOS.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une machine démarre en UEFI : on vous remet son fichier /etc/fstab pour vérifier ce que l’installateur a décidé.</p>
+<p><strong>Donnée.</strong> Contenu de /etc/fstab :</p>
+<pre># &lt;file system&gt; &lt;mount point&gt; &lt;type&gt; &lt;options&gt; &lt;dump&gt; &lt;pass&gt;
+/dev/sda2 / ext4 errors=remount-ro 0 1
+/dev/sda1 /boot/efi vfat defaults 0 1
+/dev/sda3 none swap sw 0 0
+/dev/sda4 /home ext4 defaults 0 2</pre>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le point de montage de la partition système EFI, la seule de type vfat. Cas 2 : saisissez le nombre de lignes qui montent un système de fichiers sur un répertoire. Cas 3 : choisissez la ligne qui n’aurait plus lieu d’être si la même machine démarrait en BIOS.</p>
+<p><strong>Exemple.</strong> Pour une ligne « /dev/sdc1 /mnt/cle vfat defaults 0 2 », la partition sdc1 est montée sur /mnt/cle : on saisit /mnt/cle. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : le répertoire de la dernière colonne de la ligne vfat ; cas 2 : le nombre de lignes dont le point de montage est un vrai répertoire ; cas 3 : la ligne propre au démarrage UEFI.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour une ligne « /dev/sdc1 /mnt/cle vfat defaults 0 2 », la partition sdc1 est montée sur /mnt/cle.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans fstab, chaque ligne donne : le périphérique, le point de montage, le type, les options.</li>
+        <li>L’espace d’échange n’est pas monté sur un répertoire : son « point de montage » est none.</li>
+        <li>La partition système EFI n’existe que pour le démarrage UEFI.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Qu’est-ce que l’image netinst ?</p>
-      <div class="opts">
-        <button class="opt">Une image complète installant tout sans connexion réseau</button>
-        <button class="opt" data-correct="1">Une image légère qui complète l’installation depuis les dépôts réseau</button>
-        <button class="opt">Un simple outil de gravure pour créer un DVD amorçable</button>
-      </div>
-      <div class="q__exp">netinst installe un système de base puis télécharge le reste depuis les dépôts.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel répertoire décrit les dépôts de paquets ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">/etc/apt/sources.list</button>
-        <button class="opt">/var/apt</button>
-        <button class="opt">/home/sources</button>
-      </div>
-      <div class="q__exp">/etc/apt/sources.list liste les dépôts : adresse, version, composantes.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quels comptes crée l’installateur ?</p>
-      <div class="opts">
-        <button class="opt">Root seulement</button>
-        <button class="opt">Un utilisateur ordinaire seulement</button>
-        <button class="opt" data-correct="1">Root et un utilisateur ordinaire</button>
-      </div>
-      <div class="q__exp">Root pour l’administration (maison /root) et un utilisateur ordinaire pour le quotidien (/home/login).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel intérêt peut avoir une partition /home séparée ?</p>
-      <div class="opts">
-        <button class="opt">Rendre les sauvegardes de données totalement inutiles</button>
-        <button class="opt" data-correct="1">Faciliter une réinstallation sans reformater les données personnelles</button>
-        <button class="opt">Rendre inutile toute partition d’échange sur le disque</button>
-      </div>
-      <div class="q__exp">À condition de ne pas reformater /home, la séparation peut faciliter la réinstallation ; une sauvegarde reste nécessaire.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert le swap ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">D’espace d’échange pour certaines pages mémoire</button>
-        <button class="opt">À stocker les journaux système et noyau</button>
-        <button class="opt">À accélérer les connexions réseau</button>
-      </div>
-      <div class="q__exp">Le noyau peut utiliser le swap selon ses besoins ; sa taille dépend du système et de l’usage.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait apt update ?</p>
-      <div class="opts">
-        <button class="opt">Il installe les mises à jour des paquets</button>
-        <button class="opt" data-correct="1">Il rafraîchit la liste des paquets disponibles</button>
-        <button class="opt">Il nettoie le cache des paquets téléchargés</button>
-      </div>
-      <div class="q__exp">update actualise la liste ; upgrade applique les mises à jour des paquets installés.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que signifie le nom de code Bookworm ?</p>
-      <div class="opts">
-        <button class="opt">Le noyau Linux de Debian</button>
-        <button class="opt">Un outil de partitionnement</button>
-        <button class="opt" data-correct="1">La version stable de Debian 12</button>
-      </div>
-      <div class="q__exp">Chaque version stable de Debian porte un nom de code ; Debian 12 est Bookworm.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi ne faut-il pas travailler en root en permanence ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Chaque erreur de frappe devient une faute système aux droits complets</button>
-        <button class="opt">Travailler en root rend toutes les commandes plus lentes</button>
-        <button class="opt">Le réseau est désactivé dès qu’on utilise le compte root</button>
-      </div>
-      <div class="q__exp">Root a tous les droits : la moindre commande mal ciblée est irréversible ; on travaille en utilisateur ordinaire et on passe root ponctuellement.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>7. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Choisir un ISO complet hors ligne sans le comprendre</strong> : netinst tire du réseau — sans réseau, pas de paquets.</li>
-      <li><strong>Confondre les deux mots de passe</strong> : celui de root sert à su, celui de l’utilisateur à la connexion.</li>
-      <li><strong>Swap oublié</strong> : sans espace d’échange, la saturation mémoire gèle la machine.</li>
-      <li><strong>Points de montage non vérifiés</strong> : df -h après installation est un réflexe, pas une option.</li>
-      <li><strong>apt upgrade sans apt update</strong> : la liste des paquets périmée, les mises à jour passent à côté.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">cmd.apt</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.sudo</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.su</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.lsblk</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">cmd.swapon</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.iso</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.netinst</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.machine-virtuelle</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.hostname</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.selection-logiciels</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.grub</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-no">non</td></tr>
+        <tr><th scope="row">concept.compte-root</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.partitionnement-guide</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.swap</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.uefi-bios</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.fstab</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.depot</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.sources-list</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.apt-update</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.apt-upgrade</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.apt-install</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>8. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Installer Debian sans mauvaise surprise</div>
-    <ol>
-      <li><strong>Préparer</strong> : ISO vérifiée, support amorçable ou VM configurée, sauvegarde faite.</li>
-      <li><strong>Lire chaque écran</strong> avant de valider — surtout le partitionnement.</li>
-      <li><strong>Noter hostname, mot de passe root et utilisateur</strong> au fil de l’eau.</li>
-      <li><strong>Justifier le schéma de partitions</strong> : /, swap, /home avec les tailles.</li>
-      <li><strong>Terminer par le rituel</strong> : apt update, apt upgrade, vérification df -h.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Debian 12 « Bookworm » s’installe depuis une ISO netinst, sur clé USB ou en machine virtuelle.</li>
-      <li>L’installateur crée root (maison /root) et un utilisateur ordinaire (maison /home/login).</li>
-      <li>Les FS de / et /home sont montés ; le swap est initialisé puis activé comme espace d’échange.</li>
-      <li>Séparer /home peut faciliter une réinstallation sans reformatage ; sauvegarder reste indispensable.</li>
-      <li>Les dépôts se déclarent dans /etc/apt/sources.list ; le rituel est apt update puis apt upgrade.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je déroule l’installateur en citant chaque étape dans l’ordre.</li>
-      <li>Je justifie un schéma de partitionnement complet avec tailles et points de montage.</li>
-      <li>Je distinguez les comptes root et utilisateur ordinaire et leurs maisons.</li>
-      <li>J’explique sources.list et le couple apt update / apt upgrade.</li>
-    </ul>
-    <h3>Les 10 notions à connaître absolument</h3>
-    <ol>
-      <li>ISO</li><li>netinst</li><li>machine virtuelle</li><li>hostname</li><li>root</li><li>swap</li><li>point de montage</li><li>dépôt</li><li>sources.list</li><li>apt</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>12. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Redéroule l’installation en machine virtuelle en prenant des notes.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites le schéma de partitionnement avec les tailles justifiées.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez sources.list ligne par ligne et le couple update/upgrade.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 5, les utilisateurs et les groupes.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 et 2, puis refaites l’installation sur papier : support, étapes de l’installateur, comptes.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites le schéma de partitionnement avec ses points de montage, puis relisez lsblk et /etc/fstab.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez ligne par ligne une ligne de sources.list et le couple apt update, apt upgrade.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 5, « Utilisateurs, groupes et fichiers de comptes ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre5.html">Chapitre 5 — Utilisateurs, groupes et fichiers de comptes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : le support « Système Linux B1 ITA &amp; ITB » du Dr Abasse KPEGOUNI (système, fichiers, Debian 12, commandes de base, utilisateurs et groupes, TP droits d’accès).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre5.html">Chapitre 5 — Utilisateurs, groupes et fichiers de comptes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

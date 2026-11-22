@@ -19,14 +19,40 @@
 // Chapitre 1 (pilote Vague 1, gabarit V2) : lx-c1-e4 à lx-c1-e12, source unique dans le dossier de contenu.
 const chapitre1 = require('../content/b1-linux/chapitre1-exercices').map(({ contract, ...entry }) => entry);
 
+// Chapitre 2 (Vague 2, gabarit V2) : lx-c2-e4 à lx-c2-e14, source unique dans le dossier de contenu. Les identifiants lx-c2-e1..e3 des
+// anciens ateliers (ci-dessous) ne sont pas réutilisés : la progression est stockée par identifiant.
+const chapitre2 = require('../content/b1-linux/chapitre2-exercices').map(({ contract, ...entry }) => entry);
+
+// Chapitre 3 (Vague 2, gabarit V2) : lx-c3-e4 à lx-c3-e15, source unique dans le dossier de contenu. Les identifiants lx-c3-e1..e3 des
+// anciens ateliers (ci-dessous) ne sont pas réutilisés : la progression est stockée par identifiant.
+const chapitre3 = require('../content/b1-linux/chapitre3-exercices').map(({ contract, ...entry }) => entry);
+
+// Chapitre 4 (Vague 2, gabarit V2) : lx-c4-e4 à lx-c4-e13, source unique dans le dossier de contenu. Les identifiants lx-c4-e1..e3 des
+// anciens ateliers (ci-dessous : scripts chmod) ne sont pas réutilisés : la progression est stockée par identifiant.
+const chapitre4 = require('../content/b1-linux/chapitre4-exercices').map(({ contract, ...entry }) => entry);
+
+// Chapitre 5 (Vague 2, gabarit V2) : lx-c5-e4 à lx-c5-e13, source unique dans le dossier de contenu. Les identifiants lx-c5-e1..e3 des
+// anciens ateliers (ci-dessous : scripts de comptes simulés avec tableaux associatifs) ne sont pas réutilisés : la progression est stockée par identifiant.
+const chapitre5 = require('../content/b1-linux/chapitre5-exercices').map(({ contract, ...entry }) => entry);
+
+// Chapitre 6 (Vague 2, gabarit V2, dernier chapitre) : lx-c6-e4 à lx-c6-e13, source unique dans le dossier de contenu. Les identifiants lx-c6-e1..e3
+// des anciens ateliers (ci-dessous : scripts shell) ne sont pas réutilisés : la progression est stockée par identifiant. Les dix-huit ateliers
+// historiques (lx-c1..c6-e1..e3, chapter: 6) restent tels quels, après les exercices du chapitre reconstruit (position d'affichage).
+const chapitre6 = require('../content/b1-linux/chapitre6-exercices').map(({ contract, ...entry }) => entry);
+
 module.exports = [
   ...chapitre1,
+  ...chapitre2,
+  ...chapitre3,
+  ...chapitre4,
+  ...chapitre5,
+  ...chapitre6,
   // ═══════════════════════════════════════════════════════════════════════
   // Module 1 — L'arborescence et le shell
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c1-e1',
-    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    chapter: 6, // Vague 2 : hors programme des chapitres 1 et 2 (scripts, read, boucles : chapitre 6) ; identifiant conservé (règle R6)
     idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
@@ -73,7 +99,7 @@ done
   },
   {
     id: 'lx-c1-e2',
-    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    chapter: 6, // Vague 2 : hors programme des chapitres 1 et 2 (scripts, read, boucles : chapitre 6) ; identifiant conservé (règle R6)
     idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
@@ -126,7 +152,7 @@ done
   },
   {
     id: 'lx-c1-e3',
-    chapter: 2, // Vague 1 : hors programme du chapitre 1 (chemins, boucles) ; identifiant conservé (règle R6)
+    chapter: 6, // Vague 2 : hors programme des chapitres 1 et 2 (scripts, read, boucles : chapitre 6) ; identifiant conservé (règle R6)
     idChapter: 1, // le préfixe lx-c1- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
@@ -187,7 +213,8 @@ echo "bilan : \${#repertoires[@]} repertoire(s) \${#fichiers[@]} fichier(s)"
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c2-e1',
-    chapter: 2,
+    chapter: 6, // Vague 2 : droits, octal, liens (ls -l, chmod, ln) : hors programme du chapitre 2 ; identifiant conservé (règle R6)
+    idChapter: 2, // le préfixe lx-c2- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
     title: 'Lire une ligne ls -l',
@@ -228,7 +255,8 @@ done
   },
   {
     id: 'lx-c2-e2',
-    chapter: 2,
+    chapter: 6, // Vague 2 : droits, octal, liens (ls -l, chmod, ln) : hors programme du chapitre 2 ; identifiant conservé (règle R6)
+    idChapter: 2, // le préfixe lx-c2- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'Compter les permissions',
@@ -274,7 +302,8 @@ done
   },
   {
     id: 'lx-c2-e3',
-    chapter: 2,
+    chapter: 6, // Vague 2 : droits, octal, liens (ls -l, chmod, ln) : hors programme du chapitre 2 ; identifiant conservé (règle R6)
+    idChapter: 2, // le préfixe lx-c2- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n3',
     language: 'shell',
     title: 'Liens symboliques simulés',
@@ -360,7 +389,8 @@ fi
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c3-e1',
-    chapter: 3,
+    chapter: 6, // Vague 2 : scripts Bash (find simulé, tailles, /etc/passwd) : hors programme du chapitre 3 ; identifiant conservé (règle R6)
+    idChapter: 3, // le préfixe lx-c3- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n1',
     language: 'shell',
     title: 'find -name simulé',
@@ -424,7 +454,8 @@ echo "trouves : $trouves"
   },
   {
     id: 'lx-c3-e2',
-    chapter: 3,
+    chapter: 6, // Vague 2 : scripts Bash (find simulé, tailles, /etc/passwd) : hors programme du chapitre 3 ; identifiant conservé (règle R6)
+    idChapter: 3, // le préfixe lx-c3- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'find par taille',
@@ -520,7 +551,8 @@ echo "total : $total fichier(s)"
   },
   {
     id: 'lx-c3-e3',
-    chapter: 3,
+    chapter: 6, // Vague 2 : scripts Bash (find simulé, tailles, /etc/passwd) : hors programme du chapitre 3 ; identifiant conservé (règle R6)
+    idChapter: 3, // le préfixe lx-c3- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n3',
     language: 'shell',
     title: 'Squelette de /etc/passwd',
@@ -581,7 +613,8 @@ done
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c4-e1',
-    chapter: 4,
+    chapter: 6, // Vague 2 : scripts Bash chmod (octal, symbolique, droits et accès) : hors programme du chapitre 4 (droits : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 4, // le préfixe lx-c4- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'chmod octal → symbolique',
@@ -628,7 +661,8 @@ done
   },
   {
     id: 'lx-c4-e2',
-    chapter: 4,
+    chapter: 6, // Vague 2 : scripts Bash chmod (octal, symbolique, droits et accès) : hors programme du chapitre 4 (droits : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 4, // le préfixe lx-c4- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'chmod symbolique simple',
@@ -715,7 +749,8 @@ done
   },
   {
     id: 'lx-c4-e3',
-    chapter: 4,
+    chapter: 6, // Vague 2 : scripts Bash chmod (octal, symbolique, droits et accès) : hors programme du chapitre 4 (droits : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 4, // le préfixe lx-c4- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n3',
     language: 'shell',
     title: 'Droits et accès : qui peut quoi',
@@ -776,7 +811,8 @@ done
   // ═══════════════════════════════════════════════════════════════════════
   {
     id: 'lx-c5-e1',
-    chapter: 5,
+    chapter: 6, // Vague 2 : scripts Bash de comptes simulés (tableaux associatifs) : hors programme du chapitre 5 (scripts : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 5, // le préfixe lx-c5- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n2',
     language: 'shell',
     title: 'useradd et /etc/passwd simulés',
@@ -854,7 +890,8 @@ done
   },
   {
     id: 'lx-c5-e2',
-    chapter: 5,
+    chapter: 6, // Vague 2 : scripts Bash de comptes simulés (tableaux associatifs) : hors programme du chapitre 5 (scripts : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 5, // le préfixe lx-c5- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n3',
     language: 'shell',
     title: 'groupadd et appartenance',
@@ -919,7 +956,8 @@ done
   },
   {
     id: 'lx-c5-e3',
-    chapter: 5,
+    chapter: 6, // Vague 2 : scripts Bash de comptes simulés (tableaux associatifs) : hors programme du chapitre 5 (scripts : chapitre 6) ; identifiant conservé (règle R6)
+    idChapter: 5, // le préfixe lx-c5- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n4',
     language: 'shell',
     title: 'Audit des comptes',
@@ -955,7 +993,8 @@ done
       { label: 'Champs non analysés', stdin: '2\na:$6$sel$hash\nb:x\n', expected: 'total : 2\nmdp_bloques : 0\nchamps_vides : 0\naucun' },
       { label: 'Multiples champs vides', stdin: '3\na:\nb:\nc:x\n', expected: 'total : 3\nmdp_bloques : 0\nchamps_vides : 2\na\nb' },
       { label: 'Marqueurs et préfixes', stdin: '4\na:*\nb:!!\nc:!$6$sel$hash\nd:!\n', expected: 'total : 4\nmdp_bloques : 4\nchamps_vides : 0\naucun' },
-      { label: 'Aucun champ', stdin: '0\n', expected: 'total : 0\nmdp_bloques : 0\nchamps_vides : 0\naucun' },
+      // Vague 2 (chapitre 5) : « 00 » et non « 0 » : le test reste « aucun champ » (n décimal, zéros initiaux admis) ; « 0\n » apparaîtrait dans le code de départ d'un atelier du Ch.3 (systeme=0) désormais sur la même page du Ch.6 (tests/exercises.test.js : entrées cachées absentes des codes de départ).
+      { label: 'Aucun champ', stdin: '00\n', expected: 'total : 0\nmdp_bloques : 0\nchamps_vides : 0\naucun' },
       { label: 'Autres valeurs non analysées', stdin: '3\na:*NP*\nb:x\nc:\n', expected: 'total : 3\nmdp_bloques : 0\nchamps_vides : 1\nc' },
       { label: 'Compte décimal avec zéro initial', stdin: '08\na:!\nb:*\nc:\nd:x\ne:!!\nf:hash\ng:!hachage\nh:\n', expected: 'total : 8\nmdp_bloques : 4\nchamps_vides : 2\nc\nh' }
     ],
@@ -1019,7 +1058,9 @@ read -r mot
     ],
     tests: [
       { label: 'Autre mot', stdin: 'test\n', expected: 'script : $0 est le nom du script\ntest\nfin' },
-      { label: 'Mot technique', stdin: 'if\n', expected: 'script : $0 est le nom du script\nif\nfin' },
+      // Vague 2 : « if » -> « sudo » (lx-c6-e1) : « if\n » est suffixe de « modif » dans le code de départ d'un autre atelier de la page du chapitre 6,
+      // ce que le contrôle de fuite de tests/exercises.test.js refuse. Substitution équivalente : la solution répète n'importe quel mot lu.
+      { label: 'Mot technique', stdin: 'sudo\n', expected: 'script : $0 est le nom du script\nsudo\nfin' },
       { label: 'Mot composé', stdin: 'ma-variable_1\n', expected: 'script : $0 est le nom du script\nma-variable_1\nfin' },
       { label: 'Mot ressemblant à une option', stdin: '-n\n', expected: 'script : $0 est le nom du script\n-n\nfin' },
       { label: 'Casse à préserver', stdin: 'ReVi_5\n', expected: 'script : $0 est le nom du script\nReVi_5\nfin' }

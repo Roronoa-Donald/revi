@@ -171,6 +171,19 @@
         provider: browserConfig.provider
       }));
     }
+    // Terminal simulé : pas de repli serveur. Le serveur ne reçoit jamais la machine de l'exercice (utilisateur, fichiers) : sa sortie
+    // pourrait différer de celle du navigateur. La notation (/api/exercise/submit) reste, elle, faite côté serveur avec la bonne machine.
+    if (normLang === 'shell-sim' && !(browserConfig && browserConfig.type === 'shellsim' && Boolean(ShellSimEngine))) {
+      this.currentMode = 'browser';
+      return Promise.resolve(createResult({
+        status: STATUS.RUNTIME_ERROR,
+        exitCode: 1,
+        stderr: 'Le terminal simulé s’exécute dans votre navigateur : rechargez la page si ce message persiste.',
+        userMessage: 'Terminal simulé indisponible dans ce navigateur.',
+        provenance: 'browser',
+        provider: 'Terminal simulé (cours)'
+      }));
+    }
     var canRunLocally = isSql || (browserConfig && !opts.forceServer && !isFetchMocked && (
       browserConfig.type === 'pseudo' || (browserConfig.type === 'shellsim' && Boolean(ShellSimEngine)) || (isBrowserEnv && browserConfig.type === 'worker' && isWorkerAvailable)
     ));
