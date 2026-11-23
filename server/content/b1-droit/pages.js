@@ -241,7 +241,7 @@ function formules(course) {
     bloc('1. Qualifier : objectif, subjectif, règle, sanctions, branches', [
       '<pre><code>droit objectif    : ensemble des règles générales (code civil, droit pénal)\n',
       'droits subjectifs : prérogatives reconnues à un sujet (propriété, vote, image)\n',
-      'Carbonnier        : « si le droit permet, nous avons le droit de faire »\n',
+      'Carbonnier (p. 10) : « si le droit nous permet de faire quelque chose, nous avons le droit de le faire »\n',
       '\n',
       'règle de droit    = générale + abstraite + obligatoire + coercitive (G-A-O-C)\n',
       'sanctions (P-C-A-D) : pénales / civiles / administratives / disciplinaires\n',
@@ -279,7 +279,7 @@ function formules(course) {
     bloc('4. Personnalité juridique', [
       '<pre><code>personne physique : naissance (vivant et viable) → décès\n',
       '  exception : enfant simplement conçu (dans son intérêt : succession, assurance)\n',
-      '  absence : sans nouvelles 5 ans (attente) | disparition : décès probable (naufrage, crash)\n',
+      '  absence : sans nouvelles 05 ans (p. 47, attente) | disparition : décès probable (naufrage, crash)\n',
       '\n',
       'personne morale : groupement reconnu par la loi (patrimoine propre distinct)\n',
       '  droit public : État, collectivités publiques (communes), établissements publics (universités)\n',
@@ -477,7 +477,7 @@ function exercices(course) {
       'Dater le début et la fin de la personnalité juridique d’une personne physique et rappeler l’exception de l’enfant simplement conçu.',
       'Situer les trois juridictions de droit commun au Togo : TPI, Cour d’Appel et Cour Suprême.'
     ], [
-      '<p><strong>1. Droit objectif / droits subjectifs :</strong> Le droit objectif rassemble les règles générales et obligatoires qui gouvernent la société ; les droits subjectifs sont les prérogatives qu’il reconnaît à une personne (propriété, vote, image). Carbonnier : « si le droit permet, nous avons le droit de faire ».</p>',
+      '<p><strong>1. Droit objectif / droits subjectifs :</strong> Le droit objectif rassemble les règles générales et obligatoires qui gouvernent la société ; les droits subjectifs sont les prérogatives qu’il reconnaît à une personne (propriété, vote, image). Carbonnier (support, p. 10) : « si le droit (objectif) nous permet de faire quelque chose, nous avons le droit (subjectif) de le faire ».</p>',
       '<p><strong>2. Pyramide des normes (C-T-L-R) :</strong> Constitution (Ve République, 2024), traités et accords internationaux ratifiés, lois (organiques, ordinaires, ordonnances), règlements (décrets et arrêtés).</p>',
       '<p><strong>3. Personnalité juridique :</strong> Acquise à la naissance vivante et viable, perdue au décès ; par exception, elle remonte à la conception uniquement dans l’intérêt de l’enfant (succession, assurance du père décédé) s’il naît vivant et viable.</p>',
       '<p><strong>4. Juridictions togolaises (loi N° 2019-015) :</strong> TPI au 1er degré (civil et pénal), Cour d’Appel au 2e degré (réexamen complet du litige), Cour Suprême (juge suprême en civil, pénal et administratif qui vérifie le droit, pas les faits).</p>'

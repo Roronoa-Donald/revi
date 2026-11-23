@@ -348,17 +348,17 @@ const exercises = [
   entry({
     id: 'dr-c6-e3',
     position: 6,
-    title: 'Mariage à Lomé, crues à Cinkassé, accident du Mono',
+    title: 'Mariage à Lomé, crues à Cinkassé, mur effondré à Tokoin',
     language: 'analyse',
     contract: {
       level: 'autonome',
       notions: ['concept.inexecution-force-majeure', 'concept.responsabilites'],
       format: 'Étude de cas togolaise — 6 questions',
-      context: 'À l’été 2025, trois dossiers arrivent au cabinet de Maître Akouvi Sika : une non-livraison fautive à Lomé, une route coupée par des crues à Cinkassé et un accident de la circulation sur le boulevard du Mono.',
+      context: 'À l’été 2025, trois dossiers arrivent au cabinet de Maître Akouvi Sika : une non-livraison fautive à Lomé, une route coupée par des crues à Cinkassé et l’effondrement d’un mur de clôture mal entretenu chez un voisin à Tokoin.',
       given: 'Trois litiges :\n' +
         'L1 — Mabo Déco s’était engagée par contrat à livrer 300 chaises le 10 juin 2025 pour un mariage à Lomé ; elle ne livre rien sans excuse ; le client loue en urgence pour 400 000 FCFA.\n' +
         'L2 — Le transporteur Sotraliv devait livrer des vivres à Cinkassé le 15 août 2025 ; des crues exceptionnelles non annoncées coupent la route pendant dix jours, rendant la livraison à date impossible.\n' +
-        'L3 — Le 20 juillet 2025, M. Tetteh renverse Mme Dede, piétonne, sur le boulevard du Mono à Lomé ; ils ne se connaissent pas et aucun contrat ne les lie (frais médicaux : 250 000 FCFA).',
+        'L3 — Le 20 juillet 2025, le mur de clôture vétuste et mal entretenu de M. Tetteh s’effondre dans la cour voisine de Mme Dede à Tokoin et détruit son hangar à matériel ; aucun contrat ne lie les deux voisins (réparations estimées à 250 000 FCFA).',
       expected: 'Q1 : nature de la responsabilité dans L1 (« contractuelle » ou « delictuelle »). Q2 : recours qui contraint le débiteur à accomplir ce qui était promis (deux mots). Q3 : après « imprévisible » et « irrésistible », nommez le troisième critère de la force majeure (un mot). Q4 : dans L2, Sotraliv est-il dispensé par la force majeure ? (oui/non). Q5 : nature de la responsabilité dans L3 (un mot). Q6 : outre le recours de Q2, quel recours pécuniaire le créancier de L1 peut-il demander ? (deux mots).',
       example: 'Exemple voisin (Kara / Kpalimé / Atakpamé, non évalué) : un traiteur lié par contrat répond de son manquement, un éboulement imprévu qui coupe toute voie libère le livreur, et un dommage causé entre inconnus s’examine hors contrat.',
       success: 'Les deux régimes de responsabilité (Q1, Q5), les deux recours (Q2, Q6), le troisième critère (Q3) et la dispense dans L2 (Q4) sont exacts.',
@@ -369,7 +369,7 @@ const exercises = [
       ]
     },
     starter:
-      '# Exercice — Mariage à Lomé, crues à Cinkassé, accident du Mono\n' +
+      '# Exercice — Mariage à Lomé, crues à Cinkassé, mur effondré à Tokoin\n' +
       '# Lisez les trois litiges ci-dessus, puis répondez à chaque question.\n\n' +
       '[Question 1 — Nature de la responsabilité dans L1 (un mot)]\nA_COMPLETER\n\n' +
       '[Question 2 — Recours qui contraint le débiteur (deux mots)]\nA_COMPLETER\n\n' +

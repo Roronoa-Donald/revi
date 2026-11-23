@@ -113,7 +113,44 @@
     });
   }
 
+  function startExamSession(mins) {
+    if (typeof fetch !== 'function') {
+      return Promise.reject(new Error('NO_FETCH'));
+    }
+    return fetch('/api/qcm/session/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courseId: getCourseId(),
+        chapter: 'exam',
+        durationMinutes: mins
+      })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('AUTH_' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.sessionId) throw new Error('NO_SESSION');
+      window.__examSessionId = data.sessionId;
+      window.__examSessionError = null;
+      return data;
+    });
+  }
+
+  function examStartErrorMessage(err) {
+    return (err && /^AUTH_40[13]$/.test(err.message))
+      ? 'Activez ou connectez votre compte pour démarrer cet examen officiel.'
+      : 'Impossible de démarrer la session d’examen sur le serveur. Vérifiez votre connexion et réessayez.';
+  }
+
   function setupExamMode(qcm, questions, scoreEl) {
+    var hasTimer = !!document.querySelector('[data-timer]');
+    if (!hasTimer && !window.__examSessionId && typeof fetch === 'function') {
+      startExamSession(120).catch(function (err) {
+        window.__examSessionId = null;
+        window.__examSessionError = examStartErrorMessage(err);
+      });
+    }
+
     questions.forEach(function (q) {
       var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
       opts.forEach(function (opt) {
@@ -163,9 +200,6 @@
             } else if (!det.correct && o === selectedOpt) {
               o.classList.add('is-wrong');
             }
-          } else {
-            if (o.getAttribute('data-correct') === '1') o.classList.add('is-correct');
-            if (o === selectedOpt && o.getAttribute('data-correct') !== '1') o.classList.add('is-wrong');
           }
         });
         if (det && det.explanation && exp) {
@@ -191,7 +225,6 @@
 
     function executeSubmit() {
       if (qcm.dataset.submitted === '1') return;
-      var isSecure = qcm.getAttribute('data-secure') === '1';
       var userAnswers = questions.map(function (q, qIdx) {
         var chosen = q.querySelector('.opt.is-selected');
         var sel = -1;
@@ -205,17 +238,6 @@
         }
         return { questionIndex: qIdx, selectedOption: sel };
       });
-
-      function localGrade() {
-        var sc = 0;
-        questions.forEach(function (q) {
-          var sel = q.querySelector('.opt.is-selected');
-          if (sel && sel.getAttribute('data-correct') === '1') sc++;
-        });
-        var tot = questions.length;
-        var pct = tot > 0 ? Math.round((sc / tot) * 100) : 0;
-        finalizeExam(sc, tot, pct, pct >= 70, null);
-      }
 
       function showServerError(msg) {
         scoreEl.classList.add('is-shown');
@@ -233,7 +255,7 @@
             answers: userAnswers
           })
         }).then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) throw new Error('HTTP_' + res.status);
           return res.json();
         }).then(function (data) {
           finalizeExam(data.score, data.total, data.percentage, data.passed, data.results);
@@ -241,43 +263,21 @@
       }
 
       var sessionId = window.__examSessionId;
-      if (typeof fetch === 'function' && (sessionId || isSecure)) {
-        var timerEl = document.querySelector('[data-timer]');
-        var examMinutes = (timerEl && Number(timerEl.getAttribute('data-minutes'))) || 120;
-        var sessionPromise = sessionId
-          ? Promise.resolve(sessionId)
-          : fetch('/api/qcm/session/start', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                courseId: getCourseId(),
-                chapter: 'exam',
-                durationMinutes: examMinutes
-              })
-            }).then(function (res) {
-              if (!res.ok) throw new Error('AUTH_' + res.status);
-              return res.json();
-            }).then(function (data) {
-              if (!data || !data.sessionId) throw new Error('NO_SESSION');
-              window.__examSessionId = data.sessionId;
-              return data.sessionId;
-            });
-
-        sessionPromise.then(submitWithSession).catch(function (err) {
-          if (!isSecure && qcm.querySelector('.opt[data-correct="1"]')) {
-            localGrade();
-          } else {
-            var authMsg = (err && /^AUTH_40[13]$/.test(err.message))
-              ? 'Activez ou connectez votre compte avant de valider cet examen officiel.'
-              : 'Impossible de contacter le serveur d’examen. Vérifiez votre connexion et réessayez.';
-            showServerError(authMsg);
-          }
-        });
-      } else if (!isSecure) {
-        localGrade();
-      } else {
+      if (typeof fetch !== 'function') {
         showServerError();
+        return;
       }
+      if (!sessionId) {
+        showServerError(window.__examSessionError || 'Démarrez d’abord la session d’examen avant de valider vos réponses.');
+        return;
+      }
+
+      submitWithSession(sessionId).catch(function (err) {
+        var authMsg = (err && /^HTTP_40[13]$/.test(err.message))
+          ? 'Activez ou connectez votre compte avant de valider cet examen officiel.'
+          : 'Impossible de contacter le serveur d’examen. Vérifiez votre connexion et réessayez.';
+        showServerError(authMsg);
+      });
     }
 
     submitBtn.addEventListener('click', executeSubmit);
@@ -472,48 +472,62 @@
     var el = document.querySelector('[data-timer]');
     if (!el) return;
     var mins = Number(el.getAttribute('data-minutes') || 60);
-    var left = mins * 60;
     var startBtn = el.querySelector('[data-start]');
     var out = el.querySelector('[data-clock]');
     var id = null;
+    var starting = false;
     if (!startBtn || !out) return;
     startBtn.addEventListener('click', function () {
-      if (id) return;
+      if (id || starting) return;
+      starting = true;
       startBtn.disabled = true;
 
-      // Initialiser la session d’examen sur le serveur
-      if (typeof fetch === 'function') {
-        fetch('/api/qcm/session/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            courseId: getCourseId(),
-            chapter: 'exam',
-            durationMinutes: mins
-          })
-        }).then(function (res) {
-          return res.ok ? res.json() : null;
-        }).then(function (data) {
-          if (data && data.sessionId) {
-            window.__examSessionId = data.sessionId;
-          }
-        }).catch(function () {});
-      }
+      // Initialiser la session d’examen sur le serveur avant de lancer le décompte
+      startExamSession(mins).then(function (data) {
+        var effectiveMins = (data && typeof data.durationMinutes === 'number' && data.durationMinutes > 0)
+          ? data.durationMinutes
+          : mins;
+        var endAt = Date.now() + effectiveMins * 60 * 1000;
 
-      id = setInterval(function () {
-        left--;
-        var m = String(Math.floor(left / 60)).padStart(2, '0');
-        var s = String(left % 60).padStart(2, '0');
-        out.textContent = m + ':' + s;
-        if (left <= 0) {
-          clearInterval(id);
-          out.textContent = 'Temps écoulé';
-          // Auto-validation de l’examen à la fin du temps imparti
-          document.querySelectorAll('.qcm').forEach(function (q) {
-            if (typeof q.__submitExam === 'function') q.__submitExam();
-          });
+        function tick() {
+          var remainingMs = endAt - Date.now();
+          var left = Math.max(0, Math.ceil(remainingMs / 1000));
+          var m = String(Math.floor(left / 60)).padStart(2, '0');
+          var s = String(left % 60).padStart(2, '0');
+          out.textContent = m + ':' + s;
+          if (remainingMs <= 0) {
+            clearInterval(id);
+            id = null;
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            out.textContent = 'Temps écoulé';
+            // Auto-validation de l’examen à la fin du temps imparti
+            document.querySelectorAll('.qcm').forEach(function (q) {
+              if (typeof q.__submitExam === 'function') q.__submitExam();
+            });
+          }
         }
-      }, 1000);
+
+        function onVisibilityChange() {
+          if (!document.hidden && id) tick();
+        }
+
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        tick();
+        id = setInterval(tick, 1000);
+        starting = false;
+      }).catch(function (err) {
+        starting = false;
+        startBtn.disabled = false;
+        window.__examSessionId = null;
+        var msg = examStartErrorMessage(err);
+        window.__examSessionError = msg;
+        out.textContent = 'Session non démarrée';
+        var scoreEl = document.querySelector('.qcm .qcm__score');
+        if (scoreEl) {
+          scoreEl.classList.add('is-shown');
+          scoreEl.innerHTML = '<span class="band band--low">' + msg + '</span>';
+        }
+      });
     });
   }
 

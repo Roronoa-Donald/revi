@@ -49,7 +49,7 @@ module.exports = {
         '<li>Les <strong>droits subjectifs</strong> sont les prérogatives individuelles que le droit objectif reconnaît à un sujet de droit (par exemple le droit de propriété, le droit de vote ou le droit à l’image).</li>' +
         '</ul>' +
         '<p>Les deux sens s’articulent directement : c’est parce que le droit objectif autorise une action qu’une personne dispose d’un droit subjectif. ' +
-        'Le juriste Jean Carbonnier résume ce lien : <em>« si le droit permet, nous avons le droit de faire »</em>.</p>',
+        'Le juriste Jean Carbonnier résume ce lien : <em>« si le droit (objectif) nous permet de faire quelque chose, nous avons le droit (subjectif) de le faire »</em> (support « Introduction au Droit », p. 10).</p>',
       analogy:
         'Imaginez le règlement d’un tournoi de football : le livret complet qui fixe les fautes, la durée des mi-temps et le hors-jeu est le <strong>droit objectif</strong> ; ' +
         'le droit de tirer un penalty accordé à un joueur victime d’une faute dans la surface est un <strong>droit subjectif</strong> qui découle de ce règlement.',
@@ -251,7 +251,7 @@ module.exports = {
     },
     {
       id: 'dr-c1-q3',
-      stem: 'Que résume la formule de Jean Carbonnier : « si le droit permet, nous avons le droit de faire » ?',
+      stem: 'Que résume la formule de Jean Carbonnier (support, p. 10) : « si le droit nous permet de faire quelque chose, nous avons le droit de le faire » ?',
       opts: [
         'La morale familiale prime toujours sur la loi dès qu’une situation paraît injuste.',
         'Chaque citoyen crée librement ses propres règles obligatoires sans passer par l’État.',

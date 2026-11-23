@@ -286,17 +286,17 @@ const exercises = [
   entry({
     id: 'dr-c3-e2',
     position: 5,
-    title: 'Woyo Transport contre Tetteh : le parcours judiciaire',
+    title: 'Affaire Adjo contre Kodjo : le parcours judiciaire d’un litige civil',
     language: 'analyse',
     contract: {
       level: 'semi-guidé',
       notions: ['concept.double-degre', 'concept.juridictions-togolaises'],
       format: 'Étude de cas togolaise — 6 questions',
-      context: 'M. Tetteh Adjo confie à la SARL Woyo Transport une marchandise de Lomé à Cinkassé. La marchandise est perdue ; le litige traverse plusieurs degrés de juridiction de droit commun entre mars 2024 et février 2025 (cas pédagogique simplifié).',
-      given: 'Chronologie du dossier :\n' +
-        '15 mars 2024 — La juridiction de droit commun du premier degré à Lomé condamne Woyo Transport à verser 1 200 000 FCFA à M. Tetteh.\n' +
+      context: 'En février 2024, M. Tetteh Adjo et son voisin M. Yao Kodjo, tous deux particuliers domiciliés à Lomé, entrent en litige civil à propos d’un prêt d’argent entre particuliers resté impayé. Le dossier traverse plusieurs degrés de juridiction de droit commun entre mars 2024 et février 2025.',
+      given: 'Chronologie du dossier civil :\n' +
+        '15 mars 2024 — La juridiction de droit commun du premier degré à Lomé condamne M. Kodjo à rembourser 1 200 000 FCFA à M. Adjo.\n' +
         '20 février 2025 — Saisie de l’appel, la Cour d’Appel de Lomé reprend l’entier dossier et ramène la condamnation à 800 000 FCFA.\n' +
-        '25 février 2025 — Woyo Transport demande à son avocat « une troisième instance pour faire rejuger les faits une dernière fois ».',
+        '25 février 2025 — M. Kodjo demande à son avocat « une troisième instance pour faire rejuger les faits une dernière fois ».',
       expected: 'Répondez aux 6 questions : Q1 nom de la juridiction du 1er degré à Lomé ; Q2 action essentielle de la Cour d’Appel sur le fond du dossier (3 mots) ; Q3 juridiction compétente pour l’étape suivante ; Q4 existence d’une 3e instance sur les faits (oui/non) ; Q5 ce que contrôle uniquement la juridiction suivante (2 mots) ; Q6 utilité du double degré face aux premiers juges (expression courte du cours).',
       example: 'Exemple voisin (Kpalimé, non évalué) : un litige passe par le 1er degré, puis un second examen complet au 2e degré, avant un ultime contrôle juridique au sommet.',
       success: 'Les six réponses décrivent sans erreur le rôle de chaque juridiction et les limites du double degré.',
@@ -307,7 +307,7 @@ const exercises = [
       ]
     },
     starter:
-      '# Exercice — Woyo Transport contre Tetteh : le parcours judiciaire\n' +
+      '# Exercice — Affaire Adjo contre Kodjo : le parcours judiciaire d’un litige civil\n' +
       '# Lisez la chronologie ci-dessus, puis répondez à chaque question.\n\n' +
       '[Question 1 — La juridiction du premier degré]\nA_COMPLETER\n\n' +
       '[Question 2 — Le rôle de la Cour d’Appel]\nA_COMPLETER\n\n' +

@@ -67,9 +67,13 @@ function gradeAnswers(answers, questions, { revealExplanation }) {
   return { score, results };
 }
 
-// Caches en mémoire (contenu statique des chapitres et questions d'examen)
+// Caches en mémoire (contenu statique des chapitres, questions d'examen et durées maximales)
 const chapterCache = new Map();
 const examQuestionCache = new Map();
+const examDurationCache = new Map();
+
+const MAX_EXAM_DURATION_MINUTES = 120;
+const MAX_CHAPTER_DURATION_MINUTES = 60;
 
 function getCourseDirs(courseId) {
   return [
@@ -189,6 +193,40 @@ function loadCourseExamQuestions(courseId) {
   return null;
 }
 
+function loadCourseExamDurationMinutes(courseId) {
+  if (examDurationCache.has(courseId)) {
+    return examDurationCache.get(courseId);
+  }
+  const contentDir = path.resolve(__dirname, '..', 'content');
+  const possibleDirs = getCourseDirs(courseId);
+  for (const d of possibleDirs) {
+    const dir = path.join(contentDir, d);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    const candidates = [
+      path.join(dir, 'pages.js'),
+      path.join(dir, 'pages', 'examens-exercices.js')
+    ];
+    for (const c of candidates) {
+      if (!fs.existsSync(c)) continue;
+      const txt = fs.readFileSync(c, 'utf8');
+      const m = txt.match(/data-timer[^>]*data-minutes="(\d+)"/);
+      if (m) {
+        const mins = Math.min(Math.max(parseInt(m[1], 10), 5), MAX_EXAM_DURATION_MINUTES);
+        examDurationCache.set(courseId, mins);
+        return mins;
+      }
+    }
+  }
+  examDurationCache.set(courseId, MAX_EXAM_DURATION_MINUTES);
+  return MAX_EXAM_DURATION_MINUTES;
+}
+
+function resolveMaxDurationMinutes(courseId, chapter) {
+  return isExamChapter(chapter)
+    ? loadCourseExamDurationMinutes(courseId)
+    : MAX_CHAPTER_DURATION_MINUTES;
+}
+
 function resolveQuestions(courseId, chapter) {
   if (isExamChapter(chapter)) {
     return loadCourseExamQuestions(courseId);
@@ -226,7 +264,11 @@ async function qcmRoutes(fastify) {
     }
 
     const sessionId = crypto.randomUUID();
-    const duration = Math.min(Math.max(Number(durationMinutes) || 60, 5), 240); // 5 min à 4h
+    const maxDuration = resolveMaxDurationMinutes(courseId, chapter);
+    const requested = durationMinutes == null ? Math.min(60, maxDuration) : Number(durationMinutes);
+    const duration = Number.isFinite(requested) && requested > 0
+      ? Math.min(Math.max(requested, 5), maxDuration)
+      : Math.min(60, maxDuration);
     const now = Date.now();
     const expiresAt = now + duration * 60 * 1000;
     const resolvedUserId = authUser && authUser.userId != null ? authUser.userId : null;

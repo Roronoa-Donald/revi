@@ -284,58 +284,58 @@ const exercises = [
   entry({
     id: 'dr-c5-e2',
     position: 5,
-    title: 'Le plafonnement des loyers d’entrepôt à Tsévié',
+    title: 'Le plafonnement d’une taxe mensuelle à Tsévié',
     language: 'analyse',
     contract: {
       level: 'semi-guidé',
       notions: ['concept.vigueur-loi-temps', 'concept.non-retroactivite', 'concept.effet-immediat'],
       format: 'Étude de cas togolaise fictive — 6 questions',
-      context: 'Dans ce cas pratique pédagogique (loi fictive d’ordre public immédiatement applicable), Mme Sika Alipo loue depuis avril 2022 un entrepôt à Tsévié à AgroSud SARL pour 350 000 FCFA/mois (jusqu’au 31/03/2027). Une loi publiée au Journal officiel le vendredi 6 décembre 2024 plafonne le loyer mensuel des entrepôts à 300 000 FCFA.',
-      given: 'État du dossier au 15 décembre 2024 :\n' +
-        'Loyers d’avril 2022 à novembre 2024 : tous payés et quittancés (dernière quittance le 30/11/2024).\n' +
-        'Loyer de décembre 2024 : non encore réglé au 15 décembre.\n' +
-        'Loyers de janvier 2025 à mars 2027 : à échoir.\n' +
-        'Litige sur les charges d’entretien : né en 2023, jugé définitivement en dernier ressort le 10 mai 2024.',
-      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des loyers payés jusqu’en novembre 2024 (éteintes, en cours ou nées après ?). Q3 : qualification du loyer non encore réglé de décembre 2024. Q4 : loyer mensuel maximum dû à partir de janvier 2025 en FCFA sans espace (ex. 250000). Q5 : le litige jugé le 10 mai 2024 peut-il être rouvert ? (oui/non). Q6 : AgroSud peut-elle exiger le remboursement du « trop-perçu » d’avant décembre 2024 ? (oui/non).',
-      example: 'Exemple voisin (Aného, non évalué) : pour un loyer de 200 000 FCFA plafonné à 150 000 FCFA par une loi publiée le 01/03/2026 (vigueur le 03/03/2026), les échéances déjà quittancées restent sous l’ancienne règle et les suivantes passent au nouveau plafond.',
-      success: 'Date de vigueur, qualifications des deux séries de loyers, plafond chiffré et réponses aux deux questions de non-rétroactivité validés.',
+      context: 'Dans ce cas pratique pédagogique (loi fictive portant sur un régime légal sans contrat privé), Mme Sika Alipo acquitte chaque mois depuis avril 2022 une taxe légale d’occupation du domaine public communal de 350 000 FCFA à Tsévié. Une loi nouvelle publiée au Journal officiel le vendredi 6 décembre 2024 plafonne cette taxe mensuelle à 300 000 FCFA.',
+      given: 'État du dossier fiscal au 15 décembre 2024 :\n' +
+        'Taxes d’avril 2022 à novembre 2024 : toutes payées et quittancées (dernière quittance le 30/11/2024).\n' +
+        'Taxe de décembre 2024 : non encore liquidée ni réglée au 15 décembre.\n' +
+        'Taxes de janvier 2025 à mars 2027 : échéances futures à venir.\n' +
+        'Litige sur une pénalité de 2022 : jugé définitivement en dernier ressort le 10 mai 2024.',
+      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des taxes payées jusqu’en novembre 2024 (éteintes, en cours ou nées après ?). Q3 : qualification de la taxe non encore réglée de décembre 2024. Q4 : montant mensuel maximum dû à partir de janvier 2025 en FCFA sans espace (ex. 250000). Q5 : le litige jugé le 10 mai 2024 peut-il être rouvert ? (oui/non). Q6 : Mme Alipo peut-elle exiger le remboursement du « trop-perçu » d’avant décembre 2024 ? (oui/non).',
+      example: 'Exemple voisin (Aného, non évalué) : pour une taxe légale de 200 000 FCFA plafonnée à 150 000 FCFA par une loi publiée le 01/03/2026 (vigueur le 03/03/2026), les échéances déjà quittancées restent sous l’ancienne règle et les suivantes passent au nouveau plafond.',
+      success: 'Date de vigueur, qualifications des deux séries de taxes, plafond chiffré et réponses aux deux questions de non-rétroactivité validés.',
       hints: [
         'Posez d’abord la date de vigueur à partir de la parution du 06/12/2024 (J → J+1 → J+2).',
         'Pour Q2 et Q3, vérifiez si la situation avait fini de produire tous ses effets avant la date trouvée à Q1.',
-        'Pour Q5 et Q6, demandez-vous si rouvrir un jugement définitif ou rembourser des loyers quittancés reviendrait à faire rétroagir la loi.'
+        'Pour Q5 et Q6, demandez-vous si rouvrir un jugement définitif ou rembourser des taxes quittancées reviendrait à faire rétroagir la loi.'
       ]
     },
     starter:
-      '# Exercice — Le plafonnement des loyers d’entrepôt à Tsévié\n' +
+      '# Exercice — Le plafonnement d’une taxe mensuelle à Tsévié\n' +
       '# Date au format JJ/MM/AAAA ; montant en FCFA sans espace (par exemple 250000).\n\n' +
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\nA_COMPLETER\n\n' +
-      '[Question 2 — Nature des loyers payés jusqu’en novembre 2024]\nA_COMPLETER\n\n' +
-      '[Question 3 — Nature du loyer de décembre 2024]\nA_COMPLETER\n\n' +
-      '[Question 4 — Loyer mensuel maximum à partir de janvier 2025 (en FCFA)]\nA_COMPLETER\n\n' +
-      '[Question 5 — Réouverture possible du litige de charges (oui/non)]\nA_COMPLETER\n\n' +
+      '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\nA_COMPLETER\n\n' +
+      '[Question 3 — Nature de la taxe de décembre 2024]\nA_COMPLETER\n\n' +
+      '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\nA_COMPLETER\n\n' +
+      '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nA_COMPLETER\n\n' +
       '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nA_COMPLETER\n',
     examples: [
       {
-        stdin: 'Cas fictif d’Aného plafonné de 200 000 à 150 000 FCFA, loi publiée le 01/03/2026.',
+        stdin: 'Cas fictif d’Aného : taxe légale plafonnée de 200 000 à 150 000 FCFA, loi publiée le 01/03/2026.',
         expected: 'vigueur le 03/03/2026 ; ancien acquis, futur au plafond 150 000'
       }
     ],
     tests: [
       { label: 'Question 1 — Date d’entrée en vigueur de la loi nouvelle', stdin: 'q:1', expected: '08/12/2024||8/12/2024||08/12||8 décembre 2024||8 decembre 2024' },
-      { label: 'Question 2 — Nature des loyers payés jusqu’en novembre 2024', stdin: 'q:2', expected: 'eteintes||eteinte||situations eteintes||situation eteinte||des situations eteintes' },
-      { label: 'Question 3 — Nature du loyer de décembre 2024', stdin: 'q:3', expected: 'en cours||encours||situation en cours||une situation en cours' },
-      { label: 'Question 4 — Loyer mensuel maximum à partir de janvier 2025 (en FCFA)', stdin: 'q:4', expected: '300000||300 000||300.000||300000 fcfa||300 000 fcfa' },
-      { label: 'Question 5 — Réouverture possible du litige de charges (oui/non)', stdin: 'q:5', expected: 'non' },
+      { label: 'Question 2 — Nature des taxes payées jusqu’en novembre 2024', stdin: 'q:2', expected: 'eteintes||eteinte||situations eteintes||situation eteinte||des situations eteintes' },
+      { label: 'Question 3 — Nature de la taxe de décembre 2024', stdin: 'q:3', expected: 'en cours||encours||situation en cours||une situation en cours' },
+      { label: 'Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)', stdin: 'q:4', expected: '300000||300 000||300.000||300000 fcfa||300 000 fcfa' },
+      { label: 'Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)', stdin: 'q:5', expected: 'non' },
       { label: 'Question 6 — Remboursement du trop-perçu antérieur (oui/non)', stdin: 'q:6', expected: 'non' }
     ],
     solution:
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\n08/12/2024\n\n' +
-      '[Question 2 — Nature des loyers payés jusqu’en novembre 2024]\neteintes\n\n' +
-      '[Question 3 — Nature du loyer de décembre 2024]\nen cours\n\n' +
-      '[Question 4 — Loyer mensuel maximum à partir de janvier 2025 (en FCFA)]\n300000\n\n' +
-      '[Question 5 — Réouverture possible du litige de charges (oui/non)]\nnon\n\n' +
+      '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\neteintes\n\n' +
+      '[Question 3 — Nature de la taxe de décembre 2024]\nen cours\n\n' +
+      '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\n300000\n\n' +
+      '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nnon\n\n' +
       '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nnon',
-    takeaway: 'Vigueur le 08/12/2024. Loyers payés jusqu’en novembre et litige jugé en mai : éteints (loi ancienne, ni réouverture ni remboursement). Décembre non réglé (en cours) et 2025-2027 : plafond à 300 000 FCFA.'
+    takeaway: 'Vigueur le 08/12/2024. Taxes payées jusqu’en novembre et litige jugé en mai : éteints (loi ancienne, ni réouverture ni remboursement). Décembre non réglé (en cours) et 2025-2027 : plafond à 300 000 FCFA.'
   }),
 
   /* ---------- 6. Autonome (ID historique dr-c5-e3) ---------- */

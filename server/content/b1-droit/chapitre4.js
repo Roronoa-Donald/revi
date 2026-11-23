@@ -115,7 +115,7 @@ module.exports = {
       explanation:
         '<p>Lorsque le décès ne peut pas être constaté directement, le code civil distingue deux situations bien différentes :</p>' +
         '<ul>' +
-        '<li>L’<strong>absence</strong> : la personne a quitté son domicile et est restée <strong>sans nouvelles pendant un délai relativement long (cinq ans)</strong>, sans qu’on sache si elle est vivante ou morte. C’est une <strong>situation d’attente</strong> : sa personnalité juridique subsiste jusqu’à la déclaration d’absence.</li>' +
+        '<li>L’<strong>absence</strong> : la personne a quitté son domicile et est restée <strong>sans nouvelles pendant un délai relativement long (05 ans)</strong> (support « Introduction au Droit », p. 47), sans qu’on sache si elle est vivante ou morte. C’est une <strong>situation d’attente</strong> : sa personnalité juridique subsiste jusqu’à la déclaration d’absence.</li>' +
         '<li>La <strong>disparition</strong> : le corps n’a pu être retrouvé, mais le <strong>décès est probable</strong> au regard des circonstances accidentelles (naufrage, accident d’avion). Elle ouvre la voie à une <strong>présomption de décès</strong>.</li>' +
         '</ul>',
       analogy:
@@ -138,7 +138,7 @@ module.exports = {
       pitfall: {
         symptom: 'Employer « disparition » au sens courant du langage quotidien pour quelqu’un qui a simplement quitté son domicile sans donner de nouvelles.',
         correction: 'En droit, « sans nouvelles sans accident » (5 ans) = <strong>absence</strong> ; « corps introuvable + accident rendant le décès probable » = <strong>disparition</strong>.',
-        source: 'Support « Introduction au Droit » (cdp MILILA 2026) — absence vs disparition.'
+        source: 'Support « Introduction au Droit » (cdp MILILA 2026), p. 47 — absence (05 ans) vs disparition.'
       },
       mnemonic: '<strong>A = Attente</strong> (Absence : sans nouvelles 5 ans, doute) ; <strong>D = Décès probable</strong> (Disparition : naufrage, crash, corps introuvable).',
       practice: ['dr-c4-e5', 'dr-c4-e2']

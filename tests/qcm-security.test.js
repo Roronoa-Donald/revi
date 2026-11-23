@@ -562,3 +562,48 @@ test('Tâche 1.4b : submit anonyme sur session user: et GET /exam/review sans au
     await app.close();
   }
 });
+
+test('A_FAIRE B : durationMinutes plafonné côté serveur et cours.js sans left-- ni création tardive de session ni correction locale d’examen', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const db = require('../server/db');
+  const origGetSession = db.getSessionByJti;
+  const origGetUser = db.getUserById;
+  const app = buildApp({ logger: false });
+
+  try {
+    db.getSessionByJti = async (jti) => ({ jti, user_id: 701, is_valid: true });
+    db.getUserById = async (id) => ({ id, is_active: true, level: 'b3', subscription_status: 'active' });
+    const cookie = { auth_token: jwt.sign({ userId: 701, jti: 'jti-dur' }, process.env.JWT_SECRET) };
+
+    const examRes = await app.inject({
+      method: 'POST',
+      url: '/api/qcm/session/start',
+      cookies: cookie,
+      payload: { courseId: 'b1-sql', chapter: 'exam', durationMinutes: 999 }
+    });
+    assert.equal(examRes.statusCode, 200);
+    assert.equal(examRes.json().durationMinutes, 120, 'Un examen ne doit jamais dépasser sa durée maximale autorisée (120 min)');
+
+    const chapRes = await app.inject({
+      method: 'POST',
+      url: '/api/qcm/session/start',
+      cookies: cookie,
+      payload: { courseId: 'b1-git', chapter: 1, durationMinutes: 240 }
+    });
+    assert.equal(chapRes.statusCode, 200);
+    assert.equal(chapRes.json().durationMinutes, 60, 'Un chapitre ne doit jamais dépasser 60 min');
+  } finally {
+    db.getSessionByJti = origGetSession;
+    db.getUserById = origGetUser;
+    await app.close();
+  }
+
+  const tpl = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'templates', 'cours.js'), 'utf8');
+  assert.equal(/\bleft--/.test(tpl), false, 'Le chronomètre ne doit plus utiliser left--');
+  assert.ok(tpl.includes('endAt - Date.now()'), 'Le chronomètre doit calculer le temps restant depuis endAt - Date.now()');
+  assert.equal(/function localGrade/.test(tpl), false, 'Aucune correction locale de secours en mode examen');
+  const execMatch = tpl.match(/function executeSubmit\(\)[\s\S]*?submitBtn\.addEventListener/);
+  assert.ok(execMatch, 'executeSubmit doit exister');
+  assert.equal(/session\/start/.test(execMatch[0]), false, 'executeSubmit ne doit jamais créer de session au moment de la validation');
+});
