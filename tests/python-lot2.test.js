@@ -181,17 +181,18 @@ test('F32 : les cartes définissent les opérateurs et expliquent l’ordre des 
   assert.equal(python('print(True and False, True or False, not True)'), 'False True False');
 });
 
-test('F222 : un exemple exécutable de fonction et return précède le premier atelier', testOptions, () => {
-  const document = page('chapitre1.html');
-  const nodes = descendants(document);
-  const example = findNode(document, node => node.tagName === 'pre' && text(node).includes('def doubler('), 'Exemple de fonction préalable absent');
-  const challenge = findByClassAndText(document, 'item', 'centimes en euros et centimes');
-  const lab = findNode(document, node => node.tagName === 'div' && (node.attrs || []).some(attribute => attribute.name === 'id' && attribute.value === 'py-c1-e1'), 'Premier atelier absent');
-  assert.ok(nodes.indexOf(example) < nodes.indexOf(challenge));
-  assert.ok(nodes.indexOf(challenge) < nodes.indexOf(lab));
-  assert.equal(python(text(example)), '8');
-  assert.match(codeIn(challenge), /def\s+\w+\(/);
-  assert.match(codeIn(challenge), /return/);
-  assert.equal(python(codeIn(challenge)), '2 € et 85 centimes');
-  assert.doesNotMatch(exercise('py-c1-e1').hints.join(' '), /si None s.affiche.*c.est qu.un print/i);
+test('F222 : le chapitre 1 n’emploie plus def avant le chapitre 3, et def/return précède le premier atelier du chapitre 3', testOptions, () => {
+  // Vague 2 (Décision 1 « le cours dicte l'exercice ») : py-c1-e1 ne demande plus de fonction def au Ch.1
+  // (variables/opérateurs purs) ; def et return sont désormais introduits au Ch.3 avant le premier atelier Python du Ch.3.
+  const ex1 = exercise('py-c1-e1');
+  assert.doesNotMatch(ex1.starter, /\bdef\b/);
+  assert.doesNotMatch(ex1.solution, /\bdef\b/);
+  assert.doesNotMatch(ex1.hints.join(' '), /si None s.affiche.*c.est qu.un print/i);
+
+  const ch3 = page('chapitre3.html');
+  const nodes = descendants(ch3);
+  const example = findNode(ch3, node => node.tagName === 'pre' && text(node).includes('def aire_rectangle('), 'Exemple exécutable de fonction absent au Ch.3');
+  const lab = findNode(ch3, node => node.tagName === 'div' && (node.attrs || []).some(attribute => attribute.name === 'id' && attribute.value === 'py-c3-e6'), 'Premier atelier Python du Ch.3 absent');
+  assert.ok(nodes.indexOf(example) < nodes.indexOf(lab));
+  assert.equal(python(text(example)), '12');
 });

@@ -27,7 +27,14 @@ const PAGES = [
   'b1-algo/chapitres/chapitre7.html',
   'b1-algo/chapitres/chapitre8.html',
   'b1-algo/chapitres/chapitre9.html',
-  'b1-algo/chapitres/chapitre10.html'
+  'b1-algo/chapitres/chapitre10.html',
+  // Vague 2 : b1-python Ch.1..6 reconstruits au gabarit V2 (renforcement de couverture QCM).
+  'b1-python/chapitres/chapitre1.html',
+  'b1-python/chapitres/chapitre2.html',
+  'b1-python/chapitres/chapitre3.html',
+  'b1-python/chapitres/chapitre4.html',
+  'b1-python/chapitres/chapitre5.html',
+  'b1-python/chapitres/chapitre6.html'
 ];
 
 const decode = (text) => String(text)

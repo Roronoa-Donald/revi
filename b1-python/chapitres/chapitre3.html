@@ -3,330 +3,415 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 3 — Fonctions : modularité et réutilisabilité | Python B1</title>
-<meta name="description" content="Chapitre 3 du cours Python B1 : définition et appel de fonctions, return, paramètres, portée des variables, fonctions intégrées, lambda, docstrings. Théorie, exemples, exercices 5 niveaux, QCM corrigés.">
+<title>Chapitre 3 — Fonctions : modularité, portée et modules standard | Python B1</title>
+<meta name="description" content="Chapitre 3 du cours Python B1 : Définir et appeler (def, return vs print, docstrings), paramètres par défaut et piège mutable, portée locale/globale et UnboundLocalError, builtins et module math. Théorie, exemples résolus, exercices exécutés, QCM réfutés.">
+<link rel="canonical" href="https://revi-mu.vercel.app/b1-python/chapitres/chapitre3.html">
+<meta property="og:title" content="Chapitre 3 — Fonctions : modularité, portée et modules standard | Python B1">
+<meta property="og:description" content="Chapitre 3 du cours Python B1 : Définir et appeler (def, return vs print, docstrings), paramètres par défaut et piège mutable, portée locale/globale et UnboundLocalError, builtins et module math. Théorie, exemples résolus, exercices exécutés, QCM réfutés.">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/cours.css">
-  <link rel="stylesheet" href="/assets/css/code-lab.css">
+<link rel="stylesheet" href="/assets/css/code-lab.css">
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script src="/assets/js/theme.js"></script>
 </head>
-<body data-chapter="3">
+<body data-chapter="3" class="page page--chapter">
 
-<header class="pynav alnav" role="banner"><div class="pynav__in alnav__in">
-  <a class="pynav__home alnav__home" href="/" title="Accueil — Tous les portails" aria-label="Accueil — Tous les portails"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-house"></use></svg> <span>Portail</span></a>
-  <span class="pynav__sep alnav__sep" aria-hidden="true">/</span>
-  <a class="pynav__brand alnav__brand" href="../index.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-code"></use></svg> Python B1</a>
-  <nav class="pynav__links alnav__links" aria-label="Navigation du cours">
-    <a href="../sommaire.html">Sommaire</a>
-    <a href="chapitre1.html" class="is-active">Chapitres</a>
-    <a href="cartes.html">Cartes</a>
-    <a href="formules.html">Formules</a>
-    <a href="../exercices/exercices.html">Exercices</a>
-    <a href="../atelier.html">Atelier</a>
-    <a href="simulateur-examen.html">Simulateur</a>
+<nav class="skip-nav" aria-label="Accès rapide"><a href="#content" class="skip-link">Aller au contenu</a></nav>
+
+<header class="alnav"><div class="alnav__in">
+  <a class="alnav__home" href="/" title="cours.interactifs — Tous les cours" aria-label="cours.interactifs — Tous les cours">
+    <span class="alnav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-code"></use></svg></span>
+    <span class="alnav__word">cours.interactifs</span>
+  </a>
+  <div class="alnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="alnav__chip" href="../index.html">Python B1</a></div>
+  <nav class="alnav__links" aria-label="Navigation du cours">
+      <a href="../sommaire.html">Sommaire</a>
+      <a href="../chapitres/chapitre1.html">Ch. 1</a>
+      <a href="../chapitres/chapitre2.html">Ch. 2</a>
+      <a href="../chapitres/chapitre3.html" class="is-active">Ch. 3</a>
+      <a href="../chapitres/chapitre4.html">Ch. 4</a>
+      <a href="../chapitres/chapitre5.html">Ch. 5</a>
+      <a href="../chapitres/chapitre6.html">Ch. 6</a>
+      <a href="../chapitres/cartes.html">Cartes</a>
+      <a href="../chapitres/formules.html">Mémo</a>
+      <a href="../exercices/exercices.html">Exercices</a>
+      <a href="../atelier.html">Atelier</a>
+      <a href="../chapitres/simulateur-examen.html">Examen</a>
   </nav>
-  <div class="pynav__actions alnav__actions">
-    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer le thème clair ou sombre" title="Changer de thème">
+  <div class="alnav__actions">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Basculer le mode sombre" title="Basculer le thème clair / sombre">
       <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     </button>
   </div>
 </div></header>
 
-<main class="pywrap">
-  <p class="crumb"><a href="../index.html">Python B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
-  <h1>Chapitre 3 — Fonctions : modularité et réutilisabilité</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 3</span>
-    <span class="tag tag--time">≈ 2 h 30</span>
-    <span class="tag tag--time">Contenu protégé</span>
+<main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
+<p class="crumb"><a href="../index.html">Python B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
+
+<h1>Chapitre 3 — Fonctions : modularité, portée et modules standard</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Dès qu’un programme répète le même calcul à trois endroits (une TVA, un test de primalité, une distance), recopier le code multiplie les risques d’erreur : si la règle change, un oubli crée un bug silencieux. Une <strong>fonction</strong> regroupe un calcul sous un nom unique : on l’écrit une fois, on la teste, puis on l’appelle partout.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §1</strong> — Affecter des variables et connaître la valeur <code>None</code>.</li>
+  <li><strong>Ch.2 §2</strong> — Écrire des conditions <code>if / elif / else</code>.</li>
+  <li><strong>Ch.2 §3</strong> — Écrire des boucles <code>for</code> avec <code>range()</code>.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>définir</strong> une fonction avec <code>def</code>, une docstring et <code>return</code>, en distinguant <code>return</code> de <code>print()</code> ; <span class="tpl-covers">Évalué par : q1, q2, q3, py-c3-e4, py-c3-e6, py-c3-e9, py-c3-e2, py-c3-e3</span></li>
+  <li><strong>utiliser</strong> paramètres positionnels, nommés et valeurs par défaut, et éviter le piège des valeurs par défaut mutables grâce à <code>None</code> ; <span class="tpl-covers">Évalué par : q4, q5, py-c3-e4, py-c3-e7</span></li>
+  <li><strong>expliquer</strong> la portée locale/globale d’une variable et diagnostiquer une erreur <code>UnboundLocalError</code> ; <span class="tpl-covers">Évalué par : q6, q7, q8, py-c3-e4, py-c3-e5</span></li>
+  <li><strong>appeler</strong> les fonctions intégrées (<code>len</code>, <code>abs</code>, <code>round</code>, <code>min</code>, <code>max</code>) et le module standard <code>math</code>. <span class="tpl-covers">Évalué par : q9, q10, py-c3-e5, py-c3-e8</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Définir, documenter et renvoyer : def et return vs print</h2>
+<div class="tpl-explain"><p>Une fonction se déclare avec <code>def nom(parametres):</code>, une éventuelle <strong>docstring</strong> entre triples guillemets décrivant son rôle, puis un bloc indenté. L’instruction <code>return valeur</code> <strong>interrompt immédiatement la fonction</strong> et renvoie le résultat à l’appelant.</p><pre><code>def aire_rectangle(longueur, largeur):
+    """Renvoie l'aire d'un rectangle."""
+    return longueur * largeur
+
+surface = aire_rectangle(4, 3)
+print(surface)   # 12</code></pre><p><strong>Différence fondamentale entre <code>return</code> et <code>print</code> :</strong> <code>print()</code> affiche sur l’écran mais ne renvoie rien ; une fonction sans <code>return</code> (ou atteignant sa fin sans rencontrer <code>return</code>) renvoie automatiquement <strong><code>None</code></strong>. On ne peut donc pas réutiliser dans un calcul le résultat d’une fonction qui se contente de faire <code>print()</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un cuisinier en cuisine : <code>print()</code> crie le nom du plat à travers le passe-plat sans rien poser sur le plateau (le client reçoit <code>None</code>) ; <code>return</code> pose réellement l’assiette sur le plateau pour qu’on puisse s’en servir.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — comparer une fonction avec print et une fonction avec return</h3>
+  <ol>
+      <li><span class="tpl-step__label">Version avec print</span> <span class="tpl-step__state">Avant : <code>def f(x): print(x * 2)</code> · Après : <code>r = f(5) affiche 10 à l’écran, mais r reçoit None.</code></span></li>
+      <li><span class="tpl-step__label">Calcul impossible</span> <span class="tpl-step__state">Avant : <code>r + 1</code> · Après : <code>None + 1 lève TypeError car f n’a rien renvoyé.</code></span></li>
+      <li><span class="tpl-step__label">Version avec return</span> <span class="tpl-step__state">Avant : <code>def g(x): return x * 2</code> · Après : <code>r = g(5) stocke 10 ; r + 1 vaut bien 11.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>print(resultat)</code> à la place de <code>return resultat</code> et voir apparaître <code>None</code> dans le programme principal.</span></p>
+  <p><strong>Correction :</strong> <span>Dans une fonction de calcul, terminez par <code>return resultat</code> ; réservez <code>print()</code> au programme principal.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat récurrent en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>print</code> montre à l’humain, <code>return</code> donne au programme ; sans <code>return</code>, Python rend <code>None</code>. »</p>
+<p class="tpl-practice">Pratique guidée : py-c3-e6, py-c3-e9, py-c3-e2, py-c3-e3</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Paramètres positionnels, nommés et valeurs par défaut</h2>
+<div class="tpl-explain"><p>On peut passer des arguments <strong>par position</strong> (<code>prix_ttc(100, 0.055)</code>) ou <strong>par nom</strong> (<code>prix_ttc(ht=100, taux=0.055)</code>). Une <strong>valeur par défaut</strong> dans l’en-tête rend un paramètre optionnel ; tous les paramètres avec valeur par défaut doivent être placés <strong>après</strong> les paramètres obligatoires.</p><pre><code>def prix_ttc(ht, taux=0.20):
+    return ht * (1 + taux)
+
+print(prix_ttc(100))         # 120.0 (taux par défaut)
+print(prix_ttc(100, 0.055))  # 105.5 (taux explicite)</code></pre><div class="box box--pitfall"><div class="box__title">Valeur par défaut mutable</div><p>En Python, une valeur par défaut est évaluée <strong>une seule fois</strong> lors de la définition <code>def</code>, jamais recréée à chaque appel. Il ne faut donc jamais utiliser un objet modifiable (comme une collection, vue en détail au Ch.4) en valeur par défaut : tous les appels se partageraient le même objet. La règle sûre consiste à utiliser <strong><code>None</code> par défaut</strong> et à tester <strong>explicitement</strong> <code>if cible is None:</code> (et jamais <code>if not cible:</code>, qui écraserait une liste vide volontairement fournie).</p><pre><code>def ajouter(element, cible=None):
+    if cible is None:
+        cible = []
+    cible.append(element)
+    return cible</code></pre></div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un formulaire de commande pré-rempli : la case « TVA = 20 % » évite de la ressaisir à chaque client, mais si le même bloc-notes était agrafé au formulaire pour tous les clients, chacun lirait les lignes écrites par le précédent ; mettre <code>None</code> équivaut à prendre une feuille neuve uniquement quand le client n’apporte pas la sienne.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre prix_ttc(ht, taux=0.20) sur deux appels</h3>
+  <ol>
+      <li><span class="tpl-step__label">Appel prix_ttc(50)</span> <span class="tpl-step__state">Avant : <code>taux omis</code> · Après : <code>Python lie ht = 50 et taux = 0.20 → renvoie 60.0.</code></span></li>
+      <li><span class="tpl-step__label">Appel prix_ttc(50, 0.055)</span> <span class="tpl-step__state">Avant : <code>taux fourni</code> · Après : <code>Python lie ht = 50 et taux = 0.055 → renvoie 52.75.</code></span></li>
+      <li><span class="tpl-step__label">Appel nommé</span> <span class="tpl-step__state">Avant : <code>prix_ttc(taux=0.10, ht=80)</code> · Après : <code>Les noms lèvent toute ambiguïté d’ordre → renvoie 88.0.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>def f(items=[]):</code> ou remplacer <code>if cible is None:</code> par <code>if not cible:</code> (qui ignore une liste vide passée par l’appelant).</span></p>
+  <p><strong>Correction :</strong> <span>Utilisez toujours <code>None</code> comme valeur par défaut et testez explicitement <code>is None</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs classiques de programmation Python</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Défaut immuable (nombre, chaîne, <code>None</code>), jamais un conteneur mutable ; test explicite <code>is None</code>. »</p>
+<p class="tpl-practice">Pratique guidée : py-c3-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Portée locale, portée globale et UnboundLocalError</h2>
+<div class="tpl-explain"><p>Une variable créée à l’intérieur d’une fonction est <strong>locale</strong> : elle naît à l’appel et disparaît au <code>return</code>. Une variable définie hors de toute fonction est <strong>globale</strong>. Modifier un paramètre ou une variable locale ne change jamais une variable globale de même nom.</p><p><strong>Pourquoi survient <code>UnboundLocalError</code> ?</strong> À la compilation de la fonction, Python repère tous les noms qui reçoivent une affectation (<code>=</code>, <code>+=</code>) dans le corps et les classe comme <strong>locaux</strong> pour toute la fonction. Si vous écrivez <code>compteur = compteur + 1</code> dans une fonction sans passer <code>compteur</code> en paramètre, Python considère <code>compteur</code> comme local, tente de le lire à droite avant de lui avoir donné une valeur, et lève <strong><code>UnboundLocalError</code></strong>.</p><pre><code>compteur = 0
+
+def mauvais():
+    compteur = compteur + 1   # UnboundLocalError !
+
+def bon(compteur):
+    return compteur + 1
+
+compteur = bon(compteur)      # 1 : propre, sans effet de bord</code></pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un tableau blanc privé dans chaque salle de TP (la portée locale) face au panneau d’affichage du couloir (la portée globale) : écrire un nom sur votre tableau blanc ne modifie pas le panneau du couloir, et vouloir lire sur votre tableau une valeur que vous n’y avez pas encore écrite provoque <code>UnboundLocalError</code>.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre x global = 10 pendant l’appel f(3)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Avant l’appel</span> <span class="tpl-step__state">Avant : <code>x global = 10</code> · Après : <code>Définition : def f(x): x = x + 5 ; return x.</code></span></li>
+      <li><span class="tpl-step__label">Pendant f(3)</span> <span class="tpl-step__state">Avant : <code>x local = 3</code> · Après : <code>x local devient 8 ; x global reste intact à 10.</code></span></li>
+      <li><span class="tpl-step__label">Après y = f(3)</span> <span class="tpl-step__state">Avant : <code>x local détruit</code> · Après : <code>y vaut 8 et x global vaut toujours 10.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Tenter d’incrémenter une variable globale dans une fonction (<code>total += 1</code>) et obtenir <code>UnboundLocalError: cannot access local variable</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Passez la valeur en paramètre et renvoyez la nouvelle valeur avec <code>return</code> : <code>total = ajouter(total, 1)</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs fréquentes de portée en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Une fonction reçoit par paramètres et rend par <code>return</code> : si elle affecte un nom, ce nom est local. »</p>
+<p class="tpl-practice">Pratique guidée : py-c3-e4</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Fonctions intégrées et module standard math</h2>
+<div class="tpl-explain"><p>Python fournit des fonctions intégrées prêtes à l’emploi (<em>builtins</em>) sans aucun import : <code>len(chaine)</code> (longueur d’une chaîne), <code>abs(x)</code> (valeur absolue), <code>round(x, n)</code> (arrondi numérique), <code>min(a, b, ...)</code> et <code>max(a, b, ...)</code>.</p><p>Pour les fonctions mathématiques avancées, on charge le module standard <code>math</code> avec <code>import math</code> (disponible aussi bien en Python classique que dans le navigateur via Skulpt) :</p><pre><code>import math
+
+print(math.sqrt(25))     # 5.0 (racine carrée, toujours float)
+print(math.floor(3.9))   # 3   (entier inférieur)
+print(math.ceil(3.1))    # 4   (entier supérieur)</code></pre><p>Notez que <code>math.sqrt(n)</code> exige <code>n &gt;= 0</code> (un nombre négatif lève une erreur <code>ValueError</code>, que vous apprendrez à intercepter au Ch.6).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une boîte à outils de base sur l’établi (les <em>builtins</em> comme <code>len</code> et <code>abs</code>, accessibles sans rien ouvrir) complétée par une mallette spécialisée qu’on ouvre au besoin avec <code>import math</code>.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — calculer l’hypoténuse d’un triangle de côtés 3 et 4</h3>
+  <ol>
+      <li><span class="tpl-step__label">Charger math</span> <span class="tpl-step__state">Avant : <code>import math</code> · Après : <code>math.sqrt est disponible.</code></span></li>
+      <li><span class="tpl-step__label">Somme des carrés</span> <span class="tpl-step__state">Avant : <code>a = 3, b = 4</code> · Après : <code>a * a + b * b = 9 + 16 = 25.</code></span></li>
+      <li><span class="tpl-step__label">Racine carrée</span> <span class="tpl-step__state">Avant : <code>math.sqrt(25)</code> · Après : <code>Renvoie 5.0 (float).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Appeler <code>sqrt(9)</code> sans avoir écrit <code>import math</code> ni préfixé <code>math.sqrt(9)</code> (<code>NameError</code>).</span></p>
+  <p><strong>Correction :</strong> <span>Placez <code>import math</code> en haut du fichier et écrivez <code>math.sqrt(...)</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat récurrent en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Builtins sans import (<code>len</code>, <code>abs</code>, <code>min</code>, <code>max</code>) ; <code>import math</code> pour <code>math.sqrt</code>. »</p>
+<p class="tpl-practice">Pratique guidée : py-c3-e5, py-c3-e8</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>def &amp; return</strong> — def f(params): ... return val. Sans return (ou avec print seul), la fonction renvoie None. <code>def carre(n): return n * n</code></li>
+      <li><strong>Paramètres par défaut</strong> — Placés après les obligatoires. Jamais de valeur par défaut mutable : utiliser None + if x is None. <code>def prix_ttc(ht, taux=0.20):</code></li>
+      <li><strong>Portée &amp; UnboundLocalError</strong> — Toute variable affectée dans def est locale ; la lire avant affectation lève UnboundLocalError. <code>x = inc(x) (paramètre + return)</code></li>
+      <li><strong>Builtins</strong> — len("abc")=3 · abs(-4)=4 · round(3.141, 2)=3.14 · min/max sur plusieurs nombres. <code>len(&quot;Python&quot;) → 6</code></li>
+      <li><strong>Module math</strong> — import math : math.sqrt(x) (x &gt;= 0, renvoie float), math.floor(x), math.ceil(x). <code>math.sqrt(25) → 5.0</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Écrire print(resultat) à la place de return resultat et voir apparaître None dans le programme principal.</li>
+      <li>Écrire def f(items=[]): ou remplacer if cible is None: par if not cible: (qui ignore une liste vide passée par l’appelant).</li>
+      <li>Tenter d’incrémenter une variable globale dans une fonction (total += 1) et obtenir UnboundLocalError: cannot access local variable.</li>
+      <li>Appeler sqrt(9) sans avoir écrit import math ni préfixé math.sqrt(9) (NameError).</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Que vaut <code>res</code> après <code>def afficher_double(x): print(x * 2)</code> suivi de <code>res = afficher_double(4)</code> ?</p>
+      <div class="opts">
+        <button class="opt">8</button>
+        <button class="opt" data-correct="1">None</button>
+        <button class="opt">"8"</button>
+        <button class="opt">NameError</button>
+      </div>
+      <div class="q__exp">
+        <div>print() affiche 8 à l’écran mais ne renvoie rien ; sans instruction return, une fonction Python renvoie toujours None.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 8 »</span> 8 est affiché dans la console par print(), mais n’est pas renvoyé à la variable res.</li>
+        <li><span class="q__refut-label">« &quot;8&quot; »</span> Aucune chaîne "8" n’est renvoyée ; la valeur de retour par défaut est l’objet None.</li>
+        <li><span class="q__refut-label">« NameError »</span> La fonction et le paramètre x sont bien définis : aucune erreur NameError ne se produit.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans une fonction, que fait Python juste après avoir exécuté une instruction <code>return</code> ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Il termine immédiatement l’exécution de la fonction</button>
+        <button class="opt">Il continue d’exécuter les lignes restantes dans le corps</button>
+        <button class="opt">Il affiche automatiquement la valeur renvoyée à l’écran</button>
+        <button class="opt">Il redémarre la fonction avec la valeur renvoyée en argument</button>
+      </div>
+      <div class="q__exp">
+        <div>return renvoie la valeur à l’appelant et quitte aussitôt la fonction : les lignes situées après ne sont jamais exécutées.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il continue d’exécuter les lignes restantes… »</span> Toutes les instructions situées après un return exécuté sont ignorées (code mort).</li>
+        <li><span class="q__refut-label">« Il affiche automatiquement la valeur renvoyée… »</span> return transmet la valeur à l’appelant sans rien afficher ; seul print() affiche.</li>
+        <li><span class="q__refut-label">« Il redémarre la fonction avec… »</span> return ne rappelle jamais la fonction ; il rend la main au code qui l’a appelée.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Dans une fonction qui teste si un entier <code>n</code> est premier, pourquoi traite-t-on d’abord les valeurs <code>n &lt; 2</code> avant la boucle ?</p>
+      <div class="opts">
+        <button class="opt">Parce que Python interdit d’utiliser range() avec un entier inférieur à 2</button>
+        <button class="opt" data-correct="1">Parce que 0, 1 et les entiers négatifs ne sont pas premiers par définition</button>
+        <button class="opt">Parce que l’opérateur modulo % échoue dès que le dividende vaut 1</button>
+        <button class="opt">Parce que toute fonction booléenne doit renvoyer False avant toute boucle</button>
+      </div>
+      <div class="q__exp">
+        <div>Un nombre premier a exactement deux diviseurs positifs distincts (1 et lui-même) : 1, 0 et les négatifs ne vérifient pas cette définition.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que Python interdit d’utiliser range()… »</span> range(2, 1) fonctionne sans erreur et produit simplement une séquence vide (0 tour).</li>
+        <li><span class="q__refut-label">« Parce que l’opérateur modulo % échoue… »</span> 1 % 2 vaut 1 sans aucune erreur ; ce n’est pas un problème d’opérateur.</li>
+        <li><span class="q__refut-label">« Parce que toute fonction booléenne doit… »</span> Rien n’impose ce schéma en général ; ici c’est la définition mathématique qui l’exige.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Pourquoi <code>def f(items=[]): return items</code> est-il un piège classique en Python ?</p>
+      <div class="opts">
+        <button class="opt">Parce que Python refuse toute valeur par défaut sur le premier paramètre</button>
+        <button class="opt">Parce que les crochets vides provoquent une SyntaxError dans une signature</button>
+        <button class="opt" data-correct="1">Parce que la même valeur par défaut est partagée entre les appels</button>
+        <button class="opt">Parce que return ne peut pas renvoyer un paramètre reçu en entrée</button>
+      </div>
+      <div class="q__exp">
+        <div>La valeur par défaut est créée une seule fois à la définition de f : toute modification persiste et est partagée entre les appels successifs.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que Python refuse toute valeur… »</span> Un premier paramètre peut très bien avoir une valeur par défaut si les suivants en ont aussi.</li>
+        <li><span class="q__refut-label">« Parce que les crochets vides provoquent… »</span> La syntaxe est totalement valide pour l’interpréteur Python ; le piège est logique à l’exécution.</li>
+        <li><span class="q__refut-label">« Parce que return ne peut… »</span> Une fonction peut parfaitement renvoyer l’un de ses paramètres directement.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Quelle signature de fonction Python est syntaxiquement VALIDE ?</p>
+      <div class="opts">
+        <button class="opt"><code>def calcul(taux=0.20, ht):</code></button>
+        <button class="opt" data-correct="1"><code>def calcul(ht, taux=0.20):</code></button>
+        <button class="opt"><code>def calcul(a=1, b, c=3):</code></button>
+        <button class="opt"><code>def calcul(ht=100, remise):</code></button>
+      </div>
+      <div class="q__exp">
+        <div>Les paramètres avec valeur par défaut doivent toujours être placés après les paramètres obligatoires.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« def calcul(taux=0.20, ht): »</span> Un paramètre sans valeur par défaut (ht) ne peut jamais suivre un paramètre avec défaut (taux=0.20).</li>
+        <li><span class="q__refut-label">« def calcul(a=1, b, c=3): »</span> b est sans défaut après a=1, ce qui déclenche une SyntaxError dès la définition.</li>
+        <li><span class="q__refut-label">« def calcul(ht=100, remise): »</span> remise est obligatoire mais placé après ht=100 : Python rejette cette signature.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">On exécute <code>x = 10</code> puis <code>def modif(x): x = 99</code> puis <code>modif(x)</code>. Que vaut <code>x</code> global ensuite ?</p>
+      <div class="opts">
+        <button class="opt">99</button>
+        <button class="opt">None</button>
+        <button class="opt">0</button>
+        <button class="opt" data-correct="1">10</button>
+      </div>
+      <div class="q__exp">
+        <div>Le paramètre x dans modif est une variable locale distincte : lui affecter 99 ne modifie pas la variable globale x qui reste 10.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 99 »</span> 99 n’existe que dans le paramètre local x pendant l’appel, puis disparaît à la sortie.</li>
+        <li><span class="q__refut-label">« None »</span> La fonction renvoie None, mais cela n’écrase pas la variable globale x.</li>
+        <li><span class="q__refut-label">« 0 »</span> Rien dans ce code ne met la variable globale x à zéro.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Quelle situation provoque une erreur <code>UnboundLocalError</code> dans une fonction ?</p>
+      <div class="opts">
+        <button class="opt">Lire une variable globale sans jamais la réaffecter dans la fonction</button>
+        <button class="opt">Passer un entier en argument à une fonction qui attend un flottant</button>
+        <button class="opt" data-correct="1">Lire une variable puis la réaffecter dans la même fonction sans l’avoir initialisée localement</button>
+        <button class="opt">Oublier de mettre une docstring entre triples guillemets sous def</button>
+      </div>
+      <div class="q__exp">
+        <div>La présence d’une affectation classe le nom comme local ; le lire avant son initialisation locale (ex. n = n + 1) lève UnboundLocalError.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Lire une variable globale sans jamais… »</span> Lire une variable globale sans jamais l’affecter dans def est autorisé et ne lève pas UnboundLocalError.</li>
+        <li><span class="q__refut-label">« Passer un entier en argument… »</span> Python est à typage dynamique : un int est accepté sans lever UnboundLocalError.</li>
+        <li><span class="q__refut-label">« Oublier de mettre une docstring entre… »</span> La docstring est une bonne pratique facultative : son absence ne provoque jamais d’erreur.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Quelle est la façon recommandée pour qu’une fonction fasse évoluer un score du programme principal ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Passer le score en paramètre, renvoyer le nouveau score avec return et le réaffecter</button>
+        <button class="opt">Écrire score += 10 dans la fonction sans paramètre ni mot-clé particulier</button>
+        <button class="opt">Afficher le nouveau score avec print() dans la fonction pour mettre à jour la mémoire</button>
+        <button class="opt">Recopier toute la fonction à chaque endroit où le score doit augmenter</button>
+      </div>
+      <div class="q__exp">
+        <div>Passer la valeur en paramètre et renvoyer le résultat par return évite les effets de bord cachés et rend la fonction testable.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Écrire score += 10 dans… »</span> score += 10 dans une fonction sans paramètre déclenche directement une UnboundLocalError.</li>
+        <li><span class="q__refut-label">« Afficher le nouveau score avec print()… »</span> print() écrit sur l’écran mais ne modifie aucune variable en mémoire.</li>
+        <li><span class="q__refut-label">« Recopier toute la fonction à chaque… »</span> Recopier du code annule tout l’intérêt de la modularité apportée par les fonctions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Que renvoie <code>len("Bonjour")</code> ?</p>
+      <div class="opts">
+        <button class="opt">6</button>
+        <button class="opt">8</button>
+        <button class="opt">5</button>
+        <button class="opt" data-correct="1">7</button>
+      </div>
+      <div class="q__exp">
+        <div>La chaîne "Bonjour" contient exactement 7 caractères (B-o-n-j-o-u-r).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 6 »</span> 6 serait le dernier indice (car l’indexation commence à 0), pas la longueur.</li>
+        <li><span class="q__refut-label">« 8 »</span> Les guillemets délimitent la chaîne dans le code ; ils ne comptent pas dans sa longueur.</li>
+        <li><span class="q__refut-label">« 5 »</span> Il y a 7 lettres dans "Bonjour", pas 5.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Après <code>import math</code>, que renvoie <code>math.sqrt(16)</code> (valeur et type) ?</p>
+      <div class="opts">
+        <button class="opt">4 (int)</button>
+        <button class="opt" data-correct="1">4.0 (float)</button>
+        <button class="opt">8.0 (float)</button>
+        <button class="opt">16.0 (float)</button>
+      </div>
+      <div class="q__exp">
+        <div>math.sqrt() calcule la racine carrée et renvoie systématiquement un flottant (float) : math.sqrt(16) vaut 4.0.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 4 (int) »</span> Même pour un carré parfait comme 16, math.sqrt() renvoie toujours un float (4.0), jamais un int.</li>
+        <li><span class="q__refut-label">« 8.0 (float) »</span> 8.0 est la moitié de 16 (16 / 2), pas sa racine carrée.</li>
+        <li><span class="q__refut-label">« 16.0 (float) »</span> 16.0 est le nombre lui-même converti en float, pas sa racine carrée.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Votre script de gestion de notes fonctionne… mais vous avez copié-collé le calcul de moyenne <strong>quatre fois</strong>.
-    Une règle change ? Vous devez corriger quatre endroits, et vous oubliez le quatrième. Votre chef vous dit :
-    « faites-en une <em>fonction</em> ». Une fonction, c'est ce que vous écrivez <strong>une fois</strong> et appelles
-    <strong>partout</strong>. Ce chapitre vous apprend à décomposer un problème en fonctions testables — la
-    compétence n°1 attendue en examen et en entreprise.</p>
-  </div>
+  </section>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <ol>
-      <li>Définir et appeler une fonction avec <code>def</code> ;</li>
-      <li>distinguer <code>return</code> et <code>print</code> ;</li>
-      <li>utiliser paramètres positionnels, par défaut, et <code>*args</code>/<code>**kwargs</code> ;</li>
-      <li>expliquer la portée locale/globale et l'erreur <code>UnboundLocalError</code> ;</li>
-      <li>utiliser des fonctions intégrées (<code>len</code>, <code>sum</code>, <code>sorted</code>, <code>max</code>) et un module (<code>math</code>, <code>random</code>) ;</li>
-      <li>écrire une docstring et une lambda simple.</li>
-    </ol>
-  </div>
-
-  <h2>1. Définir et appeler</h2>
-  <pre><code>def moyenne(notes):
-    """Retourne la moyenne d'une liste de notes."""
-    return sum(notes) / len(notes)
-
-resultat = moyenne([12, 15, 9])
-print(resultat)         # 12.0</code></pre>
-  <div class="box box--intuition">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
-    <p>Une fonction est une <em>recette nommée</em>. Les <strong>paramètres</strong> sont les ingrédients,
-    <code>return</code> est le plat servi. Vous pouvez réutiliser la recette autant de fois que vous voulez,
-    avec d'autres ingrédients.</p>
-  </div>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> Niveau 2 — Technique</div>
-    <p><code>def</code> crée un objet fonction et lie le nom. L'appel <code>moyenne([12,15,9])</code> crée
-    une <strong>portée locale</strong> où <code>notes</code> existe le temps de l'exécution. À la fin, la portée
-    est détruite : <code>notes</code> n'est pas visible à l'extérieur.</p>
-  </div>
-
-  <h2>2. return vs print</h2>
-  <table>
-    <tr><th></th><th><code>return</code></th><th><code>print</code></th></tr>
-    <tr><td>Rôle</td><td>Renvoie une valeur au code appelant</td><td>Affichez du texte à l'écran</td></tr>
-    <tr><td>Réutilisable ?</td><td>Oui : <code>x = f()</code></td><td>Non : on ne récupère rien</td></tr>
-    <tr><td>Sans instruction</td><td>Renvoie <code>None</code></td><td>—</td></tr>
-  </table>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège d'examen n°1</div>
-    <p>Une fonction qui <em>affiche</em> au lieu de <em>retourner</em> est un piège classique. Si l'énoncé dit
-    « écrire une fonction qui <strong>calcule</strong> la moyenne », elle doit <code>return</code>, pas <code>print</code>.
-    <code>x = f()</code> avec <code>f</code> qui fait seulement <code>print</code> donne <code>x = None</code>.</p>
-  </div>
-
-  <h2>3. Types de paramètres</h2>
-  <pre><code>def saluer(nom, salutation="Bonjour"):   # valeur par défaut
-    return f"{salutation}, {nom} !"
-
-saluer("Ali")              # "Bonjour, Ali !"
-saluer("Ali", "Salut")     # "Salut, Ali !"   (positionnel)
-saluer(salutation="Hey", nom="Ali")  # (nommé)
-
-def total(*args):          # nombre variable d'arguments
-    return sum(args)
-total(1, 2, 3)             # 6</code></pre>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Valeur par défaut mutable</div>
-    <p>Évitez une liste mutable comme valeur par défaut lorsque chaque appel doit disposer d'une nouvelle liste :
-    <code>def f(items=[])</code> conserve la même liste entre les appels. Utilisez <code>None</code> comme valeur par défaut
-    et créez une liste seulement si <code>items</code> vaut <code>None</code>, par défaut ou parce que <code>None</code> a été explicitement fourni :</p>
-    <pre><code>def ajouter(element, items=None):
-    if items is None:
-        items = []
-    items.append(element)
-    return items</code></pre>
-    <p>Ainsi, une liste vide fournie par l'appelant reste la même liste et peut être modifiée.</p>
-  </div>
-
-  <h2>4. Portée des variables</h2>
-  <pre><code>x = 10                     # globale
-
-def f():
-    x = 3                  # LOCALE : masque la globale
-    return x
-
-print(f(), x)              # 3 10</code></pre>
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> Règle LEGB</div>
-    <p>Python cherche un nom dans l'ordre : <strong>L</strong>ocal <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <strong>E</strong>nclosing <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <strong>G</strong>lobal <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <strong>B</strong>uilt-in.
-    Pour modifier une globale depuis une fonction, on utilisait <code>global</code> — à éviter : une fonction qui
-    ne communique que par <code>return</code> est plus testable.</p>
-  </div>
-
-  <h2>5. Modules standards et fonctions intégrées</h2>
-  <pre><code>import math
-import random
-
-print(math.sqrt(16))          # 4.0
-print(math.floor(3.7))        # 3
-print(random.randint(1, 6))   # un dé 1..6
-
-nombres = [3, 1, 2]
-print(len(nombres), sum(nombres), max(nombres), sorted(nombres))</code></pre>
-  <div class="out">4.0
-3
-4
-3 6 3 [1, 2, 3]</div>
-  <div class="box box--it">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cpu"></use></svg> Utilité IT</div>
-    <p>Ne réinvente pas : <code>statistics.mean</code>, <code>math</code>, <code>random</code>, <code>json</code>
-    font partie de la bibliothèque standard. Un bon développeur connaît l'existant avant d'écrire son propre code.</p>
-  </div>
-
-  <h2>6. Lambda et docstrings</h2>
-  <pre><code>carre = lambda x: x * x
-print(carre(5))               # 25
-
-def tva(prix):
-    """Retourne le prix TTC (TVA 18 %)."""
-    return prix * 1.18</code></pre>
-
-  <h2>7. Exemples travaillés</h2>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple A</span><span class="badge badge--n1">Très simple</span></div>
-    <p>Fonction qui retourne le carré.</p>
-    <pre><code>def carre(n):
-    return n * n
-print(carre(7))   # 49</code></pre>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple B</span><span class="badge badge--n2">Intermédiaire</span></div>
-    <p><strong>Énoncé.</strong> Fonction qui retourne moyenne ET maximum d'une liste.</p>
-    <pre><code>def stats(notes):
-    return sum(notes) / len(notes), max(notes)
-
-moy, top = stats([12, 15, 14, 9, 18])
-print("Moyenne :", moy, "Max :", top)</code></pre>
-    <div class="out">Moyenne : 13.6 Max : 18</div>
-    <p><strong>Analyse.</strong> <code>return a, b</code> renvoie en réalité un <em>tuple</em>, déballé à l'appel.
-    C'est le motif utilisé dans l'exercice 1 du sujet d'examen final.</p>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple C</span><span class="badge badge--n3">Difficile</span></div>
-    <p><strong>Énoncé.</strong> Fonction <code>est_premier(n)</code> sans liste ni import.</p>
-    <pre><code>def est_premier(n):
-    if n &lt; 2:
-        return False
-    for d in range(2, int(n ** 0.5) + 1):
-        if n % d == 0:
-            return False
-    return True
-
-print([x for x in range(2, 20) if est_premier(x)])</code></pre>
-    <div class="out">[2, 3, 5, 7, 11, 13, 17, 19]</div>
-    <p><strong>Pourquoi s'arrêter à √n ?</strong> Si n = a × b, l'un des deux facteurs est ≤ √n. Inutile de tester
-    au-delà. Le <code>return False</code> interne sort dès qu'un diviseur est trouvé (efficacité).</p>
-  </div>
-
-  <h2>8. Exercices (5 niveaux)</h2>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n1">Niveau 1 — Acquisition</span></div>
-    <p><strong>1.</strong> Quelle valeur retourne une fonction sans <code>return</code> ?
-    <strong>2.</strong> Corrige : <code>def f(x) return x+1</code>.</p>
-    <details><summary>Correction</summary><div class="sol">1. <code>None</code>.
-    2. Il manque deux-points et indentation : <code>def f(x):</code> puis ligne indentée <code>return x + 1</code>.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n2">Niveau 2 — Application</span></div>
-    <p><strong>3.</strong> Écrivez <code>convertir_temperature(c)</code> retournant la valeur Fahrenheit (<code>F = C × 9/5 + 32</code>).</p>
-    <details><summary>Correction</summary><div class="sol"><pre><code>def convertir_temperature(c):
-    return c * 9 / 5 + 32
-print(convertir_temperature(25))   # 77.0</code></pre></div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n3">Niveau 3 — Raisonnement</span></div>
-    <p><strong>4.</strong> Expliquez pourquoi <code>x = f()</code> vaut <code>None</code> si <code>f</code> ne contient qu'un <code>print</code>.</p>
-    <p><strong>5.</strong> Que vaut <code>total(1, 2, 3)</code> avec <code>def total(*args): return sum(args)</code> ?</p>
-    <details><summary>Correction</summary><div class="sol">4. <code>print</code> affiche mais ne <em>renvoie</em> rien : toute fonction sans <code>return</code> renvoie <code>None</code>.
-    5. <code>args</code> = (1, 2, 3), <code>sum</code> <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> 6.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n4">Niveau 4 — Examen</span></div>
-    <p><strong>6.</strong> (type sujet final) Complète une fonction <code>calcul_statistiques(liste_notes)</code> qui retourne
-    <code>(moyenne, max_note)</code>. Donne aussi le résultat pour <code>[12, 15, 14, 9, 18]</code>.</p>
-    <details><summary>Correction détaillée</summary><div class="sol"><pre><code>def calcul_statistiques(liste_notes):
-    total = 0
-    for note in liste_notes:
-        total += note
-    moyenne = total / len(liste_notes)
-    max_note = max(liste_notes)
-    return moyenne, max_note
-
-# bonus : une seule boucle, sans sum() ni max()
-</code></pre>
-    Résultat : moyenne = 13.6, max = 18. Barème : boucle/bon accumulateur, division par <code>len</code>,
-    recherche du max, retour de couple.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n5">Niveau 5 — Challenge</span></div>
-    <p><strong>7.</strong> Écrivez <code>compte_mots(texte)</code> qui retourne un dictionnaire <code>{mot: fréquence}</code>.</p>
-    <details><summary>Correction</summary><div class="sol"><pre><code>def compte_mots(texte):
-    frequences = {}
-    for mot in texte.lower().split():
-        frequences[mot] = frequences.get(mot, 0) + 1
-    return frequences
-print(compte_mots("le chat le chien le rat"))
-# {'le': 3, 'chat': 1, 'chien': 1, 'rat': 1}</code></pre></div></details>
-  </div>
 <!-- code-labs:start -->
   <div id="exercices">
   <h2>9. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="py-c3-e1" data-lab
-     data-exercise="py-c3-e1"
-     data-language="python"
-     data-height="300"
-     data-stdin="5&#10;12&#10;15&#10;14&#10;9&#10;18">
-  <script type="text/plain" data-lab-starter>def calcul_statistiques(liste_notes):
-    # Version de départ volontairement fausse : elle doit renvoyer
-    # le couple (moyenne, max_note). Remplacez les valeurs ci-dessous.
-    return 0, 0
-
-
-n = int(input())
-notes = []
-for i in range(n):
-    notes.append(int(input()))
-
-moyenne, maximum = calcul_statistiques(notes)
-print(f"{moyenne:.2f} {maximum}")
-</script>
-  <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — calcul_statistiques — sujet d’examen</h3>
-    <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
-    </div>
-  </div>
-  <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire une fonction qui renvoie plusieurs valeurs et la consommer depuis le programme principal.</p>
-    <div class="lab__brief"><p>Écrivez <code>calcul_statistiques(liste_notes)</code> qui renvoie un couple <code>(moyenne, max_note)</code> en parcourant la liste une seule fois, sans utiliser <code>sum()</code> ni <code>max()</code>.</p><p>Le programme lit un entier n, puis n notes, et affiche la moyenne avec deux décimales suivie du maximum, séparés par un espace.</p></div>
-    <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
-12
-15
-14
-9
-18</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>13.60 18</pre></div>
-    </div>
-    <p class="lab__note">Moyenne 13.60 et maximum 18.</p>
-    <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
-      <ol>
-        <li>Une fonction ne renvoie qu’une seule chose : pour en faire passer deux, il faut les grouper dans un couple, en les séparant par une virgule.</li>
-        <li>Le maximum se cherche en mémorisant un candidat, puis en le remplaçant dès qu’un élément le dépasse : le premier élément de la liste est un bon point de départ.</li>
-        <li>Étapes : dans la fonction, total à zéro et maximum à la première note ; parcourir en additionnant et en mettant à jour le maximum ; renvoyer moyenne et maximum.</li>
-      </ol>
-    </details>
-  </div>
-</div>
-
+  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
 <div class="lab" id="py-c3-e2" data-lab
      data-exercise="py-c3-e2"
      data-language="python"
      data-height="300"
      data-stdin="10&#10;2">
   <script type="text/plain" data-lab-starter>def diviser(a, b):
-    # À compléter : gérer proprement le cas où b vaut zéro.
-    return a / b
+    # À compléter : renvoyer "erreur" si b vaut 0, sinon a / b.
+    pass
 
 
 a = int(input())
@@ -334,15 +419,19 @@ b = int(input())
 print(diviser(a, b))
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Division qui ne plante pas</h3>
+    <h3 class="lab__title">Exercice 1 — Division sécurisée par condition</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Empêcher une exception de faire planter le programme.</p>
-    <div class="lab__brief"><p>Écrivez <code>diviser(a, b)</code> qui renvoie le résultat de <code>a / b</code>, ou la chaîne <code>erreur</code> si b vaut 0. Aucune exception ne doit remonter : le programme doit se terminer normalement dans tous les cas.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez diviser(a, b) pour qu’elle renvoie la chaîne « erreur » si b vaut 0, et le quotient décimal a / b sinon.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une calculatrice vérifie avant de diviser que le dénominateur n’est pas nul, afin de renvoyer un message propre au lieu de faire planter le programme.</p>
+<p><strong>Donnée.</strong> Deux entiers a et b lus sur deux lignes.</p>
+<p><strong>Attendu.</strong> Complétez diviser(a, b) pour qu’elle renvoie la chaîne « erreur » si b vaut 0, et le quotient décimal a / b sinon.</p>
+<p><strong>Exemple.</strong> Pour 10 et 2, la fonction renvoie 5.0 ; pour 5 et 0, elle renvoie « erreur ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le quotient flottant exact quand b ≠ 0 et le mot « erreur » quand b vaut 0, sans aucune erreur d’exécution.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>10
 2</pre></div>
@@ -350,11 +439,10 @@ print(diviser(a, b))
     </div>
     <p class="lab__note">Division normale : 5.0.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Une division par zéro n’est pas une valeur : l’interpréteur interrompt le programme. Il faut donc empêcher l’opération d’être tentée.</li>
-        <li>Deux stratégies existent : vérifier avant de calculer, ou tenter le calcul et rattraper l’erreur. Dans les deux cas, la valeur renvoyée doit être la même.</li>
-        <li>Étapes : dans la fonction, tenter la division et renvoyer son résultat ; en cas d’erreur de division par zéro, renvoyer la valeur d’erreur prévue par l’énoncé.</li>
+        <li>Vérifiez si le diviseur est nul avant de tenter la division afin d’empêcher l’opération interdite.</li>
+        <li>Un premier return placé dans la branche de garde quitte immédiatement la fonction : le calcul de la division qui suit ne s’exécute que pour un diviseur non nul.</li>
       </ol>
     </details>
   </div>
@@ -371,18 +459,22 @@ print(diviser(a, b))
 
 
 n = int(input())
-print("oui" if est_premier(n) else "non")
+# À compléter : appeler est_premier(n) et afficher "oui" ou "non".
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — est_premier — sujet d’examen</h3>
+    <h3 class="lab__title">Exercice 2 — est_premier — sujet d’examen</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire une fonction booléenne avec sortie anticipée.</p>
-    <div class="lab__brief"><p>Écrivez <code>est_premier(n)</code> qui renvoie <code>True</code> ou <code>False</code>. Le programme lit un entier et affiche <code>oui</code> ou <code>non</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez est_premier(n) qui renvoie True si n est premier et False sinon. Le programme principal affiche « oui » ou « non ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous écrivez une fonction booléenne de test de primalité qui interrompt sa recherche dès le premier diviseur trouvé.</p>
+<p><strong>Donnée.</strong> Un entier positif n lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Écrivez est_premier(n) qui renvoie True si n est premier et False sinon. Le programme principal affiche « oui » ou « non ».</p>
+<p><strong>Exemple.</strong> Pour n = 17, la fonction renvoie True et le programme affiche « oui ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Réponse exacte pour 1 (non premier), 2 (premier), les nombres premiers et les nombres composés.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>17</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>oui</pre></div>
@@ -391,190 +483,381 @@ print("oui" if est_premier(n) else "non")
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>1 n’est pas premier : c’est le premier cas particulier à traiter avant même de chercher un diviseur.</li>
-        <li>Un nombre premier n’a aucun diviseur autre que 1 et lui-même : dès qu’un diviseur est trouvé, la réponse est fixée et le parcours peut s’arrêter là.</li>
-        <li>Étapes : dans la fonction, refuser tout n inférieur à deux ; parcourir les diviseurs de deux à n moins un ; un reste nul fait refuser, sinon accepter.</li>
+        <li>Tout entier strictement inférieur à 2 (y compris 1) n’est pas premier : traitez ce cas en premier avec un return False.</li>
+        <li>Parcourez les diviseurs candidats à partir de 2 : dès que n % diviseur == 0, renvoyez False immédiatement.</li>
+        <li>Si la boucle se termine sans avoir trouvé aucun diviseur, renvoyez True après la boucle.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e4" data-lab
+     data-exercise="py-c3-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="triple(4) renvoie 12.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (py-c3-e4) — return, défaut et portée
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de r après def doubler(x): print(x * 2) ; r = doubler(5)]
+# Données : Que contient la variable r ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["10","None","\"10\""]}
+A_COMPLETER
+
+[Cas 2 — Retour de saluer("Awa") avec prefixe="Bonjour"]
+# Données : Saisissez la chaîne renvoyée (sans guillemets) :
+# @widget:text
+A_COMPLETER
+
+[Cas 3 — Effet de compteur = compteur + 1 dans une fonction sans paramètre]
+# Données : Que se passe-t-il à l’appel inc() ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["compteur global passe à 1 silencieusement","Python lève UnboundLocalError","compteur devient None"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Distinguer return, print, valeur par défaut et UnboundLocalError</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="py-c3-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 et 3 : choisissez la réponse exacte dans le menu. Cas 2 : saisissez la chaîne renvoyée (sans guillemets).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous relisez trois courts extraits avec fonctions pour prévoir leur comportement sans exécuter le code.</p>
+<p><strong>Donnée.</strong> Cas 1 : def doubler(x): print(x * 2) puis r = doubler(5) → que vaut r ?</p>
+<pre>Cas 2 : def saluer(nom, prefixe="Bonjour"): return prefixe + " " + nom → que renvoie saluer("Awa") ?
+Cas 3 : compteur = 0 au niveau global, puis def inc(): compteur = compteur + 1 et appel inc() → que fait Python ?</pre>
+<p><strong>Attendu.</strong> Cas 1 et 3 : choisissez la réponse exacte dans le menu. Cas 2 : saisissez la chaîne renvoyée (sans guillemets).</p>
+<p><strong>Exemple.</strong> Pour def triple(n): return n * 3, l’appel triple(4) renvoie 12 (et non None car return est présent). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux diagnostics exacts et la chaîne exacte renvoyée avec le paramètre par défaut.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>triple(4) renvoie 12.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Une fonction qui affiche avec print() sans instruction return renvoie une valeur spéciale d’absence.</li>
+        <li>Quand un paramètre par défaut n’est pas fourni à l’appel, Python utilise la valeur indiquée dans def.</li>
+        <li>Réaffecter un nom dans une fonction le rend local à cette fonction : le lire avant de lui donner une valeur locale échoue.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e5" data-lab
+     data-exercise="py-c3-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="h(5) renvoie 50 et a global reste 2.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (py-c3-e5) — Trace de fonctions et builtins
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de n global après r = g(4)]
+# Données : Saisissez la valeur de n global :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Valeur renvoyée r = g(4)]
+# Données : Saisissez la valeur de r :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Résultat de max(len("Code"), abs(-7))]
+# Données : Saisissez l’entier obtenu :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Tracer appels de fonctions, portée locale et builtins</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="py-c3-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Saisissez l’entier exact pour chacun des trois cas.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous suivez l’exécution de trois appels combinant portée locale, valeur de retour et fonctions intégrées.</p>
+<p><strong>Donnée.</strong> Cas 1 : n = 20 ; def g(n): n = n + 7 ; return n ; r = g(4) → que vaut n au niveau global après l’appel ?</p>
+<pre>Cas 2 : avec la même fonction g, que vaut r ?
+Cas 3 : que renvoie max(len("Code"), abs(-7)) ?</pre>
+<p><strong>Attendu.</strong> Saisissez l’entier exact pour chacun des trois cas.</p>
+<p><strong>Exemple.</strong> Si a = 2 et def h(a): return a * 10, alors h(5) renvoie 50 et a global reste 2. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>h(5) renvoie 50 et a global reste 2.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Un paramètre de fonction est une variable locale : le modifier dans def ne change pas une variable globale homonyme.</li>
+        <li>Évaluez d’abord len("Code") puis abs(-7), et retenez la plus grande des deux valeurs avec max().</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e6" data-lab
+     data-exercise="py-c3-e6"
+     data-language="python"
+     data-height="300"
+     data-stdin="6">
+  <script type="text/plain" data-lab-starter>def carre(n):
+    # À compléter : renvoyer le carré de n avec return.
+    pass
+
+
+valeur = int(input())
+print(carre(valeur))
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Écrire et appeler la fonction carre(n)</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la fonction carre(n) pour qu’elle renvoie n * n (sans print dans la fonction). Le programme principal affiche le résultat renvoyé.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous isolez le calcul du carré d’un entier dans une fonction réutilisable qui renvoie son résultat par return.</p>
+<p><strong>Donnée.</strong> Un entier relatif n lu sur l’entrée standard.</p>
+<p><strong>Attendu.</strong> Complétez la fonction carre(n) pour qu’elle renvoie n * n (sans print dans la fonction). Le programme principal affiche le résultat renvoyé.</p>
+<p><strong>Exemple.</strong> Pour n = 6, carre(6) renvoie 36 et le programme affiche 36. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le carré exact pour tout entier positif, nul ou négatif.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>36</pre></div>
+    </div>
+    <p class="lab__note">6 × 6 = 36.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Quelle instruction transmet la valeur calculée à l’appelant au lieu de simplement l’afficher ?</li>
+        <li>Dans carre(n), renvoyez directement n * n (ou n ** 2) ; le print() est déjà écrit dans le programme principal.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e7" data-lab
+     data-exercise="py-c3-e7"
+     data-language="python"
+     data-height="300"
+     data-stdin="100&#10;1">
+  <script type="text/plain" data-lab-starter>def prix_ttc(ht, taux=0.20):
+    # À compléter : renvoyer le prix toutes taxes comprises.
+    pass
+
+
+ht = float(input())
+code = int(input())
+# À compléter : appeler prix_ttc selon code et afficher à 2 décimales.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Calculer un prix TTC avec taux par défaut</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez prix_ttc(ht, taux=0.20) qui renvoie ht * (1 + taux). Appelez prix_ttc(ht) si le code vaut 1, et prix_ttc(ht, 0.055) sinon, puis affichez le résultat à deux décimales.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un module de facturation calcule le prix TTC d’un article avec un taux de TVA par défaut de 20 % (0.20), tout en permettant de passer un taux réduit.</p>
+<p><strong>Donnée.</strong> Deux lignes : un prix hors taxes (float), puis un code de TVA entier (1 pour le taux normal par défaut, 2 pour le taux réduit de 5.5 %, soit 0.055).</p>
+<p><strong>Attendu.</strong> Écrivez prix_ttc(ht, taux=0.20) qui renvoie ht * (1 + taux). Appelez prix_ttc(ht) si le code vaut 1, et prix_ttc(ht, 0.055) sinon, puis affichez le résultat à deux décimales.</p>
+<p><strong>Exemple.</strong> Pour ht = 100.0 et code = 1, le programme affiche 120.00 ; pour code = 2, il affiche 105.50. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le prix TTC exact formaté avec deux décimales dans les deux régimes de TVA.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>100
+1</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>120.00</pre></div>
+    </div>
+    <p class="lab__note">Taux par défaut 20 % : 100 × 1.20 = 120.00.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans le corps de prix_ttc, renvoyez le prix hors taxes multiplié par (1 + taux).</li>
+        <li>Dans le programme principal, utilisez if code == 1: pour appeler avec un seul argument (taux par défaut), sinon passez 0.055, puis formatez à deux décimales avec :.2f.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e8" data-lab
+     data-exercise="py-c3-e8"
+     data-language="python"
+     data-height="300"
+     data-stdin="3&#10;4">
+  <script type="text/plain" data-lab-starter>import math
+
+
+def hypotenuse(a, b):
+    # À compléter : renvoyer la longueur de l'hypoténuse.
+    return 0.0
+
+
+a = float(input())
+b = float(input())
+print(f"{hypotenuse(a, b):.2f}")
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Longueur de l’hypoténuse avec le module math</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez hypotenuse(a, b) à l’aide de la fonction racine carrée du module math pour renvoyer la racine carrée de a² + b² ; le programme principal affiche le résultat à deux décimales.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un outil de géométrie calcule la longueur de l’hypoténuse d’un triangle rectangle à partir de ses deux côtés perpendiculaires grâce au théorème de Pythagore.</p>
+<p><strong>Donnée.</strong> Deux nombres décimaux positifs a et b sur deux lignes.</p>
+<p><strong>Attendu.</strong> Complétez hypotenuse(a, b) à l’aide de la fonction racine carrée du module math pour renvoyer la racine carrée de a² + b² ; le programme principal affiche le résultat à deux décimales.</p>
+<p><strong>Exemple.</strong> Pour a = 3 et b = 4, l’hypoténuse vaut 5.00. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La longueur exacte formatée avec deux décimales.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+4</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>5.00</pre></div>
+    </div>
+    <p class="lab__note">√(9 + 16) = 5.00.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Le module math est déjà importé : utilisez sa fonction de racine carrée (préfixée par math.).</li>
+        <li>Calculez d’abord la somme des carrés des deux côtés, passez-la à la racine carrée, puis renvoyez le résultat.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c3-e9" data-lab
+     data-exercise="py-c3-e9"
+     data-language="python"
+     data-height="300"
+     data-stdin="4&#10;9&#10;2">
+  <script type="text/plain" data-lab-starter>def maximum_trois(a, b, c):
+    # À compléter : renvoyer le plus grand des trois entiers sans max().
+    pass
+
+
+a = int(input())
+b = int(input())
+c = int(input())
+print(maximum_trois(a, b, c))
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Maximum de trois nombres sans max()</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez maximum_trois(a, b, c) qui renvoie le plus grand des trois entiers (sans utiliser max()), puis affichez le résultat.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Pour entraîner votre logique conditionnelle dans une fonction, vous déterminez le plus grand de trois entiers sans appeler la fonction intégrée max().</p>
+<p><strong>Donnée.</strong> Trois entiers relatifs a, b et c sur trois lignes.</p>
+<p><strong>Attendu.</strong> Écrivez maximum_trois(a, b, c) qui renvoie le plus grand des trois entiers (sans utiliser max()), puis affichez le résultat.</p>
+<p><strong>Exemple.</strong> Pour 4, 9 et 2, la fonction renvoie 9. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le plus grand entier exact, y compris lorsque tous les nombres sont négatifs ou égaux.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+9
+2</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>9</pre></div>
+    </div>
+    <p class="lab__note">9 est le plus grand des trois.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Initialisez une variable locale meilleur = a, puis comparez-la successivement à b puis à c.</li>
+        <li>Initialiser meilleur à 0 échouerait si les trois entiers étaient négatifs : partez toujours de a.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>10. QCM — niveau examen</h2>
-  <div class="qcm" data-mastery="1">
-    <div class="q">
-      <p class="q__stem">Que renvoie une fonction sans <code>return</code> ?</p>
-      <div class="opts">
-        <button class="opt">0</button>
-        <button class="opt">Erreur</button>
-        <button class="opt" data-correct="1">None</button>
-      </div>
-      <div class="q__exp">Toute fonction sans <code>return</code> explicite renvoie <code>None</code>.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Avec <code>def f(x=2): return x*3</code>, que vaut <code>f()</code> ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">6</button>
-        <button class="opt">Erreur : argument manquant</button>
-        <button class="opt">0</button>
-      </div>
-      <div class="q__exp">La valeur par défaut <code>x=2</code> s'applique <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> 2 × 3 = 6. Aucune erreur.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Avec la même fonction, que vaut <code>f(4)</code> ?</p>
-      <div class="opts">
-        <button class="opt">6</button>
-        <button class="opt" data-correct="1">12</button>
-        <button class="opt">Erreur</button>
-      </div>
-      <div class="q__exp">L'argument fourni remplace le défaut : 4 × 3 = 12.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>x</code> après <code>def f(): x = 5</code> puis <code>f()</code>, si <code>x</code> n'existait pas avant ?</p>
-      <div class="opts">
-        <button class="opt">5</button>
-        <button class="opt">None</button>
-        <button class="opt" data-correct="1">NameError</button>
-      </div>
-      <div class="q__exp"><code>x</code> est local à <code>f</code> : il n'existe pas à l'extérieur <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <code>NameError</code>.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle affirmation est vraie ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1"><code>return</code> renvoie une valeur réutilisable, <code>print</code> non</button>
-        <button class="opt"><code>print</code> et <code>return</code> sont interchangeables</button>
-        <button class="opt"><code>return</code> affiche à l'écran</button>
-      </div>
-      <div class="q__exp"><code>return</code> transmet la valeur au code appelant ; <code>print</code> ne fait qu'afficher.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Résultat de <code>def g(*a): return len(a)</code> puis <code>g(1,2,3,4)</code> ?</p>
-      <div class="opts">
-        <button class="opt">1</button>
-        <button class="opt" data-correct="1">4</button>
-        <button class="opt">Erreur</button>
-      </div>
-      <div class="q__exp"><code>*a</code> capture les 4 arguments dans un tuple <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <code>len</code> = 4.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>math.floor(3.9)</code> ?</p>
-      <div class="opts">
-        <button class="opt">4</button>
-        <button class="opt">3.9</button>
-        <button class="opt" data-correct="1">3</button>
-      </div>
-      <div class="q__exp"><code>floor</code> arrondit <em>vers le bas</em> <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> 3 (≠ <code>round</code> qui donnerait 4).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel code est correct pour une fonction à valeur par défaut ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1"><code>def f(x, y=0):</code></button>
-        <button class="opt"><code>def f(x = None, y):</code></button>
-        <button class="opt"><code>def f(x=0, y):</code></button>
-      </div>
-      <div class="q__exp">Les paramètres avec valeur par défaut doivent venir <em>après</em> ceux sans défaut.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>stats([2,4,6])</code> si <code>stats</code> fait <code>return min(l), max(l)</code> ?</p>
-      <div class="opts">
-        <button class="opt">(6, 2)</button>
-        <button class="opt" data-correct="1">(2, 6)</button>
-        <button class="opt">Erreur</button>
-      </div>
-      <div class="q__exp">L'ordre du <code>return</code> est respecté : d'abord <code>min</code>, puis <code>max</code>.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle est la bonne façon d'obtenir un entier aléatoire entre 1 et 6 ?</p>
-      <div class="opts">
-        <button class="opt"><code>random.random() * 6</code></button>
-        <button class="opt"><code>math.randint(1, 6)</code></button>
-        <button class="opt" data-correct="1"><code>random.randint(1, 6)</code></button>
-      </div>
-      <div class="q__exp"><code>random.randint(a, b)</code> inclut les deux bornes. <code>math</code> n'a pas de <code>randint</code>.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi éviter <code>def f(items=[]): ...</code> si chaque appel doit avoir une liste indépendante ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">La liste par défaut est partagée entre les appels</button>
-        <button class="opt">C'est une erreur de syntaxe</button>
-        <button class="opt">Cela ralentit Python</button>
-      </div>
-      <div class="q__exp">La valeur par défaut n'est créée qu'une fois : les modifications persistent entre les appels. Préférer <code>None</code>.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>11. Erreurs classiques</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Confondre <code>return</code> et <code>print</code> (le plus fréquent).</li>
-      <li>Oublier les deux-points ou l'indentation après <code>def</code>.</li>
-      <li>Paramètre avec défaut placé avant un paramètre requis.</li>
-      <li>Vouloir lire une variable locale hors de la fonction (<code>NameError</code>).</li>
-      <li>Défaut mutable <code>items=[]</code>.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">py.def</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.parametres</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.portee</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">py.len</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">py.math</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>12. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Décomposer un énoncé en fonctions</div>
-    <ol>
-      <li>Repère les <strong>verbes</strong> de l'énoncé : « calculer », « afficher », « vérifier » <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> une fonction chacun.</li>
-      <li>Une fonction = <em>une responsabilité</em>. Si vous écrivez « et », coupe en deux.</li>
-      <li>Chaque fonction : entrées (paramètres) <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> traitement <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> sortie (<code>return</code>).</li>
-      <li>Testez chaque fonction isolément sur un exemple simple avant de les assembler.</li>
-    </ol>
-  </div>
-
-  <h2>13. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li><code>def nom(paramètres): return valeur</code>.</li>
-      <li><code>return</code> ≠ <code>print</code> ; sans <code>return</code> <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> <code>None</code>.</li>
-      <li>Paramètres : positionnels, nommés, par défaut, <code>*args</code>.</li>
-      <li>Portée : une variable locale n'existe pas dehors (LEGB).</li>
-      <li>Bibliothèque standard : <code>math</code>, <code>random</code>, <code>sum</code>, <code>sorted</code>…</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je sais écrire une fonction qui <em>retourne</em> (pas qui affiche).</li>
-      <li>Je sais retourner plusieurs valeurs (tuple).</li>
-      <li>Je sais expliquer la portée locale.</li>
-      <li>Je sais décomposer un problème en fonctions à responsabilité unique.</li>
-      <li>Je sais importer et utiliser un module standard.</li>
-    </ul>
-    <h3>Les 10 notions à connaître absolument</h3>
-    <ol>
-      <li><code>def</code> / appel</li><li><code>return</code></li><li><code>None</code></li><li>paramètre par défaut</li>
-      <li>arguments nommés</li><li><code>*args</code></li><li>portée locale/globale</li><li>LEGB</li>
-      <li>modules standards</li><li>docstring</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Flashcards</a> <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo</a></p>
-  </div>
-
-  <h2>14. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Lecture du score</div>
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
+    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 2 et 4.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exemples A/B et les niveaux 1-2.</div>
-      <div class="bandrow bandrow--good">70–94 % — Travaillez <code>return</code> vs <code>print</code> et la portée.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Passez au chapitre 4.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs de notions et refaites les exercices guidés avant de retenter le QCM.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Relisez les pièges et la carte mémo puis retravaillez les exercices semi-guidés.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les cas limites sur les exercices autonomes.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise atteinte — passez au chapitre 4 « Structures de données : listes, tuples, dictionnaires et ensembles ».</div>
     </div>
-    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Chapitre 3 maîtrisé (≥ 95 %).</span></label></p>
+    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre2.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 2</a>
-    <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Structures de données <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail. Sources :
-  supports B1 INF-1001 (module 3) et sujets d'examen 2024-2025 (exercice « calcul_statistiques »).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Structures de données : listes, tuples, dictionnaires et ensembles <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
+<footer class="cfoot">
+  <div class="cfoot__in">
+    <a class="cfoot__brand" href="/">cours.interactifs</a>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Python B1</p>
+    <nav class="cfoot__links" aria-label="Liens utiles">
+      <a href="/">Tous les cours</a>
+      <a href="/epreuves/index.html">Épreuves</a>
+      <a href="/preparation-web/index.html">Atelier Web</a>
+    </nav>
+  </div>
+</footer>
+
 <script src="../assets/js/cours.js"></script>
+<script src="/assets/vendor/katex/katex.min.js" defer></script>
+<script src="/assets/vendor/katex/auto-render.min.js" defer></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    function initMath() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(initMath, 50);
+      }
+    }
+    initMath();
+  });
+</script>
 <script src="/assets/js/code-lab.js" defer></script>
 </body>
 </html>

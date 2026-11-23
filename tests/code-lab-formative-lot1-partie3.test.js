@@ -155,9 +155,9 @@ function contrast(foreground, background, surface) {
   return (levels[0] + 0.05) / (levels[1] + 0.05);
 }
 
-test('les 918 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
+test('les 929 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
   const exercises = catalogue.listExercises().filter(exercise => exercise.language === 'analyse');
-  assert.equal(exercises.length, 918); // Vague 2 b1-algo Ch.2..10 : +25 grilles d’analyse (893 + 25 = 918) ; raison : reconstruction V2 des chapitres 2 à 10 de b1-algo
+  assert.equal(exercises.length, 929); // Vague 2 b1-python Ch.1..6 : +11 grilles d’analyse (918 + 11 = 929) ; raison : reconstruction V2 des 6 chapitres de b1-python
   const chapters = new Map();
   const repeatedLongAnswers = [];
 
@@ -203,8 +203,8 @@ test('les 918 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 298); // Vague 2 b1-algo Ch.2..10 : +9 chapitres à grilles d’analyse (289 + 9 = 298) ; raison : chaque chapitre V2 de b1-algo contient des grilles d’analyse
-  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 49); // 47 + b1-linux et b1-algo (premières grilles d’analyse, pilote Vague 1)
+  assert.equal(chapters.size, 304); // Vague 2 b1-python Ch.1..6 : +6 chapitres à grilles d’analyse (298 + 6 = 304) ; raison : chaque chapitre V2 de b1-python contient des grilles d’analyse
+  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 50); // 47 + b1-linux, b1-algo et b1-python (grilles d’analyse Vague 1-2)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
   }

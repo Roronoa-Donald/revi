@@ -73,13 +73,40 @@ test('acceptation 1 : cas connus b1-linux (API, mode strict)', () => {
   assert.equal(f.blocking, false);
 });
 
-test('acceptation 2 : b1-python py-c5-e3 signale le module json jamais enseigné', () => {
+test('acceptation 2 : b1-python a 0 constat (json enseigné au Ch.5) et le linter signale un module non enseigné sur fixture synthétique', () => {
+  // Vague 2 : b1-python est reconstruit au gabarit V2 (Ch.1..6 migrés) et enseigne désormais le module json au Ch.5
+  // avant py-c5-e3 (et py-c1-e1 sans def, py-c3-e1 déplacé au Ch.4, py-c3-e2 sans try). L'ancien contrôle positif
+  // sur py-c5-e3 devient son contraire (0 constat sur b1-python) et la détection d'un module jamais enseigné
+  // est prouvée sur une fixture Python synthétique isolée.
   const r = lintCourse('b1-python');
   assert.deepEqual(r.errors, []);
-  const f = r.findings.find((x) => x.exercise === 'py-c5-e3' && x.item === 'json');
-  assert.ok(f, 'json signalé');
-  assert.equal(f.kind, 'module');
-  assert.equal(f.taughtAt, null);
+  assert.deepEqual(r.findings, [], 'b1-python migré (Ch.1..6) ne doit plus comporter aucun constat');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w05-py-mod-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-py'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-py/notions.json'), JSON.stringify({
+      course: 'fx-py', lang: 'python', version: 1,
+      migrated: { '5': true },
+      notions: [{ id: 'py.print', kind: 'command', match: ['print'], chapter: 1 }]
+    }));
+    const det = lintCourse('fx-py', {
+      root: tmp,
+      exercises: [{
+        id: 'fx-c5-e3', course: 'fx-py', chapter: 5, language: 'python',
+        starter: 'import json\n', solution: 'import json\nprint(json.dumps({}))\n',
+        brief: '', goal: '', hints: [], takeaway: ''
+      }]
+    });
+    assert.deepEqual(det.errors, []);
+    const f = det.findings.find((x) => x.exercise === 'fx-c5-e3' && x.item === 'json');
+    assert.ok(f, 'json signalé sur fixture');
+    assert.equal(f.kind, 'module');
+    assert.equal(f.taughtAt, null);
+    assert.equal(f.blocking, true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('acceptation 3 : b1-algo a 0 langage-interdit python/pascal et le linter les détecte sur fixture synthétique', () => {

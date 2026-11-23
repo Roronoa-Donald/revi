@@ -37,7 +37,13 @@ const CHROME = process.env.CHROME_BIN || ['chromium', 'chromium-browser', 'googl
 
 const PAGES = [
   { url: '/b1-python/atelier.html', labs: 1, marker: 'Moyenne' },
-  { url: '/b1-python/chapitres/chapitre3.html', labs: 3, marker: 'calcul_statistiques' },
+  // Vague 2 : b1-python Ch.1..6 reconstruits au gabarit V2 (grilles d'analyse + éditeurs Python Skulpt/VFS/JSON).
+  { url: '/b1-python/chapitres/chapitre1.html', labs: 8, marker: 'Fahrenheit' },
+  { url: '/b1-python/chapitres/chapitre2.html', labs: 8, marker: 'boucle for' },
+  { url: '/b1-python/chapitres/chapitre3.html', labs: 8, marker: 'diviser' },
+  { url: '/b1-python/chapitres/chapitre4.html', labs: 8, marker: 'calcul_statistiques' },
+  { url: '/b1-python/chapitres/chapitre5.html', labs: 8, marker: 'notes.txt' },
+  { url: '/b1-python/chapitres/chapitre6.html', labs: 8, marker: 'notes[len(notes)]' },
   { url: '/b1-c-cpp/atelier.html', labs: 1, marker: 'Somme' },
   { url: '/b1-c-cpp/chapitres/chapitre6.html', labs: 3, marker: 'echanger' },
   { url: '/b1-algo/atelier.html', labs: 1, marker: 'Zone libre' },

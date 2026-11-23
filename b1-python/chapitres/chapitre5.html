@@ -3,272 +3,394 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 5 — Manipulation des fichiers | Python B1</title>
-<meta name="description" content="Chapitre 5 du cours Python B1 : open(), with, lecture, écriture, ajout, gestion des erreurs de fichiers, formats CSV/JSON. Théorie, exemples, exercices 5 niveaux, QCM corrigés.">
+<title>Chapitre 5 — Fichiers texte, CSV et JSON : persistance des données | Python B1</title>
+<meta name="description" content="Chapitre 5 du cours Python B1 : Mémoire volatile vs fichier persistant, open() et bloc with, modes r/w/a et UTF-8, lecture/nettoyage des lignes (rstrip vs strip), format CSV et module json (dump/load/dumps/loads). Théorie, exemples résolus, exercices exécutés, QCM réfutés.">
+<link rel="canonical" href="https://revi-mu.vercel.app/b1-python/chapitres/chapitre5.html">
+<meta property="og:title" content="Chapitre 5 — Fichiers texte, CSV et JSON : persistance des données | Python B1">
+<meta property="og:description" content="Chapitre 5 du cours Python B1 : Mémoire volatile vs fichier persistant, open() et bloc with, modes r/w/a et UTF-8, lecture/nettoyage des lignes (rstrip vs strip), format CSV et module json (dump/load/dumps/loads). Théorie, exemples résolus, exercices exécutés, QCM réfutés.">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/cours.css">
-  <link rel="stylesheet" href="/assets/css/code-lab.css">
+<link rel="stylesheet" href="/assets/css/code-lab.css">
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 <script src="/assets/js/theme.js"></script>
 </head>
-<body data-chapter="5">
+<body data-chapter="5" class="page page--chapter">
 
-<header class="pynav alnav" role="banner"><div class="pynav__in alnav__in">
-  <a class="pynav__home alnav__home" href="/" title="Accueil — Tous les portails" aria-label="Accueil — Tous les portails"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-house"></use></svg> <span>Portail</span></a>
-  <span class="pynav__sep alnav__sep" aria-hidden="true">/</span>
-  <a class="pynav__brand alnav__brand" href="../index.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-code"></use></svg> Python B1</a>
-  <nav class="pynav__links alnav__links" aria-label="Navigation du cours">
-    <a href="../sommaire.html">Sommaire</a>
-    <a href="chapitre1.html" class="is-active">Chapitres</a>
-    <a href="cartes.html">Cartes</a>
-    <a href="formules.html">Formules</a>
-    <a href="../exercices/exercices.html">Exercices</a>
-    <a href="../atelier.html">Atelier</a>
-    <a href="simulateur-examen.html">Simulateur</a>
+<nav class="skip-nav" aria-label="Accès rapide"><a href="#content" class="skip-link">Aller au contenu</a></nav>
+
+<header class="alnav"><div class="alnav__in">
+  <a class="alnav__home" href="/" title="cours.interactifs — Tous les cours" aria-label="cours.interactifs — Tous les cours">
+    <span class="alnav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-code"></use></svg></span>
+    <span class="alnav__word">cours.interactifs</span>
+  </a>
+  <div class="alnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="alnav__chip" href="../index.html">Python B1</a></div>
+  <nav class="alnav__links" aria-label="Navigation du cours">
+      <a href="../sommaire.html">Sommaire</a>
+      <a href="../chapitres/chapitre1.html">Ch. 1</a>
+      <a href="../chapitres/chapitre2.html">Ch. 2</a>
+      <a href="../chapitres/chapitre3.html">Ch. 3</a>
+      <a href="../chapitres/chapitre4.html">Ch. 4</a>
+      <a href="../chapitres/chapitre5.html" class="is-active">Ch. 5</a>
+      <a href="../chapitres/chapitre6.html">Ch. 6</a>
+      <a href="../chapitres/cartes.html">Cartes</a>
+      <a href="../chapitres/formules.html">Mémo</a>
+      <a href="../exercices/exercices.html">Exercices</a>
+      <a href="../atelier.html">Atelier</a>
+      <a href="../chapitres/simulateur-examen.html">Examen</a>
   </nav>
-  <div class="pynav__actions alnav__actions">
-    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer le thème clair ou sombre" title="Changer de thème">
+  <div class="alnav__actions">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Basculer le mode sombre" title="Basculer le thème clair / sombre">
       <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     </button>
   </div>
 </div></header>
 
-<main class="pywrap">
-  <p class="crumb"><a href="../index.html">Python B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 5</p>
-  <h1>Chapitre 5 — Manipulation des fichiers : stocker et récupérer l'information</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 5</span>
-    <span class="tag tag--time">≈ 2 h 30</span>
-    <span class="tag tag--time">Contenu protégé</span>
-  </div>
+<main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Votre programme calcule les moyennes… mais dès qu'il s'arrête, tout est perdu. Le client veut
-    <em>conserver</em> les résultats d'aujourd'hui et les <em>relire</em> demain. Une variable disparaît à la fin
-    du programme : il faut écrire dans un <strong>fichier</strong>. Ce chapitre vous apprend à lire
-    (<code>donnees.txt</code>), à écrire (<code>resultats.txt</code>), et à gérer proprement les erreurs de fichier —
-    exactement l'exercice 3 du sujet d'examen final.</p>
-  </div>
+<p class="crumb"><a href="../index.html">Python B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 5</p>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <ol>
-      <li>Distinguer mémoire volatile et stockage persistant ;</li>
-      <li>ouvrir un fichier avec <code>open()</code> et le fermer proprement avec <code>with</code> ;</li>
-      <li>lire (<code>r</code>), écrire (<code>w</code>), ajouter (<code>a</code>) ;</li>
-      <li>parcourir un fichier ligne par ligne et nettoyer chaque ligne (<code>strip</code>) ;</li>
-      <li>intercepter une erreur de fichier avec <code>try/except</code> ;</li>
-      <li>traiter un fichier structuré simple (CSV).</li>
-    </ol>
-  </div>
+<h1>Chapitre 5 — Fichiers texte, CSV et JSON : persistance des données</h1>
 
-  <h2>1. Volatile vs persistant</h2>
-  <table>
-    <tr><th></th><th>Mémoire volatile (RAM / variables)</th><th>Stockage persistant (fichiers, base)</th></tr>
-    <tr><td>Durée de vie</td><td>Le temps d'exécution du programme</td><td>Jusqu'à suppression</td></tr>
-    <tr><td>Vitesse</td><td>Très rapide</td><td>Plus lent (disque)</td></tr>
-    <tr><td>Usage</td><td>Traitement en cours</td><td>Résultats, configuration, historique</td></tr>
-  </table>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Dès que votre programme Python s’arrête, toutes les variables, listes et dictionnaires en mémoire vive (RAM) disparaissent. Pour conserver des notes, un journal d’événements ou un carnet de contacts d’une exécution à l’autre, il faut les enregistrer dans un <strong>fichier</strong> (texte brut, CSV ou JSON) puis savoir les relire proprement. Dans les exercices de cette page, l’environnement Python du navigateur (Skulpt) fournit un système de fichiers virtuel isolé en mémoire et le module <code>json</code>, fidèles au comportement de Python 3.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.4 §1</strong> — Construire et parcourir une liste (<code>append</code>, <code>[-1]</code>, <code>len</code>).</li>
+  <li><strong>Ch.4 §2</strong> — Découper une chaîne avec <code>.split()</code> et nettoyer les bords avec <code>.strip()</code>.</li>
+  <li><strong>Ch.4 §4</strong> — Créer et consulter un dictionnaire (<code>dict</code>, <code>.values()</code>).</li>
+</ul>
+</section>
 
-  <h2>2. open() et le mot-clé with</h2>
-  <pre><code># Mauvaise pratique : il faut penser à fermer
-f = open("donnees.txt", "r", encoding="utf-8")
-contenu = f.read()
-f.close()
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>ouvrir</strong>, <strong>écrire</strong> et <strong>relire</strong> un fichier texte en UTF-8 avec <code>with open(...)</code> et les modes <code>"r"</code>, <code>"w"</code> et <code>"a"</code> ; <span class="tpl-covers">Évalué par : q1, q2, q3, py-c5-e4, py-c5-e6, py-c5-e1, py-c5-e2</span></li>
+  <li><strong>nettoyer</strong> les fins de ligne avec discernement (<code>rstrip("\n")</code> vs <code>strip()</code>) et convertir des champs sans fausse croyance sur <code>int()</code> ; <span class="tpl-covers">Évalué par : q4, q5, q6, py-c5-e4, py-c5-e6, py-c5-e1</span></li>
+  <li><strong>exploiter</strong> un fichier CSV ligne par ligne (saut d’en-tête, découpage <code>split(",")</code>) ; <span class="tpl-covers">Évalué par : q7, py-c5-e5, py-c5-e7</span></li>
+  <li><strong>sérialiser</strong> et <strong>recharger</strong> des dictionnaires et listes avec le module standard <code>json</code> (<code>dump</code>, <code>load</code>, <code>dumps</code>, <code>loads</code>). <span class="tpl-covers">Évalué par : q8, q9, q10, py-c5-e5, py-c5-e8, py-c5-e3</span></li>
+</ol>
+</section>
 
-# Bonne pratique : fermeture automatique, même si une erreur survient
-with open("donnees.txt", "r", encoding="utf-8") as f:
-    contenu = f.read()</code></pre>
-  <div class="box box--intuition">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
-    <p><code>with</code> = « ouvre, fais le travail, <em>referme quoi qu'il arrive</em> ». C'est un garde-fou :
-    jamais de fichier laissé ouvert, même en cas de plantage au milieu.</p>
-  </div>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Persistance, open(), modes r / w / a et gestionnaire with</h2>
+<div class="tpl-explain"><p>Les variables vivent en <strong>RAM</strong> (mémoire volatile : effacée à la fin du programme). Un <strong>fichier</strong> stocke les données de manière <strong>persistante</strong>. En Python, on ouvre toujours un fichier avec <code>with open(chemin, mode, encoding="utf-8") as f:</code> : dès que l’on quitte le bloc indenté, Python <strong>ferme automatiquement le fichier</strong> (même si une erreur survient en cours de route).</p><table><thead><tr><th>Mode</th><th>Sens</th><th>Si le fichier existe déjà</th><th>Si le fichier n’existe pas</th></tr></thead><tbody><tr><td><code>"r"</code></td><td>Lecture (<em>read</em>, défaut)</td><td>Lit depuis le début</td><td>Lève <code>FileNotFoundError</code> (géré au Ch.6)</td></tr><tr><td><code>"w"</code></td><td>Écriture (<em>write</em>)</td><td><strong>Écrase tout le contenu</strong></td><td>Crée un nouveau fichier</td></tr><tr><td><code>"a"</code></td><td>Ajout (<em>append</em>)</td><td>Ajoute à la fin sans effacer</td><td>Crée un nouveau fichier</td></tr></tbody></table><p>Pour écrire, <code>f.write(texte)</code> écrit exactement la chaîne fournie (il n’ajoute pas de saut de ligne automatiquement : il faut écrire <code>"\n"</code>). Pour lire, on dispose de <code>f.read()</code> (tout le texte), <code>f.readline()</code> (une seule ligne), <code>f.readlines()</code> (liste de lignes) ou mieux, de l’itération directe <code>for ligne in f:</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un cahier papier rangé dans un tiroir : <code>"r"</code> ouvre le cahier pour le lire sans rien gommer ; <code>"w"</code> arrache toutes les pages existantes pour repartir à neuf ; <code>"a"</code> tourne à la dernière page pour écrire à la suite ; et <code>with</code> est le ressort qui referme systématiquement le tiroir quand vous partez.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — écrire deux lignes dans journal.txt puis en ajouter une troisième</h3>
+  <ol>
+      <li><span class="tpl-step__label">Bloc 1 : mode &quot;w&quot;</span> <span class="tpl-step__state">Avant : <code>journal.txt absent</code> · Après : <code>f.write(&quot;a\n&quot;) puis f.write(&quot;b\n&quot;) crée le fichier (2 lignes) et le ferme.</code></span></li>
+      <li><span class="tpl-step__label">Bloc 2 : mode &quot;a&quot;</span> <span class="tpl-step__state">Avant : <code>journal.txt contient a, b</code> · Après : <code>f.write(&quot;c\n&quot;) ajoute c à la fin sans effacer a ni b.</code></span></li>
+      <li><span class="tpl-step__label">Bloc 3 : mode &quot;r&quot;</span> <span class="tpl-step__state">Avant : <code>journal.txt contient a, b, c</code> · Après : <code>for ligne in f: parcourt successivement &quot;a\n&quot;, &quot;b\n&quot;, &quot;c\n&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Ouvrir un journal existant en mode <code>"w"</code> alors qu’on voulait ajouter des lignes (tout l’historique est effacé) ou oublier <code>"\n"</code> dans <code>f.write()</code> (tout est collé sur une seule ligne).</span></p>
+  <p><strong>Correction :</strong> <span>Choisissez <code>"a"</code> pour conserver l’existant et ajoutez explicitement <code>"\n"</code> à la fin de chaque ligne écrite.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat récurrent en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>r</code> = Read (lit), <code>w</code> = Wipe/Write (écrase), <code>a</code> = Append (ajoute) ; toujours sous <code>with</code>. »</p>
+</section>
 
-  <h2>3. Les modes d'ouverture</h2>
-  <table>
-    <tr><th>Mode</th><th>Effet</th><th>Si le fichier existe</th><th>Si absent</th></tr>
-    <tr><td><code>"r"</code></td><td>Lire</td><td>OK</td><td><code>FileNotFoundError</code></td></tr>
-    <tr><td><code>"w"</code></td><td>Écrire</td><td><strong>Écrase tout</strong></td><td>Crée</td></tr>
-    <tr><td><code>"a"</code></td><td>Ajouter</td><td>Ajoutez à la fin</td><td>Crée</td></tr>
-    <tr><td><code>"r+"</code></td><td>Lire + écrire</td><td>OK</td><td>Erreur</td></tr>
-  </table>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Le piège destructeur du mode « w »</div>
-    <p>Ouvrir en <code>"w"</code> un fichier qui contient des données le <strong>vide immédiatement</strong>.
-    Pour ajouter sans perdre, c'est <code>"a"</code>. C'est une erreur classique et coûteuse en production.</p>
-  </div>
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Lire ligne par ligne et nettoyer les extrémités sans piège</h2>
+<div class="tpl-explain"><p>Quand on parcourt un fichier avec <code>for ligne in f:</code>, une ligne conserve son saut de ligne final <code>"\n"</code> <strong>s’il est présent</strong> dans le fichier (la dernière ligne d’un fichier peut très bien ne pas contenir de <code>"\n"</code>).</p><div class="box box--method"><div class="box__title">Nettoyer les extrémités</div><p>La méthode <code>ligne.rstrip("\n")</code> (ou <code>ligne.rstrip("\r\n")</code>) retire uniquement la fin de ligne éventuelle, tout en préservant les espaces volontaires au début ou à la fin du champ — et reste sans danger sur une <strong>dernière ligne sans</strong> saut de ligne final. En revanche, <code>ligne.strip()</code> supprime tous les blancs (espaces, tabulations, <code>\n</code>) aux deux extrémités : on l’emploie lorsque l’on veut aussi écarter les blancs parasites de bord, pas quand l’indentation ou les espaces de bord ont un sens.</p></div><div class="item"><div class="item__head">&lt;span class="item__num"&gt;Vérification&lt;/span&gt;&lt;span class="badge"&gt;int() et les blancs&lt;/span&gt;</div><p>Que produit <code>int("Jean, 15\n".split(",")[1])</code> ? Le découpage donne <code>" 15\n"</code>, et <code>int()</code> ignore nativement les espaces et le saut de ligne autour des chiffres : l’expression renvoie directement l’entier <strong><code>15</code></strong> sans aucune erreur.</p></div><div class="box box--revision"><div class="box__title">Résumé essentiel</div><p>Utilisez <code>rstrip("\n")</code> pour retirer la seule fin de ligne sans toucher aux espaces significatifs ; n’appelez <code>strip()</code> que lorsque vous souhaitez effectivement supprimer les blancs superflus aux extrémités.</p></div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> découper le bord perforé d’une feuille d’imprimante (<code>rstrip("\n")</code>) au lieu de rogner toute la marge gauche où l’alignement du texte avait de l’importance (<code>strip()</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — extraire nom et note de la ligne &quot;  Jean, 15\n&quot;</h3>
+  <ol>
+      <li><span class="tpl-step__label">Découpage brut</span> <span class="tpl-step__state">Avant : <code>ligne = &quot;  Jean, 15\n&quot;</code> · Après : <code>ligne.split(&quot;,&quot;) donne [&quot;  Jean&quot;, &quot; 15\n&quot;].</code></span></li>
+      <li><span class="tpl-step__label">Conversion de la note</span> <span class="tpl-step__state">Avant : <code>int(&quot; 15\n&quot;)</code> · Après : <code>int() ignore espaces et \n et renvoie 15.</code></span></li>
+      <li><span class="tpl-step__label">Choix pour le nom</span> <span class="tpl-step__state">Avant : <code>&quot;  Jean&quot; vs &quot;Jean&quot;</code> · Après : <code>rstrip(&quot;\n&quot;) garde &quot;  Jean&quot; (blancs préservés) ; strip() donne &quot;Jean&quot; (blancs de bord retirés).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Croire à tort que <code>int(" 15\n")</code> provoque une erreur, ou appliquer aveuglément <code>.strip()</code> sur des fichiers où les espaces de début de ligne comptent.</span></p>
+  <p><strong>Correction :</strong> <span>Préférez <code>rstrip("\n")</code> quand vous ne voulez enlever que le retour à la ligne ; utilisez <code>strip()</code> seulement si les blancs de bord sont indésirables.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs fréquentes en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>rstrip("\n")</code> retire la seule fin de ligne ; <code>int()</code> digère déjà espaces et <code>\n</code>. »</p>
+<p class="tpl-practice">Pratique guidée : py-c5-e4, py-c5-e6, py-c5-e1</p>
+</section>
 
-  <h2>4. Lire, écrire, ajouter</h2>
-  <pre><code># Lire ligne par ligne
-with open("donnees.txt", "r", encoding="utf-8") as f:
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Format CSV texte : en-tête et colonnes séparées par virgule</h2>
+<div class="tpl-explain"><p>Un fichier <strong>CSV</strong> (<em>Comma-Separated Values</em>) stocke un tableau simple en texte brut : une ligne par enregistrement, des colonnes séparées par une virgule (ou un point-virgule). La première ligne est généralement un <strong>en-tête</strong> qui nomme les colonnes (ex. <code>produit,prix</code>) et qu’il faut sauter avant d’additionner des nombres.</p><pre><code>with open("produits.csv", "r", encoding="utf-8") as f:
+    entete = f.readline()       # consomme "produit,prix\n"
+    total = 0
     for ligne in f:
-        print(ligne.strip())
+        champs = ligne.rstrip("\n").split(",")
+        total += int(champs[1])</code></pre><p>Le CSV convient très bien aux tableaux plats (lignes × colonnes), mais ne stocke ni dictionnaires imbriqués ni types (tout est lu sous forme de texte <code>str</code> qu’il faut reconvertir).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un tableau Excel enregistré sans mise en forme : chaque ligne est une rangée, chaque virgule est la barre verticale entre deux colonnes, et la première rangée porte les titres de colonnes qu’on ne met pas dans la somme.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — lire un CSV à 2 articles après l’en-tête</h3>
+  <ol>
+      <li><span class="tpl-step__label">Saut d’en-tête</span> <span class="tpl-step__state">Avant : <code>f.readline()</code> · Après : <code>Lit &quot;produit,prix\n&quot; ; le curseur est maintenant sur la ligne 2.</code></span></li>
+      <li><span class="tpl-step__label">Ligne 2 : &quot;stylo,3\n&quot;</span> <span class="tpl-step__state">Avant : <code>rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;stylo&quot;, &quot;3&quot;] → total += int(&quot;3&quot;) → 3.</code></span></li>
+      <li><span class="tpl-step__label">Ligne 3 : &quot;cahier,7\n&quot;</span> <span class="tpl-step__state">Avant : <code>rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;cahier&quot;, &quot;7&quot;] → total += int(&quot;7&quot;) → 10.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier de sauter la ligne d’en-tête et exécuter <code>int("prix")</code>, ce qui déclenche <code>ValueError</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Appelez <code>f.readline()</code> une fois avant la boucle <code>for ligne in f:</code> pour consommer l’en-tête.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat récurrent en TP B1</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « En CSV : un <code>readline()</code> pour l’en-tête, puis <code>split(",")</code> et <code>int()</code> sur chaque ligne. »</p>
+<p class="tpl-practice">Pratique guidée : py-c5-e7</p>
+</section>
 
-# Écrire (crée/écrase)
-with open("resultats.txt", "w", encoding="utf-8") as f:
-    f.write("Moyenne : 13.6\n")
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Format JSON et module standard json (dump, load, dumps, loads)</h2>
+<div class="tpl-explain"><p>Dès que vos données sont des <strong>dictionnaires</strong>, des <strong>listes</strong> ou des structures imbriquées (avec nombres, booléens et <code>None</code>), le format <strong>JSON</strong> (<em>JavaScript Object Notation</em>) préserve fidèlement la structure et les types. Le module standard <code>import json</code> offre deux paires de fonctions symétriques (entièrement disponibles en Python 3 et dans l’éditeur Skulpt de ce cours) :</p><table><thead><tr><th>Fonction</th><th>Direction</th><th>Cible / source</th></tr></thead><tbody><tr><td><code>json.dump(obj, fichier)</code></td><td>Python → JSON</td><td>Un fichier ouvert en écriture (<code>"w"</code>)</td></tr><tr><td><code>json.load(fichier)</code></td><td>JSON → Python</td><td>Un fichier ouvert en lecture (<code>"r"</code>)</td></tr><tr><td><code>json.dumps(obj)</code></td><td>Python → JSON</td><td>Renvoie une chaîne <code>str</code> (<em>s = string</em>)</td></tr><tr><td><code>json.loads(texte)</code></td><td>JSON → Python</td><td>Reconstruit l’objet Python depuis un <code>str</code></td></tr></tbody></table><pre><code>import json
 
-# Ajouter
-with open("journal.txt", "a", encoding="utf-8") as f:
-    f.write("Nouvel enregistrement\n")</code></pre>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Nettoyer les extrémités si nécessaire</div>
-    <p>Une ligne peut se terminer par <code>\n</code>, mais la dernière ligne peut ne pas en avoir.
-    <code>strip()</code> retire les blancs au début et à la fin : utilisez-le si ces blancs ne sont pas utiles.
-    Pour conserver les espaces et retirer les sauts de ligne finaux, utilisez <code>rstrip("\n")</code>.
-    Pour convertir un nombre, <code>int(" 15\n")</code> accepte déjà ces blancs et renvoie <code>15</code>.</p>
+notes = {"Jean": 15, "Marie": 18}
+with open("notes.json", "w", encoding="utf-8") as f:
+    json.dump(notes, f)
+
+with open("notes.json", "r", encoding="utf-8") as f:
+    relues = json.load(f)
+print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> mettre un meuble en kit dans un carton normalisé avec sa notice (<code>json.dump</code>) pour pouvoir le remonter exactement à l’identique plus tard (<code>json.load</code>), avec toutes ses pièces et types conservés (entiers restant des entiers, dictionnaires restant des dictionnaires).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — sauvegarder {&quot;Jean&quot;: 15, &quot;Marie&quot;: 18} dans notes.json puis le relire</h3>
+  <ol>
+      <li><span class="tpl-step__label">Écriture JSON</span> <span class="tpl-step__state">Avant : <code>notes = {&quot;Jean&quot;: 15, &quot;Marie&quot;: 18}</code> · Après : <code>json.dump(notes, f) écrit {&quot;Jean&quot;: 15, &quot;Marie&quot;: 18} dans notes.json.</code></span></li>
+      <li><span class="tpl-step__label">Relecture JSON</span> <span class="tpl-step__state">Avant : <code>relues = json.load(f)</code> · Après : <code>relues est un vrai dict Python : relues[&quot;Marie&quot;] est l’entier 18 (pas &quot;18&quot;).</code></span></li>
+      <li><span class="tpl-step__label">Exploitation</span> <span class="tpl-step__state">Avant : <code>len(relues), max(relues.values())</code> · Après : <code>Renvoie 2 et 18 directement, sans aucun split() ni int().</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Confondre <code>json.dump(obj, f)</code> (fichier) avec <code>json.dumps(obj)</code> (chaîne), ou oublier de passer l’objet fichier en second argument à <code>json.dump</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Retenez le « s » final : avec <code>s</code> = <em>string</em> (chaîne), sans <code>s</code> = fichier ouvert.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs fréquentes en TP B1 sur le module json</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>dump</code> dépose, <code>load</code> recharge ; ajoutez un <code>s</code> (<code>dumps</code>/<code>loads</code>) pour une <em>string</em>. »</p>
+<p class="tpl-practice">Pratique guidée : py-c5-e5, py-c5-e8, py-c5-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>with open(...)</strong> — with open("f.txt", mode, encoding="utf-8") as f: ferme automatiquement le fichier. <code>with open(&quot;a.txt&quot;, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:</code></li>
+      <li><strong>Modes</strong> — "r" lit (erreur si absent) · "w" écrase/crée · "a" ajoute à la fin sans effacer. <code>f.write(ligne + &quot;\n&quot;)</code></li>
+      <li><strong>Nettoyage &amp; int()</strong> — rstrip("\n") retire la fin de ligne sans toucher aux blancs utiles ; int(" 15\n") vaut 15. <code>ligne.rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code></li>
+      <li><strong>CSV</strong> — f.readline() saute l’en-tête ; split(",") découpe les colonnes (tout est str). <code>int(champs[1])</code></li>
+      <li><strong>JSON</strong> — import json : dump/load sur fichier ouvert ; dumps/loads sur str. Conserve dict, list et types. <code>json.dump(notes, f) ; relues = json.load(f)</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Ouvrir un journal existant en mode "w" alors qu’on voulait ajouter des lignes (tout l’historique est effacé) ou oublier "\n" dans f.write() (tout est collé sur une seule ligne).</li>
+      <li>Croire à tort que int(" 15\n") provoque une erreur, ou appliquer aveuglément .strip() sur des fichiers où les espaces de début de ligne comptent.</li>
+      <li>Oublier de sauter la ligne d’en-tête et exécuter int("prix"), ce qui déclenche ValueError.</li>
+      <li>Confondre json.dump(obj, f) (fichier) avec json.dumps(obj) (chaîne), ou oublier de passer l’objet fichier en second argument à json.dump.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quel mode d’ouverture ajoute de nouvelles lignes à la fin d’un fichier existant sans effacer son contenu ?</p>
+      <div class="opts">
+        <button class="opt">"r"</button>
+        <button class="opt">"w"</button>
+        <button class="opt" data-correct="1">"a"</button>
+        <button class="opt">"x"</button>
+      </div>
+      <div class="q__exp">
+        <div>Le mode "a" (append) se place à la fin du fichier existant et y ajoute les nouvelles écritures sans effacer les anciennes.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« &quot;r&quot; »</span> "r" ouvre en lecture seule : toute tentative de f.write() est refusée.</li>
+        <li><span class="q__refut-label">« &quot;w&quot; »</span> "w" repart d’un fichier vide en écrasant immédiatement tout le contenu précédent.</li>
+        <li><span class="q__refut-label">« &quot;x&quot; »</span> "x" échoue si le fichier existe déjà (création exclusive uniquement).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Que garantit le bloc <code>with open("notes.txt", "w", encoding="utf-8") as f:</code> à sa sortie ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La fermeture automatique du fichier, même si une erreur survient</button>
+        <button class="opt">La sauvegarde automatique d’une copie de secours avant écriture</button>
+        <button class="opt">La conversion automatique de tous les nombres écrits en texte</button>
+        <button class="opt">L’ajout automatique d’un saut de ligne après chaque f.write()</button>
+      </div>
+      <div class="q__exp">
+        <div>Le gestionnaire de contexte with appelle automatiquement f.close() dès que l’on sort du bloc indenté, erreur ou non.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La sauvegarde automatique d’une copie… »</span> with ne crée aucune copie de sauvegarde ; en mode "w", l’ancien contenu est bel et bien écrasé.</li>
+        <li><span class="q__refut-label">« La conversion automatique de tous… »</span> f.write() exige toujours un str : passer un int lève TypeError même avec with.</li>
+        <li><span class="q__refut-label">« L’ajout automatique d’un saut de ligne… »</span> f.write() n’ajoute jamais "\n" tout seul ; il faut l’écrire explicitement.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">On exécute successivement <code>f.write("A")</code> puis <code>f.write("B")</code> dans un fichier ouvert en mode <code>"w"</code>. Que contient le fichier ?</p>
+      <div class="opts">
+        <button class="opt">Deux lignes : A puis B</button>
+        <button class="opt" data-correct="1">AB sur une seule ligne</button>
+        <button class="opt">B uniquement (A a été écrasé)</button>
+        <button class="opt">A B séparés par un espace</button>
+      </div>
+      <div class="q__exp">
+        <div>f.write() écrit exactement les caractères demandés sans ajouter de saut de ligne ni d’espace : on obtient "AB".</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Deux lignes : A puis B »</span> Pour obtenir deux lignes, il faut écrire explicitement "\n" : f.write("A\n").</li>
+        <li><span class="q__refut-label">« B uniquement (A a été écrasé) »</span> Les deux appels sont dans la même ouverture : le second écrit à la suite du premier, sans l’écraser.</li>
+        <li><span class="q__refut-label">« A B séparés par un espace »</span> Contrairement à print("A", "B"), f.write() n’insère aucun espace entre deux appels.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Lire un fichier ligne par ligne : avec <code>ligne = "Jean, 15\n"</code>, quelle expression renvoie directement l’entier <code>15</code> ?</p>
+      <div class="opts">
+        <button class="opt"><code>int(ligne.split(",")[0])</code></button>
+        <button class="opt"><code>ligne.split(",")[1]</code></button>
+        <button class="opt" data-correct="1"><code>int(ligne.split(",")[1])</code></button>
+        <button class="opt"><code>int(ligne)</code></button>
+      </div>
+      <div class="q__exp">
+        <div>ligne.split(",")[1] extrait " 15\n" et int() ignore naturellement les espaces et le saut de ligne final pour renvoyer 15.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« int(ligne.split(&quot;,&quot;)[0]) »</span> L’indice 0 correspond au prénom "Jean", qui n’est pas un entier et lève ValueError.</li>
+        <li><span class="q__refut-label">« ligne.split(&quot;,&quot;)[1] »</span> Sans int(), ligne.split(",")[1] reste la chaîne " 15\n" et non l’entier 15.</li>
+        <li><span class="q__refut-label">« int(ligne) »</span> ligne entière contient "Jean, 15\n", qui ne peut pas être convertie en entier par int().</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Dans une boucle <code>for ligne in f:</code>, que peut-on affirmer sur le caractère de fin de ligne <code>\n</code> ?</p>
+      <div class="opts">
+        <button class="opt">Python retire automatiquement le \n de chaque ligne lue</button>
+        <button class="opt" data-correct="1">La ligne conserve son \n final si un saut de ligne est présent dans le fichier</button>
+        <button class="opt">La boucle for ligne in f: ajoute toujours un second \n en fin de ligne</button>
+        <button class="opt">Seule la toute première ligne du fichier contient un caractère \n</button>
+      </div>
+      <div class="q__exp">
+        <div>for ligne in f: conserve le "\n" tel qu’il existe dans le fichier ; la dernière ligne peut ne pas en avoir si le fichier ne finit pas par un retour ligne.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Python retire automatiquement… »</span> Python ne retire jamais "\n" automatiquement : c’est à vous d’appeler rstrip("\n") si besoin.</li>
+        <li><span class="q__refut-label">« La boucle for ligne… »</span> La lecture d’un fichier ne rajoute jamais de caractères absents du fichier.</li>
+        <li><span class="q__refut-label">« Seule la toute première ligne… »</span> Toutes les lignes suivies d’un retour ligne dans le fichier conservent leur "\n", pas seulement la première.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Pourquoi préférer <code>ligne.rstrip("\n")</code> à <code>ligne.strip()</code> quand les espaces de début de ligne ont un sens ?</p>
+      <div class="opts">
+        <button class="opt">Parce que strip() ne fonctionne que sur les nombres entiers</button>
+        <button class="opt">Parce que rstrip("\n") retire aussi toutes les virgules de la ligne</button>
+        <button class="opt">Parce que strip() modifie le fichier directement sur le disque</button>
+        <button class="opt" data-correct="1">Parce que rstrip("\n") retire la fin de ligne sans toucher aux blancs significatifs</button>
+      </div>
+      <div class="q__exp">
+        <div>rstrip("\n") supprime uniquement le retour ligne à droite et laisse intacts les espaces de début ou de fin utiles.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que strip() ne fonctionne… »</span> strip() est une méthode des chaînes de caractères (str), jamais des entiers.</li>
+        <li><span class="q__refut-label">« Parce que rstrip(&quot;\n&quot;) retire aussi toutes… »</span> rstrip("\n") ne retire que le caractère indiqué en argument ("\n"), jamais les virgules.</li>
+        <li><span class="q__refut-label">« Parce que strip() modifie le fichier… »</span> Une méthode de str renvoie une nouvelle chaîne en mémoire et ne modifie jamais le fichier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Dans un fichier CSV dont la première ligne est <code>nom,prix</code>, que se passe-t-il si on oublie de sauter l’en-tête avant <code>int(champs[1])</code> ?</p>
+      <div class="opts">
+        <button class="opt">Python convertit "prix" en 0 automatiquement et continue</button>
+        <button class="opt">Python ignore silencieusement toute ligne non numérique</button>
+        <button class="opt" data-correct="1">Python lève ValueError car "prix" n’est pas un entier</button>
+        <button class="opt">Python supprime la ligne d’en-tête du fichier CSV</button>
+      </div>
+      <div class="q__exp">
+        <div>Sur la première ligne, champs[1] vaut "prix" : int("prix") échoue immédiatement avec une erreur ValueError.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Python convertit &quot;prix&quot; en 0 automatiquement… »</span> int() ne transforme jamais un mot en 0 ; il signale l’erreur explicitement.</li>
+        <li><span class="q__refut-label">« Python ignore silencieusement toute ligne… »</span> Python n’ignore pas les lignes invalides tout seul : c’est au programmeur de sauter l’en-tête avec readline().</li>
+        <li><span class="q__refut-label">« Python supprime la ligne d’en-tête… »</span> Une lecture en mode "r" ne modifie jamais le contenu du fichier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Quelle paire de fonctions du module <code>json</code> lit et écrit directement dans un <strong>fichier ouvert</strong> ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1"><code>json.dump</code> et <code>json.load</code></button>
+        <button class="opt"><code>json.dumps</code> et <code>json.loads</code></button>
+        <button class="opt"><code>json.write</code> et <code>json.read</code></button>
+        <button class="opt"><code>json.save</code> et <code>json.open</code></button>
+      </div>
+      <div class="q__exp">
+        <div>Sans le suffixe s, json.dump(obj, f) écrit dans le fichier f et json.load(f) relit un objet Python depuis le fichier f.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« json.dumps et json.loads »</span> Le suffixe s désigne string : dumps/loads travaillent sur des chaînes en mémoire, pas sur un fichier ouvert.</li>
+        <li><span class="q__refut-label">« json.write et json.read »</span> Les fonctions json.write et json.read n’existent pas dans la bibliothèque standard Python.</li>
+        <li><span class="q__refut-label">« json.save et json.open »</span> Les fonctions json.save et json.open n’existent pas dans le module json.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Après <code>json.dump({"Awa": 18}, f)</code> puis relecture par <code>d = json.load(f)</code>, quel est le type de <code>d["Awa"]</code> ?</p>
+      <div class="opts">
+        <button class="opt">str ("18") qu’il faut reconvertir avec int()</button>
+        <button class="opt" data-correct="1">int (18) directement utilisable dans un calcul</button>
+        <button class="opt">list contenant un seul élément [18]</button>
+        <button class="opt">tuple de deux éléments ("Awa", 18)</button>
+      </div>
+      <div class="q__exp">
+        <div>JSON conserve les types numériques : json.load() reconstruit le dictionnaire avec la valeur 18 directement de type int.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« str (&quot;18&quot;) qu’il faut reconvertir avec… »</span> Contrairement au CSV texte, JSON distingue les nombres (18) des chaînes ("18").</li>
+        <li><span class="q__refut-label">« list contenant un seul élément [18] »</span> La valeur stockée sous la clé "Awa" était un entier, pas une liste.</li>
+        <li><span class="q__refut-label">« tuple de deux éléments (&quot;Awa&quot;, 18) »</span> d["Awa"] renvoie uniquement la valeur associée à la clé "Awa", pas le couple clé-valeur.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Que renvoie <code>json.dumps({"a": 1})</code> ?</p>
+      <div class="opts">
+        <button class="opt">Un dictionnaire Python identique à l’argument</button>
+        <button class="opt">None, après avoir écrit dans un fichier par défaut</button>
+        <button class="opt" data-correct="1">Une chaîne de caractères str au format JSON</button>
+        <button class="opt">Une liste de tuples contenant les paires clé-valeur</button>
+      </div>
+      <div class="q__exp">
+        <div>Le « s » de dumps signifie string : json.dumps() sérialise l’objet Python en une chaîne str JSON ('{"a": 1}').</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un dictionnaire Python identique à l’argument »</span> json.dumps() transforme le dictionnaire en texte str, pas en un second dictionnaire.</li>
+        <li><span class="q__refut-label">« None, après avoir écrit dans… »</span> C’est json.dump(obj, f) qui écrit dans un fichier et renvoie None ; dumps() renvoie un str.</li>
+        <li><span class="q__refut-label">« Une liste de tuples contenant… »</span> dumps() renvoie une chaîne de caractères JSON, jamais une liste de tuples.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <h2>5. Gestion des erreurs de fichier</h2>
-  <pre><code>try:
-    with open("donnees.txt", "r", encoding="utf-8") as f:
-        contenu = f.read()
-except FileNotFoundError:
-    print("Fichier introuvable.")
-except PermissionError:
-    print("Accès refusé.")
-finally:
-    print("Fin de la tentative de lecture.")</code></pre>
+  </section>
 
-  <h2>6. Formats courants — CSV</h2>
-  <pre><code># Lire un CSV simple sans bibliothèque
-with open("notes.csv", "r", encoding="utf-8") as f:
-    for ligne in f:
-        nom, note = ligne.strip().split(",")
-        print(nom, "-", int(note))</code></pre>
-  <div class="out">Jean - 15
-Marie - 18
-Paul - 12</div>
-  <div class="box box--it">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cpu"></use></svg> Utilité IT</div>
-    <p>Les fichiers sont partout : journaux (<em>logs</em>), exports CSV, configuration JSON, rapports.
-    Savoir lire/écrire un fichier est un prérequis pour l'automatisation système et le traitement de données.</p>
-  </div>
-
-  <h2>7. Exemples travaillés</h2>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple A</span><span class="badge badge--n1">Très simple</span></div>
-    <p>Écrire puis relire une ligne.</p>
-    <pre><code>with open("test.txt", "w", encoding="utf-8") as f:
-    f.write("Bonjour\n")
-with open("test.txt", "r", encoding="utf-8") as f:
-    print(f.read().strip())</code></pre>
-    <div class="out">Bonjour</div>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple B</span><span class="badge badge--n2">Intermédiaire</span></div>
-    <p><strong>Énoncé (sujet type).</strong> <code>donnees.txt</code> contient « Jean, 15 », « Marie, 18 », « Paul, 12 ».
-    Lire le fichier et afficher la moyenne des notes.</p>
-    <pre><code>total = 0
-n = 0
-with open("donnees.txt", "r", encoding="utf-8") as f:
-    for ligne in f:
-        nom, note = ligne.strip().split(",")
-        total += int(note)
-        n += 1
-print("Moyenne :", total / n if n else 0)</code></pre>
-    <div class="out">Moyenne : 15.0</div>
-    <p><strong>Analyse.</strong> 1) <code>strip</code> pour enlever <code>\n</code> ; 2) <code>split(",")</code> pour
-    séparer les champs ; 3) <code>int()</code> car le fichier ne contient que du texte ; 4) compteur pour éviter
-    la division par zéro.</p>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="item__num">Exemple C</span><span class="badge badge--n3">Difficile</span></div>
-    <p><strong>Énoncé.</strong> Calculer les notes puis écrire le résultat dans <code>resultats.txt</code>, en
-    gérant l'absence du fichier source.</p>
-    <pre><code>try:
-    with open("donnees.txt", "r", encoding="utf-8") as f:
-        notes = [int(l.strip().split(",")[1]) for l in f if l.strip()]
-    moyenne = sum(notes) / len(notes)
-    with open("resultats.txt", "w", encoding="utf-8") as out:
-        out.write(f"Moyenne : {moyenne:.2f}\n")
-    print("Résultat écrit.")
-except FileNotFoundError:
-    print("Le fichier donnees.txt est introuvable.")</code></pre>
-    <p><strong>Pourquoi le <code>if l.strip()</code> ?</strong> Il ignore les lignes vides (le <em>rythme</em>
-    final) qui feraient échouer <code>int("")</code>. Robustesse = réflexe professionnel.</p>
-  </div>
-
-  <h2>8. Exercices (5 niveaux)</h2>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n1">Niveau 1 — Acquisition</span></div>
-    <p><strong>1.</strong> Quel mode ouvre en lecture ? <strong>2.</strong> Que fait <code>"w"</code> si le fichier existe ?
-    <strong>3.</strong> Pourquoi utiliser <code>with</code> ?</p>
-    <details><summary>Correction</summary><div class="sol">1. <code>"r"</code>. &nbsp; 2. Il <strong>écrase</strong> son contenu.
-    3. Pour fermer le fichier automatiquement, même en cas d'erreur.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n2">Niveau 2 — Application</span></div>
-    <p><strong>4.</strong> Écrivez trois lignes dans un fichier, puis relisez-les et comptez-les.</p>
-    <details><summary>Correction</summary><div class="sol"><pre><code>with open("c.txt", "w", encoding="utf-8") as f:
-    f.write("un\ndeux\ntrois\n")
-with open("c.txt", "r", encoding="utf-8") as f:
-    print(len(f.readlines()))    # 3</code></pre></div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n3">Niveau 3 — Raisonnement</span></div>
-    <p><strong>5.</strong> Quel résultat donne <code>int("Jean, 15\n".split(",")[1])</code> et pourquoi ?</p>
-    <details><summary>Correction</summary><div class="sol">Le champ contient <code>" 15\n"</code> (espace et retour à la ligne).
-    <code>int</code> accepte ces blancs autour du nombre et renvoie l'entier <code>15</code>. Ici, <code>strip()</code> est facultatif ;
-    un texte tel que <code>"15 ans"</code> ferait échouer la conversion.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n4">Niveau 4 — Examen</span></div>
-    <p><strong>6.</strong> (sujet type) Lisez <code>donnees.txt</code>, affichez les données ligne par ligne, calculez
-    la moyenne des notes et écrivez-la dans <code>resultats.txt</code>.</p>
-    <details><summary>Correction détaillée</summary><div class="sol"><pre><code>total = 0
-nombre = 0
-with open("donnees.txt", "r", encoding="utf-8") as f:
-    for ligne in f:
-        if not ligne.strip():
-            continue
-        nom, note = ligne.strip().split(",")
-        print(nom.strip(), "-", note.strip())
-        total += int(note)
-        nombre += 1
-
-moyenne = total / nombre if nombre else 0
-with open("resultats.txt", "w", encoding="utf-8") as out:
-    out.write(f"Moyenne : {moyenne:.2f}\n")
-print("Moyenne écrite :", moyenne)</code></pre>
-    Barème : lecture ligne par ligne, nettoyage, conversion, écriture du résultat. Piège : oublier <code>strip</code>
-    ou diviser par zéro.</div></details>
-  </div>
-
-  <div class="item">
-    <div class="item__head"><span class="badge badge--n5">Niveau 5 — Challenge</span></div>
-    <p><strong>7.</strong> Compte les occurrences de chaque mot d'un fichier et écris le Top 3 dans
-    <code>top.txt</code>.</p>
-    <details><summary>Correction</summary><div class="sol"><pre><code>freq = {}
-with open("texte.txt", "r", encoding="utf-8") as f:
-    for ligne in f:
-        for mot in ligne.lower().split():
-            freq[mot] = freq.get(mot, 0) + 1
-
-top = sorted(freq.items(), key=lambda kv: kv[1], reverse=True)[:3]
-with open("top.txt", "w", encoding="utf-8") as out:
-    for mot, n in top:
-        out.write(f"{mot} : {n}\n")</code></pre></div></details>
-  </div>
 <!-- code-labs:start -->
   <div id="exercices">
   <h2>9. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
 <div class="lab" id="py-c5-e1" data-lab
      data-exercise="py-c5-e1"
      data-language="python"
@@ -280,18 +402,22 @@ lignes = []
 for i in range(n):
     lignes.append(input())
 
-# À compléter : écrire les lignes dans notes.txt, puis les relire et calculer.
+# À compléter : écrire les lignes dans notes.txt, puis les relire et calculer compte et moyenne.
 </script>
   <div class="lab__head">
     <h3 class="lab__title">Exercice 1 — Écrire puis relire un fichier</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Créer un fichier, y écrire des données, puis les relire et les exploiter.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n lignes de la forme <code>nom note</code>. Écrivez ces lignes dans un fichier <code>notes.txt</code>, puis relisez le fichier et affichez le nombre de lignes écrites, puis la moyenne des notes avec deux décimales.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez ces lignes dans notes.txt (mode "w", UTF-8), puis relisez le fichier et affichez le nombre de lignes écrites sur une première ligne, puis la moyenne des notes avec deux décimales sur la seconde.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous archivez les notes d’un groupe dans notes.txt, puis vous relisez ce fichier pour vérifier le nombre d’entrées et calculer la moyenne.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, suivi de n lignes de la forme « nom note ».</p>
+<p><strong>Attendu.</strong> Écrivez ces lignes dans notes.txt (mode "w", UTF-8), puis relisez le fichier et affichez le nombre de lignes écrites sur une première ligne, puis la moyenne des notes avec deux décimales sur la seconde.</p>
+<p><strong>Exemple.</strong> Pour 2 lignes (« Jean 15 », « Marie 18 »), le programme affiche 2 puis 16.50. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Nombre exact de lignes et moyenne exacte formatée à deux décimales.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
 Jean 15
@@ -303,9 +429,9 @@ Marie 18</pre></div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le mode d’ouverture décide de tout : l’un repart d’un fichier vide, l’autre exige que le fichier existe déjà.</li>
-        <li>Une ligne relue peut se terminer par un saut de ligne ; séparez les champs avant de convertir la note.</li>
-        <li>Étapes : lire les lignes ; écrire chaque ligne suivie d’un saut dans le fichier en mode écriture ; rouvrir en lecture ; découper chaque ligne et additionner les notes.</li>
+        <li>Le mode d’ouverture décide de tout : "w" crée ou écrase un fichier pour écrire, "r" l’ouvre ensuite en lecture.</li>
+        <li>Une ligne relue peut se terminer par un saut de ligne ; séparez les champs avec .split() avant de convertir la note.</li>
+        <li>Étapes : écrire chaque ligne suivie de \n dans le fichier en mode écriture, rouvrir en lecture, ignorer les lignes vides, puis compter les lignes et sommer les notes converties en entiers.</li>
       </ol>
     </details>
   </div>
@@ -321,18 +447,22 @@ premieres = []
 for i in range(n):
     premieres.append(input())
 
-# À compléter : écrire, puis ajouter, puis relire.
+# À compléter : écrire en "w", lire m et les ajouts, ajouter en "a", puis relire et afficher total et dernière ligne.
 </script>
   <div class="lab__head">
     <h3 class="lab__title">Exercice 2 — Ajouter sans effacer</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Distinguer écriture et ajout dans un fichier.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n lignes : écrivez-les dans <code>journal.txt</code>. Il reçoit ensuite un entier m, puis m lignes qu’il ajoute au fichier sans effacer les précédentes. Enfin, affichez le nombre total de lignes du fichier, puis sa dernière ligne.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez les n premières lignes dans journal.txt (mode "w"), ajoutez les m suivantes sans effacer (mode "a"), puis relisez journal.txt et affichez le nombre total de lignes non vides suivi de la dernière ligne.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un journal d’activité est initialisé avec un premier lot d’événements, puis complété par un second lot sans effacer l’historique.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1 puis n lignes initiales ; ensuite un entier m ≥ 0 puis m lignes à ajouter.</p>
+<p><strong>Attendu.</strong> Écrivez les n premières lignes dans journal.txt (mode "w"), ajoutez les m suivantes sans effacer (mode "a"), puis relisez journal.txt et affichez le nombre total de lignes non vides suivi de la dernière ligne.</p>
+<p><strong>Exemple.</strong> Pour 1 ligne (« premier ») puis 1 ajout (« second »), le programme affiche 2 puis second. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Nombre total exact (y compris quand m = 0) et contenu exact de la dernière ligne.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>1
 premier
@@ -343,11 +473,10 @@ second</pre></div>
     </div>
     <p class="lab__note">Deux lignes au total, la dernière est « second ».</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Deux modes d’ouverture en écriture existent : l’un repart de zéro, l’autre se place à la fin du fichier.</li>
-        <li>Une ligne vide en fin de fichier ne compte pas : une relecture naïve additionnerait un élément fantôme.</li>
-        <li>Étapes : écrire les premières lignes en mode écriture ; rouvrir en mode ajout pour les suivantes ; relire le fichier en ignorant la ligne vide finale ; compter.</li>
+        <li>Le mode "w" repart d’un fichier vide ; le mode "a" se positionne à la fin pour ajouter sans rien effacer.</li>
+        <li>Ignorez une éventuelle ligne vide en fin de fichier lors de la relecture ; l’indice [-1] donne la dernière ligne de la liste.</li>
       </ol>
     </details>
   </div>
@@ -362,18 +491,22 @@ second</pre></div>
 
 n = int(input())
 
-# À compléter : construire, sauvegarder, relire.
+# À compléter : construire le dictionnaire, sauvegarder dans notes.json, relire puis afficher len et max.
 </script>
   <div class="lab__head">
     <h3 class="lab__title">Exercice 3 — Sauvegarde au format JSON</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
-      <span class="badge badge--n5">Niveau 5 — Challenge</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Sérialiser une structure en JSON, puis la reconstruire.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n lignes <code>nom note</code>. Construisez un dictionnaire, écrivez-le au format JSON dans <code>notes.json</code>, relisez le fichier, puis affichez le nombre d’entrées et la note maximale.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Construisez un dictionnaire {nom: note}, écrivez-le dans notes.json avec json.dump(), rechargez-le depuis notes.json avec json.load(), puis affichez le nombre d’entrées sur une première ligne et la note maximale sur la seconde.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous sauvegardez un dictionnaire d’étudiants et de notes dans un fichier notes.json, puis vous rechargez ce fichier pour en extraire des statistiques.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, suivi de n lignes de la forme « nom note » (noms distincts, notes entières).</p>
+<p><strong>Attendu.</strong> Construisez un dictionnaire {nom: note}, écrivez-le dans notes.json avec json.dump(), rechargez-le depuis notes.json avec json.load(), puis affichez le nombre d’entrées sur une première ligne et la note maximale sur la seconde.</p>
+<p><strong>Exemple.</strong> Pour 2 entrées (« Jean 15 », « Marie 18 »), le programme affiche 2 puis 18. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Nombre exact d’entrées et note maximale exacte lues depuis le dictionnaire rechargé par json.load().</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
 Jean 15
@@ -383,184 +516,334 @@ Marie 18</pre></div>
     </div>
     <p class="lab__note">Deux entrées relues, la meilleure note est 18.</p>
     <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Enchaînez deux blocs with successifs (écriture puis lecture) en appelant les fonctions fichier du module json (sans suffixe s).</li>
+        <li>Après relecture, exploitez directement le dictionnaire Python reconstruit pour obtenir sa taille et la plus grande de ses valeurs.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c5-e4" data-lab
+     data-exercise="py-c5-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="int(&quot; 42\n&quot;) renvoie 42.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (py-c5-e4) — Modes, with et fin de ligne
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Rôle des modes "r", "w" et "a"]
+# Données : Associez chaque mode à son comportement exact.
+# @widget:assoc {"left":["Mode \"r\"","Mode \"w\"","Mode \"a\""],"right":["Écrit en écrasant le contenu existant","Ajoute à la fin sans effacer","Lit un fichier existant"]}
+A_COMPLETER
+
+[Cas 2 — Rôle de with open(...) as f:]
+# Données : Que garantit le mot-clé with à la sortie du bloc ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Il trie automatiquement les lignes du fichier","Il ferme automatiquement le fichier même en cas d’erreur","Il empêche toute écriture dans le fichier"]}
+A_COMPLETER
+
+[Cas 3 — Résultat de int("Awa, 14\n".split(",")[1])]
+# Données : Saisissez l’entier produit par Python :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Modes d’ouverture, bloc with et nettoyage de fin de ligne</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="py-c5-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque mode à son rôle. Cas 2 : choisissez la réponse exacte. Cas 3 : saisissez l’entier produit par Python.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire sur fichier, vous vérifiez le rôle de chaque mode d’ouverture, l’intérêt de with et le comportement exact de int() sur une ligne contenant \n.</p>
+<p><strong>Donnée.</strong> Cas 1 : reliez les modes "r", "w" et "a" à leur effet.</p>
+<pre>Cas 2 : quel est l’avantage principal de with open(...) as f: par rapport à un simple f = open(...) ?
+Cas 3 : que renvoie l’expression Python int("Awa, 14\n".split(",")[1]) ?</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque mode à son rôle. Cas 2 : choisissez la réponse exacte. Cas 3 : saisissez l’entier produit par Python.</p>
+<p><strong>Exemple.</strong> Pour int(" 42\n"), Python ignore les espaces et le saut de ligne autour des chiffres et renvoie 42. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Trois modes correctement associés, rôle exact de with et entier exact renvoyé par int().</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>int(" 42\n") renvoie 42.</pre></div>
+    </div>
+    <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un dictionnaire complet se sauvegarde et se recharge en une seule opération : cherchez les deux fonctions du module json qui font exactement cela.</li>
-        <li>Après relecture, on retrouve un dictionnaire ordinaire : les valeurs se consultent comme avant.</li>
-        <li>Étapes : remplir le dictionnaire nom → note ; le sauvegarder en une opération du module json ; le recharger depuis le fichier ; afficher les couples retrouvés.</li>
+        <li>Un mode lit un fichier existant, un autre écrase et repart de zéro, le troisième écrit à la fin sans effacer.</li>
+        <li>Le gestionnaire de contexte with garantit une opération indispensable dès que l’on quitte le bloc indenté.</li>
+        <li>int() accepte naturellement les espaces et le saut de ligne \n autour des chiffres.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c5-e5" data-lab
+     data-exercise="py-c5-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour un tableau plat à deux colonnes, le format CSV suffit.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (py-c5-e5) — CSV et module json
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Les quatre fonctions de base du module json]
+# Données : Associez chaque fonction à son rôle exact.
+# @widget:assoc {"left":["json.dump(obj, f)","json.load(f)","json.dumps(obj)","json.loads(texte)"],"right":["Lit du JSON depuis un fichier ouvert","Convertit une chaîne JSON en objet Python","Écrit un objet Python en JSON dans un fichier","Convertit un objet Python en chaîne JSON"]}
+A_COMPLETER
+
+[Cas 2 — Format adapté pour un dictionnaire avec listes et booléens]
+# Données : Quel format conserve directement types et imbrications ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Texte brut non structuré","CSV plat","JSON"]}
+A_COMPLETER
+
+[Cas 3 — Ignorer la ligne d’en-tête d’un CSV]
+# Données : Quelle méthode simple saute la première ligne avant une boucle for ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Ouvrir le fichier en mode \"w\" avant de le lire","Lire la première ligne avec f.readline() (ou slice lignes[1:]) avant de parcourir le reste","Appeler int() sur la ligne d’en-tête"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Distinguer CSV, JSON et les fonctions du module json</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="py-c5-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : quatre associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous choisissez le format de stockage adapté et la bonne fonction du module json (fichier vs chaîne de caractères).</p>
+<p><strong>Donnée.</strong> Cas 1 : associez json.dump, json.load, json.dumps et json.loads à leur rôle.</p>
+<pre>Cas 2 : vous devez sauvegarder un dictionnaire imbriqué (avec listes et booléens) pour le recharger à l’identique en Python : quel format choisir ?
+Cas 3 : dans un fichier CSV où la première ligne est "produit,prix", comment ignorer cet en-tête avant de sommer les prix ?</pre>
+<p><strong>Attendu.</strong> Cas 1 : quatre associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
+<p><strong>Exemple.</strong> Pour un simple tableau de deux colonnes (nom, âge) sans imbrication, un fichier tabulaire séparé par virgules suffit. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Quatre fonctions JSON associées et les deux choix exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un tableau plat à deux colonnes, le format CSV suffit.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour chaque nom de fonction du module, distinguez deux axes : le sens (écrire vers l’extérieur vs charger vers Python) et le support (fichier ouvert vs chaîne en mémoire, signalé par la lettre finale).</li>
+        <li>Demandez-vous quel format du cours conserve directement les structures imbriquées et les types numériques ou booléens.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c5-e6" data-lab
+     data-exercise="py-c5-e6"
+     data-language="python"
+     data-height="300"
+     data-stdin="2&#10;Bonjour&#10;Python">
+  <script type="text/plain" data-lab-starter>n = int(input())
+messages = []
+for i in range(n):
+    messages.append(input())
+
+# À compléter : écrire messages dans message.txt, puis relire et afficher le nombre et la première ligne.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Écrire et relire un fichier texte simple</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez les n lignes dans message.txt (mode "w", encodage "utf-8", suivies chacune de \n), puis rouvrez message.txt en mode "r" et affichez le nombre de lignes sur une première ligne, suivi de la première ligne nettoyée de son \n final.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous enregistrez des messages reçus sur l’entrée standard dans un fichier message.txt, puis vous relisez le fichier pour compter les lignes et afficher la première.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, suivi de n lignes de texte non vides.</p>
+<p><strong>Attendu.</strong> Écrivez les n lignes dans message.txt (mode "w", encodage "utf-8", suivies chacune de \n), puis rouvrez message.txt en mode "r" et affichez le nombre de lignes sur une première ligne, suivi de la première ligne nettoyée de son \n final.</p>
+<p><strong>Exemple.</strong> Pour 2 lignes (« Bonjour », « Python »), le programme affiche 2 puis Bonjour. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Nombre exact de lignes relues puis texte exact de la première ligne.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+Bonjour
+Python</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>2
+Bonjour</pre></div>
+    </div>
+    <p class="lab__note">Deux lignes écrites et relues ; première ligne « Bonjour ».</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Utilisez deux blocs with open("message.txt", ..., encoding="utf-8") as f: successifs : le premier en "w", le second en "r".</li>
+        <li>Utilisez .rstrip("\n") pour retirer uniquement le saut de ligne final sans altérer d’éventuels espaces en début ou fin de ligne.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c5-e7" data-lab
+     data-exercise="py-c5-e7"
+     data-language="python"
+     data-height="300"
+     data-stdin="2&#10;produit,prix&#10;stylo,3&#10;cahier,7">
+  <script type="text/plain" data-lab-starter>n = int(input())
+entete = input()
+lignes = []
+for i in range(n):
+    lignes.append(input())
+
+# À compléter : écrire l'en-tête et les lignes dans produits.csv, relire en sautant l'en-tête et sommer les prix.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Exploiter un fichier CSV avec en-tête</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez toutes les lignes (en-tête compris) dans produits.csv, rouvrez le fichier en lecture, ignorez la ligne d’en-tête, puis affichez la somme entière des prix.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un export de caisse au format CSV contient une ligne d’en-tête suivie de lignes « produit,prix » ; vous l’enregistrez dans produits.csv puis vous le relisez pour calculer le montant total.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, suivi d’une ligne d’en-tête (« produit,prix »), puis de n lignes « nom,prix » (prix entier).</p>
+<p><strong>Attendu.</strong> Écrivez toutes les lignes (en-tête compris) dans produits.csv, rouvrez le fichier en lecture, ignorez la ligne d’en-tête, puis affichez la somme entière des prix.</p>
+<p><strong>Exemple.</strong> Pour 2 articles (en-tête puis « stylo,3 » et « cahier,7 »), le programme affiche 10. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Somme exacte des prix lus depuis produits.csv, sans tenter de convertir l’en-tête.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+produit,prix
+stylo,3
+cahier,7</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>10</pre></div>
+    </div>
+    <p class="lab__note">3 + 7 = 10 ; la ligne produit,prix est ignorée.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Après avoir rouvert produits.csv en lecture, appelez une fois f.readline() pour consommer la ligne d’en-tête avant la boucle for ligne in f:.</li>
+        <li>Découpez chaque ligne de données avec .split(",") et convertissez le champ d’indice 1 avec int().</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="py-c5-e8" data-lab
+     data-exercise="py-c5-e8"
+     data-language="python"
+     data-height="300"
+     data-stdin="Awa&#10;17">
+  <script type="text/plain" data-lab-starter>import json
+
+nom = input()
+note = int(input())
+
+# À compléter : construire le dict, passer par json.dumps puis json.loads, et afficher "<nom> : <note>/20".
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Sérialiser et recharger une fiche en chaîne JSON</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Construisez le dictionnaire {"nom": nom, "note": note}, convertissez-le en chaîne JSON avec json.dumps(), rechargez-le dans un nouveau dictionnaire avec json.loads(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un service échange des fiches d’étudiants sous forme de chaînes JSON ; vous encodez un dictionnaire avec json.dumps() puis vous le reconstruisez avec json.loads().</p>
+<p><strong>Donnée.</strong> Deux lignes : un nom d’étudiant (str) puis sa note entière (int).</p>
+<p><strong>Attendu.</strong> Construisez le dictionnaire {"nom": nom, "note": note}, convertissez-le en chaîne JSON avec json.dumps(), rechargez-le dans un nouveau dictionnaire avec json.loads(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
+<p><strong>Exemple.</strong> Pour « Awa » et « 17 », le programme affiche « Awa : 17/20 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Chaîne reformatée exacte issue du dictionnaire reconstruit par json.loads().</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>Awa
+17</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>Awa : 17/20</pre></div>
+    </div>
+    <p class="lab__note">Sérialisé en JSON puis rechargé en dictionnaire.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Importez json en tête de fichier : json.dumps(d) produit un str JSON, et json.loads(texte) reconstruit le dict Python.</li>
+        <li>Accédez aux clés "nom" et "note" du dictionnaire rechargé pour construire l’affichage final avec un f-string.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>10. QCM — niveau examen</h2>
-  <div class="qcm" data-mastery="1">
-    <div class="q">
-      <p class="q__stem">Quel mode écrase le contenu existant ?</p>
-      <div class="opts">
-        <button class="opt">"a"</button>
-        <button class="opt">"r"</button>
-        <button class="opt" data-correct="1">"w"</button>
-      </div>
-      <div class="q__exp"><code>"w"</code> tronque le fichier ; <code>"a"</code> ajoute.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que lève <code>open("absent.txt", "r")</code> si le fichier n'existe pas ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">FileNotFoundError</button>
-        <button class="opt">KeyError</button>
-        <button class="opt">Il crée le fichier</button>
-      </div>
-      <div class="q__exp">En lecture, un fichier absent lève <code>FileNotFoundError</code>.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel est l'avantage principal de <code>with</code> ?</p>
-      <div class="opts">
-        <button class="opt">C'est plus rapide</button>
-        <button class="opt" data-correct="1">Le fichier est fermé automatiquement</button>
-        <button class="opt">Il compresse le fichier</button>
-      </div>
-      <div class="q__exp"><code>with</code> garantit la fermeture, y compris en cas d'exception.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait <code>ligne.strip()</code> ?</p>
-      <div class="opts">
-        <button class="opt">Découpe sur les virgules</button>
-        <button class="opt">Convertit en entier</button>
-        <button class="opt" data-correct="1">Retire les espaces et le \n en début/fin</button>
-      </div>
-      <div class="q__exp"><code>strip()</code> nettoie les blancs autour, dont le saut de ligne de lecture.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que renvoie <code>f.read()</code> ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Tout le contenu dans une seule chaîne</button>
-        <button class="opt">Une liste de lignes</button>
-        <button class="opt">Le nombre de lignes</button>
-      </div>
-      <div class="q__exp"><code>read()</code> renvoie une chaîne ; <code>readlines()</code> renvoie une liste.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel mode faut-il pour ne PAS perdre les données existantes en ajoutant ?</p>
-      <div class="opts">
-        <button class="opt">"w"</button>
-        <button class="opt" data-correct="1">"a"</button>
-        <button class="opt">"x"</button>
-      </div>
-      <div class="q__exp"><code>"a"</code> (append) ajoute à la fin sans écraser.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans <code>for ligne in f:</code>, chaque <code>ligne</code> contient…</p>
-      <div class="opts">
-        <button class="opt">Les mots séparés</button>
-        <button class="opt">Un caractère</button>
-        <button class="opt" data-correct="1">La ligne entière, avec \n si le saut de ligne est présent</button>
-      </div>
-      <div class="q__exp">L'itération renvoie des lignes complètes. Le saut de ligne est inclus s'il existe ; la dernière ligne peut ne pas en avoir.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle boucle est correcte pour traiter un fichier robustement ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Un bloc <code>try/except</code> autour du <code>with open(...)</code></button>
-        <button class="opt">Ouvrir le fichier sans traiter son éventuelle absence</button>
-        <button class="opt">Ouvrir sans jamais fermer</button>
-      </div>
-      <div class="q__exp">La gestion d'erreur protège le programme d'un fichier manquant ou d'un accès refusé.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait <code>finally</code> dans un <code>try/except/finally</code> ?</p>
-      <div class="opts">
-        <button class="opt">Il s'exécute seulement en cas d'erreur</button>
-        <button class="opt" data-correct="1">Il s'exécute toujours, erreur ou non</button>
-        <button class="opt">Il annule l'erreur</button>
-      </div>
-      <div class="q__exp"><code>finally</code> s'exécute dans tous les cas (nettoyage, journalisation).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Lire un fichier ligne « Jean, 15 ». Quelle expression donne la note en entier ?</p>
-      <div class="opts">
-        <button class="opt"><code>ligne.split(",")</code></button>
-        <button class="opt"><code>ligne[1]</code></button>
-        <button class="opt" data-correct="1"><code>int(ligne.strip().split(",")[1])</code></button>
-      </div>
-      <div class="q__exp">Il faut découper, prendre le champ d'index 1, puis le convertir en entier. <code>strip()</code> retire les blancs autour de la ligne mais n'est pas obligatoire pour cette conversion.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>11. Erreurs classiques</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Utiliser <code>"w"</code> au lieu de <code>"a"</code> et perdre les données.</li>
-      <li>Oublier de vérifier le contenu du champ : <code>int(" 15\n")</code> renvoie <code>15</code>, mais <code>int("15 ans")</code> échoue.</li>
-      <li>Ne pas gérer <code>FileNotFoundError</code>.</li>
-      <li>Oublier <code>encoding="utf-8"</code> <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg> accents corrompus.</li>
-      <li>Diviser par zéro quand le fichier est vide.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.persistance</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">py.open</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.nettoyage-lignes</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.csv</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">py.json</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>12. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Traiter un fichier en 5 étapes</div>
-    <ol>
-      <li>Ouvrir en <code>with</code> avec le bon mode et <code>encoding="utf-8"</code>.</li>
-      <li>Parcourir ligne par ligne ; ignorer les lignes vides.</li>
-      <li><code>split(sep)</code> pour extraire les champs ; utilisez <code>strip()</code> si les blancs autour doivent être retirés.</li>
-      <li>Convertir chaque champ dans le bon type (<code>int</code>/<code>float</code>).</li>
-      <li>Écrire le résultat dans un fichier de sortie, et gérer l'absence du source.</li>
-    </ol>
-  </div>
-
-  <h2>13. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li><code>with open(chemin, mode, encoding="utf-8") as f:</code></li>
-      <li>Modes : <code>r</code> lire, <code>w</code> écrire (écrase), <code>a</code> ajouter.</li>
-      <li><code>.read()</code> tout, <code>.readlines()</code> liste, itération = lignes.</li>
-      <li>Utilisez <code>strip()</code> si les blancs aux extrémités ne doivent pas être conservés ; <code>int()</code> accepte déjà les blancs autour d'un nombre.</li>
-      <li><code>try/except FileNotFoundError</code> pour la robustesse.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je sais choisir le mode d'ouverture correct.</li>
-      <li>Je sais lire un CSV simple ligne par ligne.</li>
-      <li>Je sais écrire et ajouter sans écraser par erreur.</li>
-      <li>Je sais gérer un fichier manquant.</li>
-      <li>Je sais éviter la division par zéro sur fichier vide.</li>
-    </ul>
-    <h3>Les 10 notions à connaître absolument</h3>
-    <ol>
-      <li>volatile vs persistant</li><li><code>open()</code></li><li><code>with</code></li><li>mode <code>r</code></li>
-      <li>mode <code>w</code></li><li>mode <code>a</code></li><li><code>strip()</code></li><li><code>split()</code></li>
-      <li><code>FileNotFoundError</code></li><li><code>encoding="utf-8"</code></li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Flashcards</a> <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo</a></p>
-  </div>
-
-  <h2>14. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Lecture du score</div>
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
+    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez sections 3 et 4.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites l'exemple B et les niveaux 1-2.</div>
-      <div class="bandrow bandrow--good">70–94 % — Travaillez strip/split et la gestion d'erreur.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Passez au chapitre 6.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs de notions et refaites les exercices guidés avant de retenter le QCM.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Relisez les pièges et la carte mémo puis retravaillez les exercices semi-guidés.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les cas limites sur les exercices autonomes.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise atteinte — passez au chapitre 6 « Erreurs, exceptions et débogage ».</div>
     </div>
-    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Chapitre 5 maîtrisé (≥ 95 %).</span></label></p>
+    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre4.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 4</a>
-    <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Débogage &amp; bonnes pratiques <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail. Sources :
-  supports B1 INF-1001 (module 5) et sujet d'examen 2024-2025 (exercice fichiers donnees.txt/resultats.txt).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Erreurs, exceptions et débogage <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
+<footer class="cfoot">
+  <div class="cfoot__in">
+    <a class="cfoot__brand" href="/">cours.interactifs</a>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Python B1</p>
+    <nav class="cfoot__links" aria-label="Liens utiles">
+      <a href="/">Tous les cours</a>
+      <a href="/epreuves/index.html">Épreuves</a>
+      <a href="/preparation-web/index.html">Atelier Web</a>
+    </nav>
+  </div>
+</footer>
+
 <script src="../assets/js/cours.js"></script>
+<script src="/assets/vendor/katex/katex.min.js" defer></script>
+<script src="/assets/vendor/katex/auto-render.min.js" defer></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    function initMath() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "$", right: "$", display: false},
+            {left: "\\(", right: "\\)", display: false}
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(initMath, 50);
+      }
+    }
+    initMath();
+  });
+</script>
 <script src="/assets/js/code-lab.js" defer></script>
 </body>
 </html>

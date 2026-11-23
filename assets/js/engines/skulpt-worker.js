@@ -53,7 +53,7 @@ function registerMissingExceptions() {
 function loadSkulpt() {
   if (isLoaded) return;
   try {
-    importScripts('/assets/vendor/skulpt/skulpt.min.js', '/assets/vendor/skulpt/skulpt-stdlib.js');
+    importScripts('/assets/vendor/skulpt/skulpt.min.js', '/assets/vendor/skulpt/skulpt-stdlib.js', '/assets/js/engines/skulpt-vfs.js');
     registerMissingExceptions();
     isLoaded = true;
   } catch (err) {
@@ -139,6 +139,10 @@ self.onmessage = function (event) {
       return stdinLines[stdinIdx++];
     }
     throw new self.Sk.builtin.EOFError('EOF lors de la lecture d’une ligne (l’entrée standard est vide ou épuisée)');
+  }
+
+  if (self.SkulptVfs && typeof self.SkulptVfs.install === 'function') {
+    self.SkulptVfs.install(self.Sk);
   }
 
   self.Sk.configure({

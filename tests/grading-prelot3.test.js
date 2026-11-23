@@ -15,9 +15,9 @@ test('la notation de code est active pour 100 % du catalogue vérifié (0 suspen
   const items = catalogue.listExercises();
   const code = items.filter(item => item.language !== 'analyse');
   const grids = items.filter(item => item.language === 'analyse');
-  assert.equal(code.length, 465); // Vague 2 b1-algo Ch.2..10 : +22 exercices pseudo-code (443 + 22 = 465) ; raison : reconstruction V2 des chapitres 2 à 10 de b1-algo
-  assert.equal(grids.length, 918); // Vague 2 b1-algo Ch.2..10 : +25 grilles d’analyse (893 + 25 = 918) ; raison : reconstruction V2 des chapitres 2 à 10 de b1-algo
-  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 465); // Vague 2 b1-algo Ch.2..10 : aucun exercice suspendu (465 actifs)
+  assert.equal(code.length, 484); // Vague 2 b1-python Ch.1..6 : +19 exercices Python (465 + 19 = 484) ; raison : reconstruction V2 des 6 chapitres de b1-python
+  assert.equal(grids.length, 929); // Vague 2 b1-python Ch.1..6 : +11 grilles d’analyse (918 + 11 = 929) ; raison : reconstruction V2 des 6 chapitres de b1-python
+  assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 484); // Vague 2 b1-python Ch.1..6 : aucun exercice suspendu (484 actifs)
   assert.equal(code.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(grids.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(policy.isGradingSuspended('b1-python', 'nouvel-exercice'), true);
@@ -54,12 +54,12 @@ test('les exercices sans preuve montrent leur suspension dans le rendu', () => {
   assert.match(rendered, /preuves de fiabilité des tests sont incomplètes ou périmées/);
 });
 
-test('les 465 fiches de code et les empreintes runtime ont une preuve à jour', () => {
+test('les 484 fiches de code et les empreintes runtime ont une preuve à jour', () => {
   const evidence = require('../server/exercises/grading-evidence.json');
   const runtimeEvidence = require('../server/exercises/grading-runtime-evidence.json');
   const code = catalogue.listExercises().filter(item => item.language !== 'analyse');
-  assert.equal(Object.keys(evidence).length, 465); // Vague 2 b1-algo Ch.2..10 : 443 + 22 exercices pseudo-code = 465
-  assert.equal(code.length, 465); // Vague 2 b1-algo Ch.2..10 : 443 + 22 exercices pseudo-code = 465
+  assert.equal(Object.keys(evidence).length, 484); // Vague 2 b1-python Ch.1..6 : 465 + 19 exercices Python = 484
+  assert.equal(code.length, 484); // Vague 2 b1-python Ch.1..6 : 465 + 19 exercices Python = 484
   for (const ex of code) {
     assert.equal(evidence[ex.id], policy.exerciseFingerprint(ex), ex.id);
     assert.equal(policy.isGradingSuspended(ex.course, ex.id), false, ex.id);
