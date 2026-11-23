@@ -293,7 +293,7 @@ const chapter = {
     {
       stem: 'Dans /etc/passwd, que signifie le « x » du deuxième champ ?',
       opts: [
-        'Le vérificateur du mot de passe se trouve dans /etc/shadow',
+        'Le hachage du mot de passe est dans /etc/shadow',
         'Le compte est désactivé et ne peut plus servir',
         'Le compte n’a pas de mot de passe défini',
         'Le mot de passe est la lettre x, valeur par défaut'

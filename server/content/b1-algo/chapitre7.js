@@ -169,7 +169,7 @@ const chapter = {
     {
       stem: 'Quelle est la différence fondamentale entre Écrire et Retourner dans une fonction ?',
       opts: [
-        'Retourner transmet une valeur à l’appelant ; Écrire affiche à l’écran',
+        'Retourner transmet une valeur à l’appelant ; Écrire l’affiche seulement à l’écran',
         'Écrire transmet automatiquement une valeur entière utilisable dans un calcul',
         'Retourner affiche la valeur à l’écran puis poursuit la fin de la fonction',
         'Les deux instructions produisent exactement le même effet pour le programme appelant'
@@ -237,7 +237,7 @@ const chapter = {
     {
       stem: 'Une fonction reçoit une liste (ou un tableau) et modifie une de ses cases (liste[1] ← 42). Quel est l’effet ?',
       opts: [
-        'La modification est visible par l’appelant',
+        'La modification de la case reste visible par le programme appelant après retour',
         'La modification disparaît automatiquement dès que la fonction se termine',
         'L’algorithme déclenche immédiatement une erreur de portée des variables',
         'Seules les variables entières sont modifiées chez l’appelant, pas les cases'

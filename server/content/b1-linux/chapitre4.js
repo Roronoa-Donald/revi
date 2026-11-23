@@ -252,7 +252,7 @@ const chapter = {
       opts: [
         'Elle remplace le BIOS ou l’UEFI et démarre la machine à leur place',
         'Elle garantit des mises à jour de tous les paquets pour toujours',
-        'Elle reproduit un support d’installation dans un fichier',
+        'Elle reproduit à l’identique un support d’installation dans un fichier',
         'Elle partitionne le disque sans poser aucune question à l’élève'
       ],
       answer: 2,
@@ -268,7 +268,7 @@ const chapter = {
       stem: 'Une machine virtuelle a accès au réseau. Que fait l’image netinst une fois le système de base installé ?',
       opts: [
         'Elle redémarre aussitôt, sans proposer de logiciels à installer',
-        'Elle télécharge les paquets choisis depuis un miroir Debian',
+        'Elle télécharge les paquets choisis depuis un miroir Debian officiel',
         'Elle demande d’insérer un second disque d’installation pour continuer',
         'Elle efface l’image ISO du disque virtuel avant de continuer'
       ],

@@ -50,49 +50,49 @@ module.exports = {
       explanation:
         '<p>La <strong>personnalité juridique</strong> est l’<strong>aptitude à être titulaire de droits et soumis à des obligations</strong>. ' +
         'Elle est reconnue à deux catégories de sujets de droit : les <strong>personnes physiques</strong> (tout être humain) et les <strong>personnes morales</strong> (les groupements reconnus par la loi).</p>' +
-        '<p>Pour la <strong>personne physique</strong>, la personnalité juridique s’acquiert à la <strong>naissance</strong> (à condition que l’enfant naisse <em>vivant et viable</em> : un enfant né sans vie n’acquiert pas la personnalité juridique) et se perd au <strong>décès</strong>. ' +
-        'Elle ne dépend donc pas de la majorité : un nouveau-né a déjà la personnalité juridique.</p>',
+        '<p>Pour la <strong>personne physique</strong>, la personnalité juridique s’acquiert à la <strong>naissance</strong> et se perd au <strong>décès</strong> (support « Introduction au Droit », p. 45–47). ' +
+        'Tout être humain possède la personnalité juridique dès le commencement de sa vie.</p>',
       analogy:
-        'Imaginez la personnalité juridique comme une « carte d’existence juridique » ouverte automatiquement le jour de la naissance vivante et viable et clôturée au décès : elle permet déjà d’être propriétaire ou héritier bien avant l’âge de 18 ans.',
+        'Imaginez la personnalité juridique comme une « carte d’existence juridique » ouverte automatiquement le jour de la naissance et clôturée au décès : elle permet déjà d’être titulaire de droits dès le début de la vie.',
       worked: {
         title: 'Dater le début et la fin de la personnalité à Dapaong',
         steps: [
           {
-            label: 'Étape 1 — Naissance d’un enfant vivant et viable',
-            before: 'Une fille naît vivante et viable à la clinique de Dapaong le 14 août 2024.',
-            after: 'Sa personnalité juridique commence dès sa naissance : le 14/08/2024 (sans attendre ses 18 ans).'
+            label: 'Étape 1 — Naissance d’une enfant',
+            before: 'Une fille naît à la clinique de Dapaong le 14 août 2022.',
+            after: 'Sa personnalité juridique commence dès sa naissance : le 14/08/2022.'
           },
           {
             label: 'Étape 2 — Décès d’une aïeule',
-            before: 'La grand-mère décède à l’hôpital régional le 22 novembre 2024.',
-            after: 'Sa personnalité juridique prend fin à son décès : le 22/11/2024.'
+            before: 'La grand-mère décède à l’hôpital régional le 22 novembre 2022.',
+            after: 'Sa personnalité juridique prend fin à son décès : le 22/11/2022.'
           }
         ]
       },
       pitfall: {
-        symptom: 'Croire que la personnalité juridique s’acquiert seulement à la majorité (18 ans).',
-        correction: 'La personnalité juridique naît avec l’être humain dès la naissance vivante et viable ; c’est seulement l’exercice autonome de certains actes qui attend la majorité (vu au chapitre 6).',
-        source: 'Support « Introduction au Droit » (cdp MILILA 2026) — point de départ de la personnalité.'
+        symptom: 'Croire que la personnalité juridique s’acquiert seulement à l’âge adulte ou lors de la signature d’un premier contrat.',
+        correction: 'La personnalité juridique appartient à tout être humain dès la naissance (support, p. 45–46).',
+        source: 'Support « Introduction au Droit » (cdp MILILA 2026), p. 45–46 — point de départ de la personnalité.'
       },
-      mnemonic: '<strong>N-D</strong> : <strong>N</strong>aissance (vivante et viable) → début ; <strong>D</strong>écès → fin.',
+      mnemonic: '<strong>N-D</strong> : <strong>N</strong>aissance → début ; <strong>D</strong>écès → fin.',
       practice: []
     },
     {
       title: 'L’exception de l’enfant simplement conçu',
       notions: ['concept.enfant-concu'],
       explanation:
-        '<p>Par exception au principe de la naissance, le point de départ de la personnalité juridique peut être repoussé à la <strong>date présumée de la conception</strong>, mais uniquement <strong>dans l’intérêt de l’enfant</strong> et à condition qu’il naisse ensuite <em>vivant et viable</em>.</p>' +
-        '<p>Cas type du support : un père décède alors que son épouse est enceinte. La loi admet que l’<strong>enfant simplement conçu</strong> possédait déjà la personnalité juridique dès sa conception afin de <strong>recueillir la succession</strong> de son père ou de <strong>bénéficier d’une assurance</strong> contractée par celui-ci.</p>' +
+        '<p>Par exception au principe de la naissance, le point de départ de la personnalité juridique peut être repoussé à la <strong>date présumée de la conception</strong>, uniquement <strong>dans l’intérêt de l’enfant</strong> (support, p. 46).</p>' +
+        '<p>Cas type du support (p. 46) : lorsque le père de l’enfant conçu meurt avant la naissance de ce dernier, pour permettre à l’enfant de <strong>recueillir la succession</strong> ou de <strong>bénéficier d’une assurance</strong> que son père avait contractée, la loi admet que l’enfant avait la personnalité juridique dès sa conception.</p>' +
         '<p>Cette exception ne joue jamais contre l’enfant (elle est strictement limitée à son intérêt).</p>',
       analogy:
-        'C’est comme garder une chaise réservée autour de la table familiale pour un bébé déjà attendu : s’il naît vivant et viable, sa part d’héritage lui a été réservée depuis sa conception.',
+        'C’est comme garder une chaise réservée autour de la table familiale pour un bébé déjà attendu : sa part d’héritage lui est réservée depuis la date présumée de sa conception.',
       worked: {
         title: 'Résoudre un partage d’héritage à Tsévié avec un enfant à naître',
         steps: [
           {
             label: 'Étape 1 — Vérifier la date de conception par rapport au décès',
-            before: 'Un agriculteur de Tsévié décède en mars 2024 en laissant deux enfants majeurs et un bébé conçu en novembre 2023, né vivant et viable en juillet 2024.',
-            after: 'L’enfant était déjà conçu avant le décès de son père et est né vivant et viable.'
+            before: 'Un agriculteur de Tsévié décède en mars 2023 en laissant deux enfants et un bébé conçu en novembre 2022, né en juillet 2023.',
+            after: 'L’enfant était déjà conçu avant le décès de son père.'
           },
           {
             label: 'Étape 2 — Vérifier l’intérêt de l’enfant et répartir la part des enfants',
@@ -102,11 +102,11 @@ module.exports = {
         ]
       },
       pitfall: {
-        symptom: 'Affirmer que l’enfant simplement conçu a la personnalité juridique dans tous les cas, même s’il naît sans vie ou contre son intérêt.',
-        correction: 'Deux verrous cumulatifs : l’exception joue uniquement <strong>dans l’intérêt de l’enfant</strong> (succession, assurance) et à condition qu’il <strong>naisse vivant et viable</strong>.',
-        source: 'Support « Introduction au Droit » (cdp MILILA 2026) — exception de l’enfant simplement conçu.'
+        symptom: 'Affirmer que l’enfant simplement conçu a la personnalité juridique dans tous les cas, même contre son intérêt, ou refuser de le compter dans la succession de son père décédé.',
+        correction: 'L’exception joue uniquement <strong>dans l’intérêt de l’enfant</strong> (succession, assurance contractée par le père décédé, support p. 46).',
+        source: 'Support « Introduction au Droit » (cdp MILILA 2026), p. 46 — exception de l’enfant simplement conçu.'
       },
-      mnemonic: 'Conception = <strong>2 verrous</strong> : dans son <strong>Intérêt</strong> + né <strong>Vivant et viable</strong>.',
+      mnemonic: 'Conception = <strong>Dans son Intérêt uniquement</strong> (succession ou assurance du père décédé).',
       practice: ['dr-c4-e4', 'dr-c4-e3']
     },
     {
@@ -150,7 +150,7 @@ module.exports = {
         '<p>La <strong>personne morale</strong> est tout groupement d’individus pourvu d’une possibilité d’expression collective pour la défense d’intérêts licites, dignes d’être reconnus et protégés par la loi. On distingue deux familles :</p>' +
         '<ul>' +
         '<li><strong>Personnes morales de droit public</strong> : régies par le droit public — l’État, les collectivités publiques (communes), les établissements publics (par exemple une université publique).</li>' +
-        '<li><strong>Personnes morales de droit privé</strong> : régies par le droit privé — les sociétés commerciales (ex. SARL), les entreprises privées, les associations à caractère désintéressé (même déclarées en préfecture ou reconnues d’utilité publique) et les fondations.</li>' +
+        '<li><strong>Personnes morales de droit privé</strong> : régies par le droit privé — les sociétés commerciales (ex. SARL), les entreprises privées, les associations à caractère désintéressé et les fondations (support, p. 45 et p. 49).</li>' +
         '</ul>' +
         '<p>Effet majeur : la personne morale dispose de son <strong>patrimoine propre, distinct de celui de ses membres</strong>. Elle contracte, possède et plaide en son propre nom : un contrat régulier signé au nom de la société engage la société elle-même sur son patrimoine propre, et non personnellement son gérant.</p>',
       analogy:
@@ -176,8 +176,8 @@ module.exports = {
         ]
       },
       pitfall: {
-        symptom: 'Classer une association parmi les personnes morales de droit public parce qu’elle est déclarée en préfecture ou reconnue d’utilité publique.',
-        correction: 'Une association reste toujours une personne morale de <strong>droit privé</strong>, même déclarée en préfecture ou reconnue d’utilité publique.',
+        symptom: 'Classer une association à caractère désintéressé parmi les personnes morales de droit public parce qu’elle défend une cause sociale ou culturelle.',
+        correction: 'Selon le support (p. 49), une association à caractère désintéressé reste une personne morale de <strong>droit privé</strong> ; seules les collectivités publiques et les établissements publics relèvent du droit public (p. 48).',
         source: 'Support « Introduction au Droit » (cdp MILILA 2026) — classification des personnes morales.'
       },
       mnemonic: '<strong>E-C-É = Public</strong> (État, Collectivités, Établissements publics) ; <strong>S-A-F = Privé</strong> (Sociétés, Associations, Fondations).',
@@ -187,11 +187,11 @@ module.exports = {
 
   memo: [
     { notion: 'Personnalité juridique', line: 'Aptitude à être titulaire de droits et soumis à des obligations.', example: 'Reconnue aux personnes physiques et morales' },
-    { notion: 'Personne physique', line: 'Tout être humain : acquise à la naissance (vivante et viable), perdue au décès.', example: 'Un enfant né sans vie n’en a pas' },
-    { notion: 'Enfant simplement conçu', line: 'Exception : personnalité remontée à la conception, uniquement dans son intérêt et s’il naît vivant et viable.', example: 'Succession ou assurance du père décédé' },
-    { notion: 'Absence', line: 'Personne partie sans nouvelles pendant un long délai (5 ans) : situation d’attente, décès incertain.', example: 'Personnalité subsiste jusqu’à la déclaration d’absence' },
-    { notion: 'Disparition', line: 'Corps introuvable mais décès probable vu les circonstances accidentelles.', example: 'Naufrage, accident d’avion → présomption de décès' },
-    { notion: 'Personne morale publique', line: 'Collectivités publiques et établissements publics régis par le droit public.', example: 'État, commune du Golfe 1, Université publique' },
+    { notion: 'Personne physique', line: 'Tout être humain : acquise à la naissance, perdue au décès (support, p. 45–47).', example: 'Commence à la naissance, finit au décès' },
+    { notion: 'Enfant simplement conçu', line: 'Exception : personnalité remontée à la conception uniquement dans son intérêt (p. 46).', example: 'Succession ou assurance du père décédé' },
+    { notion: 'Absence', line: 'Personne partie sans nouvelles pendant un long délai (05 ans, p. 47) : décès incertain.', example: 'Personnalité subsiste dans l’attente' },
+    { notion: 'Disparition', line: 'Corps introuvable mais décès probable vu les circonstances accidentelles (p. 47).', example: 'Naufrage, accident d’avion → décès probable' },
+    { notion: 'Personne morale publique', line: 'Collectivités publiques et établissements publics régis par le droit public (p. 48).', example: 'État, collectivité territoriale, université publique' },
     { notion: 'Personne morale privée', line: 'Groupements régis par le droit privé.', example: 'Société commerciale (SARL), association, fondation' },
     { notion: 'Patrimoine propre', line: 'La personne morale a un patrimoine distinct de celui de ses membres.', example: 'Elle contracte et plaide en son nom' }
   ],
@@ -201,33 +201,33 @@ module.exports = {
       id: 'dr-c4-q1',
       stem: 'Comment le cours définit-il exactement la personnalité juridique ?',
       opts: [
-        'La possession d’une carte d’identité nationale délivrée à dix-huit ans.',
+        'La possession d’une carte d’identité délivrée à l’âge adulte.',
         'L’aptitude à être titulaire de droits et soumis à des obligations.',
-        'Le droit réservé aux majeurs de voter aux élections nationales.',
+        'Le droit réservé aux électeurs de voter aux scrutins nationaux.',
         'Une réputation morale reconnue à un commerçant sur son marché.'
       ],
       answer: 1,
-      exp: 'Définition du support : la personnalité juridique est l’aptitude à être titulaire de droits et soumis à des obligations.',
+      exp: 'Définition du support (p. 45) : la personnalité juridique est l’aptitude à être titulaire de droits et soumis à des obligations.',
       refutations: {
         '0': 'Un document administratif d’identité prouve l’état civil mais ne crée pas la personnalité juridique.',
-        '2': 'Le droit de vote est un droit subjectif lié à la majorité, non la définition de la personnalité juridique.',
+        '2': 'Le droit de vote est un droit subjectif particulier, non la définition de la personnalité juridique.',
         '3': 'La réputation morale n’est pas l’aptitude juridique à détenir des droits et obligations.'
       },
       notions: ['concept.personnalite-juridique']
     },
     {
       id: 'dr-c4-q2',
-      stem: 'À quel moment la personne physique acquiert-elle en principe la personnalité juridique ?',
+      stem: 'À quel moment la personne physique acquiert-elle en principe la personnalité juridique selon le support (p. 45–46) ?',
       opts: [
-        'Au jour de son dix-huitième anniversaire, date de la majorité légale.',
+        'Au jour de l’entrée à l’université ou dans la vie professionnelle.',
         'Lors de l’ouverture de son premier compte bancaire personnel.',
-        'À la naissance, à condition que l’enfant naisse vivant et viable.',
+        'À la naissance de l’être humain, dès le commencement de sa vie.',
         'Dès qu’elle signe son premier contrat de travail ou de bail.'
       ],
       answer: 2,
-      exp: 'En principe, la personnalité juridique s’acquiert à la naissance vivante et viable (un enfant né sans vie n’en a pas).',
+      exp: 'Selon le support (p. 45–46), la personnalité juridique de la personne physique s’acquiert à la naissance et se perd au décès.',
       refutations: {
-        '0': 'Un nouveau-né possède déjà la personnalité juridique sans attendre la majorité.',
+        '0': 'Un nouveau-né possède déjà la personnalité juridique sans attendre l’âge adulte.',
         '1': 'Un compte bancaire suppose déjà la personnalité juridique et ne la fait pas naître.',
         '3': 'La personnalité juridique précède largement la signature des premiers contrats.'
       },
@@ -253,36 +253,36 @@ module.exports = {
     },
     {
       id: 'dr-c4-q4',
-      stem: 'Dans quelles conditions la personnalité d’un enfant simplement conçu peut-elle remonter à la date présumée de sa conception ?',
+      stem: 'Dans quelle condition la personnalité d’un enfant simplement conçu peut-elle remonter à la date présumée de sa conception (support, p. 46) ?',
       opts: [
-        'Toujours, même contre son intérêt et même s’il naît sans vie.',
+        'Toujours, même lorsque cela joue contre son intérêt patrimonial.',
         'Seulement si le père a rédigé un arrêté municipal avant son décès.',
         'Après que l’enfant a atteint l’âge de cinq ans révolus.',
-        'Dans son intérêt (succession, assurance) et s’il naît vivant et viable.'
+        'Uniquement dans son intérêt (recueillir une succession ou une assurance).'
       ],
       answer: 3,
-      exp: 'L’exception de l’enfant simplement conçu joue seulement dans son intérêt et à condition qu’il naisse vivant et viable.',
+      exp: 'Selon le support (p. 46), le point de départ peut être repoussé à la date présumée de la conception uniquement dans l’intérêt de l’enfant (succession ou assurance du père décédé).',
       refutations: {
-        '0': 'Un enfant né sans vie n’acquiert jamais la personnalité, et l’exception ne joue que dans son intérêt.',
+        '0': 'L’exception de l’enfant conçu ne joue jamais contre son intérêt.',
         '1': 'Un père particulier ne prend pas d’arrêté municipal ; l’exception vient directement de la loi.',
-        '2': 'L’exception s’applique dès la naissance vivante et viable, sans attendre cinq ans.'
+        '2': 'L’exception ne dépend pas d’un délai de cinq ans, qui concerne l’absence (p. 47).'
       },
       notions: ['concept.enfant-concu']
     },
     {
       id: 'dr-c4-q5',
-      stem: 'Un père décède en mars en laissant deux enfants majeurs et un bébé conçu quatre mois plus tôt, qui naît vivant et viable en juillet. Que se passe-t-il pour la succession ?',
+      stem: 'Un père décède en mars en laissant deux enfants aînés et un bébé conçu quatre mois plus tôt, qui naît en juillet. Que se passe-t-il pour la succession ?',
       opts: [
-        'Les deux enfants majeurs se partagent seuls l’intégralité de la succession.',
+        'Les deux enfants aînés se partagent seuls l’intégralité de la succession.',
         'Toute la succession reste bloquée cinq ans comme en cas d’absence.',
         'L’enfant né en juillet recueille bien sa part avec ses deux aînés.',
         'La commune recueille automatiquement l’ensemble de l’héritage.'
       ],
       answer: 2,
-      exp: 'Conçu avant le décès et né vivant et viable, l’enfant bénéficie de l’exception dans son intérêt et vient au partage avec ses aînés.',
+      exp: 'Conçu avant le décès du père, l’enfant bénéficie de l’exception dans son intérêt (p. 46) et vient au partage avec ses aînés.',
       refutations: {
-        '0': 'Écarter un enfant déjà conçu au décès viole l’exception prévue dans son intérêt.',
-        '1': 'L’absence concerne une personne partie sans nouvelles, pas un enfant né vivant et viable.',
+        '0': 'Écarter un enfant déjà conçu au décès viole l’exception prévue dans son intérêt (p. 46).',
+        '1': 'L’absence concerne une personne partie sans nouvelles, pas un enfant né après le décès de son père.',
         '3': 'En présence d’héritiers (les trois enfants), la commune ne recueille pas la succession.'
       },
       notions: ['concept.enfant-concu']
@@ -329,33 +329,33 @@ module.exports = {
       opts: [
         'La société commerciale Sotratex SARL immatriculée au registre du commerce.',
         'Une fondation privée d’aide à la scolarité des jeunes filles.',
-        'Toute association de commerçantes déclarée en préfecture.',
+        'Toute association à caractère désintéressé de commerçantes.',
         'Un établissement public tel que l’Université de Kara.'
       ],
       answer: 3,
-      exp: 'Collectivités publiques (État, communes) et établissements publics (universités publiques) sont des personnes morales de droit public.',
+      exp: 'Collectivités publiques et établissements publics (ex. université publique) sont des personnes morales de droit public (support, p. 48).',
       refutations: {
-        '0': 'Une société commerciale (SARL) est une personne morale de droit privé.',
-        '1': 'Une fondation privée relève des personnes morales de droit privé.',
-        '2': 'Une association relève toujours du droit privé, même déclarée en préfecture.'
+        '0': 'Une société commerciale (SARL) est une personne morale de droit privé (p. 49).',
+        '1': 'Une fondation relève des personnes morales de droit privé (p. 45).',
+        '2': 'Une association à caractère désintéressé relève du droit privé (p. 49).'
       },
       notions: ['concept.personnes-morales']
     },
     {
       id: 'dr-c4-q9',
-      stem: 'Comment classer une association déclarée en préfecture ou reconnue d’utilité publique ?',
+      stem: 'Comment le support (p. 49) classe-t-il une association à caractère désintéressé ?',
       opts: [
-        'Parmi les personnes morales de droit public dès son enregistrement.',
+        'Parmi les personnes morales de droit public dès sa création.',
         'C’est une personne morale de droit privé.',
         'On la classe comme personne physique représentée par son président.',
         'Il s’agit d’un groupement dépourvu de toute personnalité juridique.'
       ],
       answer: 1,
-      exp: 'Les associations sont des personnes morales de droit privé, même reconnues d’utilité publique ou déclarées en préfecture.',
+      exp: 'Selon le support (p. 49), les associations à caractère désintéressé, sociétés commerciales et entreprises privées sont des personnes morales de droit privé.',
       refutations: {
-        '0': 'La déclaration en préfecture ou l’utilité publique ne fait pas basculer une association dans le droit public.',
+        '0': 'Le caractère désintéressé ne fait pas basculer une association dans le droit public (collectivités et établissements publics).',
         '2': 'Une association est un groupement (personne morale), non un être humain (personne physique).',
-        '3': 'Une association régulièrement déclarée jouit bien de la personnalité morale.'
+        '3': 'Une association est expressément citée parmi les personnes morales reconnues par le droit (p. 45 et p. 49).'
       },
       notions: ['concept.personnes-morales']
     },
@@ -381,8 +381,8 @@ module.exports = {
 
   flashcards: [
     { q: 'Définir la personnalité juridique.', a: 'Aptitude à être titulaire de droits et soumis à des obligations, reconnue aux personnes physiques et morales.' },
-    { q: 'Quand commence et finit la personnalité de la personne physique ?', a: 'Elle commence à la naissance (enfant vivant et viable) et se perd au décès.' },
-    { q: 'Quelle est l’exception de l’enfant simplement conçu ?', a: 'Sa personnalité peut remonter à la conception uniquement dans son intérêt (succession ou assurance du père décédé) et s’il naît vivant et viable.' },
+    { q: 'Quand commence et finit la personnalité de la personne physique ?', a: 'Elle commence à la naissance et se perd au décès (support, p. 45–47).' },
+    { q: 'Quelle est l’exception de l’enfant simplement conçu ?', a: 'Sa personnalité peut remonter à la date présumée de sa conception uniquement dans son intérêt (succession ou assurance du père décédé, support p. 46).' },
     { q: 'Quelle différence entre absence et disparition ?', a: 'Absence : sans nouvelles depuis 5 ans, décès incertain (attente). Disparition : corps introuvable mais décès probable (naufrage, crash → présomption de décès).' },
     { q: 'Quelles sont les deux familles de personnes morales ?', a: 'Droit public (État, communes, établissements publics) et droit privé (sociétés commerciales, associations, fondations) — chacune avec son patrimoine propre.' }
   ],

@@ -24,14 +24,14 @@ const exercises = [
       notions: ['concept.personnalite-juridique', 'concept.enfant-concu'],
       format: 'Grille de menus fermés',
       context: 'Vous vérifiez les règles de départ, de fin et d’exception applicables à la personnalité juridique des personnes physiques.',
-      given: 'Cas 1 : acquisition de la personnalité juridique pour un nouveau-né.\nCas 2 : sort d’un enfant né sans vie.\nCas 3 : condition permettant de faire remonter la personnalité à la conception.',
+      given: 'Cas 1 : point de départ de principe de la personnalité juridique pour une personne physique.\nCas 2 : événement qui met normalement fin à la personnalité juridique d’une personne physique.\nCas 3 : condition permettant de faire remonter la personnalité à la conception (support, p. 46).',
       expected: 'Sélectionnez la réponse exacte pour chacun des trois cas.',
-      example: 'Exemple voisin (non évalué) : une fille née vivante et viable le 12 juillet 2024 dispose de la personnalité juridique dès le 12/07/2024.',
+      example: 'Exemple voisin (non évalué) : une fille née le 12 juillet 2024 dispose de la personnalité juridique dès le 12/07/2024.',
       success: 'Les trois diagnostics sont exacts.',
       hints: [
-        'La majorité n’est pas requise pour détenir la personnalité juridique.',
-        'Vérifiez la double exigence qui conditionne l’acquisition à la naissance.',
-        'L’exception de l’enfant simplement conçu ne joue jamais contre lui.'
+        'Relisez la règle de départ pour la personne physique dans le support (p. 45–46).',
+        'Relisez l’événement qui marque la fin de la personnalité physique (p. 47).',
+        'L’exception de l’enfant simplement conçu ne joue jamais contre lui (p. 46).'
       ]
     },
     starter: grid('dr-c4-e4', 'Début et exception de la personnalité physique', [
@@ -42,47 +42,47 @@ const exercises = [
           value: 'index',
           placeholder: 'Choisir…',
           options: [
-            'À sa majorité (18 ans révolus)',
-            'À sa naissance vivante et viable',
+            'Lors de son premier contrat de travail',
+            'À sa naissance',
             'À son inscription à l’école primaire'
           ]
         })
       },
       {
-        label: 'Enfant né sans vie',
-        data: ['Un enfant né sans vie a-t-il acquis la personnalité juridique ?'],
+        label: 'Fin normale de la personnalité physique',
+        data: ['Quel événement marque normalement la fin de la personnalité juridique d’une personne physique ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
           options: [
-            'Non, la personnalité suppose de naître vivant et viable',
-            'Oui, automatiquement pendant un an',
-            'Oui, s’il s’agit d’un enfant aîné'
+            'Le décès de la personne',
+            'Un déménagement durable',
+            'Une perte d’emploi'
           ]
         })
       },
       {
-        label: 'Verrou de l’exception de l’enfant simplement conçu',
-        data: ['Quand la loi admet-elle que la personnalité remonte à la conception ?'],
+        label: 'Condition de l’exception de l’enfant simplement conçu',
+        data: ['Quand la loi admet-elle que la personnalité remonte à la date présumée de la conception ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
           options: [
             'Dans tous les cas, sans aucune condition',
             'Uniquement si le maire l’autorise par arrêté',
-            'Uniquement dans l’intérêt de l’enfant (ex. succession, assurance du père décédé) et s’il naît vivant et viable'
+            'Uniquement dans l’intérêt de l’enfant (ex. succession, assurance du père décédé)'
           ]
         })
       }
     ]),
-    examples: [{ stdin: 'Fille née vivante et viable le 12/07/2024', expected: 'personnalité acquise à la naissance' }],
+    examples: [{ stdin: 'Fille née le 12/07/2024', expected: 'personnalité acquise à la naissance' }],
     tests: [
       { label: 'Point de départ', stdin: 'cas:1', expected: '2' },
-      { label: 'Enfant né sans vie', stdin: 'cas:2', expected: '1' },
+      { label: 'Fin de la personnalité', stdin: 'cas:2', expected: '1' },
       { label: 'Exception de la conception', stdin: 'cas:3', expected: '3' }
     ],
     solution: gridSolution(['2', '1', '3']),
-    takeaway: 'Naissance vivante et viable = principe ; conception = exception strictement dans l’intérêt de l’enfant.'
+    takeaway: 'Naissance = point de départ de principe ; décès = fin ; conception = exception strictement dans l’intérêt de l’enfant (support, p. 45–47).'
   }),
 
   /* ---------- 2. Guidé : absence vs disparition ---------- */
@@ -142,7 +142,7 @@ const exercises = [
           options: [
             'Disparition',
             'Absence',
-            'Majorité anticipée'
+            'Absence prolongée'
           ]
         })
       }
@@ -168,13 +168,13 @@ const exercises = [
       notions: ['concept.personnes-morales'],
       format: 'Grille d’appariement et menus fermés',
       context: 'Vous vérifiez le classement des personnes morales entre droit public et droit privé, ainsi que la séparation entre patrimoine de la société et patrimoine de ses membres.',
-      given: 'Cas 1 : quatre groupements à relier (État, société commerciale, commune, association).\nCas 2 : statut d’une association reconnue d’utilité publique.\nCas 3 : qui est engagé par un contrat régulier signé au nom d’une SARL.',
+      given: 'Cas 1 : quatre groupements à relier (État, société commerciale, commune, association).\nCas 2 : statut d’une association à caractère désintéressé (support, p. 49).\nCas 3 : qui est engagé par un contrat régulier signé au nom d’une SARL.',
       expected: 'Cas 1 : quatre associations exactes. Cas 2 et Cas 3 : choisissez la réponse exacte.',
       example: 'Exemple voisin (non évalué) : un ministère relève du droit public ; une mutuelle ou une fondation privée relève du droit privé.',
       success: 'Quatre associations et deux diagnostics exacts.',
       hints: [
         'Appliquez le repère E-C-É (public) vs S-A-F (privé).',
-        'La reconnaissance d’utilité publique ne change pas la famille juridique d’une association.',
+        'Relisez la liste des personnes morales de droit privé dans le support (p. 49).',
         'La personne morale dispose de son propre patrimoine et contracte en son nom.'
       ]
     },
@@ -193,8 +193,8 @@ const exercises = [
         })
       },
       {
-        label: 'Association reconnue d’utilité publique',
-        data: ['À quelle catégorie appartient une association reconnue d’utilité publique ?'],
+        label: 'Association à caractère désintéressé',
+        data: ['À quelle catégorie appartient une association à caractère désintéressé (support, p. 49) ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
@@ -222,7 +222,7 @@ const exercises = [
     examples: [{ stdin: 'Ministère de la Santé → droit public ; fondation → droit privé.', expected: 'classement cohérent' }],
     tests: [
       { label: 'Quatre personnes morales', stdin: 'cas:1', expected: '1=4 2=3 3=2 4=1' },
-      { label: 'Association d’utilité publique', stdin: 'cas:2', expected: '1' },
+      { label: 'Association à caractère désintéressé', stdin: 'cas:2', expected: '1' },
       { label: 'Engagement de la SARL', stdin: 'cas:3', expected: '2' }
     ],
     solution: gridSolution(['1=4 2=3 3=2 4=1', '1', '2']),
@@ -243,8 +243,8 @@ const exercises = [
       given: 'Cinq parties au rôle :\n' +
         'Partie 1 — M. Kossi Agbéko, commerçant au marché d’Adawlato, agissant en son nom personnel.\n' +
         'Partie 2 — La société Sotratex SARL, immatriculée au registre du commerce.\n' +
-        'Partie 3 — La commune du Golfe 1 (Lomé), représentée par son maire.\n' +
-        'Partie 4 — L’association des commerçantes de tissus d’Adawlato, déclarée en préfecture.\n' +
+        'Partie 3 — Une collectivité publique territoriale de Lomé, représentée par son maire.\n' +
+        'Partie 4 — L’association à caractère désintéressé des commerçantes de tissus d’Adawlato.\n' +
         'Partie 5 — L’Université de Lomé, établissement public d’enseignement supérieur.',
       expected: 'Q1 : nature de la partie 1 (personne physique ou morale ?). Q2, Q3, Q4 : pour les parties 3, 4 et 5, répondez « droit public » ou « droit prive ». Q5 : nombre total de personnes morales dans la liste (en chiffres).',
       example: 'Exemple voisin (rôle de Kara, non évalué) : un agriculteur en son nom personnel est un être humain ; une mutuelle et une fondation sont des groupements privés ; un ministère est un groupement public.',
@@ -297,15 +297,15 @@ const exercises = [
       format: 'Étude de cas togolaise — 5 questions',
       context: 'En juillet 2025, un notaire consulte le livre de famille des Ayélé (pêcheurs à Aného) pour dater le début et la fin de la personnalité juridique et qualifier deux situations d’incertitude.',
       given: 'Quatre événements relevés dans la famille Ayélé :\n' +
-        '1 — Le 3 mars 2025 naît à la maternité d’Aného un garçon, vivant et viable.\n' +
+        '1 — Le 3 mars 2025 naît à la maternité d’Aného un garçon.\n' +
         '2 — Le patriarche, M. Fousséni Ayélé, décède à l’hôpital d’Aného le 10 avril 2025.\n' +
         '3 — Le cousin Kodjo est parti travailler au Nigeria en 2019 ; depuis six ans, plus aucune nouvelle.\n' +
         '4 — L’oncle Yaovi a été emporté lors du naufrage de sa pirogue le 7 juin 2025 ; son corps n’a jamais été retrouvé.',
       expected: 'Q1 et Q2 : dates au format JJ/MM/AAAA (début de personnalité du nouveau-né ; fin de personnalité du patriarche). Q3 et Q4 : qualifiez en un mot la situation de Kodjo puis celle de Yaovi. Q5 : nombre d’années sans nouvelles exigé par le cours pour la situation de Kodjo (un nombre).',
-      example: 'Exemple voisin (Kpalimé, non évalué) : naissance vivante le 12/07/2024 → début le 12/07/2024 ; décès le 03/01/2025 → fin le 03/01/2025 ; accident aérien sans corps → décès probable.',
+      example: 'Exemple voisin (Kpalimé, non évalué) : naissance le 12/07/2024 → début le 12/07/2024 ; décès le 03/01/2025 → fin le 03/01/2025 ; accident aérien sans corps → décès probable.',
       success: 'Les deux dates (Q1-Q2), les deux qualifications (Q3-Q4) et le délai légal du cours (Q5) sont exacts.',
       hints: [
-        'Pour Q1 et Q2, appliquez le repère N-D (naissance vivante et viable → début ; décès → fin).',
+        'Pour Q1 et Q2, appliquez le repère N-D (naissance → début ; décès → fin).',
         'Pour Q3 et Q4, opposez le départ prolongé sans nouvelles ni accident connu au naufrage rendant le décès probable.',
         'Pour Q5, attention : le délai exigé par le cours est inférieur aux six ans écoulés depuis le départ de Kodjo.'
       ]
@@ -350,17 +350,17 @@ const exercises = [
       level: 'autonome',
       notions: ['concept.personnalite-juridique', 'concept.enfant-concu'],
       format: 'Étude de cas togolaise — 5 questions',
-      context: 'M. Kwami Tchalim, commerçant à Kara, décède le 20 janvier 2025 en laissant une part revenant aux enfants évaluée à 18 000 000 FCFA (maison 11 000 000 + épargne 7 000 000). Il laisse deux enfants adultes (Awa et Batcho) et son épouse enceinte de cinq mois (enfant conçu en août 2024). En février 2025, Awa et Batcho partagent entre eux deux (9 000 000 FCFA chacun). Le 15 mai 2025, la veuve accouche d’un garçon vivant et viable et réclame la part de l’enfant.',
+      context: 'M. Kwami Tchalim, commerçant à Kara, décède le 20 janvier 2025 en laissant une part revenant aux enfants évaluée à 18 000 000 FCFA (maison 11 000 000 + épargne 7 000 000). Il laisse deux enfants adultes (Awa et Batcho) et son épouse enceinte de cinq mois (enfant conçu en août 2024). En février 2025, Awa et Batcho partagent entre eux deux (9 000 000 FCFA chacun). Le 15 mai 2025, la veuve accouche d’un garçon et réclame la part de l’enfant.',
       given: 'Données chiffrées et dates :\n' +
         'Masse successorale à partager entre les enfants : 18 000 000 FCFA.\n' +
-        'Conception de l’enfant : août 2024. Décès du père : 20 janvier 2025. Naissance vivante et viable : 15 mai 2025.\n' +
+        'Conception de l’enfant : août 2024. Décès du père : 20 janvier 2025. Naissance : 15 mai 2025.\n' +
         'Partage initial (février 2025) : 2 parts de 9 000 000 FCFA entre Awa et Batcho.',
       expected: 'Q1 : date d’acquisition de principe (naissance réelle) de la personnalité juridique de l’enfant (JJ/MM/AAAA). Q2 : moment auquel la personnalité est réputée remonter pour la succession (un mot). Q3 : l’enfant pouvait-il recueillir la succession du 20 janvier 2025 ? (oui/non). Q4 : le partage de février 2025 doit-il être repris ? (oui/non). Q5 : montant d’une part sur trois parts égales entre les trois enfants, en FCFA sans espace (ex. 2500000).',
-      example: 'Exemple voisin (succession à Sokodé, non évalué) : pour une masse de 12 000 000 FCFA partagée en trois parts égales avec un enfant déjà conçu au décès et né vivant et viable, chaque enfant reçoit 4 000 000 FCFA.',
+      example: 'Exemple voisin (succession à Sokodé, non évalué) : pour une masse de 12 000 000 FCFA partagée en trois parts égales avec un enfant déjà conçu au décès du père, chaque enfant reçoit 4 000 000 FCFA.',
       success: 'Date de naissance, point de départ successoral, réponses aux deux questions de droit et calcul exact de la part (en FCFA) sont validés.',
       hints: [
         'Distinguez bien la date réelle de naissance (Q1) et la date présumée retenue par l’exception dans l’intérêt de l’enfant (Q2).',
-        'Vérifiez les deux verrous de l’exception : l’enfant était-il déjà conçu le 20 janvier 2025 ? Est-il né vivant et viable ?',
+        'Vérifiez si l’enfant était déjà conçu le 20 janvier 2025 et si l’exception joue dans son intérêt (support, p. 46).',
         'Pour Q5, divisez la masse de 18 000 000 FCFA par le nombre total d’enfants héritiers.'
       ]
     },
@@ -374,7 +374,7 @@ const exercises = [
       '[Question 5 — Montant d’une part en FCFA]\nA_COMPLETER\n',
     examples: [
       {
-        stdin: 'Succession à Sokodé : masse 12 000 000 FCFA, 2 aînés + 1 enfant conçu né vivant et viable.',
+        stdin: 'Succession à Sokodé : masse 12 000 000 FCFA, 2 aînés + 1 enfant déjà conçu au décès.',
         expected: '3 parts égales de 4 000 000 FCFA'
       }
     ],
@@ -391,7 +391,7 @@ const exercises = [
       '[Question 3 — L’enfant peut-il recueillir la succession ?]\noui\n\n' +
       '[Question 4 — Le partage de février 2025 doit-il être repris ?]\noui\n\n' +
       '[Question 5 — Montant d’une part en FCFA]\n6000000',
-    takeaway: 'Né vivant et viable le 15/05/2025, conçu en août 2024 avant le décès : sa personnalité remonte à sa conception dans son intérêt ; le partage est repris en 3 parts égales de 6 000 000 FCFA.'
+    takeaway: 'Né le 15/05/2025, conçu en août 2024 avant le décès : sa personnalité remonte à sa conception dans son intérêt (support, p. 46) ; le partage est repris en 3 parts égales de 6 000 000 FCFA.'
   })
 ];
 

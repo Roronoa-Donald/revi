@@ -72,11 +72,12 @@ function checkChapter(course, n) {
   }
 
   // 2. QCM G8 + amorces distinctes
-  if (!Array.isArray(ch.qcm) || ch.qcm.length < 10) {
-    errors.push(`QCM < 10 : ${(ch.qcm || []).length}`);
+  const qcmList = ch.qcm || ch.questions || [];
+  if (!Array.isArray(qcmList) || qcmList.length < 10) {
+    errors.push(`QCM < 10 : ${(qcmList || []).length}`);
   } else {
     const tmpQcm = path.join(os.tmpdir(), `${course}-ch${n}-qcm.json`);
-    fs.writeFileSync(tmpQcm, JSON.stringify({ questions: ch.qcm }));
+    fs.writeFileSync(tmpQcm, JSON.stringify({ questions: qcmList }));
     const args = [path.join(ROOT, 'scripts', 'check-qcm-quality.js'), tmpQcm, '--check-openings'];
     if (fs.existsSync(notionsPath)) args.push('--registry', notionsPath, '--chapter', String(n));
     const qr = spawnSync(process.execPath, args, { encoding: 'utf8' });
@@ -96,15 +97,18 @@ function checkChapter(course, n) {
     return 1;
   }
 
-  console.log(`[OK] ${course} Ch.${n} : ${ch.blocks.length} blocs, ${ch.qcm.length} QCM (G8+amorces), ${exs.length} exercices (exemple distinct, 0 fuite HIGH, 0 émoji)`);
+  console.log(`[OK] ${course} Ch.${n} : ${ch.blocks.length} blocs, ${qcmList.length} QCM (G8+amorces), ${exs.length} exercices (exemple distinct, 0 fuite HIGH, 0 émoji)`);
   return 0;
 }
 
 function main() {
-  const course = process.argv[2];
-  const arg = process.argv[3];
+  const argv = process.argv.slice(2);
+  const keepGoing = argv.includes('--all-errors');
+  const pos = argv.filter((a) => !a.startsWith('--'));
+  const course = pos[0];
+  const arg = pos[1];
   if (!course || !arg) {
-    console.error('Usage : node scripts/check-v2-chapter.js <cours> <numéro|all>');
+    console.error('Usage : node scripts/check-v2-chapter.js <cours> <numéro|all> [--all-errors]');
     process.exit(2);
   }
   const dir = path.join(ROOT, 'server', 'content', course);
@@ -119,9 +123,13 @@ function main() {
       .sort((a, b) => a - b)
     : [Number(arg)];
 
+  let failed = 0;
   for (const n of chapters) {
     const code = checkChapter(course, n);
-    if (code !== 0) process.exit(code);
+    if (code !== 0) {
+      failed++;
+      if (!keepGoing) process.exit(code);
+    }
   }
 
   // Linter « le cours dicte l'exercice » en mode --strict
@@ -132,8 +140,9 @@ function main() {
   );
   if (lr.status !== 0) {
     console.error(`[FAIL] lint-course-dictates-exercise.js --course ${course} --strict :\n${lr.stdout}${lr.stderr}`);
-    process.exit(1);
+    failed++;
   }
+  if (failed > 0) process.exit(1);
 }
 
 if (require.main === module) {

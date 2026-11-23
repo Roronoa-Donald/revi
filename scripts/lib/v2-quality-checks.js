@@ -39,6 +39,9 @@ const DEFAULT_IGNORE_PROPER = new Set([
   'User', 'Ring', 'Virtual', 'File', 'System', 'Physical', 'Volume', 'Group', 'Logical',
   'Extents', 'Copy', 'Write', 'Read', 'Execute', 'Private', 'Cgroups', 'Namespaces',
   'Policy', 'Routing', 'Bridge', 'Killer', 'Audit', 'Pluggable', 'Authentication', 'Modules',
+  'Algorithme', 'Début', 'Fin', 'Variables', 'Constantes', 'Lire', 'Écrire', 'Afficher',
+  'Sinon', 'FinSi', 'Pour', 'FinPour', 'TantQue', 'FinTantQue', 'Répéter', 'Jusqu',
+  'Fonction', 'Procédure', 'Retourner', 'Tableau', 'Entier', 'Réel', 'Chaîne', 'Booléen',
   'Montesquieu', 'Carbonnier', 'Cornu', 'Torvalds', 'Stallman', 'Thompson', 'Ritchie'
 ]);
 
@@ -249,7 +252,8 @@ function checkNoHighLeaks(exercises) {
  */
 function checkV2ChapterQuality(chapter, exercises, opts = {}) {
   const workedOverlap = checkWorkedDistinctFromExercises(chapter, exercises, opts);
-  const qcmOpenings = checkQcmOptionOpenings(chapter && chapter.qcm);
+  const qcmList = (chapter && (chapter.qcm || chapter.questions)) || [];
+  const qcmOpenings = checkQcmOptionOpenings(qcmList);
   const leaks = checkNoHighLeaks(exercises);
   const errors = [];
 

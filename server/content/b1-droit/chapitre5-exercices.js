@@ -77,47 +77,45 @@ const exercises = [
     takeaway: 'Article 2 du Code civil : la loi s’applique sur le territoire national et n’a pas d’effet rétroactif sur les situations éteintes.'
   }),
 
-  /* ---------- 2. Guidé : éteinte / en cours / nouvelle ---------- */
+  /* ---------- 2. Guidé : antérieure achevée vs créée postérieurement ---------- */
   entry({
     id: 'dr-c5-e5',
     position: 2,
-    title: 'Classer trois situations : éteinte, en cours ou nouvelle',
+    title: 'Classer les situations : non-rétroactivité ou effet immédiat',
     language: 'analyse',
     contract: {
       level: 'guidé',
       notions: ['concept.non-retroactivite', 'concept.effet-immediat'],
       format: 'Grille d’appariement et choix fermé',
-      context: 'Une loi nouvelle entre en vigueur le 10 du mois. Vous devez orienter trois situations administratives vers la loi ancienne ou la loi nouvelle.',
-      given: 'Cas 1 : associer trois situations (née le 2 et achevée le 8 ; née le 5 et encore en cours le 10 ; née le 12) à la loi applicable.\nCas 2 : nom du principe qui soumet une situation en cours à la loi nouvelle.\nCas 3 : portée réelle de la non-rétroactivité sur les situations non encore achevées.',
-      expected: 'Cas 1 : trois associations exactes. Cas 2 et Cas 3 : choisissez la bonne option.',
-      example: 'Exemple voisin (non évalué) : à la bibliothèque, un nouveau règlement entré en vigueur lundi ne modifie pas les livres rendus la semaine précédente.',
-      success: 'Trois associations exactes et deux choix corrects.',
+      context: 'Une loi nouvelle entre en vigueur le 10 du mois. Selon le support (p. 30), vous orientez deux situations administratives et vérifiez les deux principes issus de l’article 2 du Code civil.',
+      given: 'Cas 1 : associer deux situations (née le 2 et achevée le 8 ; créée le 12 après la vigueur) à la loi applicable.\nCas 2 : nom du principe qui soumet une situation créée postérieurement à la loi nouvelle.\nCas 3 : portée de la non-rétroactivité sur une situation déjà achevée avant la vigueur.',
+      expected: 'Cas 1 : deux associations exactes. Cas 2 et Cas 3 : choisissez la bonne option.',
+      example: 'Exemple voisin (non évalué) : à la bibliothèque, un nouveau règlement entré en vigueur lundi ne modifie pas les emprunts déjà terminés la semaine précédente.',
+      success: 'Deux associations exactes et deux choix corrects.',
       hints: [
-        'Appliquez la règle en trois cases : comparez chaque situation à la date de vigueur (le 10).',
-        'Relisez le titre du bloc 3 pour retrouver le nom du principe qui régit les situations en cours et nouvelles.',
-        'Vérifiez si la situation commencée le 5 avait fini de produire tous ses effets avant le 10.'
+        'Comparez chaque situation à la date d’entrée en vigueur (le 10) selon le support (p. 30).',
+        'Relisez le bloc 3 pour retrouver le nom du principe qui régit les situations créées postérieurement.',
+        'Vérifiez si la situation née le 2 avait fini de produire tous ses effets avant le 10.'
       ]
     },
-    starter: grid('dr-c5-e5', 'Trois situations dans le temps', [
+    starter: grid('dr-c5-e5', 'Situations achevées et situations nouvelles', [
       {
         label: 'Associer chaque situation (loi nouvelle en vigueur le 10)',
-        data: ['Reliez chaque situation à la règle qui lui est applicable.'],
+        data: ['Reliez chaque situation à la règle qui lui est applicable (support, p. 30).'],
         widget: 'assoc ' + JSON.stringify({
           left: [
             'Situation née le 2 et achevée le 8',
-            'Situation née le 5 et encore en cours le 10',
-            'Situation née le 12'
+            'Situation créée le 12 (après l’entrée en vigueur)'
           ],
           right: [
-            'Loi nouvelle (situation nouvelle)',
-            'Loi ancienne (situation éteinte)',
-            'Loi nouvelle (situation en cours)'
+            'Loi nouvelle (effet immédiat)',
+            'Loi ancienne (non-rétroactivité)'
           ]
         })
       },
       {
-        label: 'Nom de la règle pour une situation en cours',
-        data: ['En vertu de quelle règle la loi nouvelle s’applique-t-elle aux situations en cours ?'],
+        label: 'Nom de la règle pour une situation créée après la vigueur',
+        data: ['En vertu de quelle règle la loi nouvelle s’applique-t-elle aux situations créées postérieurement à son entrée en vigueur ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
@@ -130,25 +128,25 @@ const exercises = [
       },
       {
         label: 'Diagnostic sur la non-rétroactivité',
-        data: ['La non-rétroactivité maintient-elle toutes les situations nées avant la loi sous l’ancienne loi, même si elles sont encore en cours ?'],
+        data: ['La loi nouvelle peut-elle remettre en cause une situation née antérieurement et ayant fini de produire tous ses effets avant sa vigueur ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
           options: [
-            'Oui, tout ce qui a commencé avant reste toujours sous l’ancienne loi',
-            'Non, seules les situations éteintes avant la vigueur restent sous l’ancienne loi'
+            'Oui, dès lors que la loi nouvelle paraît plus favorable',
+            'Non, la non-rétroactivité protège les situations antérieures achevées'
           ]
         })
       }
     ]),
-    examples: [{ stdin: 'Livre rendu avant le changement de règlement', expected: 'situation achevée conservée' }],
+    examples: [{ stdin: 'Emprunt terminé avant le changement de règlement', expected: 'situation achevée conservée' }],
     tests: [
-      { label: 'Trois situations autour du 10', stdin: 'cas:1', expected: '1=2 2=3 3=1' },
-      { label: 'Principe pour une situation en cours', stdin: 'cas:2', expected: '1' },
+      { label: 'Deux situations autour du 10', stdin: 'cas:1', expected: '1=2 2=1' },
+      { label: 'Principe pour une situation nouvelle', stdin: 'cas:2', expected: '1' },
       { label: 'Portée de la non-rétroactivité', stdin: 'cas:3', expected: '2' }
     ],
-    solution: gridSolution(['1=2 2=3 3=1', '1', '2']),
-    takeaway: 'Éteinte avant la vigueur → loi ancienne ; en cours ou née après → loi nouvelle par effet immédiat.'
+    solution: gridSolution(['1=2 2=1', '1', '2']),
+    takeaway: 'Née antérieurement et achevée → loi ancienne (non-rétroactivité) ; créée postérieurement → loi nouvelle (effet immédiat, support p. 30).'
   }),
 
   /* ---------- 3. Semi-guidé : abrogation expresse et tacite ---------- */
@@ -293,15 +291,14 @@ const exercises = [
       context: 'Dans ce cas pratique pédagogique (loi fictive portant sur un régime légal sans contrat privé), Mme Sika Alipo acquitte chaque mois depuis avril 2022 une taxe légale d’occupation du domaine public communal de 350 000 FCFA à Tsévié. Une loi nouvelle publiée au Journal officiel le vendredi 6 décembre 2024 plafonne cette taxe mensuelle à 300 000 FCFA.',
       given: 'État du dossier fiscal au 15 décembre 2024 :\n' +
         'Taxes d’avril 2022 à novembre 2024 : toutes payées et quittancées (dernière quittance le 30/11/2024).\n' +
-        'Taxe de décembre 2024 : non encore liquidée ni réglée au 15 décembre.\n' +
-        'Taxes de janvier 2025 à mars 2027 : échéances futures à venir.\n' +
+        'Nouvelle demande d’occupation déposée le 15 décembre 2024 pour les échéances à partir de janvier 2025.\n' +
         'Litige sur une pénalité de 2022 : jugé définitivement en dernier ressort le 10 mai 2024.',
-      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des taxes payées jusqu’en novembre 2024 (éteintes, en cours ou nées après ?). Q3 : qualification de la taxe non encore réglée de décembre 2024. Q4 : montant mensuel maximum dû à partir de janvier 2025 en FCFA sans espace (ex. 250000). Q5 : le litige jugé le 10 mai 2024 peut-il être rouvert ? (oui/non). Q6 : Mme Alipo peut-elle exiger le remboursement du « trop-perçu » d’avant décembre 2024 ? (oui/non).',
-      example: 'Exemple voisin (Aného, non évalué) : pour une taxe légale de 200 000 FCFA plafonnée à 150 000 FCFA par une loi publiée le 01/03/2026 (vigueur le 03/03/2026), les échéances déjà quittancées restent sous l’ancienne règle et les suivantes passent au nouveau plafond.',
-      success: 'Date de vigueur, qualifications des deux séries de taxes, plafond chiffré et réponses aux deux questions de non-rétroactivité validés.',
+      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des taxes payées jusqu’en novembre 2024 (éteintes ou nouvelles ?). Q3 : qualification de la demande créée le 15 décembre 2024 (éteinte ou nouvelle ?). Q4 : montant mensuel maximum dû à partir de janvier 2025 en FCFA sans espace (ex. 250000). Q5 : le litige jugé le 10 mai 2024 peut-il être rouvert ? (oui/non). Q6 : Mme Alipo peut-elle exiger le remboursement du « trop-perçu » d’avant décembre 2024 ? (oui/non).',
+      example: 'Exemple voisin (Aného, non évalué) : pour une taxe légale de 200 000 FCFA plafonnée à 150 000 FCFA par une loi publiée le 01/03/2026 (vigueur le 03/03/2026), les échéances déjà quittancées restent sous l’ancienne règle et les demandes créées après la vigueur passent au nouveau plafond.',
+      success: 'Date de vigueur, qualifications des deux séries de situations (antérieure achevée vs créée après), plafond chiffré et réponses aux deux questions de non-rétroactivité validés.',
       hints: [
         'Posez d’abord la date de vigueur à partir de la parution du 06/12/2024 (J → J+1 → J+2).',
-        'Pour Q2 et Q3, vérifiez si la situation avait fini de produire tous ses effets avant la date trouvée à Q1.',
+        'Pour Q2 et Q3, comparez chaque date à la date de vigueur trouvée à Q1 (support, p. 30).',
         'Pour Q5 et Q6, demandez-vous si rouvrir un jugement définitif ou rembourser des taxes quittancées reviendrait à faire rétroagir la loi.'
       ]
     },
@@ -310,7 +307,7 @@ const exercises = [
       '# Date au format JJ/MM/AAAA ; montant en FCFA sans espace (par exemple 250000).\n\n' +
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\nA_COMPLETER\n\n' +
       '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\nA_COMPLETER\n\n' +
-      '[Question 3 — Nature de la taxe de décembre 2024]\nA_COMPLETER\n\n' +
+      '[Question 3 — Nature de la demande créée le 15 décembre 2024]\nA_COMPLETER\n\n' +
       '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\nA_COMPLETER\n\n' +
       '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nA_COMPLETER\n\n' +
       '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nA_COMPLETER\n',
@@ -322,8 +319,8 @@ const exercises = [
     ],
     tests: [
       { label: 'Question 1 — Date d’entrée en vigueur de la loi nouvelle', stdin: 'q:1', expected: '08/12/2024||8/12/2024||08/12||8 décembre 2024||8 decembre 2024' },
-      { label: 'Question 2 — Nature des taxes payées jusqu’en novembre 2024', stdin: 'q:2', expected: 'eteintes||eteinte||situations eteintes||situation eteinte||des situations eteintes' },
-      { label: 'Question 3 — Nature de la taxe de décembre 2024', stdin: 'q:3', expected: 'en cours||encours||situation en cours||une situation en cours' },
+      { label: 'Question 2 — Nature des taxes payées jusqu’en novembre 2024', stdin: 'q:2', expected: 'eteintes||eteinte||situations eteintes||situation eteinte||des situations eteintes||achevees||achevee' },
+      { label: 'Question 3 — Nature de la demande créée le 15 décembre 2024', stdin: 'q:3', expected: 'nouvelle||nouvelles||situation nouvelle||une situation nouvelle||posterieure||creee posterieurement' },
       { label: 'Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)', stdin: 'q:4', expected: '300000||300 000||300.000||300000 fcfa||300 000 fcfa' },
       { label: 'Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)', stdin: 'q:5', expected: 'non' },
       { label: 'Question 6 — Remboursement du trop-perçu antérieur (oui/non)', stdin: 'q:6', expected: 'non' }
@@ -331,11 +328,11 @@ const exercises = [
     solution:
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\n08/12/2024\n\n' +
       '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\neteintes\n\n' +
-      '[Question 3 — Nature de la taxe de décembre 2024]\nen cours\n\n' +
+      '[Question 3 — Nature de la demande créée le 15 décembre 2024]\nnouvelle\n\n' +
       '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\n300000\n\n' +
       '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nnon\n\n' +
       '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nnon',
-    takeaway: 'Vigueur le 08/12/2024. Taxes payées jusqu’en novembre et litige jugé en mai : éteints (loi ancienne, ni réouverture ni remboursement). Décembre non réglé (en cours) et 2025-2027 : plafond à 300 000 FCFA.'
+    takeaway: 'Vigueur le 08/12/2024. Taxes payées jusqu’en novembre et litige jugé en mai : situations achevées (loi ancienne, ni réouverture ni remboursement). Demande du 15/12/2024 et échéances 2025 : situation nouvelle soumise à la loi nouvelle (plafond 300 000 FCFA, support p. 30).'
   }),
 
   /* ---------- 6. Autonome (ID historique dr-c5-e3) ---------- */

@@ -141,7 +141,7 @@ const chapter = {
     {
       stem: 'Quelle est la première étape recommandée avant d’écrire la moindre ligne de pseudo-code face à un cahier des charges ?',
       opts: [
-        'Préciser entrées, préconditions et format des sorties',
+        'Préciser entrées, préconditions et format exact des sorties',
         'Écrire immédiatement une boucle Pour puis l’adapter par essais',
         'Déclarer dix variables globales pour supprimer les paramètres',
         'Trier toutes les données d’entrée même sans besoin dans l’énoncé'
@@ -159,7 +159,7 @@ const chapter = {
       stem: 'Pour vérifier si un identifiant figure dans un tableau de 100 000 entiers déjà triés, quelle méthode choisir ?',
       opts: [
         'Un tri par sélection suivi d’un affichage',
-        'Une recherche dichotomique',
+        'Une recherche dichotomique dans le tableau trié',
         'Deux boucles Pour imbriquées',
         'Une recherche séquentielle systématique'
       ],
@@ -177,7 +177,7 @@ const chapter = {
       opts: [
         'L’algorithme calcule deux fois plus vite la somme des pairs',
         'L’algorithme calcule finalement la somme des entiers impairs',
-        'Boucle infinie : dès i = 1, i ne change plus',
+        'Boucle infinie : dès le premier tour à i = 1, i ne change plus',
         'L’algorithme s’arrête proprement mais renvoie toujours zéro'
       ],
       answer: 2,
@@ -209,7 +209,7 @@ const chapter = {
     {
       stem: 'Dans la facturation à paliers (> 50 → 10 %, > 10 → 5 %), que se passe-t-il si on teste Si quantite > 10 AVANT Sinon Si quantite > 50 ?',
       opts: [
-        'Au-delà de 50 articles, la remise reste à 5 %',
+        'Au-delà de 50 articles, la première branche reste active (5 %)',
         'Les commandes de exactement 10 articles reçoivent 10 % par erreur',
         'Les deux branches s’exécutent l’une après l’autre (15 % de remise)',
         'Le programme déclenche immédiatement une erreur de syntaxe'
@@ -227,7 +227,7 @@ const chapter = {
       stem: 'Quel cas limite révèle aussitôt un algorithme de maximum qui a initialisé maximum ← 0 ?',
       opts: [
         'Un tableau contenant des valeurs positives ou nulles [0, 5, 10]',
-        'Un tableau uniquement négatif : [-9, -3, -5]',
+        'Un tableau contenant uniquement des valeurs négatives : [-9, -3, -5]',
         'Un tableau déjà trié en ordre strictement croissant [1, 2, 3]',
         'Un tableau contenant des doublons strictement positifs [4, 4, 4]'
       ],
@@ -245,7 +245,7 @@ const chapter = {
       opts: [
         'Changer plusieurs opérateurs au hasard puis relancer le grand jeu',
         'Tout effacer et réécrire intégralement sans relire l’ancien code',
-        'Isoler un petit cas qui échoue et faire sa trace',
+        'Isoler un petit cas précis qui échoue et faire sa trace pas à pas',
         'Ajouter plusieurs variables globales pour observer le total'
       ],
       answer: 2,

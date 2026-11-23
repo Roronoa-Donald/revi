@@ -180,7 +180,7 @@ function atelier(course) {
     box('pitfall', 'Les trois réflexes qui évitent les erreurs d’examen', 'warning', [
       '    <ul>',
       '      <li><strong>Qualifier avant de conclure</strong> : vérifiez les critères cumulatifs (G-A-O-C pour la règle de droit, I-I-E pour la force majeure, C-C-O-C pour le contrat).</li>',
-      '      <li><strong>Poser les dates dans l’ordre</strong> : parution (J) → jour franc (J+1) → vigueur (J+2), puis trier chaque situation (éteinte / en cours / nouvelle).</li>',
+      '      <li><strong>Poser les dates dans l’ordre</strong> : parution (J) → jour franc (J+1) → vigueur (J+2), puis trier chaque situation (antérieure achevée / créée après).</li>',
       '      <li><strong>Distinguer le vocabulaire proche</strong> : absence vs disparition, dol vs erreur, nullité relative vs absolue, abrogation vs nullité.</li>',
       '    </ul>'
     ].join('\n')),
@@ -239,7 +239,7 @@ function formules(course) {
     '  <p class="lead">Les règles essentielles des six chapitres sur une page, dans l’ordre d’un raisonnement juridique.</p>',
 
     bloc('1. Qualifier : objectif, subjectif, règle, sanctions, branches', [
-      '<pre><code>droit objectif    : ensemble des règles générales (code civil, droit pénal)\n',
+      '<pre><code>droit objectif    : ensemble des règles générales (code civil, droit du travail)\n',
       'droits subjectifs : prérogatives reconnues à un sujet (propriété, vote, image)\n',
       'Carbonnier (p. 10) : « si le droit nous permet de faire quelque chose, nous avons le droit de le faire »\n',
       '\n',
@@ -277,7 +277,7 @@ function formules(course) {
     ].join('\n')),
 
     bloc('4. Personnalité juridique', [
-      '<pre><code>personne physique : naissance (vivant et viable) → décès\n',
+      '<pre><code>personne physique : naissance → décès (support, p. 45–47)\n',
       '  exception : enfant simplement conçu (dans son intérêt : succession, assurance)\n',
       '  absence : sans nouvelles 05 ans (p. 47, attente) | disparition : décès probable (naufrage, crash)\n',
       '\n',
@@ -291,7 +291,7 @@ function formules(course) {
       '<pre><code>article 2 du Code civil : « la loi ne dispose que pour l’avenir ; elle n’a point d’effet rétroactif »\n',
       '\n',
       'situation éteinte avant la loi nouvelle → loi ancienne (non-rétroactivité)\n',
-      'situation en cours ou née après         → loi nouvelle (effet immédiat)\n',
+      'situation créée après la vigueur        → loi nouvelle (effet immédiat, p. 30)\n',
       '\n',
       'abrogation : fin de la force obligatoire pour l’avenir (effets passés acquis)\n',
       '  expresse : énoncée par le texte nouveau\n',
@@ -355,38 +355,38 @@ function examens(course) {
         {
           num: 'Exercice 4',
           badge: '/5 — Loi dans le temps',
-          text: 'La loi N entre en vigueur le jour 10. Trois situations : (a) née le 2, éteinte le 8 ; (b) née le 5, encore en cours ; (c) née le 12. Quelle loi s’applique à chacune ? Justifier.',
-          sol: '(a) éteinte avant la vigueur → <strong>loi ancienne</strong> (non-rétroactivité). (b) en cours à la vigueur → <strong>loi nouvelle</strong> (effet immédiat). (c) née après → <strong>loi nouvelle</strong> (effet immédiat). Article 2 du Code civil : « la loi ne dispose que pour l’avenir ; elle n’a point d’effet rétroactif ».'
+          text: 'La loi N entre en vigueur le jour 10. Deux situations : (a) née le 2, achevée le 8 ; (b) créée le 12. Quelle loi s’applique à chacune selon le support (p. 29–30) ? Justifier.',
+          sol: '(a) née antérieurement et achevée avant la vigueur → <strong>loi ancienne</strong> (non-rétroactivité). (b) créée postérieurement → <strong>loi nouvelle</strong> (effet immédiat). Article 2 du Code civil : « la loi ne dispose que pour l’avenir ; elle n’a point d’effet rétroactif ».'
         }
       ]
     },
     {
       title: 'Examen blanc n°2 — variante',
-      intro: 'Sujet orienté juridictions togolaises, personnalité juridique et contrats.',
+      intro: 'Sujet orienté juridictions togolaises, personnalité juridique, sources et abrogation (strictement conforme au support PDF, p. 8–49).',
       items: [
         {
           num: 'Exercice 1',
           badge: '/5 — Juridictions togolaises',
           text: 'Un justiciable perd son procès au TPI de Lomé ; un autre conteste en droit un arrêt de la Cour d’Appel ; un troisième s’est fait justice lui-même. Analyser les trois situations avec les principes du cours.',
-          sol: 'Le perdant au TPI peut <strong>faire appel</strong> devant la Cour d’Appel (double degré de juridiction : réexamen complet du litige). Contre l’arrêt d’appel sur une question de droit, la partie peut former un <strong>pourvoi devant la Cour Suprême</strong> (juge suprême qui contrôle le droit). Celui qui s’est fait justice viole « nul ne peut se faire justice » : juger appartient à l’État.'
+          sol: 'Le perdant au TPI peut <strong>faire appel</strong> devant la Cour d’Appel (double degré de juridiction : réexamen complet du litige). Contre l’arrêt d’appel sur une question de droit, la partie peut saisir la <strong>Cour Suprême</strong> (juge suprême, p. 42). Celui qui s’est fait justice viole « nul n’a le droit de se faire justice » (p. 38) : juger appartient à l’État.'
         },
         {
           num: 'Exercice 2',
           badge: '/5 — Personnalité juridique',
-          text: 'Un père décédé avait contracté une assurance au profit de son enfant à naître (né ensuite vivant et viable) ; une personne est sans nouvelles depuis six ans ; un pêcheur a disparu en mer lors d’un naufrage. Statuer dans les trois cas.',
-          sol: 'L’enfant <strong>simplement conçu</strong> est réputé avoir la personnalité dès sa conception, dans son intérêt : il bénéficie de l’assurance et de la succession. La personne sans nouvelles depuis six ans est en situation d’<strong>absence</strong> (délai de 5 ans, attente). Le pêcheur dont le corps est introuvable après un naufrage est en situation de <strong>disparition</strong> (décès probable).'
+          text: 'Un père décédé avait contracté une assurance au profit de son enfant à naître ; une personne est sans nouvelles depuis six ans ; un pêcheur a disparu en mer lors d’un naufrage. Statuer dans les trois cas (support, p. 46–47).',
+          sol: 'L’enfant <strong>simplement conçu</strong> est réputé avoir la personnalité dès sa conception, dans son intérêt (p. 46) : il bénéficie de l’assurance et de la succession. La personne sans nouvelles depuis six ans est en situation d’<strong>absence</strong> (délai de 05 ans, p. 47). Le pêcheur dont le corps est introuvable après un naufrage est en situation de <strong>disparition</strong> (décès probable, p. 47).'
         },
         {
           num: 'Exercice 3',
-          badge: '/5 — Vices, force majeure et responsabilités',
-          text: 'Un vendeur trafique sciemment un compteur kilométrique ; une inondation imprévue coupe la seule route d’un transporteur pendant dix jours ; un piéton est blessé par un cycliste inconnu. Statuer sur chacun.',
-          sol: 'Manœuvre frauduleuse : <strong>dol</strong> → <strong>nullité relative</strong> (action de la victime). Inondation imprévisible, irrésistible et extérieure : <strong>force majeure</strong> → le débiteur est dispensé. Piéton-cycliste sans contrat : <strong>responsabilité délictuelle</strong> (dommages-intérêts).'
+          badge: '/5 — Branches du droit et sanctions',
+          text: 'Classer dans le droit public ou le droit privé (support, p. 15–19) : les finances publiques, le droit fiscal, le droit commercial et le droit du travail ; puis distinguer amende pénale et dommages-intérêts (p. 12).',
+          sol: '<strong>Droit public</strong> : finances publiques, droit fiscal. <strong>Droit privé</strong> : droit commercial, droit du travail. L’amende est une <strong>sanction pénale</strong> ; les dommages-intérêts versés aux victimes sont une <strong>sanction civile</strong>.'
         },
         {
           num: 'Exercice 4',
-          badge: '/5 — Validité et nullités',
-          text: 'Un contrat de vente entre deux sociétés comporte une cause illicite (fraude fiscale). Le contrat est-il valable ? Quelle nullité encourt-il ? Comparer avec un contrat signé sous la violence.',
-          sol: 'Cause illicite : atteinte à l’ordre public → <strong>nullité absolue</strong> (tout intéressé peut agir). Contrat signé sous violence : vice du consentement → <strong>nullité relative</strong> (seule la victime peut agir pour se protéger).'
+          badge: '/5 — Abrogation et personnes morales',
+          text: 'Une loi nouvelle introduit une disposition incompatible avec un article ancien sans le citer. Quelle abrogation opère (p. 28) ? Puis classer un établissement public et une association à caractère désintéressé (p. 48–49).',
+          sol: 'Incompatibilité sans mention explicite : <strong>abrogation tacite</strong> (anéantissement pour l’avenir, p. 28). Établissement public : <strong>personne morale de droit public</strong> (p. 48). Association à caractère désintéressé : <strong>personne morale de droit privé</strong> (p. 49).'
         }
       ]
     }
@@ -401,16 +401,16 @@ function examens(course) {
   ].join('\n');
 
   const mastery = [
-    { stem: 'Le droit de vote est…', opts: ['une règle de droit', 'un droit subjectif', 'une sanction', 'une coutume'], correct: 1, exp: 'Prérogative reconnue à un sujet de droit.' },
-    { stem: 'La règle de droit est…', opts: ['générale et coercitive', 'individuelle et facultative', 'morale et religieuse', 'secrète et personnelle'], correct: 0, exp: 'Générale, abstraite, obligatoire et coercitive.' },
-    { stem: 'Le jour franc court depuis…', opts: ['le vote', 'la promulgation', 'la parution au Journal officiel', 'la signature d’un maire'], correct: 2, exp: '24 h après la parution, puis la loi entre en vigueur le lendemain.' },
-    { stem: 'Dans la pyramide des normes, les traités ratifiés viennent…', opts: ['au-dessus des lois', 'sous les règlements', 'au-dessus de la Constitution', 'sous les arrêtés municipaux'], correct: 0, exp: 'Constitution > traités ratifiés > lois > règlements.' },
-    { stem: 'Au Togo, le premier degré de juridiction de droit commun est…', opts: ['la Cour Suprême', 'le TPI', 'la Cour d’Appel', 'le Conseil Supérieur de la Magistrature'], correct: 1, exp: 'Les TPI sont les juridictions de droit commun de premier degré.' },
-    { stem: 'La personnalité physique se perd au…', opts: ['divorce', 'décès', 'déménagement', 'changement d’emploi'], correct: 1, exp: 'Le décès marque la fin de la personnalité juridique.' },
-    { stem: 'La disparition suppose…', opts: ['sans nouvelles pendant cinq ans sans accident', 'corps introuvable et décès probable (naufrage, crash)', 'une amende pénale impayée', 'un simple retard de voyage'], correct: 1, exp: 'Circonstances accidentelles rendant le décès probable ; l’absence est la situation d’attente.' },
-    { stem: 'Une situation en cours au jour de la loi nouvelle…', opts: ['reste sous l’ancienne loi', 'passe sous la loi nouvelle par effet immédiat', 'est annulée automatiquement', 'échappe à toute loi'], correct: 1, exp: 'Effet immédiat ; seules les situations éteintes restent sous la loi ancienne.' },
-    { stem: 'Le dol emporte…', opts: ['la nullité absolue', 'la nullité relative', 'une abrogation tacite', 'aucune sanction'], correct: 1, exp: 'Vice du consentement : nullité relative (seule la victime peut agir).' },
-    { stem: 'La force majeure exige trois critères cumulatifs…', opts: ['annoncé, interne et financier', 'imprévisible, irrésistible et extérieur', 'général, abstrait et coercitif', 'matériel, psychologique et ancien'], correct: 1, exp: 'I-I-E : imprévisible, irrésistible et extérieur → le débiteur est dispensé.' }
+    { stem: 'Le droit de vote est…', opts: ['une règle de droit', 'un droit subjectif', 'une sanction', 'une coutume'], correct: 1, exp: 'Prérogative reconnue à un sujet de droit (support, p. 10).' },
+    { stem: 'La règle de droit est…', opts: ['générale et coercitive', 'individuelle et facultative', 'morale et religieuse', 'secrète et personnelle'], correct: 0, exp: 'Générale, abstraite, obligatoire et coercitive (support, p. 11).' },
+    { stem: 'Le jour franc court depuis…', opts: ['le vote', 'la promulgation', 'la parution au Journal officiel', 'la signature d’un maire'], correct: 2, exp: '24 h après la parution, puis la loi entre en vigueur le lendemain (support, p. 26–27).' },
+    { stem: 'Dans la pyramide des normes, les traités ratifiés viennent…', opts: ['au-dessus des lois', 'sous les règlements', 'au-dessus de la Constitution', 'sous les arrêtés municipaux'], correct: 0, exp: 'Constitution > traités > lois > règlements (support, p. 36).' },
+    { stem: 'Au Togo, le premier degré de juridiction de droit commun est…', opts: ['la Cour Suprême', 'le TPI', 'la Cour d’Appel', 'le Conseil Supérieur de la Magistrature'], correct: 1, exp: 'Les TPI sont les juridictions de droit commun de premier degré (support, p. 42).' },
+    { stem: 'La personnalité physique se perd au…', opts: ['divorce', 'décès', 'déménagement', 'changement d’emploi'], correct: 1, exp: 'Le décès marque la fin de la personnalité juridique (support, p. 47).' },
+    { stem: 'La disparition suppose…', opts: ['sans nouvelles pendant cinq ans sans accident', 'corps introuvable et décès probable (naufrage, crash)', 'une amende pénale impayée', 'un simple retard de voyage'], correct: 1, exp: 'Circonstances accidentelles rendant le décès probable ; l’absence vise le délai de 05 ans (support, p. 47).' },
+    { stem: 'Une situation créée postérieurement à l’entrée en vigueur d’une loi nouvelle…', opts: ['reste sous l’ancienne loi', 'passe sous la loi nouvelle par effet immédiat', 'est annulée automatiquement', 'échappe à toute loi'], correct: 1, exp: 'Effet immédiat de la loi nouvelle sur toutes les situations créées postérieurement (support, p. 30).' },
+    { stem: 'Une disposition nouvelle incompatible avec un article ancien non cité entraîne…', opts: ['une abrogation expresse', 'une abrogation tacite', 'une rétroactivité', 'une coutume'], correct: 1, exp: 'Abrogation tacite ou implicite par incompatibilité (support, p. 28).' },
+    { stem: 'Une association à caractère désintéressé est classée par le support (p. 49) parmi…', opts: ['les personnes morales de droit public', 'les personnes morales de droit privé', 'les personnes physiques', 'les juridictions spécialisées'], correct: 1, exp: 'Associations à caractère désintéressé, sociétés commerciales et entreprises privées : droit privé (p. 49).' }
   ];
 
   const body = [
@@ -479,7 +479,7 @@ function exercices(course) {
     ], [
       '<p><strong>1. Droit objectif / droits subjectifs :</strong> Le droit objectif rassemble les règles générales et obligatoires qui gouvernent la société ; les droits subjectifs sont les prérogatives qu’il reconnaît à une personne (propriété, vote, image). Carbonnier (support, p. 10) : « si le droit (objectif) nous permet de faire quelque chose, nous avons le droit (subjectif) de le faire ».</p>',
       '<p><strong>2. Pyramide des normes (C-T-L-R) :</strong> Constitution (Ve République, 2024), traités et accords internationaux ratifiés, lois (organiques, ordinaires, ordonnances), règlements (décrets et arrêtés).</p>',
-      '<p><strong>3. Personnalité juridique :</strong> Acquise à la naissance vivante et viable, perdue au décès ; par exception, elle remonte à la conception uniquement dans l’intérêt de l’enfant (succession, assurance du père décédé) s’il naît vivant et viable.</p>',
+      '<p><strong>3. Personnalité juridique :</strong> Acquise à la naissance, perdue au décès (support, p. 45–47) ; par exception, elle remonte à la conception uniquement dans l’intérêt de l’enfant (succession, assurance du père décédé, p. 46).</p>',
       '<p><strong>4. Juridictions togolaises (loi N° 2019-015) :</strong> TPI au 1er degré (civil et pénal), Cour d’Appel au 2e degré (réexamen complet du litige), Cour Suprême (juge suprême en civil, pénal et administratif qui vérifie le droit, pas les faits).</p>'
     ].join('\n')),
 
@@ -487,12 +487,12 @@ function exercices(course) {
     item('Application', 'n2', [
       'Vérifier les quatre conditions de validité du contrat enseignées dans le cours (C-C-O-C : capacité, consentement, objet, cause).',
       'Distinguer les trois vices du consentement (erreur, dol, violence), leur sanction et le régime de la lésion.',
-      'Statuer sur trois situations autour de l’entrée en vigueur d’une loi nouvelle (éteinte, en cours, née après) selon l’article 2 du Code civil.',
+      'Statuer sur deux situations autour de l’entrée en vigueur d’une loi nouvelle (antérieure achevée vs créée postérieurement) selon l’article 2 du Code civil (p. 29–30).',
       'Différencier abrogation expresse, abrogation tacite et maintien en vigueur d’un article ancien.'
     ], [
-      '<p><strong>1. Validité du contrat (C-C-O-C) :</strong> Capacité des parties (chaîne personnalité → capacité → contrat), consentement libre et éclairé, objet certain et licite, cause licite. Objet ou cause illicites → nullité absolue (ordre public).</p>',
-      '<p><strong>2. Vices du consentement et lésion :</strong> Erreur (croyance fausse), dol (manœuvres frauduleuses), violence (contrainte physique ou morale) → nullité relative (seule la victime peut agir). La lésion n’est sanctionnée que dans les cas prévus par la loi.</p>',
-      '<p><strong>3. Loi dans le temps :</strong> Parution + jour franc de 24 h → vigueur le lendemain. Situation éteinte avant vigueur → loi ancienne (non-rétroactivité) ; situation en cours ou née après → loi nouvelle (effet immédiat).</p>',
+      '<p><strong>1. Validité du contrat (complément hors programme, Ch. 6) :</strong> Capacité des parties, consentement libre et éclairé, objet certain et licite, cause licite.</p>',
+      '<p><strong>2. Vices du consentement (complément hors programme, Ch. 6) :</strong> Erreur, dol, violence → nullité relative (seule la victime peut agir).</p>',
+      '<p><strong>3. Loi dans le temps (support, p. 26–30) :</strong> Parution + jour franc de 24 h → vigueur le lendemain. Situation antérieure achevée → loi ancienne (non-rétroactivité) ; situation créée postérieurement → loi nouvelle (effet immédiat).</p>',
       '<p><strong>4. Abrogation :</strong> Expresse (énoncée par le texte nouveau), tacite (incompatibilité sans citation), ou maintien si l’article n’est ni cité ni contredit. Elle agit uniquement pour l’avenir.</p>'
     ].join('\n')),
 

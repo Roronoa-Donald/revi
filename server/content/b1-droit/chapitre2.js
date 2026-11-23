@@ -97,8 +97,8 @@ module.exports = {
             after: 'Décision juridictionnelle → jurisprudence (source indirecte).'
           },
           {
-            label: 'Étape 2 — La chronique d’un professeur de l’Université de Lomé',
-            before: 'Document : article d’analyse signé par un universitaire.',
+            label: 'Étape 2 — La chronique d’un professeur de droit à Aného',
+            before: 'Document : article d’analyse signé par un enseignant-chercheur.',
             after: 'Opinion d’un auteur juridique → doctrine (source indirecte, sans force obligatoire).'
           }
         ]
@@ -115,15 +115,15 @@ module.exports = {
       title: 'Le parcours d’une loi : adoption, promulgation, publication et jour franc',
       notions: ['concept.etablissement-loi'],
       explanation:
-        '<p>Une loi ne devient pas obligatoire dès le vote au Parlement. Elle traverse quatre étapes successives :</p>' +
+        '<p>Une loi ne devient pas obligatoire dès son dépôt. Selon le support (p. 25–27), elle traverse quatre étapes successives :</p>' +
         '<ol>' +
-        '<li><strong>Adoption</strong> : le texte est voté par le Parlement (l’Assemblée nationale).</li>' +
-        '<li><strong>Promulgation</strong> : le Président de la République constate l’existence de la loi votée et ordonne son exécution.</li>' +
-        '<li><strong>Publication</strong> : le texte est inséré au <strong>Journal officiel de la République togolaise</strong> afin d’être porté à la connaissance de tous.</li>' +
-        '<li><strong>Jour franc</strong> : un délai de <strong>24 heures</strong> s’écoule à compter de la parution au Journal officiel. La loi entre en vigueur le lendemain du jour franc.</li>' +
+        '<li><strong>Élaboration et adoption</strong> : un texte initié par le gouvernement est un <em>projet de loi</em> ; initié par un ou plusieurs parlementaires (Députés ou Sénateurs), c’est une <em>proposition de loi</em>. Le texte est examiné puis voté par le <strong>Parlement (Assemblée nationale, Sénat)</strong> (support, p. 25).</li>' +
+        '<li><strong>Promulgation</strong> : le <strong>Président de la République (Président du Conseil au Togo)</strong> reconnaît le texte adopté par le Parlement comme loi de la République et ordonne son exécution sur toute l’étendue du territoire national (support, p. 26).</li>' +
+        '<li><strong>Publication</strong> : la nouvelle loi est portée à la connaissance des citoyens par son insertion au <strong>Journal officiel</strong> ou dans un journal d’annonces légales (support, p. 26).</li>' +
+        '<li><strong>Jour franc</strong> : un délai de <strong>24 heures consécutives</strong> s’écoule à compter de la date de parution du Journal officiel. La loi entre définitivement en vigueur le lendemain du jour franc (support, p. 26–27).</li>' +
         '</ol>' +
-        '<p>Exemple du support : parution au Journal officiel le <strong>03/09/2025</strong> → jour franc le <strong>04/09/2025</strong> → entrée en vigueur le <strong>05/09/2025</strong>. ' +
-        'Passé ce délai, s’applique la maxime <strong>« nul n’est censé ignorer la loi »</strong> : personne ne peut échapper à la loi en prétextant ne pas l’avoir lue.</p>',
+        '<p>Exemple du support (p. 27) : parution au Journal officiel le <strong>03/09/2025</strong> → jour franc le <strong>04/09/2025</strong> → entrée en vigueur le <strong>05/09/2025</strong>. ' +
+        'Passé ce délai, s’applique la maxime <strong>« nul n’est censé ignorer la loi »</strong> : chacun est supposé avoir pris connaissance de son existence.</p>',
       analogy:
         'C’est comme un nouveau règlement d’immeuble : les propriétaires le votent en réunion (adoption), le syndic le signe (promulgation), on l’affiche dans le hall (publication), puis on laisse une journée entière d’affichage (jour franc) avant de l’appliquer le lendemain.',
       worked: {
@@ -147,11 +147,11 @@ module.exports = {
         ]
       },
       pitfall: {
-        symptom: 'Faire courir le jour franc à partir du vote à l’Assemblée ou de la promulgation par le Président.',
-        correction: 'Tant qu’une loi n’est pas publiée au Journal officiel, les citoyens ne peuvent la connaître : le jour franc court toujours depuis la date de parution.',
-        source: 'Support « Introduction au Droit » (cdp MILILA 2026) — exemple du 03/09 → 04/09 → 05/09.'
+        symptom: 'Faire courir le jour franc à partir du vote au Parlement (Assemblée nationale, Sénat) ou de la promulgation.',
+        correction: 'Tant qu’une loi n’est pas publiée au Journal officiel, les citoyens ne peuvent la connaître : le jour franc court toujours depuis la date de parution (support, p. 26–27).',
+        source: 'Support « Introduction au Droit » (cdp MILILA 2026), p. 25–27.'
       },
-      mnemonic: '<strong>A-P-P-J</strong> : <strong>A</strong>doption (Parlement) → <strong>P</strong>romulgation (Président) → <strong>P</strong>ublication (Journal officiel) → <strong>J</strong>our franc (24 h) → vigueur le lendemain.',
+      mnemonic: '<strong>A-P-P-J</strong> : <strong>A</strong>doption (Parlement : Assemblée nationale, Sénat) → <strong>P</strong>romulgation (Président de la République / Président du Conseil) → <strong>P</strong>ublication (Journal officiel) → <strong>J</strong>our franc (24 h) → vigueur le lendemain.',
       practice: ['dr-c2-e5', 'dr-c2-e2']
     },
     {
@@ -284,7 +284,7 @@ module.exports = {
     },
     {
       id: 'dr-c2-q5',
-      stem: 'Dans le parcours d’une loi, quel acte est accompli par le Président de la République après le vote du Parlement ?',
+      stem: 'Dans le parcours d’une loi (support, p. 26), quel acte est accompli par le Président de la République (Président du Conseil au Togo) après le vote du Parlement ?',
       opts: [
         'La promulgation, qui reconnaît la loi votée et ordonne son exécution.',
         'L’adoption, qui consiste à débattre et voter les articles de la loi.',
@@ -292,10 +292,10 @@ module.exports = {
         'La coutume, qui transforme la loi écrite en usage oral non publié.'
       ],
       answer: 0,
-      exp: 'Le Parlement adopte la loi ; le Président de la République la promulgue ; le Journal officiel la publie.',
+      exp: 'Le Parlement (Assemblée nationale, Sénat) adopte la loi ; le Président de la République (Président du Conseil au Togo) la promulgue ; le Journal officiel la publie (support, p. 25–26).',
       refutations: {
-        '1': 'L’adoption est l’acte du Parlement (Assemblée nationale), pas du Président.',
-        '2': 'La jurisprudence émane des juridictions saisies de litiges, non du Président.',
+        '1': 'L’adoption est l’acte du Parlement (Assemblée nationale, Sénat), pas de l’autorité de promulgation.',
+        '2': 'La jurisprudence émane des juridictions saisies de litiges, non de la promulgation.',
         '3': 'La coutume est une pratique non écrite, distincte du processus législatif.'
       },
       notions: ['concept.etablissement-loi']

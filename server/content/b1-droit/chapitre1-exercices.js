@@ -52,7 +52,7 @@ const exercises = [
           options: [
             'Parce qu’un maire ne peut jamais signer de texte juridique',
             'Parce que l’acte vise une personne nommée : le caractère général et abstrait manque',
-            'Parce que l’acte relève toujours du droit pénal'
+            'Parce que l’acte relève toujours d’une règle morale'
           ]
         })
       },
@@ -158,14 +158,14 @@ const exercises = [
       notions: ['concept.branches-du-droit'],
       format: 'Grille de choix fermés',
       context: 'Un étudiant de B1 prépare un tableau de synthèse sur les branches du droit. Il doit classer correctement chaque discipline et justifier la frontière entre droit public et droit privé.',
-      given: 'Cas 1 : classement du droit fiscal.\nCas 2 : classement du droit du travail.\nCas 3 : classement du droit pénal dans le support du cours.\nCas 4 : raison pour laquelle le droit civil reste du droit privé bien que ses lois soient votées par le Parlement.',
+      given: 'Cas 1 : classement du droit fiscal.\nCas 2 : classement du droit du travail.\nCas 3 : classement des finances publiques (loi de finances, deniers publics) dans le support du cours.\nCas 4 : raison pour laquelle le droit civil reste du droit privé bien que ses lois soient votées par le Parlement.',
       expected: 'Sélectionnez la réponse exacte pour chacun des quatre cas.',
       example: 'Exemple voisin (non évalué) : le droit constitutionnel organise les pouvoirs de l’État et se rattache à la sphère publique.',
       success: 'Les quatre diagnostics sont exacts.',
       hints: [
         'Pour le cas 1, demandez-vous si la collecte de l’impôt relève de la puissance publique ou de relations entre particuliers.',
         'Pour le cas 2, repérez qui sont les deux parties liées par un contrat de travail dans une entreprise privée.',
-        'Pour les cas 3 et 4, vérifiez la position du support sur l’ordre public et rappelez-vous que le critère tient aux rapports régis, non à l’auteur de la loi.'
+        'Pour les cas 3 et 4, relisez les subdivisions du droit public (p. 17) et rappelez-vous que le critère tient aux rapports régis, non à l’auteur de la loi.'
       ]
     },
     starter: grid('dr-c1-e6', 'Grandes branches du droit', [
@@ -188,14 +188,14 @@ const exercises = [
         })
       },
       {
-        label: 'Classement du droit pénal dans le support',
-        data: ['Dans quelle grande branche le support du cours classe-t-il le droit pénal ?'],
+        label: 'Classement des finances publiques dans le support',
+        data: ['Dans quelle grande branche le support du cours classe-t-il les finances publiques (loi de finances, deniers publics) ?'],
         widget: 'select ' + JSON.stringify({
           value: 'index',
           placeholder: 'Choisir…',
           options: [
-            'Droit privé, parce que la victime est souvent un particulier',
-            'Droit public, parce qu’il sanctionne les atteintes à l’ordre public au nom de la société',
+            'Droit privé, parce que des entreprises privées répondent aux appels d’offres',
+            'Droit public, parce qu’elles régissent les opérations relatives aux deniers publics',
             'Hors du droit objectif'
           ]
         })
@@ -218,7 +218,7 @@ const exercises = [
     tests: [
       { label: 'Droit fiscal', stdin: 'cas:1', expected: '2' },
       { label: 'Droit du travail', stdin: 'cas:2', expected: '1' },
-      { label: 'Place du droit pénal', stdin: 'cas:3', expected: '2' },
+      { label: 'Place des finances publiques', stdin: 'cas:3', expected: '2' },
       { label: 'Critère public / privé', stdin: 'cas:4', expected: '1' }
     ],
     solution: gridSolution(['2', '1', '2', '1']),
@@ -320,7 +320,7 @@ const exercises = [
         'Texte 1 — Délibération du marché : « tout commerçant qui refuse le contrôle de son registre des ventes est passible d’une amende ».\n' +
         'Texte 2 — Rappel d’un notable du quartier : « soyez honnêtes dans vos pesées et charitables envers les nécessiteux ».\n' +
         'Texte 3 — Autorisation d’occupation : « la société Etex SARL est autorisée à occuper le kiosque n° 12 jusqu’au 31 décembre 2025 ».\n' +
-        'Texte 4 — Loi qui fixe la majorité à dix-huit ans révolus.\n' +
+        'Texte 4 — Loi qui interdit le vol et le meurtre sur tout le territoire national sous peine de sanction pénale.\n' +
         'Texte 5 — Note de service : « M. Kwami Adjallé est affecté à la caisse centrale du marché à compter du 1er juin 2025 ».',
       expected: 'Répondez aux 6 questions dans la grille : pour Q1 à Q5, indiquez « regle de droit », « regle morale » ou « mesure individuelle » ; pour Q6, nommez le second caractère de la règle de droit qui manque au texte 2.',
       example: 'Exemple voisin (marché de Dapaong, non évalué) : l’interdiction du vol punie par la loi est générale et sanctionnée par l’État ; le respect des anciens est général sans sanction publique ; l’attribution de l’étal n° 7 à M. Tchalim vise une personne nommée.',

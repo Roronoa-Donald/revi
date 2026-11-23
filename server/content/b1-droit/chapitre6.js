@@ -14,9 +14,9 @@ module.exports = {
   n: 6,
   template: 2,
   free: false,
-  title: 'Contrats et obligations',
-  short: 'Contrats & obligations',
-  toc: 'Quatre conditions de validité (C-C-O-C) ; vices du consentement et lésion ; inexécution et force majeure ; responsabilités.',
+  title: 'Contrats et obligations (complément hors programme)',
+  short: 'Contrats (complément)',
+  toc: 'Complément hors support PDF MILILA 2026 (non évalué à l’examen) : conditions de validité (C-C-O-C), vices du consentement, force majeure, responsabilités.',
   time: '≈ 2 h de travail',
 
   before: {
@@ -33,8 +33,8 @@ module.exports = {
       }
     ],
     why:
-      'Un engagement signé par un mineur sans représentant légal, un vendeur qui trompe volontairement son acheteur, une livraison rendue impossible par une catastrophe imprévue ou un dommage causé entre inconnus : ' +
-      'ce dernier chapitre donne la grille complète pour vérifier la validité d’un contrat et statuer sur la responsabilité.'
+      'Complément hors programme (hors support PDF « Introduction au Droit » cdp MILILA 2026, qui s’arrête au chapitre 4 p. 49 ; non évalué à l’examen officiel) : ' +
+      'ce chapitre d’ouverture présente les notions classiques de validité du contrat, de vices du consentement, de force majeure et de responsabilité civile.'
   },
 
   objectives: [
@@ -69,7 +69,7 @@ module.exports = {
             after: 'Les quatre cases C-C-O-C sont cochées → contrat valablement formé.'
           },
           {
-            label: 'Étape 2 — Emprunt bancaire signé seul par un collégien de 15 ans',
+            label: 'Étape 2 — Emprunt bancaire signé seul par un collégien mineur',
             before: 'Le tuteur légal n’a pas consenti et refuse de valider l’opération.',
             after: 'Il manque la capacité d’exercice → contrat exposé à la nullité.'
           }

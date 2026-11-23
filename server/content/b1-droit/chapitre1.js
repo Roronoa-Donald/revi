@@ -45,7 +45,7 @@ module.exports = {
       explanation:
         '<p>En français, le mot « droit » désigne deux réalités distinctes mais liées :</p>' +
         '<ul>' +
-        '<li>Le <strong>droit objectif</strong> est l’ensemble des règles juridiques qui gouvernent la vie en société et s’imposent à tous (par exemple le code civil, le droit pénal ou le droit du travail).</li>' +
+        '<li>Le <strong>droit objectif</strong> est l’ensemble des règles juridiques qui gouvernent la vie en société et s’imposent à tous (par exemple le code civil ou le droit du travail) (support, p. 10).</li>' +
         '<li>Les <strong>droits subjectifs</strong> sont les prérogatives individuelles que le droit objectif reconnaît à un sujet de droit (par exemple le droit de propriété, le droit de vote ou le droit à l’image).</li>' +
         '</ul>' +
         '<p>Les deux sens s’articulent directement : c’est parce que le droit objectif autorise une action qu’une personne dispose d’un droit subjectif. ' +
@@ -130,7 +130,7 @@ module.exports = {
         '<p>Parce que la règle de droit est coercitive, sa violation expose son auteur à une sanction. Le cours distingue <strong>quatre familles de sanctions</strong> :</p>' +
         '<ul>' +
         '<li><strong>Sanctions pénales</strong> : elles punissent une infraction (amendes versées à l’État, peine d’emprisonnement).</li>' +
-        '<li><strong>Sanctions civiles</strong> : elles réparent un préjudice causé à autrui (dommages-intérêts versés à la victime, annulation d’un acte).</li>' +
+        '<li><strong>Sanctions civiles</strong> : elles réparent un préjudice causé à autrui (dommages-intérêts versés aux victimes de la violation de la règle de droit, support p. 12).</li>' +
         '<li><strong>Sanctions administratives</strong> : prononcées par l’administration pour un manquement réglementaire (retrait d’autorisation, suspension d’activité, fermeture administrative).</li>' +
         '<li><strong>Sanctions disciplinaires</strong> : prononcées dans un cadre professionnel ou institutionnel interne (avertissement, blâme, licenciement prononcé par l’employeur après avis disciplinaire ; exclusion d’un établissement).</li>' +
         '</ul>',
@@ -165,10 +165,10 @@ module.exports = {
       explanation:
         '<p>Pour s’orienter dans l’ensemble des règles, le droit se divise en deux grandes branches :</p>' +
         '<ul>' +
-        '<li>Le <strong>droit public</strong> régit l’organisation de l’État et des collectivités publiques ainsi que leurs rapports avec les particuliers. Il comprend notamment le <em>droit constitutionnel</em>, le <em>droit administratif</em>, le <em>droit fiscal</em>, le <em>droit pénal</em> (qui défend l’ordre public) et le <em>droit international public</em>.</li>' +
-        '<li>Le <strong>droit privé</strong> régit les rapports entre particuliers (personnes privées et entreprises). Il comprend notamment le <em>droit civil</em>, le <em>droit commercial</em>, le <em>droit du travail</em> et le <em>droit international privé</em>.</li>' +
+        '<li>Le <strong>droit public</strong> régit l’organisation de l’État et des collectivités publiques ainsi que leurs rapports avec les particuliers (support, p. 15–17). Il comprend notamment le <em>droit constitutionnel</em>, le <em>droit administratif</em>, le <em>droit fiscal</em>, les <em>finances publiques</em> (loi de finances, deniers publics) et le <em>droit international public</em>.</li>' +
+        '<li>Le <strong>droit privé</strong> régit les rapports entre particuliers ou personnes privées, physiques ou morales (support, p. 18–19). Il comprend notamment le <em>droit civil</em>, le <em>droit commercial</em>, le <em>droit du travail</em> et le <em>droit international privé</em>.</li>' +
         '</ul>' +
-        '<p>Le critère simple du support : si l’État ou une collectivité publique intervient dans sa mission publique (impôt, fonctionnement des pouvoirs publics, répression pénale), on est en <strong>droit public</strong> ; si le rapport oppose des particuliers entre eux (vente, bail, mariage, contrat de travail privé), on est en <strong>droit privé</strong>.</p>',
+        '<p>Le critère simple du support : si l’État ou une personne publique intervient dans sa mission publique (impôt, fonctionnement des pouvoirs publics, loi de finances, service public), on est en <strong>droit public</strong> ; si le rapport oppose des particuliers entre eux (état des personnes, commerce, contrat de travail privé), on est en <strong>droit privé</strong>.</p>',
       analogy:
         'Pensez à une ville : les règles qui organisent la mairie, les impôts locaux et les services municipaux relèvent du <strong>droit public</strong> ; les accords entre un commerçant, son fournisseur et son bailleur relèvent du <strong>droit privé</strong>.',
       worked: {
@@ -185,9 +185,9 @@ module.exports = {
             after: 'Rapport entre deux particuliers → droit privé.'
           },
           {
-            label: 'Étape 3 — Poursuite contre un auteur de vol',
-            before: 'Matière : droit pénal (répression d’une infraction au nom de la société).',
-            after: 'Classé par le support dans le droit public (défense de l’ordre public).'
+            label: 'Étape 3 — Établissement et exécution de la loi de finances',
+            before: 'Matière : finances publiques (opérations relatives aux deniers publics, support p. 17).',
+            after: 'Gestion des deniers publics par l’État → droit public.'
           }
         ]
       },
@@ -196,19 +196,19 @@ module.exports = {
         correction: 'Toute loi émane du Parlement, même en droit privé ! Le critère porte sur la nature des rapports régis : entre particuliers (droit privé) ou avec la puissance publique (droit public).',
         source: 'Erreur classique sur la summa divisio public / privé.'
       },
-      mnemonic: '<strong>Public = Puissance publique</strong> (État, impôt, Constitution, administration, pénal). <strong>Privé = Particuliers</strong> (civil, commerce, travail).',
+      mnemonic: '<strong>Public = Puissance publique</strong> (Constitution, administration, fiscal, finances publiques, international public). <strong>Privé = Particuliers</strong> (civil, commerce, travail, international privé).',
       practice: ['dr-c1-e6']
     }
   ],
 
   memo: [
-    { notion: 'Droit objectif', line: 'Ensemble des règles générales et obligatoires qui gouvernent la vie en société.', example: 'Code civil, droit pénal' },
+    { notion: 'Droit objectif', line: 'Ensemble des règles générales et obligatoires qui gouvernent la vie en société.', example: 'Code civil (support, p. 10)' },
     { notion: 'Droits subjectifs', line: 'Prérogatives reconnues à un sujet de droit par le droit objectif.', example: 'Droit de propriété, droit de vote, droit à l’image' },
     { notion: 'Règle de droit', line: 'Générale et abstraite + obligatoire et coercitive (sanction étatique).', example: 'Port obligatoire du casque ; interdiction du vol' },
     { notion: 'Mesure individuelle', line: 'Décision visant une personne ou une entreprise nommément désignée (pas générale).', example: 'Nomination nominative d’une trésorière de bibliothèque' },
     { notion: 'Règle morale / religieuse', line: 'Générale, mais dépourvue de sanction appliquée par l’État.', example: 'Courtoisie envers ses voisins, entraide familiale' },
     { notion: 'Sanctions (P-C-A-D)', line: 'Pénale (État), civile (victime), administrative (administration), disciplinaire (interne).', example: 'Amende / dommages-intérêts / suspension / blâme' },
-    { notion: 'Droit public', line: 'Organisation de l’État et des collectivités publiques, rapports avec les particuliers.', example: 'Constitutionnel, administratif, fiscal, pénal' },
+    { notion: 'Droit public', line: 'Organisation de l’État et des collectivités publiques, rapports avec les particuliers.', example: 'Constitutionnel, administratif, fiscal, finances publiques' },
     { notion: 'Droit privé', line: 'Rapports des particuliers entre eux.', example: 'Civil, commercial, travail, international privé' }
   ],
 
@@ -328,14 +328,14 @@ module.exports = {
         'Administrative, car une autorité administrative suspend une autorisation d’activité.',
         'Civile, puisque les riverains recevraient directement une indemnité financière.',
         'Pénale, parce que toute fermeture provisoire équivaudrait à de l’emprisonnement.',
-        'Disciplinaire, puisque le gérant privé serait un agent interne de la préfecture.'
+        'Disciplinaire, puisque le gérant privé serait un agent interne de l’administration.'
       ],
       answer: 0,
       exp: 'La suspension d’activité ou le retrait d’autorisation prononcé par l’administration est une sanction administrative.',
       refutations: {
         '1': 'Aucun dommage-intérêt n’est versé aux riverains : il s’agit d’une décision administrative portant sur une autorisation d’exploitation.',
-        '2': 'Le préfet n’est pas un juge pénal et ne prononce ni prison ni amende pénale ici.',
-        '3': 'Le gérant privé n’est pas soumis au pouvoir disciplinaire interne de la préfecture.'
+        '2': 'L’autorité administrative n’est pas un juge pénal et ne prononce ni prison ni amende pénale ici.',
+        '3': 'Le gérant privé n’est pas soumis au pouvoir disciplinaire interne de l’administration.'
       },
       notions: ['concept.sanctions']
     },
@@ -400,7 +400,7 @@ module.exports = {
     { q: 'Quels sont les deux caractères cumulatifs de la règle de droit ?', a: 'Générale et abstraite (vise des situations, jamais une personne nommée) ; obligatoire et coercitive (sanction appliquée par l’autorité publique).' },
     { q: 'Comment distinguer règle de droit, règle morale et mesure individuelle ?', a: 'Mesure individuelle : pas générale (personne nommée). Règle morale : générale mais sans sanction étatique. Règle de droit : générale ET sanctionnée par l’État.' },
     { q: 'Quelles sont les quatre familles de sanctions ?', a: 'Pénales (amende, prison), civiles (dommages-intérêts à la victime), administratives (retrait d’autorisation, suspension), disciplinaires (avertissement, blâme, licenciement).' },
-    { q: 'Comment distinguer droit public et droit privé ?', a: 'Droit public : État, collectivités publiques et leurs rapports avec les particuliers (constitutionnel, administratif, fiscal, pénal). Droit privé : rapports entre particuliers (civil, commercial, travail).' }
+    { q: 'Comment distinguer droit public et droit privé ?', a: 'Droit public : État, collectivités publiques et leurs rapports avec les particuliers (constitutionnel, administratif, fiscal, finances publiques, international public). Droit privé : rapports entre particuliers (civil, commercial, travail, international privé).' }
   ],
 
   exercises

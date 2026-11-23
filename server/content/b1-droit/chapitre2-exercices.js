@@ -283,10 +283,10 @@ const exercises = [
       context: 'En novembre 2025, un journaliste du quotidien L’Éveil retrace le parcours législatif d’une loi encadrant le commerce en ligne à Lomé, depuis son vote jusqu’à sa parution au Journal officiel de la République togolaise.',
       given: 'Chronologie du dossier législatif (cas fictif) :\n' +
         'Vote et adoption du texte : mardi 4 novembre 2025.\n' +
-        'Acte par lequel le Président de la République reconnaît le texte et ordonne son exécution : vendredi 14 novembre 2025.\n' +
+        'Acte par lequel le Président de la République (Président du Conseil au Togo) reconnaît le texte et ordonne son exécution : vendredi 14 novembre 2025.\n' +
         'Parution au Journal officiel de la République togolaise : samedi 22 novembre 2025.\n' +
         'Incident : le 26 novembre 2025, un vendeur invoque son ignorance de la loi nouvelle.',
-      expected: 'Répondez aux 6 questions (format de date JJ/MM/AAAA pour Q4 et Q5) : Q1 organe qui adopte la loi ; Q2 nom de l’acte accompli par le Président le 14 novembre (un mot) ; Q3 durée en heures du jour franc (un nombre) ; Q4 date du jour franc ; Q5 date d’entrée en vigueur ; Q6 recevabilité de l’ignorance du vendeur (oui/non).',
+      expected: 'Répondez aux 6 questions (format de date JJ/MM/AAAA pour Q4 et Q5) : Q1 organe qui adopte la loi ; Q2 nom de l’acte accompli le 14 novembre (un mot) ; Q3 durée en heures du jour franc (un nombre) ; Q4 date du jour franc ; Q5 date d’entrée en vigueur ; Q6 recevabilité de l’ignorance du vendeur (oui/non).',
       example: 'Exemple voisin (pharmacies de garde de Kara, non évalué) : si une loi paraît au Journal officiel le 25/02/2026, le jour franc tombe le 26/02/2026 et la loi entre en vigueur le 27/02/2026.',
       success: 'L’organe, l’acte présidentiel, la durée, les deux dates (jour franc et vigueur) et la réponse sur la recevabilité sont exacts.',
       hints: [
@@ -311,7 +311,7 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — L’organe qui adopte la loi', stdin: 'q:1', expected: 'assemblee nationale||l\'assemblee nationale||l assemblee nationale||parlement||le parlement' },
+      { label: 'Question 1 — L’organe qui adopte la loi', stdin: 'q:1', expected: 'parlement||le parlement||assemblee nationale||l\'assemblee nationale||l assemblee nationale||assemblee nationale et senat||parlement (assemblee nationale, senat)' },
       { label: 'Question 2 — L’acte accompli par le Président', stdin: 'q:2', expected: 'promulgation||la promulgation' },
       { label: 'Question 3 — Durée en heures du jour franc', stdin: 'q:3', expected: '24||24 heures||24 h||vingt-quatre||vingt quatre' },
       { label: 'Question 4 — Date du jour franc', stdin: 'q:4', expected: '23/11/2025||23/11/25||23/11||23 novembre 2025' },
