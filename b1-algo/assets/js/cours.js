@@ -528,33 +528,12 @@
     });
   }
 
-  /* ---------- Coloration du pseudo-code (grammaire partagée, puis coloriseur statique) ---------- */
-  function loadScript(src, done) {
-    var script = document.createElement('script');
-    script.src = src;
-    script.onload = done;
-    script.onerror = function () {
-      console.warn('[cours] script indisponible : ' + src);
-      done();
-    };
-    document.head.appendChild(script);
-  }
-
-  function initPseudoHighlight() {
-    if (!document.querySelector('div.pseudo')) return;
-    if (window.PseudoHighlight) return;
-    loadScript('/assets/js/pseudo-grammar.js', function () {
-      loadScript('/assets/js/pseudo-highlight.js', function () {});
-    });
-  }
-
   function init() {
     initQcm();
     initCards();
     initProgress();
     initTimer();
     initTheme();
-    initPseudoHighlight();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
