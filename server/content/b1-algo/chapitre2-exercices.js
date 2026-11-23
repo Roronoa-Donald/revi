@@ -32,11 +32,11 @@ const exercises = [
       given: 'Cas 1 : quatre données à relier à leur type (nombre d’absences, moyenne générale, prénom de l’élève, statut « inscrit » vrai/faux). Cas 2 : la valeur "42" écrite entre guillemets. Cas 3 : une variable estMajeur qui ne peut prendre que VRAI ou FAUX.',
       expected: 'Cas 1 : associez chaque donnée à son type. Cas 2 et 3 : choisissez le type exact dans chaque menu.',
       example: 'Pour le prix en euros 12.50, le type est Réel ; pour un âge entier 19, le type est Entier. Ce cas voisin n’est pas celui évalué.',
-      success: 'Cas 1 : quatre associations exactes ; cas 2 : Chaîne (les guillemets en font un texte) ; cas 3 : Booléen.',
+      success: 'Cas 1 : quatre associations exactes ; cas 2 et 3 : le type exact choisi dans chaque menu.',
       hints: [
-        'Un nombre sans virgule est Entier ; un nombre avec partie décimale est Réel.',
-        'Tout ce qui est entouré de guillemets est une Chaîne, même s’il ne contient que des chiffres.',
-        'Une information qui ne vaut que VRAI ou FAUX est de type Booléen.'
+        'Un nombre sans virgule est un entier ; un nombre avec partie décimale est un réel.',
+        'Les guillemets changent la nature de la valeur : demandez-vous si l’ordinateur la traite comme un nombre ou comme du texte.',
+        'Un type dédié représente uniquement une valeur logique à deux états.'
       ]
     },
     starter: grid('algo-c2-e4', 'Choisir le bon type', [

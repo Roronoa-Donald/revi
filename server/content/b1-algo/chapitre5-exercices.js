@@ -28,7 +28,7 @@ const exercises = [
       success: 'Les trois choix de boucle exacts.',
       hints: [
         'Si le nombre de tours est connu avant d’entrer dans la boucle, utilisez Pour.',
-        'Si la boucle dépend d’une condition : 0 tour possible → TantQue ; au moins 1 tour obligatoire → Répéter…Jusqu’à.'
+        'Si la boucle dépend d’une condition : demandez-vous si le corps peut ne jamais s’exécuter (test en entrée) ou s’il doit s’exécuter au moins une fois (test en sortie).'
       ]
     },
     starter: grid('algo-c5-e4', 'Choisir la bonne boucle', [

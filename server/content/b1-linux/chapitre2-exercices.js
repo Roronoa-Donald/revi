@@ -124,7 +124,7 @@ const exercises = [
       example: 'Sur une autre machine, tom irait dans /usr/local avec « cd /usr/local » ; « pwd » afficherait « /usr/local » ; « cd » seul le ramènerait dans « /home/tom ». Ce cas voisin n’est pas celui évalué.',
       success: 'La console affiche « /var/log », « auth.log syslog » puis « /home/awa », et les cinq commandes ont bien été tapées dans l’ordre.',
       hints: [
-        'Un chemin absolu commence par une barre oblique : cd /var/log.',
+        'Un chemin absolu commence par une barre oblique, suivi des dossiers séparés par / (par exemple cd /usr/local).',
         'ls affiche ce que contient le dossier où vous êtes maintenant.',
         'cd sans rien après ramène au dossier personnel : inutile de retaper /home/awa.'
       ]
@@ -185,7 +185,7 @@ const exercises = [
       context: 'Vous préparez un exposé sur « tout est fichier » et sur ce que le système retient de chaque fichier.',
       given: 'Trois chemins : /etc/hostname, /dev/sda1, /home/awa. Quatre natures possibles, dont une est un intrus.',
       expected: 'Cas 1 : associez chaque chemin à la nature de ce qu’il désigne. Cas 2 : indiquez où est associé le nom d’un fichier. Cas 3 : indiquez si le nom du fichier est contenu dans son inode (oui ou non).',
-      example: 'Pour /dev/sdb et la nature « périphérique de stockage », le chemin est relié à ce qu’il désigne ; pour un fichier de notes, le nom reste dans une entrée de répertoire. Ce cas voisin n’est pas celui évalué.',
+      example: 'Pour /dev/sdb et la nature « périphérique de stockage », le chemin est relié à ce qu’il désigne ; l’inode conserve les métadonnées (taille, droits), mais pas le nom. Ce cas voisin n’est pas celui évalué.',
       success: 'Cas 1 : trois chemins reliés à la bonne nature ; cas 2 : le bon emplacement du nom ; cas 3 : la bonne valeur.',
       hints: [
         'Dans /dev, les périphériques et les partitions sont représentés par des fichiers.',
@@ -274,7 +274,7 @@ const exercises = [
       success: 'Cas 1 : la note au journal vient avant l’écriture et la relecture après la coupure ; cas 2 : trois liens justes ; cas 3 : le système de fichiers non journalisé.',
       hints: [
         'Un journal sert à noter ce que l’on va faire AVANT de le faire.',
-        'ext3 est le successeur d’ext2 ; ext4 est une évolution d’ext3.',
+        'Dans la famille ext, les numéros suivent l’ordre chronologique des générations : chaque nouvelle version succède à la précédente.',
         'Cherchez le système de fichiers « historique », celui qui précède l’invention du journal dans la famille ext.'
       ]
     },

@@ -420,7 +420,7 @@ const exercises = [
       context: 'Vous venez d’installer Debian 12 : il faut lire la liste des dépôts, puis mettre à jour et enrichir le système.',
       given: 'Cas 1 : trois éléments (apt update, apt upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.',
       expected: 'Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.',
-      example: 'Pour la ligne « deb http://deb.exemple.org/debian bookworm main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot, qui commence par http. ' + ANSWER_NOTE,
+      example: 'Pour la ligne « deb http://deb.exemple.org/debian bullseye main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot, qui commence par http. ' + ANSWER_NOTE,
       success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le mot qui nomme la version ; cas 3 : la commande apt qui installe un paquet.',
       hints: [
         'apt update ne change aucun logiciel : il rafraîchit une liste ; apt upgrade met à jour les logiciels déjà installés.',
@@ -458,7 +458,7 @@ const exercises = [
         ] })
       }
     ]),
-    examples: [{ stdin: 'Pour la ligne « deb http://deb.exemple.org/debian bookworm main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot : http://deb.exemple.org/debian.', expected: 'http://deb.exemple.org/debian' }],
+    examples: [{ stdin: 'Pour la ligne « deb http://deb.exemple.org/debian bullseye main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot : http://deb.exemple.org/debian.', expected: 'http://deb.exemple.org/debian' }],
     tests: [
       { label: 'Trois éléments', stdin: 'cas:1', expected: '1=3 2=1 3=4' },
       { label: 'Version dans la ligne', stdin: 'cas:2', expected: 'bookworm', mode: 'exact' },
@@ -535,7 +535,7 @@ const exercises = [
       given: 'Cas 1 : trois gestes mélangés pour ajouter un dépôt et installer un paquet qu’il fournit. Cas 2 : la ligne « deb http://security.debian.org/debian-security bookworm-security main » de sources.list, à décomposer. Cas 3 : le fichier de la machine où l’on déclare les dépôts.',
       expected: 'Cas 1 : remettez les gestes dans l’ordre. Cas 2 : associez chaque mot de la ligne (deb, bookworm-security, main) à son rôle, le rôle en trop reste non associé. Cas 3 : saisissez le chemin complet de ce fichier.',
       example: 'Pour « (1) écrire le message (2) l’envoyer », l’ordre est 1, 2 ; pour le mot « main » d’une ligne et le rôle « la composante », on relie le mot à son propre rôle. ' + ANSWER_NOTE,
-      success: 'Cas 1 : la ligne ajoutée d’abord, la liste rafraîchie avant l’installation ; cas 2 : trois mots reliés à leur rôle ; cas 3 : le chemin /etc/apt/sources.list.',
+      success: 'Cas 1 : la ligne ajoutée d’abord, la liste rafraîchie avant l’installation ; cas 2 : trois mots reliés à leur rôle ; cas 3 : le chemin absolu du fichier des dépôts APT.',
       hints: [
         'On ne peut pas installer un paquet que la liste locale ne connaît pas encore : il faut d’abord rafraîchir cette liste.',
         'Dans la ligne, le premier mot dit quelle sorte de paquets, le troisième nomme la suite visée, le dernier la composante.',

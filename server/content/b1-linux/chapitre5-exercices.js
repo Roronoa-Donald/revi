@@ -219,7 +219,7 @@ const exercises = [
       given: 'Cas 1 : le fichier /etc/passwd, le fichier /etc/shadow et la commande passwd, avec quatre rôles dont un est un intrus. Cas 2 : la ligne « rita:x:1015:1015:Rita Blanc:/home/rita:/bin/bash » de /etc/passwd. Cas 3 : la ligne « www-data:*:19800:0:99999:7::: » de /etc/shadow.',
       expected: 'Cas 1 : associez chaque élément à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez ce que signifie le x du deuxième champ. Cas 3 : choisissez ce que dit le * du deuxième champ.',
       example: 'Pour la commande cat et le rôle « affiche le contenu d’un fichier », on relie la commande à son propre rôle. ' + ANSWER_NOTE,
-      success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le x renvoie à /etc/shadow ; cas 3 : le * interdit tout mot de passe pour ce compte.',
+      success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : la signification exacte du caractère x ; cas 3 : l’effet exact du caractère * sur la connexion.',
       hints: [
         '/etc/passwd est lisible par tous les utilisateurs ; /etc/shadow est à accès restreint.',
         'Le x du deuxième champ de /etc/passwd ne dit pas « pas de mot de passe » : il dit où chercher.',
@@ -282,7 +282,7 @@ const exercises = [
       given: 'Extrait de /etc/passwd : « pierre:x:1008:1008:Pierre Noel:/home/pierre:/bin/bash ». Extrait de /etc/group : « sudo:x:27:pierre », « pierre:x:1008: » et « compta:x:1010:pierre,sacha ». Pour le cas 3 : la sortie de la commande id du compte lucie.',
       expected: 'Cas 1 : saisissez le nom du groupe principal de pierre. Cas 2 : saisissez le nombre de groupes secondaires de pierre. Cas 3 : dans la sortie de id « uid=1012(lucie) gid=1005(equipe) groupes=1005(equipe),27(sudo),1010(compta) », choisissez le groupe principal de lucie.',
       example: 'Pour la ligne de groupe « ski:x:1020:tom,lea,max », la liste des membres compte trois logins : si l’on demandait leur nombre, on saisirait 3. ' + ANSWER_NOTE,
-      success: 'Cas 1 : le groupe dont le GID est celui du compte ; cas 2 : les groupes dont la liste de membres cite pierre ; cas 3 : le groupe qui suit « gid= ».',
+      success: 'Cas 1 : le groupe dont le GID est celui du compte ; cas 2 : le nombre de groupes secondaires dont le compte est membre ; cas 3 : le groupe qui suit « gid= ».',
       hints: [
         'Le groupe principal d’un compte est donné par le quatrième champ de sa ligne de /etc/passwd : un GID, à retrouver dans /etc/group.',
         'Les groupes secondaires sont ceux dont la liste de membres (quatrième champ de /etc/group) contient le login.',

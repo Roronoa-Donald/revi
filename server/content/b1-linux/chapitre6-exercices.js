@@ -150,10 +150,10 @@ const exercises = [
       given: 'Cas 1 : la ligne « -rw-r----- 1 marc equipe 2048 12 nov. 09:30 devis.pdf », trois éléments à reconnaître et quatre rôles dont un est un intrus. Cas 2 : la ligne « drwxr-x--- 2 awa projet 4096 12 nov. 09:30 archives ». Cas 3 : la ligne « -rw-r----- 1 nina compta 512 12 nov. 09:30 salaires.csv », sachant que le compte omar est membre du groupe compta sans en être le propriétaire.',
       expected: 'Cas 1 : associez chaque élément de la ligne à son rôle, le rôle en trop reste non associé. Cas 2 : choisissez le type de l’entrée, donné par le premier caractère. Cas 3 : choisissez ce qu’omar peut faire du fichier.',
       example: 'Pour la ligne « -rwx------ 1 tom tom 120 12 nov. 09:30 liste.txt », le premier caractère « - » désigne un fichier ordinaire et la taille est 120 octets : si l’on demandait la taille, on saisirait 120. ' + ANSWER_NOTE,
-      success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le premier caractère « d » désigne un dossier ; cas 3 : la classe qui s’applique à omar est celle du groupe, soit r-- : lecture seule.',
+      success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le type donné par le premier caractère ; cas 3 : les droits de la classe qui s’applique à omar.',
       hints: [
         'Une ligne de ls -l se lit de gauche à droite : dix caractères de droits, le nombre de liens, le propriétaire, le groupe, la taille, la date, le nom.',
-        'Le premier des dix caractères donne le type : - pour un fichier ordinaire, d pour un dossier, l pour un lien symbolique ; les neuf suivants forment trois triplets : propriétaire, groupe, autres.',
+        'Le premier des dix caractères indique la nature de l’entrée (relisez le tableau du bloc 1 : fichier ordinaire, répertoire ou lien symbolique) ; les neuf suivants forment trois triplets : propriétaire, groupe, autres.',
         'Une seule classe s’applique à un utilisateur : le propriétaire d’abord, sinon le groupe, sinon les autres.'
       ]
     },
@@ -477,7 +477,7 @@ const exercises = [
       given: 'Cas 1 : le dossier « drwxr-x--- 2 nina compta 4096 12 nov. 09:30 archives » ; le compte ravi est membre du groupe compta. Cas 2 : le dossier « d--x--x--x 2 root root 4096 12 nov. 09:30 passage », qui contient le fichier note.txt en « -rw-r--r-- » ; vous n’êtes ni root ni membre de son groupe. Cas 3 : la commande qui affiche la ligne détaillée d’un dossier lui-même. Cas 4 : le dossier chantier et tout son contenu doivent passer au mode 750.',
       expected: 'Cas 1 : choisissez l’action refusée à ravi. Cas 2 : choisissez ce que vous pouvez faire. Cas 3 : choisissez la commande qui affiche la ligne du dossier et non celle de son contenu. Cas 4 : choisissez la commande qui applique le mode au dossier et à tout son contenu.',
       example: 'Pour un dossier « drwx------ » dont vous êtes propriétaire, vous pouvez y entrer, le lister et y créer des fichiers : la classe propriétaire a rwx, donc les trois. ' + ANSWER_NOTE,
-      success: 'Cas 1 : créer un fichier demande w, que le groupe n’a pas ; cas 2 : x seul permet de traverser sans pouvoir lister ; cas 3 : ls -ld ; cas 4 : la commande qui porte l’option de récursion.',
+      success: 'Cas 1 : le droit manquant au groupe pour créer un fichier ; cas 2 : l’effet exact d’un dossier sans droit de lecture ; cas 3 : la commande affichant les droits du dossier lui-même ; cas 4 : la commande qui porte l’option de récursion.',
       hints: [
         'Sur un dossier, r permet d’en lister les noms, x d’y entrer et de traverser, w d’y créer ou supprimer des entrées (avec x).',
         'Une seule classe s’applique : ravi n’est pas propriétaire, mais il est membre du groupe, c’est donc le triplet du groupe qui compte.',
@@ -649,7 +649,7 @@ const exercises = [
       given: 'Cas 1 : la ligne « -r-xr-x--- 1 sara dev 3120 12 nov. 09:30 deploiement.sh ». Cas 2 : la ligne « -rw-r----- 1 nina compta 512 12 nov. 09:30 devis.txt » ; vous êtes nina, et le groupe compta doit pouvoir modifier le fichier sans que rien d’autre ne change. Cas 3 : la ligne « -rw-r--r-- 1 awa awa 80 12 nov. 09:30 inventaire.sh » ; awa tape ./inventaire.sh et lit « bash: ./inventaire.sh: Permission non accordée ».',
       expected: 'Cas 1 : saisissez le mode octal de la ligne. Cas 2 : choisissez la commande. Cas 3 : choisissez la commande qui permet à awa de lancer le script directement.',
       example: 'Pour la ligne « -rw-r--r-- 1 tom tom 9 12 nov. 09:30 note.txt », les droits rw-r--r-- se notent 644 en octal, un chiffre par triplet. ' + ANSWER_NOTE,
-      success: 'Cas 1 : 550 ; cas 2 : la commande qui ajoute w à la seule classe groupe ; cas 3 : la commande qui ajoute x au propriétaire.',
+      success: 'Cas 1 : le mode octal à trois chiffres ; cas 2 : la commande qui ajoute w à la seule classe groupe ; cas 3 : la commande qui ajoute x au propriétaire.',
       hints: [
         'Convertissez triplet par triplet : r vaut 4, w vaut 2, x vaut 1, un tiret ne compte pas.',
         'Pour ajouter un droit à une classe sans toucher aux autres, utilisez le signe + : le signe = remplacerait tous les droits de la classe.',

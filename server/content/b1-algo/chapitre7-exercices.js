@@ -69,7 +69,7 @@ const exercises = [
       { label: 'Afficher trois lignes d’en-tête à l’écran', data: ['Quel sous-programme choisir ?'], widget: 'select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Fonction (avec Retourner)', 'Procédure (sans Retourner)'] }) },
       { label: 'Savoir si un entier est pair dans un Si', data: ['Quel sous-programme choisir ?'], widget: 'select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Fonction (avec Retourner)', 'Procédure (sans Retourner)'] }) }
     ]),
-    examples: [{ stdin: 'Afficher un message de bienvenue : Procédure.', expected: 'Procédure (sans Retourner)' }],
+    examples: [{ stdin: 'Afficher un message de bienvenue : sans valeur renvoyée.', expected: 'Procédure' }],
     tests: [
       { label: 'Aire', stdin: 'cas:1', expected: '1' },
       { label: 'En-tête', stdin: 'cas:2', expected: '2' },

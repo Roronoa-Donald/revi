@@ -81,7 +81,7 @@ const exercises = [
       success: 'Trois affichages exacts ; attention aux espaces à l’intérieur des guillemets.',
       hints: [
         'Ce qui est entre guillemets est recopié sans changement, espaces comprises.',
-        'Sans guillemets, 2 + 3 est un calcul : l’écran affiche son résultat.'
+        'Sans guillemets, une expression arithmétique (comme 4 + 1) est évaluée : l’écran affiche le résultat du calcul.'
       ]
     },
     starter: grid('algo-c1-e5', 'Qu’affiche cet algorithme ?', [
