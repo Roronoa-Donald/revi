@@ -53,3 +53,33 @@ Cycles : 1 cycle de correction par chapitre, comme imposé. Retouches hors cycle
 
 ## Suite
 Arrêt ici, comme demandé. Prochain : `b1-algo` Ch.2-10 (migration vers le générateur d'abord), après ta validation et ta décision sur le point 1.
+
+---
+
+## Clôture post-validation du propriétaire (2026-11-22 / 2026-11-23)
+
+### Appliqué
+1. **Sauvegarde** : commit `c491073c` sur `vague-0` (sans push ; archives `.zip` locales conservées non suivies).
+2. **Scripts Bash non enseignés** : report des ~2 chapitres Bash en fin de Vague 2 inscrit dans `STEP2_PLAN/04_PLAN_PAR_VAGUES.md` (étiquette visible maintenue sur les 18 ateliers historiques ; alias prévus dans `server/exercises/aliases.js`).
+3. **Terminal simulé — mode « état seul » (`stateOnly: true`)** : paramètre par exercice implémenté dans `server/exercises/runner.js`, validé dans `server/exercises/index.js` (`validateCatalogue` : réservé à `shell-sim`, exige `test.state` sur chaque test) et `tests/exercise-solutions.test.js`. La console complète reste par défaut pour les exercices d'affichage.
+4. **`lx-c2-e3`** : déplacé au Ch.3 (`chapter: 3`, `idChapter: 2`, identifiant inchangé donc progression intacte) ; exercices V2 du Ch.3 positionnés `1..12` pour que `lx-c2-e3` apparaisse en fin de chapitre avec l'étiquette d'atelier historique.
+5. **`lx-c5-e3`, `lx-c6-e1`, `normalizeCmd`** : validés ; cohérence vérifiée sur `lx-c6-e1` (énoncé « un mot », solution `printf '%s\n' "$mot"`, test `sudo`).
+6. **Relecture indépendante du moteur Ch.6** (`code-reviewer`, 0b34a6e0) : 7 P0, 14 P1, 6 P2 identifiés ; tous les P0 et P1 critiques + P2 ciblés corrigés en 1 cycle dans `assets/js/engines/shell-sim-engine.js`, `server/exercises/state-check.js` et verrouillés dans `tests/shell-sim-ch6.test.js` (`blockedBy` inactif sans `permissions`, traversée `x` sur `..` et liens symboliques via `pathBlocked`, `cp -r` respectant les droits des dossiers cibles existants, `cp` écrasant un fichier dans un dossier `555`, `writeRedirect` protégé contre `rm f > f` et `redirectPath` restauré en `finally`, descente récursive contrôlée pour `chmod/chown/chgrp -R`, `state-check.js` normalisant `owner`/`group` implicites `'root'` + `mode` 4 chiffres + rejet de clés inconnues dans `expectFs`, `ls -l` sur lien symbolique valide/cassé, `mv` remplaçant un lien sans déréférencer, `chmod` sans classe respectant umask `022` sur `-` et `=`, `chown` no-op, `touch` propriétaire sur fichier `444`, `rm -r` sur dossier vide `555`, `rm -f` refusant `EACCES`, code de retour d'un script finissant par commentaire/ligne vide).
+7. **Conformité au vrai shell GNU/Linux (`LANG=C`)** : exécutée dans un dossier temporaire (`/bin/bash` 5.3.20, GNU coreutils 9.12, findutils 4.11.0) via `tests/shell-sim-real-conformance.test.js` sur les commandes non-root enseignées Ch.1-6. Les 2 écarts comportementaux détectés (`ls -l <lien>` et `touch` propriétaire sur `444`) ont été corrigés et vérifiés verts. Écarts documentés/attendus : taille dossiers ext4 (4096) vs tmpfs, date fixe `ls -l`, ordre alphabétique de `find`, `cd` sur lien symbolique (`pwd -P` vs `pwd -L`), `id` en français (`groupes=`).
+
+### Non vérifié (clôture)
+- **Commandes root (`useradd`, `usermod`, `userdel`, `groupadd`, `groupdel`, `chown`, `chgrp`, `sudo`)** : **NON VÉRIFIÉ** contre une vraie Debian (aucune image Docker Debian `linux/amd64` disponible localement — seule `python:3.12-slim` `arm64` existe — et aucun accès réseau pour `docker pull` hors-ligne).
+- Revue visuelle humaine des captures dans `STEP3_LOG/PILOTE/captures/`.
+
+### Vérifié (clôture)
+- `tests/shell-sim-real-conformance.test.js` : 1/1 (exit 0)
+- `courses:check` : 845 pages, 65 cours OK (exit 0)
+- `labs:check` : 1 336 exercices, 69 cours OK (exit 0)
+- `generate-grading-evidence.js --verify` : 0 suspendu / 1 336 actifs, 443/443 OK (exit 0)
+- `lint-course-dictates-exercise.js --course b1-linux` : 40 exercices, 0 bloquant, 0 erreur (exit 0)
+- `smoke-code-lab.js b1-linux` : 7/7 pages OK (`ch3`: 13 éditeurs, `ch6`: 27 éditeurs, exit 0)
+- `npm test` : 11 102 tests, 11 099 réussis, 0 échec, 3 ignorés (exit 0)
+
+### Coût (clôture b1-linux)
+- Appels subagents : 1 relecteur indépendant (`code-reviewer`, moteur Ch.6) ; 1 cycle de correction.
+- Jetons de sortie : non mesuré (pas d'accès direct aux compteurs de jetons depuis la session courante).

@@ -302,7 +302,7 @@ done
   },
   {
     id: 'lx-c2-e3',
-    chapter: 6, // Vague 2 : droits, octal, liens (ls -l, chmod, ln) : hors programme du chapitre 2 ; identifiant conservé (règle R6)
+    chapter: 3, // Vague 2 (décision du propriétaire, 2026-11-22) : rapproché du chapitre 3 (liens symboliques) ; identifiant conservé via idChapter (progression intacte)
     idChapter: 2, // le préfixe lx-c2- est celui d'origine : l'exercice a changé de chapitre, pas d'identifiant
     level: 'n3',
     language: 'shell',

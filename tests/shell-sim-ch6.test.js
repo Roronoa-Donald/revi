@@ -28,9 +28,10 @@ const FS = {
   '/home/awa/s.sh': f('#!/bin/bash\necho hi\n', '644', 'awa', 'awa'),
   '/home/awa/priv': d('700', 'awa', 'awa'),
   '/home/awa/priv/x.txt': f('x\n', '600', 'awa', 'awa'),
-  '/home/awa/ronly': d('555', 'awa', 'awa')
+  '/home/awa/ronly': d('555', 'awa', 'awa'),
+  '/home/awa/ronly/fixe.txt': f('fixe\n', '644', 'awa', 'awa')
 };
-const ALL = ['pwd', 'ls', 'cd', 'cat', 'sudo', 'chmod', 'chown', 'chgrp', 'mkdir', 'touch', 'rm', 'cp', 'mv', 'bash', 'echo', 'exec', 'whoami'];
+const ALL = ['pwd', 'ls', 'cd', 'cat', 'sudo', 'chmod', 'chown', 'chgrp', 'mkdir', 'touch', 'rm', 'cp', 'mv', 'ln', 'find', 'bash', 'echo', 'exec', 'whoami'];
 const run = (script, extra) => ShellSim.execute(script, '', { user: 'awa', host: 'd', cwd: '/home/awa', fs: FS, allow: ALL, permissions: true, tilde: true, redirect: true, ...(extra || {}) });
 const mode = (r, path) => r.fsState[path].mode;
 
@@ -176,13 +177,122 @@ test('./script : jeton exec requis, droit x requis, refus au format de bash (cod
   assert.match(unreadable.stderr, /Permission non accordée/);
 });
 
-test('rm : refuse sans w sur le dossier ; sans permissions : aucun contrôle de droits ni chmod (chapitres précédents inchangés)', async () => {
-  const r = await run('rm ronly/none\ntouch priv/q\nrm priv/x.txt\nls priv');
-  assert.match(r.stderr, /rm: impossible de supprimer 'ronly\/none'/);
-  const legacy = await ShellSim.execute('cat /home/zoe/secret.txt\nls /home/zoe', '', { user: 'awa', host: 'd', cwd: '/home/awa', fs: FS, allow: ALL });
-  assert.equal(legacy.status, 'success', 'machine sans permissions : pas de contrôle');
+test('rm : refuse sans w sur le dossier (fichier existant) ; sans permissions : aucun contrôle de droits ni chmod (chapitres précédents inchangés)', async () => {
+  const r = await run('rm ronly/fixe.txt\ntouch priv/q\nrm priv/x.txt\nls priv');
+  assert.match(r.stderr, /rm: impossible de supprimer 'ronly\/fixe\.txt': Permission non accordée/);
+  assert.ok(r.fsState['/home/awa/ronly/fixe.txt'], 'le fichier dans ronly reste présent');
+  const legacy = await ShellSim.execute('cat /home/zoe/secret.txt\nls /home/zoe\nfind /home/zoe', '', { user: 'awa', host: 'd', cwd: '/home/awa', fs: FS, allow: ALL });
+  assert.equal(legacy.status, 'success', 'machine sans permissions : pas de contrôle (y compris find)');
   const noChmod = await ShellSim.execute('chmod 600 a.txt', '', { user: 'awa', host: 'd', cwd: '/home/awa', fs: FS, allow: ALL });
   assert.equal(noChmod.status, 'runtime_error');
+});
+
+test('relecture Ch.6 & conformité shell : droits cp/mv/rm/touch/ls -l lien/chmod/chown/redirections/scripts/state-check', async () => {
+  // P0 #2 : cp -r sur dossier cible existant protégé
+  const cpProt = { fs: { ...FS, '/home/awa/src': d('755', 'awa', 'awa'), '/home/awa/src/f': f('x\n', '644', 'awa', 'awa'),
+    '/home/awa/dst': d('755', 'awa', 'awa'), '/home/awa/dst/src': d('555', 'zoe', 'zoe') } };
+  const rCpDir = await run('cp -r src dst', cpProt);
+  assert.equal(rCpDir.status, 'runtime_error');
+  assert.equal(rCpDir.fsState['/home/awa/dst/src'].owner, 'zoe');
+
+  // P0 #3 : cp écrasant un fichier accessible en écriture dans un dossier 555
+  const rCpOverwrite = await run('cp a.txt ronly/fixe.txt');
+  assert.equal(rCpOverwrite.status, 'success');
+  assert.equal(rCpOverwrite.fsState['/home/awa/ronly/fixe.txt'].content, 'abc\n');
+
+  // P0 #4 : redirection vers un fichier supprimé pendant la commande (sans crash)
+  const rRedirRm = await run('rm a.txt > a.txt');
+  assert.equal(rRedirRm.status, 'success');
+  assert.equal(rRedirRm.fsState['/home/awa/a.txt'], undefined);
+
+  // P0 #5 : contournement x via .. ou lien symbolique dans dossier 700
+  const linkBypass = { fs: { ...FS, '/home/zoe/vers_awa': { type: 'link', linkTo: '/home/awa/a.txt', owner: 'zoe', group: 'zoe' } } };
+  assert.equal((await run('cat /home/zoe/vers_awa', linkBypass)).status, 'runtime_error');
+  assert.equal((await run('cat /home/zoe/../awa/a.txt')).status, 'runtime_error');
+
+  // P0 #6 : chmod -R ne descend pas dans un sous-dossier 700 d'un autre utilisateur
+  const nested = { fs: { ...FS, '/home/awa/priv/z': d('700', 'zoe', 'zoe'), '/home/awa/priv/z/owned_by_awa': f('a\n', '644', 'awa', 'awa') } };
+  const rChmodR = await run('chmod -R 600 priv', nested);
+  assert.equal(rChmodR.status, 'runtime_error');
+  assert.equal(rChmodR.fsState['/home/awa/priv/z/owned_by_awa'].mode, '644');
+
+  // P0 #7 + P1 #20 : state-check traite owner/group omis comme 'root', normalise mode 4 chiffres et rejette clés inconnues dans expectFs
+  const rRoot = await run('pwd');
+  assert.deepEqual(checkState(rRoot, { expectFs: [{ path: '/etc', owner: 'root', group: 'root', mode: '0755' }] }), { ok: true, failures: [] });
+  assert.equal(checkState(rRoot, { expectFs: [{ path: '/etc', perm: '755' }] }).ok, false);
+
+  // P1 #8 : ls -l sur lien symbolique (valide et cassé)
+  const linkFs = { fs: { ...FS, '/home/awa/l': { type: 'link', linkTo: 'a.txt', owner: 'awa', group: 'awa' },
+    '/home/awa/casse': { type: 'link', linkTo: 'absent.txt', owner: 'awa', group: 'awa' } } };
+  const rLsLink = await run('ls -l l', linkFs);
+  assert.equal(rLsLink.status, 'success');
+  assert.match(rLsLink.stdout, /^lrwxrwxrwx 1 awa awa +5 12 nov\. 09:30 l -> a\.txt\n$/);
+  const rLsBroken = await run('ls -l casse', linkFs);
+  assert.equal(rLsBroken.status, 'success');
+  assert.match(rLsBroken.stdout, /^lrwxrwxrwx 1 awa awa +10 12 nov\. 09:30 casse -> absent\.txt\n$/);
+
+  // P1 #9 : mv vers un lien symbolique remplace le lien (ne touche pas sa cible)
+  const rMvLink = await run('mv ro.txt l', linkFs);
+  assert.equal(rMvLink.status, 'success');
+  assert.equal(rMvLink.fsState['/home/awa/l'].type, 'file');
+  assert.equal(rMvLink.fsState['/home/awa/a.txt'].content, 'abc\n');
+
+  // P1 #12 + #13 : chmod sans classe respecte umask 022 sur - et = ; mode composé commençant par -
+  const all666 = { fs: { ...FS, '/home/awa/m': f('m\n', '666', 'awa', 'awa') } };
+  assert.equal(mode(await run('chmod -w m', all666), '/home/awa/m'), '466');
+  assert.equal(mode(await run('chmod =r m', all666), '/home/awa/m'), '466');
+  assert.equal(mode(await run('chmod -w,u+x a.txt'), '/home/awa/a.txt'), '544');
+  assert.equal((await run('chmod -a a.txt')).exitCode, 2);
+
+  // P1 #14 : chown no-op par non-root sur fichier dont le groupe est root
+  const grpRoot = { fs: { ...FS, '/home/awa/g': f('g\n', '644', 'awa', 'root') } };
+  assert.equal((await run('chown awa g', grpRoot)).status, 'success');
+
+  // P1 #15 : touch sur fichier 444 possédé par l'utilisateur réussit
+  assert.equal((await run('touch ro.txt')).status, 'success');
+
+  // P1 #16 + #17 : rm -r sur dossier vide 555 réussit ; rm -f dans dossier 700 d'autrui échoue (EACCES)
+  const emptyRo = { fs: { ...FS, '/home/awa/vide555': d('555', 'awa', 'awa') } };
+  assert.equal((await run('rm -r vide555', emptyRo)).status, 'success');
+  assert.equal((await run('rm -f /home/zoe/inexistant')).status, 'runtime_error');
+
+  // P1 #19 : script se terminant par un commentaire/ligne vide conserve le code d'erreur
+  const failScript = { fs: { ...FS, '/home/awa/bad.sh': f('#!/bin/bash\ncat inexistant\n# fin\n\n', '755', 'awa', 'awa') } };
+  assert.equal((await run('./bad.sh', failScript)).exitCode, 1);
+});
+
+test('runner : mode stateOnly (état seul) tolère un affichage supplémentaire mais exige l\'état final', async () => {
+  const { runTests } = require('../server/exercises/runner');
+  const { runShellSim } = require('../server/services/execution/local-runner');
+  const execAdapter = async (req) => {
+    const r = await runShellSim(req.code, req.stdin, { machine: req.machine });
+    return {
+      ok: r.ok && r.data.exit_code === 0,
+      status: r.data.exit_code === 0 ? 'success' : 'runtime_error',
+      stdout: r.data.stdout,
+      stderr: r.data.stderr,
+      exitCode: r.data.exit_code,
+      state: r.data.state
+    };
+  };
+  const baseExercise = {
+    id: 'test-state-only',
+    language: 'shell-sim',
+    machine: { user: 'awa', host: 'd', cwd: '/home/awa', fs: FS, allow: ALL, permissions: true },
+    tests: [
+      { label: 'Droits posés', stdin: '', expected: '', state: { expectFs: [{ path: '/home/awa/a.txt', mode: '640' }] } }
+    ]
+  };
+  // Mode par défaut (console complète) : un ls en trop fait échouer.
+  const fullMode = await runTests(baseExercise, 'ls\nchmod 640 a.txt', { execute: execAdapter });
+  assert.equal(fullMode.passed, 0);
+  // Mode état seul : le ls en trop est toléré tant que le mode est 640.
+  const stateOnlyOk = await runTests({ ...baseExercise, stateOnly: true }, 'ls\nchmod 640 a.txt', { execute: execAdapter });
+  assert.equal(stateOnlyOk.passed, 1);
+  // Mode état seul : un mauvais état échoue toujours.
+  const stateOnlyBad = await runTests({ ...baseExercise, stateOnly: true }, 'chmod 600 a.txt', { execute: execAdapter });
+  assert.equal(stateOnlyBad.passed, 0);
+  assert.match(stateOnlyBad.stop.userMessage, /état final attendu/);
 });
 
 test('test par état : owner et group ne sont contrôlés que s\'ils sont demandés', async () => {

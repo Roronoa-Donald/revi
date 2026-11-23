@@ -41,7 +41,13 @@ test('identifiants : lx-c3-e4 à e15 ; les anciens lx-c3-e1..e3 restent au catal
   for (const exercise of catalogue.filter((item) => /^lx-c3-e(?:[4-9]|1[0-5])$/.test(item.id))) {
     assert.equal(exercise.chapter, 3, exercise.id);
     assert.equal(exercise.contract, undefined, exercise.id + ' : le contrat ne part pas au catalogue');
+    assert.ok(Number.isInteger(exercise.position), exercise.id + ' : affiché avant l\'atelier historique lx-c2-e3');
   }
+  const c2e3 = catalogue.find((exercise) => exercise.id === 'lx-c2-e3');
+  assert.ok(c2e3, 'lx-c2-e3 conservé');
+  assert.equal(c2e3.chapter, 3, 'lx-c2-e3 déplacé au chapitre 3 (décision propriétaire 2026-11-22)');
+  assert.equal(c2e3.idChapter, 2, 'identifiant d\'origine conservé pour la progression');
+  assert.equal(c2e3.position, undefined, 'lx-c2-e3 affiché après les exercices V2');
 });
 
 test('niveaux guidé, semi-guidé puis autonome ; au moins huit exercices, trois terminaux simulés avec machine, liste blanche et état', () => {

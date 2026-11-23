@@ -529,7 +529,7 @@ cours/linux/tp1.txt</pre><p>Sur une vraie machine, l’ordre des lignes est celu
 <!-- code-labs:start -->
   <div id="exercices">
   <h2>10. Exercices de code</h2>
-  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Les exercices du terminal et des grilles donnent le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite. Les ateliers historiques, placés à la fin, sont des scripts Bash à l’énoncé plus court : ils emploient des constructions (lecture d’entrée, tests, boucles) que ce chapitre n’enseigne pas.</p>
   <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
 <div class="lab" id="lx-c3-e4" data-lab
      data-exercise="lx-c3-e4"
@@ -1153,6 +1153,59 @@ Puis, depuis /home/awa/projet : ln -s ../notes.txt /tmp/n ; /home/awa/notes.txt 
         <li>La commande 1 utilise un seul chevron : que devient le contenu de départ ?</li>
         <li>cp fait une copie à l’instant où on la tape : elle ne suit pas les modifications suivantes ; rm ne touche qu’au fichier désigné.</li>
         <li>Une cible de lien écrite en relatif se lit depuis le dossier du lien, ici /tmp.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx-c2-e3" data-lab
+     data-exercise="lx-c2-e3"
+     data-language="shell"
+     data-height="300"
+     data-stdin="3&#10;texte texte.txt&#10;texte.txt fichier&#10;doc texte&#10;1&#10;fichier&#10;doc&#10;">
+  <script type="text/plain" data-lab-starter>read -r n
+declare -A liens
+for ((i=0; i<n; i++)); do
+  read -r lien destination
+  liens["$lien"]="$destination"
+done
+read -r m
+declare -A fichiers
+for ((i=0; i<m; i++)); do
+  read -r fichier
+  fichiers[$fichier]=1
+done
+read -r depart
+# À compléter : suivre la chaîne jusqu'au fichier final.
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 13 — Liens symboliques simulés</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Suivre une chaîne de liens symboliques vers un fichier, une destination absente ou un cycle.</p>
+    <div class="lab__brief"><p>Le script lit d'abord <strong>n</strong>, puis <strong>n lignes</strong> <code>lien destination</code> décrivant des liens : <code>ln -s destination lien</code> crée un lien qui pointe vers sa destination. Il lit ensuite <strong>m</strong>, puis <strong>m lignes</strong> contenant chacune le nom d'un fichier existant, et enfin le <strong>point de départ</strong>. Les noms sont des mots non vides sans espace ; les noms des liens sont distincts et ne figurent pas parmi les fichiers existants. Ces tables simulent le système de fichiers.</p><p>Suivre les liens et afficher le nom du fichier final s'il existe dans la liste. Si le nom final, y compris le point de départ, n'est ni un lien ni un fichier existant, afficher <code>casse</code>. Si un nom de lien est rencontré à nouveau, afficher <code>boucle</code>.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+texte texte.txt
+texte.txt fichier
+doc texte
+1
+fichier
+doc
+</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>fichier</pre></div>
+    </div>
+    <p class="lab__note">doc → texte → texte.txt → fichier ; fichier figure dans la liste des fichiers existants.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Tant que le nom courant est une clé de liens[${entree}], avancer vers sa destination.</li>
+        <li>Mémoriser les noms de liens déjà visités : une répétition signale un cycle. Sinon, vérifier si le nom final figure dans fichiers.</li>
+        <li>Pour afficher le nom final, printf évite que echo interprète un nom comme -n comme une option.</li>
       </ol>
     </details>
   </div>

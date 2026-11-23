@@ -46,9 +46,11 @@ test('identifiants : lx-c6-e4 à e13 ; lx-c6-e1..e3 et les quinze autres atelier
   assert.deepEqual(ids, Array.from({ length: 10 }, (_, i) => 'lx-c6-e' + (i + 4)));
   for (let c = 1; c <= 6; c += 1) {
     for (let e = 1; e <= 3; e += 1) {
-      const legacy = catalogue.find((exercise) => exercise.id === `lx-c${c}-e${e}`);
-      assert.ok(legacy, `lx-c${c}-e${e} conservé`);
-      assert.equal(legacy.chapter, 6);
+      const id = `lx-c${c}-e${e}`;
+      const legacy = catalogue.find((exercise) => exercise.id === id);
+      assert.ok(legacy, `${id} conservé`);
+      // Décision propriétaire 2026-11-22 : lx-c2-e3 (liens symboliques) déplacé au chapitre 3 avec idChapter: 2 ; les 17 autres restent au chapitre 6.
+      assert.equal(legacy.chapter, id === 'lx-c2-e3' ? 3 : 6);
       assert.equal(legacy.language, 'shell');
     }
   }

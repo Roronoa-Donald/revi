@@ -750,8 +750,10 @@ const exercises = [
 ];
 
 // Le catalogue s'ouvre sur les exercices de code (terminal simulé), puis les grilles : le cours est classé d'après son premier exercice
-// (tests/native-exercise-component.test.js). L'affichage, lui, est trié par identifiant par le générateur de labs.
+// (tests/native-exercise-component.test.js). Les positions 1..12 maintiennent les exercices V2 en tête du chapitre 3, devant l'atelier
+// historique lx-c2-e3 (liens symboliques, sans position) déplacé au chapitre 3 sur décision du propriétaire (2026-11-22).
+const positioned = exercises.map((exercise, index) => ({ ...exercise, position: index + 1 }));
 module.exports = [
-  ...exercises.filter((exercise) => exercise.language !== 'analyse'),
-  ...exercises.filter((exercise) => exercise.language === 'analyse')
+  ...positioned.filter((exercise) => exercise.language !== 'analyse'),
+  ...positioned.filter((exercise) => exercise.language === 'analyse')
 ];

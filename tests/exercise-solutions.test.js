@@ -338,11 +338,15 @@ test('corrigés : chaque solution passe ses propres tests', async t => {
       await t.test(`${exercise.id} · ${testCase.label}`, async () => {
         const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
         assert.ok(run.ok, `échec d'exécution : ${run.stderr.split('\n').slice(-3).join(' ')}`);
-        assert.ok(
-          matchOutputs(run.stdout, testCase.expected, testCase, exercise),
-          `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
-        );
-        if (testCase.state) {
+        const stateOnly = exercise.language === 'shell-sim' && exercise.stateOnly === true;
+        if (!stateOnly) {
+          assert.ok(
+            matchOutputs(run.stdout, testCase.expected, testCase, exercise),
+            `sortie inattendue pour l'entrée « ${(testCase.stdin || '(vide)').replace(/\n/g, ' / ')} » : reçu ${JSON.stringify(normalizeOutput(run.stdout))}, attendu ${JSON.stringify(normalizeOutput(testCase.expected))}`
+          );
+        }
+        if (testCase.state || stateOnly) {
+          assert.ok(testCase.state, `${exercise.id} : stateOnly exige un test par état`);
           assert.ok(run.state, `${exercise.id} : le moteur ne fournit pas l'état attendu par le test`);
           const verdict = checkState(run.state, testCase.state);
           assert.deepEqual(verdict, { ok: true, failures: [] }, `${exercise.id} : test par état refusé`);

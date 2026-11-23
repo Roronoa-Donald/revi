@@ -222,6 +222,14 @@ function validateCatalogue() {
       if (typeof test.expected !== 'string') problems.push(`${where} : test sans sortie attendue`);
     }
 
+    if (exercise.stateOnly !== undefined) {
+      if (typeof exercise.stateOnly !== 'boolean') problems.push(`${where} : stateOnly doit être booléen`);
+      else if (exercise.stateOnly === true) {
+        if (exercise.language !== 'shell-sim') problems.push(`${where} : stateOnly est réservé au terminal simulé`);
+        else if ((exercise.tests || []).some(test => !test.state)) problems.push(`${where} : stateOnly exige un champ state sur chaque test`);
+      }
+    }
+
     // Machine simulée : réservée au terminal simulé ; exercice, tests et exemples peuvent chacun avoir la leur.
     const carriers = [['machine', exercise.machine]]
       .concat((exercise.tests || []).map((test, i) => [`test ${i + 1}`, test.machine]))

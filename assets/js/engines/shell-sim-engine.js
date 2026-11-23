@@ -113,22 +113,27 @@
     return node;
   }
 
+  function normalizeMode(raw, fallback) {
+    if (typeof raw !== 'string' || !/^[0-7]{1,4}$/.test(raw)) return fallback;
+    return ('000' + raw).slice(-3);
+  }
+
   function normalizeNode(raw) {
     raw = raw || {};
     var type = raw.type === 'dir' || raw.type === 'link' ? raw.type : 'file';
     if (type === 'dir') {
-      return withOwner({ type: 'dir', mode: typeof raw.mode === 'string' ? raw.mode : '755' }, raw);
+      return withOwner({ type: 'dir', mode: normalizeMode(raw.mode, '755') }, raw);
     }
     if (type === 'link') {
       return withOwner({
         type: 'link',
-        mode: typeof raw.mode === 'string' ? raw.mode : '777',
+        mode: normalizeMode(raw.mode, '777'),
         linkTo: String(raw.linkTo || '')
       }, raw);
     }
     return withOwner({
       type: 'file',
-      mode: typeof raw.mode === 'string' ? raw.mode : '644',
+      mode: normalizeMode(raw.mode, '644'),
       content: typeof raw.content === 'string' ? raw.content : ''
     }, raw);
   }
@@ -438,8 +443,10 @@
       return res('', 'bash: cd: option non prise en charge dans ce cours : ' + arg + '\n', 2);
     }
     if (arg === '') return res('', '', 0);
-    var found = lookup(st.fs, resolvePath(st.cwd, arg));
-    if (!found) return res('', 'bash: cd: ' + arg + ': Aucun fichier ou dossier de ce type\n', 1);
+    if (pathBlocked(st, arg) !== null) return res('', 'bash: cd: ' + arg + ': ' + NO_PERM + '\n', 1);
+    var found = walk(st.fs, resolvePath(st.cwd, arg), true);
+    if (!found || found.loop) return res('', 'bash: cd: ' + arg + ': ' + reasonOf(found) + '\n', 1);
+    if (blockedBy(st, found.path) !== null) return res('', 'bash: cd: ' + arg + ': ' + NO_PERM + '\n', 1);
     if (found.node.type !== 'dir') return res('', 'bash: cd: ' + arg + ': N\'est pas un dossier\n', 1);
     if (!allowed(st, found.path, 'x')) return res('', 'bash: cd: ' + arg + ': ' + NO_PERM + '\n', 1);
     st.cwd = found.path;
@@ -549,6 +556,7 @@
       var arg = p.operands[i];
       var abs = absOf(st, arg);
       var where = "mkdir: impossible de créer le répertoire '" + arg + "': ";
+      if (pathBlocked(st, arg) !== null) { err += where + NO_PERM + '\n'; code = 1; continue; }
       if (arg === '' || st.fs[abs] !== undefined || walk(st.fs, abs, false)) {
         err += (arg === '' ? where + NO_ENT : where + 'Le fichier existe') + '\n';
         code = 1;
@@ -571,9 +579,18 @@
     var code = 0;
     for (var i = 0; i < p.operands.length; i++) {
       var arg = p.operands[i];
+      if (pathBlocked(st, arg) !== null) {
+        err += "touch: impossible de faire un touch sur '" + arg + "': " + NO_PERM + '\n';
+        code = 1;
+        continue;
+      }
       var t = arg === '' ? { err: NO_ENT } : createTarget(st, absOf(st, arg));
       if (t.err) { err += "touch: impossible de faire un touch sur '" + arg + "': " + t.err + '\n'; code = 1; continue; }
-      if (st.permissions && (t.node ? !allowed(st, t.path, 'w') : !dirWritable(st, dirnameOf(t.path)))) {
+      // POSIX utimensat(NULL) : le propriétaire peut toujours mettre à jour l'horodatage de son fichier existant (même 444/000).
+      var canTouch = !st.permissions || (t.node
+        ? (blockedBy(st, t.path) === null && (effectiveUser(st) === ownerOf(t.node) || permits(st, t.node, 'w')))
+        : dirWritable(st, dirnameOf(t.path)));
+      if (!canTouch) {
         err += "touch: impossible de faire un touch sur '" + arg + "': " + NO_PERM + '\n';
         code = 1;
         continue;
@@ -594,8 +611,10 @@
     var code = 0;
     for (var i = 0; i < p.operands.length; i++) {
       var arg = p.operands[i];
+      if (pathBlocked(st, arg) !== null) { err += 'cat: ' + arg + ': ' + NO_PERM + '\n'; code = 1; continue; }
       var w = arg === '' ? null : walk(st.fs, absOf(st, arg), true);
       if (!w || w.loop) { err += 'cat: ' + arg + ': ' + reasonOf(w) + '\n'; code = 1; continue; }
+      if (blockedBy(st, w.path) !== null) { err += 'cat: ' + arg + ': ' + NO_PERM + '\n'; code = 1; continue; }
       if (w.node.type === 'dir') { err += 'cat: ' + arg + ': est un dossier\n'; code = 1; continue; }
       if (!allowed(st, w.path, 'r')) { err += 'cat: ' + arg + ': ' + NO_PERM + '\n'; code = 1; continue; }
       if (st.redirectPath && st.redirectPath === w.path) {
@@ -648,13 +667,44 @@
     return res('', err, code);
   };
 
+  /** Vérifie les permissions cibles d'une copie récursive avant écriture (P0 #2 : ne pas contourner les droits d'un dossier cible existant). */
+  function copyTreeBlocked(st, srcPath, dstPath) {
+    if (!st.permissions) return null;
+    var paths = [srcPath].concat(childPaths(st.fs, srcPath));
+    for (var i = 0; i < paths.length; i++) {
+      var rel = paths[i].slice(srcPath.length);
+      var dst = (dstPath === '/' ? '' : dstPath) + rel;
+      var srcNode = st.fs[paths[i]];
+      var cur = st.fs[dst];
+      if (!cur) {
+        var par = dirnameOf(dst);
+        // Si le parent existe déjà dans l'arbre, il doit être accessible en écriture+traversée (sinon il sera créé par un ancêtre déjà validé).
+        if (st.fs[par] && !dirWritable(st, par)) return dst;
+      } else if (cur.type === 'dir' && srcNode.type === 'dir') {
+        if (!permits(st, cur, 'x')) return dst;
+      } else if (cur.type === 'file' && srcNode.type === 'file') {
+        if (!allowed(st, dst, 'w')) return dst;
+      } else if (!dirWritable(st, dirnameOf(dst))) {
+        return dst;
+      }
+    }
+    return null;
+  }
+
   /** Copie récursive des entrées de srcPath vers dstPath (liens recopiés comme liens). Renvoie false si la limite est atteinte. */
   function copyTree(st, srcPath, dstPath) {
     var paths = [srcPath].concat(childPaths(st.fs, srcPath));
     var snapshot = paths.map(function (path) { return [path, retarget(st, cloneNode(st.fs[path]))]; });
     for (var i = 0; i < snapshot.length; i++) {
       var rel = snapshot[i][0].slice(srcPath.length);
-      if (!addNode(st, (dstPath === '/' ? '' : dstPath) + rel, snapshot[i][1])) return false;
+      var dst = (dstPath === '/' ? '' : dstPath) + rel;
+      var existing = st.fs[dst];
+      if (st.permissions && existing && existing.type === 'dir' && snapshot[i][1].type === 'dir') continue; // préserve propriétaire/droits du dossier existant
+      if (st.permissions && existing && existing.type === 'file' && snapshot[i][1].type === 'file') {
+        existing.content = snapshot[i][1].content;
+        continue;
+      }
+      if (!addNode(st, dst, snapshot[i][1])) return false;
     }
     return true;
   }
@@ -667,6 +717,7 @@
     if (ops.length === 0) return res('', 'cp: opérande de fichier manquant\n' + helpLine('cp'), 1);
     if (ops.length === 1) return res('', "cp: opérande de fichier cible manquant après '" + ops[0] + "'\n" + helpLine('cp'), 1);
     var destArg = ops[ops.length - 1];
+    if (pathBlocked(st, destArg) !== null) return res('', "cp: impossible d'accéder à '" + destArg + "': " + NO_PERM + '\n', 1);
     var dest = destArg === '' ? null : walk(st.fs, absOf(st, destArg), true);
     var destIsDir = Boolean(dest && !dest.loop && dest.node.type === 'dir');
     if (ops.length > 2 && !destIsDir) return res('', "cp: la cible '" + destArg + '\' n\'est pas un répertoire\n', 1);
@@ -674,15 +725,23 @@
     var code = 0;
     for (var i = 0; i < ops.length - 1; i++) {
       var srcArg = ops[i];
+      if (pathBlocked(st, srcArg) !== null) { err += "cp: impossible d'évaluer '" + srcArg + "': " + NO_PERM + '\n'; code = 1; continue; }
       var src = srcArg === '' ? null : walk(st.fs, absOf(st, srcArg), !recursive);
       if (!src || src.loop) { err += "cp: impossible d'évaluer '" + srcArg + "': " + reasonOf(src) + '\n'; code = 1; continue; }
       if (src.node.type === 'dir' && !recursive) { err += "cp: -r non spécifié ; omission du répertoire '" + srcArg + "'\n"; code = 1; continue; }
       var targetShown;
       var targetPath;
       if (destIsDir) {
-        targetPath = joinPath(dest.path, basenameOf(src.path));
+        var rawTarget = joinPath(dest.path, basenameOf(src.path));
         targetShown = destArg.replace(/\/+$/, '') + '/' + basenameOf(src.path);
         if (destArg === '/') targetShown = '/' + basenameOf(src.path);
+        if (src.node.type !== 'dir' && st.fs[rawTarget] && st.fs[rawTarget].type === 'link') {
+          var dt = createTarget(st, rawTarget);
+          if (dt.err) { err += "cp: impossible de créer le fichier standard '" + targetShown + "': " + dt.err + '\n'; code = 1; continue; }
+          targetPath = dt.path;
+        } else {
+          targetPath = rawTarget;
+        }
       } else {
         var t = destArg === '' ? { err: NO_ENT } : createTarget(st, absOf(st, destArg));
         if (t.err) { err += "cp: impossible de créer le fichier standard '" + destArg + "': " + t.err + '\n'; code = 1; continue; }
@@ -712,6 +771,11 @@
         continue;
       }
       if (st.permissions) {
+        if (blockedBy(st, src.path) !== null) {
+          err += "cp: impossible d'évaluer '" + srcArg + "': " + NO_PERM + '\n';
+          code = 1;
+          continue;
+        }
         var unreadable = [src.path].concat(childPaths(st.fs, src.path)).filter(function (p) {
           var n = st.fs[p];
           return n.type !== 'link' && (!allowed(st, p, 'r') || (n.type === 'dir' && !permits(st, n, 'x')));
@@ -721,10 +785,22 @@
           code = 1;
           continue;
         }
-        if (!dirWritable(st, dirnameOf(targetPath)) || (existing && existing.type === 'file' && !allowed(st, targetPath, 'w'))) {
-          err += 'cp: impossible de créer ' + (src.node.type === 'dir' ? 'le répertoire' : 'le fichier standard') + " '" + targetShown + "': " + NO_PERM + '\n';
-          code = 1;
-          continue;
+        if (src.node.type === 'dir') {
+          var blockedDst = copyTreeBlocked(st, src.path, targetPath);
+          if (blockedDst !== null) {
+            err += "cp: impossible de créer le répertoire '" + shownPath(targetShown, targetPath, blockedDst) + "': " + NO_PERM + '\n';
+            code = 1;
+            continue;
+          }
+        } else {
+          var canWriteDst = existing && existing.type === 'file'
+            ? allowed(st, targetPath, 'w')
+            : dirWritable(st, dirnameOf(targetPath));
+          if (!canWriteDst) {
+            err += "cp: impossible de créer le fichier standard '" + targetShown + "': " + NO_PERM + '\n';
+            code = 1;
+            continue;
+          }
         }
       }
       if (src.node.type === 'dir') {
@@ -746,6 +822,7 @@
     if (ops.length === 0) return res('', 'mv: opérande de fichier manquant\n' + helpLine('mv'), 1);
     if (ops.length === 1) return res('', "mv: opérande de fichier cible manquant après '" + ops[0] + "'\n" + helpLine('mv'), 1);
     var destArg = ops[ops.length - 1];
+    if (pathBlocked(st, destArg) !== null) return res('', "mv: impossible d'accéder à '" + destArg + "': " + NO_PERM + '\n', 1);
     var dest = destArg === '' ? null : walk(st.fs, absOf(st, destArg), true);
     var destIsDir = Boolean(dest && !dest.loop && dest.node.type === 'dir');
     if (ops.length > 2 && !destIsDir) return res('', "mv: la cible '" + destArg + '\' n\'est pas un répertoire\n', 1);
@@ -753,6 +830,7 @@
     var code = 0;
     for (var i = 0; i < ops.length - 1; i++) {
       var srcArg = ops[i];
+      if (pathBlocked(st, srcArg) !== null) { err += "mv: impossible d'évaluer '" + srcArg + "': " + NO_PERM + '\n'; code = 1; continue; }
       var src = srcArg === '' ? null : walk(st.fs, absOf(st, srcArg), false);
       if (!src || src.loop) { err += "mv: impossible d'évaluer '" + srcArg + "': " + reasonOf(src) + '\n'; code = 1; continue; }
       if (isInside(st.cwd, src.path) && src.node.type === 'dir') {
@@ -766,9 +844,16 @@
         targetPath = joinPath(dest.path, basenameOf(src.path));
         targetShown = destArg === '/' ? '/' + basenameOf(src.path) : destArg.replace(/\/+$/, '') + '/' + basenameOf(src.path);
       } else {
-        var t = destArg === '' ? { err: NO_ENT } : createTarget(st, absOf(st, destArg));
-        if (t.err) { err += "mv: impossible de déplacer '" + srcArg + "' vers '" + destArg + "': " + t.err + '\n'; code = 1; continue; }
-        targetPath = t.path;
+        // rename(2) ne déréférence pas un lien symbolique en destination : il le remplace.
+        var dstAbs = destArg === '' ? null : absOf(st, destArg);
+        var dstPar = dstAbs ? walk(st.fs, dirnameOf(dstAbs), true) : null;
+        if (!dstPar || dstPar.loop || dstPar.node.type !== 'dir') {
+          var reason = !dstPar || dstPar.loop ? reasonOf(dstPar) : 'N\'est pas un dossier';
+          err += "mv: impossible de déplacer '" + srcArg + "' vers '" + destArg + "': " + reason + '\n';
+          code = 1;
+          continue;
+        }
+        targetPath = joinPath(dstPar.path, basenameOf(dstAbs));
         targetShown = destArg;
       }
       if (targetPath === src.path) {
@@ -843,6 +928,12 @@
         code = 1;
         continue;
       }
+      // Traversée refusée : EACCES n'est jamais avalé par -f (contrairement à ENOENT).
+      if (pathBlocked(st, arg) !== null || blockedBy(st, abs) !== null) {
+        err += "rm: impossible de supprimer '" + arg + "': " + NO_PERM + '\n';
+        code = 1;
+        continue;
+      }
       var target = arg === '' ? null : walk(st.fs, abs, false);
       if (!target || target.loop) {
         if (!force) { err += "rm: impossible de supprimer '" + arg + "': " + reasonOf(target) + '\n'; code = 1; }
@@ -856,9 +947,10 @@
       if (target.node.type === 'dir') {
         if (!recursive) { err += "rm: impossible de supprimer '" + arg + "': est un dossier\n"; code = 1; continue; }
         if (st.permissions) {
+          // Un dossier vide n'a pas besoin de w sur lui-même pour être supprimé (seul le parent doit avoir w+x).
           var stuck = [target.path].concat(childPaths(st.fs, target.path)).filter(function (p) {
             var n = st.fs[p];
-            return n.type === 'dir' && !(permits(st, n, 'r') && permits(st, n, 'w') && permits(st, n, 'x'));
+            return n.type === 'dir' && childPaths(st.fs, p).length > 0 && !(permits(st, n, 'r') && permits(st, n, 'w') && permits(st, n, 'x'));
           })[0];
           if (stuck !== undefined) {
             err += "rm: impossible de supprimer '" + shownPath(arg, target.path, stuck) + "': " + NO_PERM + '\n';
@@ -939,6 +1031,7 @@
 
     for (var s = 0; s < starts.length; s++) {
       var start = starts[s];
+      if (pathBlocked(st, start) !== null) { err += "find: '" + start + "': " + NO_PERM + '\n'; code = 1; continue; }
       var w = start === '' ? null : walk(st.fs, absOf(st, start), false);
       if (!w || w.loop) { err += "find: '" + start + "': " + reasonOf(w) + '\n'; code = 1; continue; }
       if (blockedBy(st, w.path) !== null) { err += "find: '" + start + "': " + NO_PERM + '\n'; code = 1; continue; }
@@ -1498,6 +1591,7 @@
 
   /** Premier dossier (parmi ceux qui contiennent « path ») que l'utilisateur ne peut pas traverser, ou null. */
   function blockedBy(st, path) {
+    if (!st.permissions) return null;
     var cur = dirnameOf(path);
     for (;;) {
       var n = st.fs[cur];
@@ -1505,6 +1599,40 @@
       if (cur === '/') return null;
       cur = dirnameOf(cur);
     }
+  }
+
+  /** Vérifie le droit de traversée (x) sur chaque répertoire traversé par un chemin brut (avant « .. » et liens symboliques). */
+  function pathBlocked(st, rawPath) {
+    if (!st.permissions) return null;
+    var p = String(rawPath == null ? '' : rawPath);
+    if (p === '') return null;
+    var cur = p.charAt(0) === '/' ? '' : (st.cwd === '/' ? '' : st.cwd);
+    var parts = p.split('/');
+    var hops = 0;
+    while (parts.length) {
+      var comp = parts.shift();
+      if (comp === '' || comp === '.') continue;
+      var curPath = cur === '' ? '/' : cur;
+      var curNode = st.fs[curPath];
+      if (curNode && curNode.type === 'dir' && !permits(st, curNode, 'x')) return curPath;
+      if (comp === '..') {
+        cur = cur.slice(0, cur.lastIndexOf('/'));
+        continue;
+      }
+      var cand = cur + '/' + comp;
+      var node = st.fs[cand];
+      if (!node) return null;
+      if (node.type === 'link' && parts.length > 0) {
+        hops++;
+        if (hops > 16) return null;
+        var t = node.linkTo;
+        if (t.charAt(0) === '/') cur = '';
+        parts = t.split('/').concat(parts);
+        continue;
+      }
+      cur = cand;
+    }
+    return null;
   }
 
   /** Lire (« r »), écrire (« w ») ou exécuter (« x ») l'entrée réelle « path » : droit sur l'entrée ET dossiers traversables. */
@@ -1627,8 +1755,13 @@
     if (p.error) return p.error;
     if (p.operands.length > 1) return res('', 'ls: plusieurs chemins non pris en charge dans ce cours\n', 2);
     var arg = p.operands.length ? p.operands[0] : '.';
-    var found = arg === '' ? null : lookup(st.fs, resolvePath(st.cwd, arg));
-    if (!found) return res('', "ls: impossible d'accéder à '" + arg + "': " + NO_ENT + '\n', 2);
+    if (pathBlocked(st, arg) !== null) return res('', "ls: impossible d'accéder à '" + arg + "': " + NO_PERM + '\n', 2);
+    var abs = arg === '' ? null : resolvePath(st.cwd, arg);
+    var trailingSlash = arg.length > 1 && arg.charAt(arg.length - 1) === '/';
+    // GNU ls : -l ou -d sans barre finale affiche le lien symbolique lui-même (lstat), même s'il est cassé.
+    var follow = !(p.flags.l || p.flags.d) || trailingSlash;
+    var found = abs === null ? null : walk(st.fs, abs, follow);
+    if (!found || found.loop) return res('', "ls: impossible d'accéder à '" + arg + "': " + reasonOf(found) + '\n', 2);
     if (blockedBy(st, found.path) !== null) return res('', "ls: impossible d'accéder à '" + arg + "': " + NO_PERM + '\n', 2);
     if (found.node.type !== 'dir' || p.flags.d) {
       return p.flags.l ? res(longLines(st, [{ name: arg, path: found.path, node: found.node }]), '', 0) : res(arg + '\n', '', 0);
@@ -1639,7 +1772,7 @@
     if (!permits(st, found.node, 'x')) {
       return res('', "ls: Terminal simulé : « ls -l » sur le dossier '" + arg + "', lisible mais non traversable (r sans x), n'est pas pris en charge\n", 2);
     }
-    var parentPath = dirnameOf(found.path);
+    var parentPath = st.fs[dirnameOf(found.path)] ? dirnameOf(found.path) : found.path;
     var entries = names.map(function (name) {
       var path = name === '.' ? found.path : (name === '..' ? parentPath : joinPath(found.path, name));
       return { name: name, path: path, node: st.fs[path] };
@@ -1653,13 +1786,14 @@
   var CLASS_INDEX = { u: 0, g: 1, o: 2 };
 
   /**
-   * Calcule les nouveaux droits. spec : mode octal (1 à 4 chiffres, 4e chiffre nul) ou symbolique [ugoa]*([-+=][rwxugo]*)+ séparé par des
-   * virgules. Sans classe, « + » et « = » respectent le masque 022 (comme GNU chmod) mais pas « - ». Renvoie { digits } ou { error, unsupported }.
+   * Calcule les nouveaux droits. spec : mode octal (zéros de tête acceptés, 3 chiffres effectifs) ou symbolique [ugoa]*([-+=][rwxugo]*)+ séparé par des
+   * virgules. Sans classe, « + », « - » et « = » respectent le masque 022 (comme GNU chmod). Renvoie { digits } ou { error, unsupported }.
    */
   function applyMode(spec, current) {
     if (/^[0-7]+$/.test(spec)) {
-      if (spec.length > 4 || (spec.length === 4 && spec.charAt(0) !== '0')) return { unsupported: 'les bits spéciaux (setuid, setgid, sticky) ne sont pas pris en charge' };
-      var o = ('000' + spec).slice(-3);
+      var trimmed = spec.replace(/^0+/, '') || '0';
+      if (trimmed.length > 3) return { unsupported: 'les bits spéciaux (setuid, setgid, sticky) ne sont pas pris en charge' };
+      var o = ('000' + trimmed).slice(-3);
       return { digits: [Number(o.charAt(0)), Number(o.charAt(1)), Number(o.charAt(2))] };
     }
     var digits = current.slice();
@@ -1683,10 +1817,10 @@
         }
         for (var w = 0; w < who.length; w++) {
           var idx = CLASS_INDEX[who[w]];
-          var v = masked && op !== '-' ? value & ~UMASK[idx] : value;
-          if (op === '+') digits[idx] |= v;
-          else if (op === '-') digits[idx] &= ~v;
-          else digits[idx] = v;
+          var allowedMask = masked ? (~UMASK[idx] & 7) : 7;
+          if (op === '+') digits[idx] |= (value & allowedMask);
+          else if (op === '-') digits[idx] &= ~(value & allowedMask);
+          else digits[idx] = (digits[idx] & ~allowedMask) | (value & allowedMask);
         }
       }
     }
@@ -1697,17 +1831,33 @@
     return st.permissions ? null : res('', cmd + ': Terminal simulé : les droits d\'accès ne sont pas simulés sur cette machine\n', 2);
   }
 
-  /** Cibles d'une commande récursive : l'entrée, puis (avec -R) tout son contenu, liens symboliques exclus. */
-  function targetsOf(st, found, recursive) {
+  /** Cibles d'une commande récursive : descente contrôlée (r+x sur chaque sous-dossier), liens symboliques exclus. */
+  function collectTargets(st, found, recursive) {
     var out = [found.path];
+    var denied = [];
     if (recursive && found.node.type === 'dir') {
-      childPaths(st.fs, found.path).forEach(function (p) { if (st.fs[p].type !== 'link') out.push(p); });
+      (function descend(dirPath) {
+        var dirNode = st.fs[dirPath];
+        if (!permits(st, dirNode, 'r') || !permits(st, dirNode, 'x')) {
+          denied.push(dirPath);
+          return;
+        }
+        var names = listChildren(st.fs, dirPath, true);
+        for (var i = 0; i < names.length; i++) {
+          var child = joinPath(dirPath, names[i]);
+          var node = st.fs[child];
+          if (!node || node.type === 'link') continue;
+          out.push(child);
+          if (node.type === 'dir') descend(child);
+        }
+      })(found.path);
     }
-    return out;
+    return { paths: out, denied: denied };
   }
 
   function shownPath(arg, base, path) {
-    return path === base ? arg : arg.replace(/\/+$/, '') + path.slice(base.length);
+    if (path === base) return arg;
+    return base === '/' ? path : arg.replace(/\/+$/, '') + path.slice(base.length);
   }
 
   HANDLERS.chmod = function (st, args) {
@@ -1719,7 +1869,7 @@
     for (var i = 0; i < args.length; i++) {
       var a = args[i];
       if (a === '-R') { recursive = true; continue; }
-      if (spec === null && /^-[rwxXstugoa]+$/.test(a)) { spec = a; continue; }
+      if (spec === null && /^-(?:[rwxXstugo]+(?:[-+=][rwxXstugo]*)*)(?:,[ugoa]*(?:[-+=][rwxXstugo]*)+)*$/.test(a)) { spec = a; continue; }
       if (a.length > 1 && a.charAt(0) === '-') return res('', 'chmod: option non prise en charge dans ce cours : ' + a + '\n', 2);
       if (spec === null) spec = a; else files.push(a);
     }
@@ -1732,10 +1882,16 @@
     var code = 0;
     for (var f = 0; f < files.length; f++) {
       var arg = files[f];
+      if (pathBlocked(st, arg) !== null) { err += "chmod: impossible d'accéder à '" + arg + "': " + NO_PERM + '\n'; code = 1; continue; }
       var w = arg === '' ? null : walk(st.fs, absOf(st, arg), true);
       if (!w || w.loop) { err += "chmod: impossible d'accéder à '" + arg + "': " + reasonOf(w) + '\n'; code = 1; continue; }
       if (blockedBy(st, w.path) !== null) { err += "chmod: impossible d'accéder à '" + arg + "': " + NO_PERM + '\n'; code = 1; continue; }
-      var paths = targetsOf(st, w, recursive);
+      var collected = collectTargets(st, w, recursive);
+      for (var d = 0; d < collected.denied.length; d++) {
+        err += "chmod: impossible de lire le répertoire '" + shownPath(arg, w.path, collected.denied[d]) + "': " + NO_PERM + '\n';
+        code = 1;
+      }
+      var paths = collected.paths;
       for (var t = 0; t < paths.length; t++) {
         var node = st.fs[paths[t]];
         if (effectiveUser(st) !== 'root' && effectiveUser(st) !== ownerOf(node)) {
@@ -1799,16 +1955,25 @@
     var code = 0;
     for (var i = 1; i < p.operands.length; i++) {
       var arg = p.operands[i];
+      if (pathBlocked(st, arg) !== null) { err += cmd + ": impossible d'accéder à '" + arg + "': " + NO_PERM + '\n'; code = 1; continue; }
       var w = arg === '' ? null : walk(st.fs, absOf(st, arg), true);
       if (!w || w.loop) { err += cmd + ": impossible d'accéder à '" + arg + "': " + reasonOf(w) + '\n'; code = 1; continue; }
       if (blockedBy(st, w.path) !== null) { err += cmd + ": impossible d'accéder à '" + arg + "': " + NO_PERM + '\n'; code = 1; continue; }
-      var paths = targetsOf(st, w, recursive);
+      var collected = collectTargets(st, w, recursive);
+      for (var d = 0; d < collected.denied.length; d++) {
+        err += cmd + ": impossible de lire le répertoire '" + shownPath(arg, w.path, collected.denied[d]) + "': " + NO_PERM + '\n';
+        code = 1;
+      }
+      var paths = collected.paths;
       for (var t = 0; t < paths.length; t++) {
         var node = st.fs[paths[t]];
-        var newOwner = want.owner === undefined ? ownerOf(node) : want.owner;
-        var newGroup = want.group === undefined ? groupOfNode(node) : want.group;
-        // Hors root : propriétaire du fichier seulement, sans changer de propriétaire, et vers un groupe dont on est membre.
-        var ok = user === 'root' || (user === ownerOf(node) && newOwner === ownerOf(node) && groupNamesOf(st, user).indexOf(newGroup) !== -1);
+        var curOwner = ownerOf(node);
+        var curGroup = groupOfNode(node);
+        var newOwner = want.owner === undefined ? curOwner : want.owner;
+        var newGroup = want.group === undefined ? curGroup : want.group;
+        // Hors root : propriétaire du fichier seulement, sans changer de propriétaire, et tout changement de groupe vise un groupe dont on est membre.
+        var groupOk = newGroup === curGroup || groupNamesOf(st, user).indexOf(newGroup) !== -1;
+        var ok = user === 'root' || (user === curOwner && newOwner === curOwner && groupOk);
         if (!ok) {
           err += cmd + ': modification ' + what + " de '" + shownPath(arg, w.path, paths[t]) + "': " + NOT_PERMITTED + '\n';
           code = 1;
@@ -1831,7 +1996,7 @@
 
   /** Exécute le contenu d'un script déjà autorisé : un sous-shell (le dossier courant est rétabli), ligne par ligne, avec le simulateur lui-même. */
   function runScriptNode(st, shown, node) {
-    var lines = node.content.split('\n');
+    var lines = node.content.replace(/\r\n?/g, '\n').split('\n');
     if (lines.length && lines[lines.length - 1] === '') lines.pop();
     if (lines.length && lines[0].slice(0, 2) === '#!' && BASH_SHEBANGS.indexOf(lines[0].trim()) === -1) {
       st.err += 'bash: ' + shown + ': Terminal simulé : interpréteur « ' + lines[0].slice(2).trim() + ' » non pris en charge (bash seulement)\n';
@@ -1846,13 +2011,14 @@
     st.depth++;
     try {
       for (var i = 0; i < lines.length && !st.stop; i++) {
+        if (!lines[i].trim() || /^\s*#/.test(lines[i])) continue;
         st.lastExit = 0;
         runLine(st, lines[i]);
         last = st.lastExit;
       }
     } finally {
       st.depth--;
-      st.cwd = cwd;
+      if (st.fs[cwd]) st.cwd = cwd;
     }
     return last;
   }
@@ -1864,8 +2030,10 @@
       st.err += 'bash: ' + arg + ' : Terminal simulé : les arguments d\'un script ne sont pas pris en charge\n';
       return 126;
     }
+    if (pathBlocked(st, arg) !== null) { st.err += 'bash: ' + arg + ': ' + NO_PERM + '\n'; return 126; }
     var w = walk(st.fs, resolvePath(st.cwd, arg), true);
     if (!w || w.loop) { st.err += 'bash: ' + arg + ': ' + reasonOf(w) + '\n'; return 127; }
+    if (blockedBy(st, w.path) !== null) { st.err += 'bash: ' + arg + ': ' + NO_PERM + '\n'; return 126; }
     if (w.node.type === 'dir') { st.err += 'bash: ' + arg + ' : est un dossier\n'; return 126; }
     if (!allowed(st, w.path, 'x') || !allowed(st, w.path, 'r')) { st.err += 'bash: ' + arg + ': ' + NO_PERM + '\n'; return 126; }
     return runScriptNode(st, arg, w.node);
@@ -1879,8 +2047,10 @@
     if (args.length === 0) return res('', 'bash: Terminal simulé : indiquez un fichier script (un shell interactif n\'est pas simulé)\n', 2);
     if (args.length > 1) return res('', 'bash: Terminal simulé : les arguments d\'un script ne sont pas pris en charge\n', 2);
     var arg = args[0];
+    if (pathBlocked(st, arg) !== null) return res('', 'bash: ' + arg + ': ' + NO_PERM + '\n', 126);
     var w = arg === '' ? null : walk(st.fs, absOf(st, arg), true);
     if (!w || w.loop) return res('', 'bash: ' + arg + ': ' + reasonOf(w) + '\n', 127);
+    if (blockedBy(st, w.path) !== null) return res('', 'bash: ' + arg + ': ' + NO_PERM + '\n', 126);
     if (w.node.type === 'dir') return res('', 'bash: ' + arg + ' : est un dossier\n', 126);
     if (!allowed(st, w.path, 'r')) return res('', 'bash: ' + arg + ': ' + NO_PERM + '\n', 126);
     var keepOut = st.out;
@@ -1901,6 +2071,7 @@
   /** Écrit la sortie d'une commande dans le fichier d'une redirection ( > écrase, >> ajoute). Renvoie un message d'erreur ou ''. */
   function writeRedirect(st, path, op, text) {
     var node = st.fs[path];
+    if (!node || node.type !== 'file') return ''; // fichier délié/déplacé pendant la commande (ex. rm f > f) : sortie perdue sans crash
     var content = op === '>>' ? node.content + text : text;
     if (content.length > MAX_FILE_CHARS) return 'Fichier trop grand pour le terminal simulé (limite de ' + MAX_FILE_CHARS + ' caractères)';
     node.content = content;
@@ -1939,9 +2110,14 @@
     }
     // Redirection : bash ouvre (crée ou vide) le fichier AVANT de lancer la commande ; la sortie standard y est écrite, l'erreur reste affichée.
     var target = seg.redirect.target;
-    var t = target === '' ? { err: NO_ENT } : createTarget(st, resolvePath(st.cwd, target));
-    if (!t.err && t.node && t.node.type === 'dir') t = { err: 'est un dossier' };
-    if (!t.err && st.permissions && (t.node ? !allowed(st, t.path, 'w') : !dirWritable(st, dirnameOf(t.path)))) t = { err: NO_PERM };
+    var t;
+    if (pathBlocked(st, target) !== null) {
+      t = { err: NO_PERM };
+    } else {
+      t = target === '' ? { err: NO_ENT } : createTarget(st, resolvePath(st.cwd, target));
+      if (!t.err && st.permissions && (t.node ? !allowed(st, t.path, 'w') : !dirWritable(st, dirnameOf(t.path)))) t = { err: NO_PERM };
+      if (!t.err && t.node && t.node.type === 'dir') t = { err: 'est un dossier' };
+    }
     if (t.err) {
       st.err += 'bash: ' + target + ': ' + t.err + '\n';
       return 1;
@@ -1951,9 +2127,14 @@
       return 1;
     }
     if (seg.redirect.op === '>') st.fs[t.path].content = '';
+    var prevRedirect = st.redirectPath;
     st.redirectPath = t.path;
-    var r = HANDLERS[name](st, words.slice(1));
-    st.redirectPath = null;
+    var r;
+    try {
+      r = HANDLERS[name](st, words.slice(1));
+    } finally {
+      st.redirectPath = prevRedirect;
+    }
     st.err += r.err;
     var problem = writeRedirect(st, t.path, seg.redirect.op, r.out);
     if (problem) {

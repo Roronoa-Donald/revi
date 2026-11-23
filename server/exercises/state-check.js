@@ -26,6 +26,12 @@ function normalizeStdout(value) {
 }
 
 const KNOWN_KEYS = ['expectStdout', 'expectCwd', 'expectFs', 'expectCmds'];
+const KNOWN_FS_KEYS = ['path', 'exists', 'type', 'mode', 'owner', 'group', 'content', 'linkTo'];
+
+function normalizeMode(value) {
+  const s = String(value);
+  return /^[0-7]{1,4}$/.test(s) ? ('000' + s).slice(-3) : s;
+}
 
 /** Spec valide : objet, au moins une clé connue, aucune clé inconnue (revue W0.1 R-06 : une faute de frappe ne doit pas « réussir »). */
 function specErrors(test) {
@@ -35,7 +41,15 @@ function specErrors(test) {
   const errors = keys.filter((k) => !KNOWN_KEYS.includes(k)).map((k) => 'spec:cle-inconnue:' + k);
   if (test.expectFs !== undefined) {
     const list = Array.isArray(test.expectFs) ? test.expectFs : null;
-    if (!list || list.some((w) => !w || typeof w.path !== 'string')) errors.push('spec:expectFs');
+    if (!list || list.some((w) => !w || typeof w !== 'object' || Array.isArray(w) || typeof w.path !== 'string')) {
+      errors.push('spec:expectFs');
+    } else {
+      for (const w of list) {
+        for (const fk of Object.keys(w)) {
+          if (!KNOWN_FS_KEYS.includes(fk)) errors.push('spec:expectFs:cle-inconnue:' + fk);
+        }
+      }
+    }
   }
   if (test.expectCmds !== undefined && !Array.isArray(test.expectCmds)) errors.push('spec:expectCmds');
   return errors;
@@ -74,7 +88,13 @@ function checkState(result, spec) {
       }
       if (!node) { failures.push('fs:' + want.path + ':absent'); continue; }
       for (const field of ['type', 'mode', 'owner', 'group', 'content', 'linkTo']) {
-        if (want[field] !== undefined && node[field] !== want[field]) failures.push('fs:' + want.path + ':' + field);
+        if (want[field] === undefined) continue;
+        // Cohérence avec shell-sim : owner/group omis valent 'root' ; mode '0644' équivaut à '644'.
+        const actualVal = (field === 'owner' || field === 'group')
+          ? (node[field] === undefined ? 'root' : node[field])
+          : (field === 'mode' && node.mode !== undefined ? normalizeMode(node.mode) : node[field]);
+        const expectedVal = field === 'mode' ? normalizeMode(want.mode) : want[field];
+        if (actualVal !== expectedVal) failures.push('fs:' + want.path + ':' + field);
       }
     }
   }

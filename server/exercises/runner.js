@@ -458,15 +458,19 @@ async function runTests(exercise, code, deps) {
       });
     }
 
-    let matched = matchOutputs(outcome.stdout, test.expected, test, exercise);
+    const stateOnly = exercise.language === 'shell-sim' && exercise.stateOnly === true;
+    let matched = stateOnly ? true : matchOutputs(outcome.stdout, test.expected, test, exercise);
     let stateFailed = false;
-    // Test « par état » (terminal simulé) : en plus de la sortie, l'état final (cwd, journal de commandes, fichiers)
-    // doit satisfaire la spec cachée du test. Un moteur sans état refuse le test plutôt que de l'ignorer.
-    if (matched && test.state) {
+    // Test « par état » (terminal simulé) : en mode « état seul » (`stateOnly: true`), la sortie console complète
+    // n'est pas comparée (un `ls` ou `pwd` de vérification n'invalide pas la séance) ; seul `test.state` fait foi.
+    // En mode par défaut, la sortie ET l'état final (cwd, journal de commandes, fichiers) sont contrôlés.
+    if (matched && (test.state || stateOnly)) {
       // Chargé à la demande : seuls les tests « par état » (terminal simulé) en ont besoin, et les bancs isolés qui
       // n'embarquent que runner.js continuent de le charger.
       const { checkState } = require('./state-check');
-      const verdict = outcome.state ? checkState(outcome.state, test.state) : { ok: false, failures: ['etat-indisponible'] };
+      const verdict = outcome.state && test.state
+        ? checkState(outcome.state, test.state)
+        : { ok: false, failures: [outcome.state ? 'spec:absent' : 'etat-indisponible'] };
       stateFailed = !verdict.ok;
       matched = verdict.ok;
     }
@@ -484,7 +488,9 @@ async function runTests(exercise, code, deps) {
         compileError: '',
         exitCode: outcome.exitCode,
         userMessage: test.hint || test.explanation || (stateFailed
-          ? 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.'
+          ? (stateOnly
+            ? 'L’état final attendu (fichiers, droits, comptes ou dossier courant) n’est pas atteint.'
+            : 'La sortie est correcte, mais les commandes attendues n’ont pas toutes été tapées : on ne répond pas de mémoire.')
           : '')
       });
     }
