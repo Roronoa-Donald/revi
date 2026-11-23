@@ -67,9 +67,9 @@ const exercises = [
       ]
     },
     starter: grid('algo-c3-e5', 'Prédire la branche exécutée', [
-      { label: 'Chaîne sans Sinon (x = 0)', data: ['Qu’affiche l’algorithme du cas 1 ?'], widget: 'text' },
-      { label: 'Ordre des seuils (note = 15)', data: ['Qu’affiche l’algorithme du cas 2 ?'], widget: 'text' },
-      { label: 'Branche par défaut de Selon (code = 3)', data: ['Qu’affiche l’algorithme du cas 3 ?'], widget: 'text' }
+      { label: 'Chaîne sans Sinon (x = 0)', data: ['x ← 0 ; Si x > 2 Alors Écrire "A" Sinon Si x > 1 Alors Écrire "B" FinSi ; Écrire "fin" → texte affiché ?'], widget: 'text' },
+      { label: 'Ordre des seuils (note = 15)', data: ['note ← 15 ; Si note >= 10 Alors Écrire "Pass" Sinon Si note >= 14 Alors Écrire "Bien" Sinon Écrire "Refus" FinSi → texte affiché ?'], widget: 'text' },
+      { label: 'Branche par défaut de Selon (code = 3)', data: ['code ← 3 ; Selon code Faire 1 : Écrire "Nord" ; 2 : Écrire "Sud" ; Sinon : Écrire "Autre" FinSelon → texte affiché ?'], widget: 'text' }
     ]),
     examples: [{ stdin: 'Pour n = 5 et Si n >= 5 Alors Écrire "OK", la sortie est OK.', expected: 'OK' }],
     tests: [

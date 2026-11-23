@@ -67,9 +67,9 @@ const exercises = [
       ]
     },
     starter: grid('algo-c4-e5', 'Tracer accumulateur et double boucle', [
-      { label: 'Somme de 1 à 4 (s ← 0)', data: ['Valeur finale de s :'], widget: 'number' },
-      { label: 'Produit avec p ← 0', data: ['Valeur finale de p :'], widget: 'number' },
-      { label: 'Double boucle 3 × 4', data: ['Valeur finale du compteur c :'], widget: 'number' }
+      { label: 'Somme de 1 à 4 (s ← 0)', data: ['s ← 0 ; Pour i De 1 À 4 Faire s ← s + i FinPour — valeur finale de s :'], widget: 'number' },
+      { label: 'Produit avec p ← 0', data: ['p ← 0 ; Pour i De 1 À 4 Faire p ← p * i FinPour — valeur finale de p :'], widget: 'number' },
+      { label: 'Double boucle 3 × 4', data: ['c ← 0 ; Pour i De 1 À 3 Faire Pour j De 1 À 4 Faire c ← c + 1 FinPour FinPour — valeur finale de c :'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Somme de 1 à 3 : s = 6.', expected: '6' }],
     tests: [

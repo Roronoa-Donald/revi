@@ -27,7 +27,8 @@ const exercises = [
       example: 'Pour afficher 10 fois un titre, le nombre de tours est fixé d’avance : on choisit Pour. Ce cas voisin n’est pas celui évalué.',
       success: 'Les trois choix de boucle exacts.',
       hints: [
-        'Nombre de tours connu avant la boucle → Pour ; condition pouvant être fausse dès le départ (0 tour possible) → TantQue ; au moins 1 tour garanti → Répéter…Jusqu’à.'
+        'Si le nombre de tours est connu avant d’entrer dans la boucle, utilisez Pour.',
+        'Si la boucle dépend d’une condition : 0 tour possible → TantQue ; au moins 1 tour obligatoire → Répéter…Jusqu’à.'
       ]
     },
     starter: grid('algo-c5-e4', 'Choisir la bonne boucle', [

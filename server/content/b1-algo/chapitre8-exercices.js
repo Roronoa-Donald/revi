@@ -64,9 +64,9 @@ const exercises = [
       ]
     },
     starter: grid('algo-c8-e5', 'Diagonale principale et anti-diagonale', [
-      { label: 'Somme de la diagonale principale', data: ['Entier :'], widget: 'number' },
-      { label: 'Colonne j de l’anti-diagonale pour i = 1 (n = 3)', data: ['Indice j :'], widget: 'number' },
-      { label: 'Somme de l’anti-diagonale', data: ['Entier :'], widget: 'number' }
+      { label: 'Somme de la diagonale principale', data: ['M[1..3][1..3] (lignes 2 4 6 / 1 5 9 / 8 3 7) — somme de M[i][i] :'], widget: 'number' },
+      { label: 'Colonne j de l’anti-diagonale pour i = 1 (n = 3)', data: ['Formule j = n + 1 - i pour n = 3 et i = 1 — indice j :'], widget: 'number' },
+      { label: 'Somme de l’anti-diagonale', data: ['M[1..3][1..3] (lignes 2 4 6 / 1 5 9 / 8 3 7) — somme de M[i][n + 1 - i] :'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Sur [[1, 3], [4, 2]], diagonale = 3, anti-diagonale = 7.', expected: '3' }],
     tests: [

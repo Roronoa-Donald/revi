@@ -84,7 +84,7 @@ const exercises = [
       success: 'Les quatre entiers exacts : quotient de 17 par 5, reste de 17 par 5, quotient de 3661 par 3600 et quotient plancher de -7 par 4.',
       hints: [
         'Pour a ≥ 0 et b > 0, cherchez q et r tels que a = b × q + r avec 0 ≤ r < b.',
-        'Pour -7 DIV 4 en quotient plancher : -7 / 4 = -1,75 ; l’entier immédiatement inférieur (vers moins l’infini) est -2.'
+        'Pour un dividende négatif en quotient plancher, calculez d’abord le quotient réel exact puis prenez l’entier immédiatement inférieur (vers moins l’infini).'
       ]
     },
     starter: grid('algo-c2-e5', 'Calculer DIV et MOD', [

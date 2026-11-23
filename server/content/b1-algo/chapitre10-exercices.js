@@ -99,7 +99,7 @@ const exercises = [
     starter: grid('algo-c10-e6', 'Trace manuelle d’une file d’attente', [
       { label: 'Attente de la 2e personne (file [4, 7, 2])', data: ['Minutes :'], widget: 'number' },
       { label: 'Attente de la 3e personne (file [4, 7, 2])', data: ['Minutes :'], widget: 'number' },
-      { label: 'Attente totale cumulée', data: ['Minutes :'], widget: 'number' }
+      { label: 'Attente totale cumulée (file [4, 7, 2])', data: ['Minutes :'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Pour [5, 10] : attentes 0 et 5, total 5.', expected: '5' }],
     tests: [

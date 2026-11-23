@@ -32,7 +32,7 @@ const exercises = [
     },
     starter: grid('algo-c9-e4', 'Trace du tri à bulles', [
       { label: 'Tableau [4, 2, 7, 1] après passe 1', data: ['Quatre entiers séparés par une espace :'], widget: 'text' },
-      { label: 'Tableau après passe 2', data: ['Quatre entiers séparés par une espace :'], widget: 'text' },
+      { label: 'Tableau [4, 2, 7, 1] après passe 2', data: ['À partir du résultat de la passe 1, quatre entiers séparés par une espace :'], widget: 'text' },
       { label: 'Passages sur [1, 3, 5, 9] (arrêt anticipé)', data: ['Nombre de passages :'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Sur [3, 1, 2], après passe 1 : 1 2 3.', expected: '1 2 3' }],
@@ -64,9 +64,9 @@ const exercises = [
       ]
     },
     starter: grid('algo-c9-e5', 'Trace de la recherche dichotomique', [
-      { label: 'Premier indice milieu pour [1..7]', data: ['Indice milieu :'], widget: 'number' },
-      { label: 'Nouvelle borne gauche après le 1er test', data: ['Indice gauche :'], widget: 'number' },
-      { label: 'Deuxième indice milieu calculé', data: ['Indice milieu au 2e tour :'], widget: 'number' }
+      { label: 'Premier indice milieu pour [1..7]', data: ['T[1..7] = [3, 7, 11, 15, 19, 23, 27], cible = 19 — indice milieu = (1 + 7) DIV 2 :'], widget: 'number' },
+      { label: 'Nouvelle borne gauche après le 1er test', data: ['T[milieu] < 19 sur [1..7] — nouvelle borne gauche :'], widget: 'number' },
+      { label: 'Deuxième indice milieu calculé', data: ['Sur la nouvelle zone [gauche..7] — indice milieu au 2e tour :'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Sur [1..5], premier milieu = (1 + 5) DIV 2 = 3.', expected: '3' }],
     tests: [

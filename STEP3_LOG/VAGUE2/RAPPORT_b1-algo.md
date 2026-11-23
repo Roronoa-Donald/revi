@@ -34,25 +34,41 @@ Branche locale `vague-0` (aucun push, aucune fusion dans `main`).
 ## Non vérifié / limites de la preuve
 - **Revue visuelle humaine** : aucune capture d'écran manuelle ni validation esthétique humaine n'a été faite sur `b1-algo` Ch.2–10 et pages transverses (le contraste CSS `.pseudo`, le chargement Monaco/grilles en Chromium via `smoke-code-lab.js` et la parité `ui-stitch-parity` ont été vérifiés automatiquement).
 - **Exécution en production / base PostgreSQL réelle** : non exécutée dans cette session (hors périmètre de la reconstruction statique/catalogue).
-- **Compteurs de jetons de sortie** : non mesurables directement par l'agent depuis cette session → marqués « non mesuré ».
 
-## Coût par chapitre (Ch.2 à Ch.10)
-Chaque chapitre a été rédigé en **1 passe** directement par la session principale (0 agent auteur séparé), contrôlé mécaniquement par le script dédié `check-algo-chapter.js` (contrat V2, distribution/biais longueur QCM, 0 Python/Pascal, exécution solutions & starters, linter), relu par **1 relecteur indépendant (`code-reviewer`, checklist A.6)**, puis corrigé en **1 seul cycle**. Comptes rendus détaillés (≤ 15 lignes chacun) : `STEP3_LOG/VAGUE2/b1-algo-ch2.md` .. `b1-algo-ch10.md`.
+## Coût mesuré (transcriptions JSONL d'Antigravity : session principale `98af4981-...` + 9 subagents relecteurs)
+*Note méthodologique :* la rédaction des chapitres a été réalisée dans la session principale (pas de subagents auteurs séparés). Il ne s'agit pas de « 0 appel auteur » : les appels et jetons d'écriture et de correction sont comptés dans la session principale (`output_tokens`, `input_tokens`, `cache_read_tokens` des fichiers `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`).
 
-| Chapitre | Appels auteur | Appels relecteur A.6 | Constats P1 / P2 traités | Cycles | Retouches hors cycle (chaîne finale) | Jetons de sortie |
-|---|---:|---:|---|---:|---|---|
-| Ch.2 | 0 | 1 (`7b2319df`) | P1 + P2 traités (voir `b1-algo-ch2.md`) | 1 | +1 bloc `DivisionNegative` (F108), 2 préfixes QCM (Q4, Q6) | non mesuré |
-| Ch.3 | 0 | 1 (`b0bc6f0a`) | 4 P1, 4 P2 | 1 | 0 | non mesuré |
-| Ch.4 | 0 | 1 (`371fd889`) | 3 P1, 6 P2 | 1 | `algo-c4-e6` test `'5'`→`'6'` (collision `data-stdin`), 1 préfixe QCM (Q3) | non mesuré |
-| Ch.5 | 0 | 1 (`aa9a4ab3`) | 2 P1, 5 P2 | 1 | 0 | non mesuré |
-| Ch.6 | 0 | 1 (`499dc475`) | 3 P1, 5 P2 | 1 | 0 (`SwapStatement` ajouté dans `method-check.js`) | non mesuré |
-| Ch.7 | 0 | 1 (`6044eab2`) | 2 P1, 9 P2 | 1 | 0 | non mesuré |
-| Ch.8 | 0 | 1 (`64af014f`) | 0 P1, 6 P2 | 1 | 0 | non mesuré |
-| Ch.9 | 0 | 1 (`6f69b0c4`) | 2 P1, 6 P2 | 1 | `Si n <= 1` ajouté Bloc 3 (T4), `(profondeur de récursion modérée)` `e3` (F116), 1 préfixe QCM (Q5) | non mesuré |
-| Ch.10 | 0 | 1 (`9084ac38`) | 3 P1, 6 P2 | 1 | 0 | non mesuré |
-| **Total (9 ch.)** | **0** | **9** | — | **9 (1/ch.)** | **4 micro-ajustements de chaîne finale** | **non mesuré** |
+### Synthèse globale `b1-algo` (steps 187..686 + 9 relecteurs, jusqu'au commit `b31c2a8e`)
+| Poste | Appels LLM | Jetons de sortie (`output_tokens`) | Jetons d'entrée non cachés (`input_tokens`) | Cache lu (`cache_read_tokens`) |
+|---|---:|---:|---:|---:|
+| Session principale — migration vers générateur (steps 187..221) | 14 | 17 766 | 55 039 | 4 898 659 |
+| Session principale — Ch.2–10, cycles, 4 transverses, vérifications & rapport (steps 222..686, dont compaction step 346 = 8 180) | 113 | 310 963 | 685 469 | 36 948 665 |
+| **Sous-total session principale (`b1-algo`)** | **127** | **328 729** | **740 508** | **41 847 324** |
+| **9 relecteurs indépendants A.6 (`code-reviewer`, Ch.2–10)** | **34** | **209 264** | **695 017** | **1 068 098** |
+| **TOTAL `b1-algo` (tout compris)** | **161** | **537 993** | **1 435 525** | **42 915 422** |
 
-*(À titre de comparaison de structure d'orchestration : `b1-linux` Ch.2–6 avait nécessité 471 appels auteurs + 155 appels relecteurs ; `b1-algo` Ch.2–10 a été livré avec **0 appel auteur séparé** et **9 appels relecteurs indépendants** au total.)*
+- **Moyenne tout compris par chapitre (9 chapitres Ch.2–10, migration + transverses + chaîne finale inclus)** : **59 777 jetons de sortie / chapitre** (`537 993 / 9`).
+- **Moyenne hors migration (`520 227 / 9`)** : **57 803 jetons de sortie / chapitre** (cible propriétaire : ≤ 150 000 jetons de sortie / chapitre).
+- *(Pour mémoire, la clôture préalable de `b1-linux` dans la même session, steps 0..186 + relecteur moteur Ch.6 `0b34a6e0`, a représenté 74 appels et 140 161 jetons de sortie — non comptés dans `b1-algo`.)*
+
+### Ventilation par chapitre (session principale ventilée par fichier touché ≈, relecteur exact)
+| Chapitre | Session principale (écriture + cycle 1, ≈) | Relecteur indépendant A.6 (exact) | Total chapitre (≈) | Constats P1 / P2 | Cycles | Retouches hors cycle (chaîne finale) |
+|---|---:|---:|---:|---|---:|---|
+| Ch.2 | 29 664 (~10,3 appels) | 18 282 (3 appels, `7b2319df`) | 47 946 | P1 + P2 (`b1-algo-ch2.md`) | 1 | +1 bloc `DivisionNegative`, 2 préfixes QCM, fuite `e5.hints[1]` corrigée |
+| Ch.3 | 28 059 (~6,6 appels) | 16 357 (3 appels, `b0bc6f0a`) | 44 416 | 4 P1, 4 P2 | 1 | `e5` labels de grille enrichis |
+| Ch.4 | 27 404 (~4,9 appels) | 16 980 (3 appels, `371fd889`) | 44 384 | 3 P1, 6 P2 | 1 | `e6` test `'5'`→`'6'`, 1 préfixe QCM, `e5` labels de grille enrichis |
+| Ch.5 | 17 190 (~5,9 appels) | 19 301 (3 appels, `aa9a4ab3`) | 36 491 | 2 P1, 5 P2 | 1 | +1 indice `e4` |
+| Ch.6 | 35 761 (~6,8 appels) | 25 968 (4 appels, `499dc475`) | 61 729 | 3 P1, 5 P2 | 1 | `SwapStatement` ajouté dans `method-check.js` |
+| Ch.7 | 31 413 (~5,8 appels) | 28 236 (4 appels, `6044eab2`) | 59 649 | 2 P1, 9 P2 | 1 | 0 |
+| Ch.8 | 23 350 (~4,3 appels) | 25 013 (4 appels, `64af014f`) | 48 363 | 0 P1, 6 P2 | 1 | `e5` labels de grille enrichis |
+| Ch.9 | 23 661 (~2,3 appels) | 30 848 (5 appels, `6f69b0c4`) | 54 509 | 2 P1, 6 P2 | 1 | `Si n <= 1` (T4), `e3` (F116), 1 préfixe QCM, `e4`/`e5` labels enrichis |
+| Ch.10 | 17 578 (~4,0 appels) | 28 279 (5 appels, `9084ac38`) | 45 857 | 3 P1, 6 P2 | 1 | `e6` label Cas 3 enrichi |
+| Migration (steps 187..221) | 17 766 (14 appels) | — | 17 766 | — | — | — |
+| Transverses + vérifications + rapport | 68 710 (61 appels) | — | 68 710 | — | — | — |
+| Compaction automatique (step 346) | 8 180 (1 appel) | — | 8 180 | — | — | — |
+| **Total exact** | **328 729 (127 appels)** | **209 264 (34 appels)** | **537 993** | — | **9 (1/ch.)** | — |
+
+*(Les tours qui touchaient 2 chapitres simultanément — par ex. cycle 1 du Ch.N−1 + brouillon du Ch.N — sont partagés à parts égales entre ces chapitres dans la ventilation par chapitre ; le total exact `328 729 + 209 264 = 537 993` est strictement issu de la somme brute des `output_tokens` des fichiers `transcript.jsonl`.)*
 
 ## Décisions / validations qui reviennent au propriétaire
 1. **Indexation des chaînes de caractères au Ch.8 (`0..Longueur(mot) - 1`)** : l'interpréteur `assets/js/engines/pseudo-code-engine.js` indexe les `Tableau T[1..n]` à partir de `1`, mais indexe les caractères d'une `Chaîne` (`mot[i]`) à partir de **`0`** (`0` à `Longueur(mot) - 1`). Le Ch.8 et la fiche mémo documentent explicitement et honnêtement cette divergence entre tableaux et chaînes dans l'interpréteur. Souhaites-tu conserver cette transparence telle quelle, ou demander plus tard une évolution du moteur pour indexer aussi les chaînes à partir de 1 ?
