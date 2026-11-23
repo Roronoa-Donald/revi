@@ -376,4 +376,8 @@ function main() {
   process.exit(allHigh.length > 0 ? 1 : 0);
 }
 
-main();
+module.exports = { checkExercise, getMigratedChapters };
+
+if (require.main === module) {
+  main();
+}

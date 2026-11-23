@@ -17,13 +17,15 @@
  * Limite assumée : le contrôle 5 ne détecte pas un terme absent du registre (voir 01 §3).
  */
 const fs = require('fs');
+const { checkQcmOptionOpenings } = require('./lib/v2-quality-checks');
 
 function parseArgs(argv) {
-  const a = { file: null, registry: null, chapter: null, json: false };
+  const a = { file: null, registry: null, chapter: null, json: false, checkOpenings: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--registry') a.registry = argv[++i];
     else if (argv[i] === '--chapter') a.chapter = Number(argv[++i]);
     else if (argv[i] === '--json') a.json = true;
+    else if (argv[i] === '--check-openings') a.checkOpenings = true;
     else if (!a.file) a.file = argv[i];
   }
   return a;
@@ -32,7 +34,7 @@ function parseArgs(argv) {
 const LETTERS = ['A', 'B', 'C', 'D'];
 const MAX_SHARE = 0.4;
 
-function checkQcm(data, registry, chapter) {
+function checkQcm(data, registry, chapter, options = {}) {
   const errors = [];
   const qs = Array.isArray(data) ? data : (data.questions || []);
   if (!qs.length) errors.push('aucune question');
@@ -100,6 +102,16 @@ function checkQcm(data, registry, chapter) {
       }
     }
   }
+  if (options && options.checkOpenings) {
+    const openings = checkQcmOptionOpenings(qs);
+    for (const v of openings.violations) {
+      errors.push(
+        v.questionId + ' : amorce identique « ' + v.prefix + ' » sur les options ' +
+        LETTERS[v.optionA] + ' et ' + LETTERS[v.optionB]
+      );
+    }
+  }
+
   return {
     questions: rows.length,
     strictLongest, longestOrTied, strictShortest,
@@ -113,10 +125,10 @@ module.exports = { checkQcm };
 
 if (require.main === module) {
   const a = parseArgs(process.argv.slice(2));
-  if (!a.file) { console.error('Usage : check-qcm-quality.js <qcm.json> [--registry f --chapter k] [--json]'); process.exit(2); }
+  if (!a.file) { console.error('Usage : check-qcm-quality.js <qcm.json> [--registry f --chapter k] [--check-openings] [--json]'); process.exit(2); }
   const data = JSON.parse(fs.readFileSync(a.file, 'utf8'));
   const registry = a.registry ? JSON.parse(fs.readFileSync(a.registry, 'utf8')) : null;
-  const r = checkQcm(data, registry, a.chapter);
+  const r = checkQcm(data, registry, a.chapter, { checkOpenings: a.checkOpenings });
   if (a.json) console.log(JSON.stringify(r, null, 2));
   else {
     r.rows.forEach((x) => console.log(x.id + '  bonne=' + x.answer + '  longueurs=' + x.lens.join('/') + (x.longest ? '  <- seule plus longue' : '') + (x.shortest ? '  <- seule plus courte' : '')));

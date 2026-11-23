@@ -23,6 +23,7 @@ const notions = require('./lib/notions-registry');
 const bash = require('./lib/lint/bash');
 const pseudo = require('./lib/lint/pseudo');
 const python = require('./lib/lint/python');
+const { checkV2ChapterQuality } = require('./lib/v2-quality-checks');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -451,22 +452,73 @@ function formatReport(result, strict) {
   lines.push('', '== Non couverts (exercices non contrôlés, par langage) :');
   for (const u of result.uncovered) lines.push('  ' + u.language + ' : ' + u.exercises + ' exercice(s) (' + u.courses.join(', ') + ')');
   if (result.unregistered.length) lines.push('== Cours sans registre : ' + result.unregistered.join(', '));
+  if (result.v2Quality && result.v2Quality.length) {
+    lines.push('', '== Contrôles qualité V2 (exemple distinct, amorces QCM, fuites HIGH) :');
+    for (const q of result.v2Quality) {
+      lines.push('  ' + q.course + ' : ' + q.chapters.length + ' chapitre(s), ' + q.errors.length + ' écart(s)');
+      for (const e of q.errors) lines.push('    [BLOQUANT] ' + e);
+    }
+  }
   if (result.errors.length) lines.push('', 'Erreurs globales : ' + result.errors.length);
   lines.push('', 'Constats : ' + result.findings.length + ' ; exercices contrôlés : ' + result.checked +
     ' ; code de sortie : ' + exitCodeOf(result, { strict }));
   return lines.join('\n') + '\n';
 }
 
+/**
+ * Contrôles qualité V2 additionnels (section 4) pour un cours donné :
+ *   1. Exemples résolus distincts des exercices (noms propres & nombres)
+ *   2. Amorces de QCM distinctes
+ *   3. 0 fuite HIGH (`check-test-leaks.js`)
+ */
+function lintV2Quality(course, opts = {}) {
+  const root = opts.root || ROOT;
+  const dir = path.join(root, 'server', 'content', course);
+  const reg = opts.registry || readRegistry(root, course);
+  const allExercises = opts.exercises || defaultExercises(root);
+  const courseExercises = allExercises.filter((e) => e.course === course);
+  const chapters = [];
+  const errors = [];
+
+  if (!fs.existsSync(dir)) return { course, chapters, errors, ok: true };
+  const files = fs.readdirSync(dir)
+    .filter((f) => /^chapitre(\d+)\.js$/.test(f))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+
+  for (const f of files) {
+    const num = Number(f.match(/\d+/)[0]);
+    if (opts.chapter != null && Number(opts.chapter) !== num) continue;
+    if (reg && reg.migrated && !isMigrated(reg, num)) continue;
+    const chPath = path.join(dir, f);
+    delete require.cache[require.resolve(chPath)];
+    const ch = require(chPath);
+    if (!ch || ch.template !== 2) continue;
+    const exPath = path.join(dir, `chapitre${num}-exercices.js`);
+    let exs = courseExercises.filter((e) => Number(e.chapter) === num);
+    if (!exs.length && fs.existsSync(exPath)) {
+      delete require.cache[require.resolve(exPath)];
+      exs = require(exPath);
+    }
+    const q = checkV2ChapterQuality(ch, exs, opts);
+    chapters.push({ chapter: num, ...q });
+    for (const err of q.errors) errors.push(`Ch.${num} ${err}`);
+  }
+
+  return { course, chapters, errors, ok: errors.length === 0 };
+}
+
 function parseArgs(argv) {
-  const args = { course: null, fixture: null, json: false, report: false, strict: false, out: null };
+  const args = { course: null, fixture: null, json: false, report: false, strict: false, v2Checks: false, chapter: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--course') args.course = argv[++i];
     else if (a === '--fixture') args.fixture = argv[++i];
+    else if (a === '--chapter') args.chapter = Number(argv[++i]);
     else if (a === '--out') args.out = argv[++i];
     else if (a === '--json') args.json = true;
     else if (a === '--report') args.report = true;
     else if (a === '--strict') args.strict = true;
+    else if (a === '--v2-checks') args.v2Checks = true;
     else throw new Error('option inconnue : ' + a);
   }
   return args;
@@ -487,6 +539,13 @@ function main(argv) {
     exercises = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
   }
   const result = lintAll({ root, exercises, courses: args.course ? [args.course] : undefined });
+  if (args.v2Checks) {
+    const targetCourses = args.course ? [args.course] : result.courses.map((c) => c.course);
+    result.v2Quality = targetCourses.map((c) => lintV2Quality(c, { root, exercises, chapter: args.chapter }));
+    for (const q of result.v2Quality) {
+      for (const e of q.errors) result.errors.push(`[v2-quality:${q.course}] ${e}`);
+    }
+  }
   if (args.out) {
     const target = path.resolve(args.out);
     const previousReport = (() => {
@@ -506,4 +565,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { lintCourse, lintAll, exitCodeOf, registryCourses, formatReport, LANG_OF, main };
+module.exports = { lintCourse, lintAll, lintV2Quality, exitCodeOf, registryCourses, formatReport, LANG_OF, main };
