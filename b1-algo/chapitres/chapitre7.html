@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 7 — Fonctions et procédures | Algorithmique B1</title>
-<meta name="description" content="Chapitre 7 du cours d'algorithmique B1 : fonction vs procédure, paramètres, valeur de retour, portée des variables, décomposition d'un problème. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 7 — Fonctions et procédures | Algo B1</title>
+<meta name="description" content="Chapitre 7 du cours d’algorithmique B1 : Découpage modulaire, Fonction avec Retourner, Procédure sans valeur de retour, paramètres, portée locale/globale, tableaux partagés et prédicats. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre7.html">
-<meta property="og:title" content="Chapitre 7 — Fonctions et procédures | Algorithmique B1">
-<meta property="og:description" content="Chapitre 7 du cours d'algorithmique B1 : fonction vs procédure, paramètres, valeur de retour, portée des variables, décomposition d'un problème. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 7 — Fonctions et procédures | Algo B1">
+<meta property="og:description" content="Chapitre 7 du cours d’algorithmique B1 : Découpage modulaire, Fonction avec Retourner, Procédure sans valeur de retour, paramètres, portée locale/globale, tableaux partagés et prédicats. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,169 +55,644 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 7</p>
-  <h1>Chapitre 7 — Fonctions et procédures</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 7</span>
-    <span class="tag tag--time">≈ 3 h de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 7 — Fonctions et procédures</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Dès qu’un algorithme dépasse trente lignes — lire des notes, calculer une moyenne, vérifier si un nombre est premier, afficher un rapport — tout écrire d’un seul bloc devient illisible et oblige à recopier le même code à plusieurs endroits. Découper le problème en <strong>sous-programmes</strong> (<code>Fonction</code> et <code>Procédure</code>) permet d’écrire, tester et réutiliser chaque brique séparément.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.4 §1–§2</strong> — Écrire une boucle <code>Pour</code> bornée et un accumulateur.</li>
+  <li><strong>Ch.6 §1</strong> — Déclarer et parcourir un tableau <code>T[1..n]</code>.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>écrire</strong> une <code>Fonction</code> qui calcule et renvoie un résultat exploitable avec <code>Retourner</code> ; <span class="tpl-covers">Évalué par : q1, q2, algo-c7-e4, algo-c7-e1</span></li>
+  <li><strong>distinguer</strong> une <code>Fonction</code> (valeur renvoyée) d’une <code>Procédure</code> (action sans valeur de retour) ; <span class="tpl-covers">Évalué par : q3, q4, algo-c7-e5, algo-c7-e6</span></li>
+  <li><strong>distinguer</strong> portée locale et globale, <strong>utiliser</strong> <code>Longueur(T)</code> et <strong>prévoir</strong> l’effet d’une réaffectation locale face à un tableau partagé ; <span class="tpl-covers">Évalué par : q5, q6, q7, q8, algo-c7-e7, algo-c7-e2</span></li>
+  <li><strong>composer</strong> un prédicat (fonction booléenne) avec une autre fonction ou boucle. <span class="tpl-covers">Évalué par : q9, q10, algo-c7-e8, algo-c7-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. La Fonction : calculer et renvoyer avec Retourner</h2>
+<div class="tpl-explain"><p>Une <strong>Fonction</strong> reçoit zéro, un ou plusieurs <strong>paramètres</strong>, effectue un calcul et renvoie une valeur au programme appelant grâce à <code>Retourner</code>. Sitôt <code>Retourner</code> exécuté, la fonction s’arrête immédiatement et son appel est remplacé par la valeur renvoyée.</p><div class="pseudo">Algorithme DemoTriple<br>Variable res : Entier<br><br>Fonction Triple(x : Entier) : Entier<br>Début<br>&nbsp;&nbsp;Retourner 3 * x<br>FinFonction<br><br>Début<br>&nbsp;&nbsp;res ← Triple(4) + Triple(5)<br>&nbsp;&nbsp;Écrire res<br>Fin</div><div class="out">27</div><p><strong>Règle essentielle :</strong> <code>Retourner</code> et <code>Écrire</code> ne font pas la même chose. <code>Écrire</code> affiche sur l’écran mais ne transmet aucune valeur à l’appelant ; <code>Retourner</code> transmet un résultat réutilisable dans une expression (comme <code>Triple(4) + Triple(5)</code>).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une touche de calculatrice scientifique (comme $x^2$ ou $\sqrt{x}$) : vous fournissez un nombre en entrée, la touche calcule et vous rend le résultat pour que vous puissiez l’additionner aussitôt à autre chose.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre res ← Triple(4) + Triple(5)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Appel Triple(4)</span> <span class="tpl-step__state">Avant : <code>x reçoit 4</code> · Après : <code>Retourner 3 * 4 renvoie 12.</code></span></li>
+      <li><span class="tpl-step__label">Appel Triple(5)</span> <span class="tpl-step__state">Avant : <code>x reçoit 5</code> · Après : <code>Retourner 3 * 5 renvoie 15.</code></span></li>
+      <li><span class="tpl-step__label">Addition</span> <span class="tpl-step__state">Avant : <code>res ← 12 + 15</code> · Après : <code>res vaut 27 ; Écrire res affiche 27.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>Écrire 3 * x</code> à la place de <code>Retourner 3 * x</code> dans une fonction : l’appelant ne reçoit aucune valeur exploitable.</span></p>
+  <p><strong>Correction :</strong> <span>Une fonction de calcul utilise toujours <code>Retourner</code> ; l’affichage se fait dans le programme principal (ou dans une procédure dédiée).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Une <code>Fonction</code> calcule et rend une valeur avec <code>Retourner</code> ; <code>Écrire</code> affiche seulement. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c7-e4, algo-c7-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. La Procédure : exécuter une action sans valeur de retour</h2>
+<div class="tpl-explain"><p>Lorsque le rôle d’un sous-programme est d’<strong>accomplir une action</strong> (afficher un menu, tracer un cadre, modifier une case d’un tableau) sans produire de valeur à affecter, on écrit une <strong>Procédure</strong>. Elle n’indique pas de type de retour, ne contient pas de <code>Retourner valeur</code> et s’appelle comme une <strong>instruction autonome</strong>.</p><div class="pseudo">Algorithme DemoProcedure<br><br>Procédure Saluer(nom : Chaîne)<br>Début<br>&nbsp;&nbsp;Écrire "Bonjour ", nom<br>FinProcédure<br><br>Début<br>&nbsp;&nbsp;Saluer("Ada")<br>&nbsp;&nbsp;Saluer("Alan")<br>Fin</div><div class="out">Bonjour Ada
+Bonjour Alan</div><table><tr><th>Critère</th><th>Fonction</th><th>Procédure</th></tr><tr><td>Type de retour</td><td>Oui (<code>: Entier</code>, <code>: Réel</code>, <code>: Booléen</code>…)</td><td>Aucun</td></tr><tr><td>Instruction finale</td><td><code>Retourner expression</code></td><td>Pas de valeur retournée</td></tr><tr><td>Appel</td><td>Dans une expression : <code>r ← Carre(5)</code></td><td>Instruction seule : <code>Saluer("Ada")</code></td></tr></table></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un ordre donné à un assistant (« Imprime ce titre en haut de la page ») : l’action est exécutée directement, sans que l’assistant vous rende un nombre à mettre dans un calcul.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer les deux appels Saluer(&quot;Ada&quot;) puis Saluer(&quot;Alan&quot;)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Appel 1</span> <span class="tpl-step__state">Avant : <code>nom reçoit &quot;Ada&quot;</code> · Après : <code>Écrit &quot;Bonjour Ada&quot; puis revient juste après Saluer(&quot;Ada&quot;).</code></span></li>
+      <li><span class="tpl-step__label">Appel 2</span> <span class="tpl-step__state">Avant : <code>nom reçoit &quot;Alan&quot;</code> · Après : <code>Écrit &quot;Bonjour Alan&quot; puis termine l’algorithme.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>x ← Saluer("Ada")</code> sur une procédure, ou oublier les parenthèses d’appel.</span></p>
+  <p><strong>Correction :</strong> <span>Une procédure ne renvoie rien : appelez-la seule sur sa ligne (<code>Saluer("Ada")</code>).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>Fonction</code> = valeur à récupérer ; <code>Procédure</code> = action autonome à exécuter. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c7-e5, algo-c7-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Portée locale, globale, Longueur(T) et tableau partagé</h2>
+<div class="tpl-explain"><p>Les variables créées à l’intérieur d’une fonction ou d’une procédure sont <strong>locales</strong> : elles n’existent que pendant cet appel et disparaissent à la fin du sous-programme. Une boucle <code>Pour</code> ou un test <code>Si</code> à l’intérieur d’une fonction <strong>ne crée pas</strong> de nouvelle portée : les variables créées dedans restent visibles dans toute la fonction. À l’inverse, une variable déclarée au niveau du programme principal est <strong>globale</strong> : la modifier depuis une fonction crée un <strong>effet de bord</strong> caché, source fréquente de bogues — on préfère transmettre les données par paramètres.</p><p><strong>Taille d’un tableau reçu :</strong> un paramètre tableau se déclare par son seul nom (ex. <code>Procédure Modifier(liste)</code>). Dans le sous-programme, la fonction prédéfinie <code>Longueur(T)</code> renvoie le nombre d’éléments de <code>T[1..n]</code>, ce qui permet de le parcourir par <code>Pour i De 1 À Longueur(T) Faire</code>.</p><p><strong>Réaffectation locale vs tableau (ou liste) partagé :</strong> un paramètre simple (<code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code>) est copié (passage par valeur). Pour un tableau passé en paramètre, <strong>réaffecter le nom du paramètre reste une réaffectation locale</strong> sans effet sur l’appelant, mais <strong>modifier une case</strong> (<code>liste[1] ← 42</code>) agit sur le <strong>tableau partagé</strong> (ou liste partagée) et reste <strong>visible par l’appelant</strong> :</p><div class="pseudo">Algorithme DemoPorteeTableau<br><br>Procédure Remplacer(liste)<br>Début<br>&nbsp;&nbsp;Tableau autre[1..1] : Entiers<br>&nbsp;&nbsp;autre[1] ← 99<br>&nbsp;&nbsp;liste ← autre<br>FinProcédure<br><br>Procédure Modifier(liste)<br>Début<br>&nbsp;&nbsp;liste[1] ← 42<br>FinProcédure<br><br>Début<br>&nbsp;&nbsp;Tableau t[1..2] : Entiers<br>&nbsp;&nbsp;t[1] ← 1<br>&nbsp;&nbsp;t[2] ← 2<br>&nbsp;&nbsp;Remplacer(t)<br>&nbsp;&nbsp;Écrire t[1], " ", t[2]<br>&nbsp;&nbsp;Modifier(t)<br>&nbsp;&nbsp;Écrire t[1], " ", t[2]<br>Fin</div><div class="out">1 2
+42 2</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une photocopie (pour un paramètre simple : votre camarade annote sa copie sans toucher à votre original) contre un cahier original prêté (pour un tableau : s’il pose un autre cahier sur son bureau, le vôtre reste intact ; s’il écrit sur la page 1 de votre cahier, le changement reste visible quand il vous le rend).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — comparer Remplacer(t) et Modifier(t) sur t = [1, 2]</h3>
+  <ol>
+      <li><span class="tpl-step__label">Remplacer(t)</span> <span class="tpl-step__state">Avant : <code>liste désigne d’abord t = [1, 2]</code> · Après : <code>liste ← autre redirige seulement le nom local liste : t reste [1, 2] → écrit &quot;1 2&quot;.</code></span></li>
+      <li><span class="tpl-step__label">Modifier(t)</span> <span class="tpl-step__state">Avant : <code>liste désigne t = [1, 2]</code> · Après : <code>liste[1] ← 42 modifie la case 1 partagée : t devient [42, 2] → écrit &quot;42 2&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Croire qu’une modification d’un paramètre entier (<code>x ← x + 1</code>) ou une réaffectation locale de tableau (<code>liste ← autre</code>) modifie la variable de l’appelant, ou au contraire abuser des variables globales.</span></p>
+  <p><strong>Correction :</strong> <span>Pour renvoyer un nouveau résultat, utilisez <code>Retourner</code> ; limitez les variables globales aux rares cas explicitement exigés.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit pédagogique F113 (réaffectation locale vs tableau partagé)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Réaffecter le nom = local ; modifier une case <code>T[i]</code> = visible chez l’appelant ; éviter les globales. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c7-e7, algo-c7-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Prédicats (fonctions booléennes) et composition</h2>
+<div class="tpl-explain"><p>Un <strong>prédicat</strong> est une fonction qui renvoie un <code>Booléen</code> (<code>VRAI</code> ou <code>FAUX</code>). Il encapsule un critère métier sous un nom clair (<code>est_positif</code>, <code>est_pair</code>, <code>est_premier</code>) utilisable directement dans un <code>Si</code> ou appelé par une autre fonction (<strong>composition</strong>) :</p><div class="pseudo">Algorithme DemoComposition<br><br>Fonction est_positif(x : Entier) : Booléen<br>Début<br>&nbsp;&nbsp;Retourner x &gt; 0<br>FinFonction<br><br>Fonction compter_positifs(T) : Entier<br>Début<br>&nbsp;&nbsp;c ← 0<br>&nbsp;&nbsp;Pour i De 1 À Longueur(T) Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Si est_positif(T[i]) Alors c ← c + 1 FinSi<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Retourner c<br>FinFonction<br><br>Début<br>&nbsp;&nbsp;Tableau v[1..3] : Entiers<br>&nbsp;&nbsp;v[1] ← -2 ; v[2] ← 5 ; v[3] ← 8<br>&nbsp;&nbsp;Écrire compter_positifs(v)<br>Fin</div><div class="out">2</div><p><strong>Rappel arithmétique :</strong> un entier est <strong>premier</strong> s’il possède <em>exactement deux diviseurs positifs distincts</em> (1 et lui-même) ; ainsi <code>0</code> et <code>1</code> ne sont pas premiers (<code>n &lt; 2 → FAUX</code>), et dès qu’un diviseur entre <code>2</code> et <code>n - 1</code> divise <code>n</code>, une sortie anticipée par <code>Retourner FAUX</code> évite des tours inutiles.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un contrôleur qualité muni d’un tampon « Conforme / Non conforme » : la chaîne d’assemblage lui pose simplement la question et agit selon son oui ou son non, sans savoir comment il effectue ses mesures.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre compter_positifs(v) sur v = [-2, 5, 8]</h3>
+  <ol>
+      <li><span class="tpl-step__label">i = 1 (v[1] = -2)</span> <span class="tpl-step__state">Avant : <code>est_positif(-2) → -2 &gt; 0 est FAUX</code> · Après : <code>c reste 0.</code></span></li>
+      <li><span class="tpl-step__label">i = 2 (v[2] = 5)</span> <span class="tpl-step__state">Avant : <code>est_positif(5) → 5 &gt; 0 est VRAI</code> · Après : <code>c passe à 1.</code></span></li>
+      <li><span class="tpl-step__label">i = 3 (v[3] = 8)</span> <span class="tpl-step__state">Avant : <code>est_positif(8) → 8 &gt; 0 est VRAI</code> · Après : <code>c passe à 2 ; Retourner 2 affiche 2.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>Si est_pair(x) = VRAI Alors</code> ou oublier de renvoyer <code>FAUX</code> pour <code>n &lt; 2</code> dans <code>est_premier(n)</code> (en déclarant 1 premier par erreur).</span></p>
+  <p><strong>Correction :</strong> <span>Un prédicat vaut déjà <code>VRAI</code> ou <code>FAUX</code> : écrivez directement <code>Si est_pair(x) Alors</code>. Et traitez toujours le cas <code>n &lt; 2</code> en tête de <code>est_premier</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Un prédicat répond par <code>VRAI</code> ou <code>FAUX</code> et se branche directement dans <code>Si</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c7-e8, algo-c7-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Fonction</strong> — Calcule et renvoie une valeur via Retourner ; appelée dans une expression. <code>Fonction Carre(x : Entier) : Entier</code></li>
+      <li><strong>Procédure</strong> — Exécute une action sans valeur de retour ; appelée seule sur sa ligne. <code>Procédure Saluer(nom : Chaîne)</code></li>
+      <li><strong>Longueur(T)</strong> — Renvoie le nombre d’éléments d’un tableau T[1..n] reçu en paramètre. <code>Pour i De 1 À Longueur(T) Faire</code></li>
+      <li><strong>Portée &amp; tableau</strong> — Variable locale propre à la fonction (une boucle ne crée pas de portée) ; réaffecter un paramètre est local, modifier T[i] modifie le tableau partagé. <code>T[1] ← 42 visible par l’appelant</code></li>
+      <li><strong>Prédicat</strong> — Fonction renvoyant Booléen (VRAI/FAUX), composable dans Si ou une autre fonction. <code>Si est_premier(v) Alors … FinSi</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Confondre Écrire (affiche à l’écran) et Retourner (renvoie une valeur à l’appelant).</li>
+      <li>Modifier des variables globales sans nécessité crée des effets de bord difficiles à suivre.</li>
+      <li>Croire que 1 est premier : un nombre premier possède exactement deux diviseurs positifs distincts, donc tout entier &lt; 2 n’est pas premier.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quelle est la différence fondamentale entre Écrire et Retourner dans une fonction ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Retourner transmet une valeur à l’appelant ; Écrire affiche à l’écran</button>
+        <button class="opt">Écrire transmet automatiquement une valeur entière utilisable dans un calcul</button>
+        <button class="opt">Retourner affiche la valeur à l’écran puis poursuit la fin de la fonction</button>
+        <button class="opt">Les deux instructions produisent exactement le même effet pour le programme appelant</button>
+      </div>
+      <div class="q__exp">
+        <div>Retourner arrête la fonction et transmet le résultat à l’expression appelante ; Écrire ne fait qu’afficher du texte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Écrire transmet automatiquement une valeur… »</span> Écrire n’envoie aucune valeur au programme appelant : le résultat ne peut pas être réutilisé dans un calcul.</li>
+        <li><span class="q__refut-label">« Retourner affiche la valeur à l’écran… »</span> Retourner n’affiche rien et termine immédiatement l’exécution de la fonction.</li>
+        <li><span class="q__refut-label">« Les deux instructions produisent exactement… »</span> On ne peut pas écrire res ← Carre(3) si Carre se contente d’appeler Écrire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Que se passe-t-il après l’exécution de Retourner x * 2 à l’intérieur d’une fonction ?</p>
+      <div class="opts">
+        <button class="opt">La fonction continue jusqu’à FinFonction</button>
+        <button class="opt" data-correct="1">La fonction s’arrête aussitôt et rend la valeur</button>
+        <button class="opt">La fonction recommence depuis sa première ligne</button>
+        <button class="opt">La valeur est perdue si aucun Écrire ne suit</button>
+      </div>
+      <div class="q__exp">
+        <div>Retourner interrompt immédiatement la fonction et rend la valeur calculée à l’appelant.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La fonction continue jusqu’à FinFonction »</span> Les instructions placées après un Retourner exécuté ne sont jamais atteintes.</li>
+        <li><span class="q__refut-label">« La fonction recommence depuis sa première… »</span> Retourner sort de la fonction ; il ne la relance pas.</li>
+        <li><span class="q__refut-label">« La valeur est perdue si aucun… »</span> La valeur est justement renvoyée à l’appelant sans avoir besoin d’Écrire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Comment appelle-t-on correctement une Procédure AfficherLigne(n : Entier) ?</p>
+      <div class="opts">
+        <button class="opt">x ← AfficherLigne(5)</button>
+        <button class="opt">Écrire AfficherLigne(5)</button>
+        <button class="opt" data-correct="1">AfficherLigne(5)</button>
+        <button class="opt">Retourner AfficherLigne(5)</button>
+      </div>
+      <div class="q__exp">
+        <div>Une procédure ne renvoie pas de valeur : elle s’appelle comme une instruction autonome.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« x ← AfficherLigne(5) »</span> On ne peut pas affecter le résultat d’une procédure puisqu’elle ne renvoie aucune valeur.</li>
+        <li><span class="q__refut-label">« Écrire AfficherLigne(5) »</span> AfficherLigne ne produit pas de valeur à passer à Écrire.</li>
+        <li><span class="q__refut-label">« Retourner AfficherLigne(5) »</span> Une procédure ne renvoie pas de résultat à retourner.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Quand choisir une Procédure plutôt qu’une Fonction ?</p>
+      <div class="opts">
+        <button class="opt">Lorsque le sous-programme doit renvoyer un nombre entier à additionner</button>
+        <button class="opt">Lorsque le sous-programme doit renvoyer VRAI ou FAUX pour un test Si</button>
+        <button class="opt">Lorsque le sous-programme a besoin d’au moins deux paramètres en entrée</button>
+        <button class="opt" data-correct="1">Lorsque le sous-programme exécute une action sans valeur à renvoyer</button>
+      </div>
+      <div class="q__exp">
+        <div>Une procédure convient aux actions (affichage, modification sur place) sans valeur de retour.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Lorsque le sous-programme doit renvoyer un… »</span> Renvoyer un entier pour un calcul exige une Fonction avec Retourner.</li>
+        <li><span class="q__refut-label">« Lorsque le sous-programme doit renvoyer VRAI… »</span> Renvoyer VRAI ou FAUX pour un Si correspond à un prédicat (Fonction booléenne).</li>
+        <li><span class="q__refut-label">« Lorsque le sous-programme a besoin d’au… »</span> Fonctions comme procédures peuvent accepter autant de paramètres que nécessaire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Une fonction reçoit une liste (ou un tableau) et modifie une de ses cases (liste[1] ← 42). Quel est l’effet ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La modification est visible par l’appelant</button>
+        <button class="opt">La modification disparaît automatiquement dès que la fonction se termine</button>
+        <button class="opt">L’algorithme déclenche immédiatement une erreur de portée des variables</button>
+        <button class="opt">Seules les variables entières sont modifiées chez l’appelant, pas les cases</button>
+      </div>
+      <div class="q__exp">
+        <div>Modifier une case agit sur le tableau partagé avec l’appelant : le changement reste visible après l’appel.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La modification disparaît automatiquement… »</span> C’est une réaffectation du nom du paramètre (liste ← autre) qui reste locale, pas la modification d’une case.</li>
+        <li><span class="q__refut-label">« L’algorithme déclenche immédiatement une erreur… »</span> Modifier une case d’un tableau reçu en paramètre est tout à fait légal.</li>
+        <li><span class="q__refut-label">« Seules les variables entières sont modifiées… »</span> C’est l’inverse : un paramètre entier est copié par valeur, tandis qu’un tableau est partagé.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Dans Procédure Remplacer(liste), que fait la ligne liste ← autre (où autre est un tableau local) sur le tableau de l’appelant ?</p>
+      <div class="opts">
+        <button class="opt">Elle remplace toutes les cases du tableau de l’appelant par celles de autre</button>
+        <button class="opt" data-correct="1">Elle ne change pas le tableau de l’appelant : la réaffectation reste locale</button>
+        <button class="opt">Elle vide complètement le tableau de l’appelant en mettant des zéros partout</button>
+        <button class="opt">Elle duplique automatiquement le tableau en variable globale du programme</button>
+      </div>
+      <div class="q__exp">
+        <div>Réaffecter le nom du paramètre liste change seulement ce que désigne liste dans la procédure ; le tableau de l’appelant reste intact.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle remplace toutes les cases… »</span> Pour modifier le tableau de l’appelant, il faudrait écrire dans ses cases (liste[i] ← …), pas réaffecter liste.</li>
+        <li><span class="q__refut-label">« Elle vide complètement le tableau… »</span> Aucune case du tableau d’origine n’est touchée.</li>
+        <li><span class="q__refut-label">« Elle duplique automatiquement le tableau… »</span> Une variable déclarée dans une procédure reste locale et ne devient jamais globale.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">À quoi sert la fonction prédéfinie Longueur(T) à l’intérieur d’une fonction qui reçoit un tableau T[1..n] ?</p>
+      <div class="opts">
+        <button class="opt">À trier automatiquement les éléments de T</button>
+        <button class="opt">À lire la dernière valeur stockée dans T</button>
+        <button class="opt" data-correct="1">À obtenir le nombre d’éléments de T</button>
+        <button class="opt">À agrandir T d’une case supplémentaire</button>
+      </div>
+      <div class="q__exp">
+        <div>Longueur(T) renvoie le nombre de cases de T, permettant de borner Pour i De 1 À Longueur(T) Faire.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« À trier automatiquement les éléments… »</span> Longueur ne modifie ni l’ordre ni le contenu du tableau.</li>
+        <li><span class="q__refut-label">« À lire la dernière valeur stockée… »</span> La dernière valeur est T[Longueur(T)], pas Longueur(T) elle-même.</li>
+        <li><span class="q__refut-label">« À agrandir T d’une case supplémentaire »</span> La taille d’un tableau est fixe après sa déclaration.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Pourquoi recommande-t-on de limiter l’usage des variables globales dans un programme modulaire ?</p>
+      <div class="opts">
+        <button class="opt">Parce qu’une variable globale ne peut jamais contenir un nombre réel</button>
+        <button class="opt">Parce qu’une fonction ne peut jamais lire une variable globale</button>
+        <button class="opt">Parce qu’elles doublent automatiquement le temps d’exécution de chaque boucle</button>
+        <button class="opt" data-correct="1">Parce qu’elles créent des effets de bord cachés entre sous-programmes</button>
+      </div>
+      <div class="q__exp">
+        <div>Modifier une variable globale depuis plusieurs fonctions crée des effets de bord difficiles à tracer et à tester isolément.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce qu’une variable globale ne peut… »</span> Une variable globale accepte n’importe quel type (Entier, Réel, Chaîne, Booléen).</li>
+        <li><span class="q__refut-label">« Parce qu’une fonction ne peut jamais… »</span> Une fonction peut justement lire et modifier une variable globale, ce qui crée le risque d’effet de bord.</li>
+        <li><span class="q__refut-label">« Parce qu’elles doublent automatiquement le temps… »</span> Le problème est la lisibilité et la fiabilité du programme, pas une règle de doublement du temps.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Quel type de retour caractérise un prédicat comme est_premier(n) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Booléen</button>
+        <button class="opt">Entier</button>
+        <button class="opt">Chaîne</button>
+        <button class="opt">Aucun type</button>
+      </div>
+      <div class="q__exp">
+        <div>Un prédicat répond à une question oui/non en renvoyant un Booléen (VRAI ou FAUX).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Entier »</span> Un Entier servirait à compter ou calculer, pas à exprimer directement vrai/faux.</li>
+        <li><span class="q__refut-label">« Chaîne »</span> Renvoyer du texte comme "oui" empêcherait d’écrire directement Si est_premier(n) Alors.</li>
+        <li><span class="q__refut-label">« Aucun type »</span> Un sous-programme sans type de retour est une Procédure, pas un prédicat.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Que doit renvoyer est_premier(1) ?</p>
+      <div class="opts">
+        <button class="opt">VRAI, car 1 se divise par 1</button>
+        <button class="opt" data-correct="1">FAUX, car un nombre premier a exactement deux diviseurs</button>
+        <button class="opt">1, car 1 est l’élément neutre</button>
+        <button class="opt">Une erreur d’exécution</button>
+      </div>
+      <div class="q__exp">
+        <div>Par définition, un nombre premier possède exactement deux diviseurs positifs distincts (1 et lui-même) : 1 n’en a qu’un seul, donc est_premier(1) vaut FAUX.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« VRAI, car 1 se divise… »</span> 1 n’a qu’un seul diviseur positif (lui-même), pas deux distincts : 1 n’est pas premier.</li>
+        <li><span class="q__refut-label">« 1, car 1 est l’élément neutre »</span> est_premier est un prédicat : il renvoie un Booléen (VRAI/FAUX), jamais un entier.</li>
+        <li><span class="q__refut-label">« Une erreur d’exécution »</span> Le test Si n &lt; 2 Alors Retourner FAUX traite 1 proprement sans erreur.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Dans un programme qui gère des notes, le calcul de moyenne revient dix fois. Le recopier dix fois, c'est
-    corriger dix endroits le jour où le barème change. La <em>fonction</em> isole un calcul sous un nom et le
-    réutilise partout : c'est la brique de la décomposition.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>Distinguer fonction (renvoie une valeur) et procédure (n'en renvoie pas) ;</li>
-      <li>déclarer paramètres et valeur de retour en pseudo-code et Pascal ;</li>
-      <li>faire renvoyer plusieurs valeurs par une fonction ;</li>
-      <li>décomposer un problème en fonctions à responsabilité unique.</li>
-    </ol>
-  </div>
-
-  <h2>1. Fonction ou procédure ?</h2>
-  <p><strong>Définition.</strong> Une <em>fonction</em> calcule et <strong>renvoie</strong> une valeur à
-  l'appelant. Une <em>procédure</em> exécute des actions (afficher, remplir un tableau) sans rien renvoyer.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Fonction carre(n : Entier) : Entier<br>&nbsp;&nbsp;Retourner n × n<br>FinFonction<br><br>Procédure AfficherLigne(n : Entier)<br>&nbsp;&nbsp;Pour i de 1 à n Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "-" (sans saut de ligne)<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Écrire "" &nbsp;<span class="c">// saut de ligne</span><br>FinProcédure</div>
-  <pre><code><span class="k">function</span> carre(n: integer): integer;
-<span class="k">begin</span>
-  carre := n * n;
-<span class="k">end</span>;
-
-<span class="k">procedure</span> AfficherLigne(n: integer);
-<span class="k">var</span> i: integer;
-<span class="k">begin</span>
-  <span class="k">for</span> i := 1 <span class="k">to</span> n <span class="k">do</span>
-    write('-');
-  writeln;
-<span class="k">end</span>;</code></pre>
-  <pre><code><span class="k">def</span> carre(n):
-    <span class="k">return</span> n * n
-
-<span class="k">def</span> afficher_ligne(n):
-    print("-" * n)</code></pre>
-  <p>En Pascal, la valeur de retour est rangée dans une variable portant le nom de la fonction ; en Python, elle
-  part avec <code>return</code>.</p>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — print n'est pas return</div>
-    <p>Une fonction qui <em>affiche</em> son résultat mais ne le <em>renvoie</em> pas renvoie en réalité
-    <code>None</code> : l'appelant ne peut rien en faire. Renvoyer et afficher sont deux actes différents :
-    la fonction renvoie, le programme principal affiche.</p>
-  </div>
-
-  <h2>2. Paramètres et portée</h2>
-  <p><strong>Définition.</strong> Les paramètres sont les entrées locales de la fonction. Une variable déclarée
-  dans une fonction n'existe que dans cette fonction : c'est sa <em>portée</em>.</p>
-  <table>
-    <tr><th>Type</th><th>Portée</th></tr>
-    <tr><td>Variable locale</td><td>Dans la fonction où elle est définie ; en Python, une boucle ne crée pas de portée distincte.</td></tr>
-    <tr><td>Paramètre</td><td>Comme une locale de la fonction.</td></tr>
-    <tr><td>Variable globale</td><td>Déclarée hors fonction : visible partout, à éviter.</td></tr>
-  </table>
-
-  <p>En Python, un paramètre est un nom local associé à l'objet transmis, sans copie automatique. Une
-  réaffectation du nom local ne remplace pas l'objet de l'appelant ; une modification en place d'une liste
-  partagée est visible par l'appelant.</p>
-  <pre><code><span class="k">def</span> remplacer(liste):
-    liste = [99]
-
-<span class="k">def</span> ajouter(liste):
-    liste.append(2)
-
-notes = [1]
-remplacer(notes)
-print(notes)
-ajouter(notes)
-print(notes)</code></pre>
-  <p>Le premier affichage est <code>[1]</code> : seul le nom local a été réaffecté. Le second est
-  <code>[1, 2]</code> : <code>append</code> a modifié la liste partagée.</p>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> Pourquoi éviter les globales</div>
-    <p>Une fonction qui lit ou modifie une variable globale dépend d'un état extérieur invisible : elle devient
-    plus difficile à tester isolément et se réutilise mal. Pour la rendre autonome, privilégiez les paramètres
-    et les valeurs de retour ; une modification de liste reçue reste possible et doit être explicite.</p>
-  </div>
-
-  <h2>3. Renvoyer plusieurs valeurs</h2>
-  <p>Une fonction ne renvoie qu'une seule chose. Pour deux résultats (moyenne et maximum, par exemple), on les
-  regroupe dans un couple :</p>
-  <pre><code><span class="k">def</span> calcul_statistiques(notes):
-    <span class="c"># ... un seul parcours : total et maximum</span>
-    <span class="k">return</span> moyenne, maximum   <span class="c"># un couple</span>
-
-moy, maxi = calcul_statistiques(notes)</code></pre>
-  <p>En Pascal, on emploie un enregistrement ou des paramètres variables (<code>var</code>) ; la notion est
-  reprise au module 8 avec les structures.</p>
-
-  <h2>4. Décomposer un problème</h2>
-  <p>La bonne question : « quelles sont les responsabilités de mon programme ? » Chacune devient une fonction
-  d'une seule responsabilité, testable séparément.</p>
-  <pre><code><span class="k">def</span> somme(t):
-    total = 0
-    <span class="k">for</span> valeur <span class="k">in</span> t:
-        total += valeur
-    <span class="k">return</span> total
-
-<span class="k">def</span> moyenne(t):
-    <span class="k">if</span> <span class="k">not</span> t:
-        <span class="k">return</span> 0.0
-    <span class="k">return</span> somme(t) / len(t)   <span class="c"># réutilisation</span></code></pre>
-  <p><code>moyenne</code> appelle <code>somme</code> : une fonction bien découpée se réutilise dans les autres.</p>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c7-e4" data-lab
+     data-exercise="algo-c7-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="AjouterUn(Double(2)) = AjouterUn(4) = 5.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c7-e4) — Évaluer des appels de fonction
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Double(6)]
+# Données : Quelle valeur est renvoyée ?
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Double(3) + Double(5)]
+# Données : Quelle valeur obtient-on ?
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Double(AjouterUn(4))]
+# Données : Quelle valeur obtient-on ?
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Tracer des appels de fonction avec Retourner</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c7-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact renvoyé.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous évaluez à la main des expressions qui appellent une petite fonction afin de bien distinguer la valeur renvoyée par Retourner de son utilisation par l’appelant.</p>
+<p><strong>Donnée.</strong> On dispose de :</p>
+<pre>Fonction Double(x : Entier) : Entier → Retourner 2 * x
+Fonction AjouterUn(x : Entier) : Entier → Retourner x + 1
+Cas 1 : valeur de Double(6).
+Cas 2 : valeur de Double(3) + Double(5).
+Cas 3 : valeur de Double(AjouterUn(4)).</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact renvoyé.</p>
+<p><strong>Exemple.</strong> Double(2) vaut 4, et AjouterUn(Double(2)) vaut AjouterUn(4) = 5. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts calculés par évaluation des appels.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>AjouterUn(Double(2)) = AjouterUn(4) = 5.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans un appel imbriqué comme f(g(4)), évaluez d’abord l’appel intérieur g(4), puis passez son résultat à f.</li>
+        <li>La valeur de Retourner remplace directement l’appel dans l’expression de l’appelant.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c7-e5" data-lab
+     data-exercise="algo-c7-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Afficher un message de bienvenue : Procédure.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c7-e5) — Fonction ou Procédure ?
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Calculer une aire réutilisée dans un devis]
+# Données : Quel sous-programme choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Fonction (avec Retourner)","Procédure (sans Retourner)"]}
+A_COMPLETER
+
+[Cas 2 — Afficher trois lignes d’en-tête à l’écran]
+# Données : Quel sous-programme choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Fonction (avec Retourner)","Procédure (sans Retourner)"]}
+A_COMPLETER
+
+[Cas 3 — Savoir si un entier est pair dans un Si]
+# Données : Quel sous-programme choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Fonction (avec Retourner)","Procédure (sans Retourner)"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Choisir entre Fonction et Procédure</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c7-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, choisissez le sous-programme adapté dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire un sous-programme, vous décidez s’il doit renvoyer un résultat exploitable (Fonction) ou seulement accomplir une action comme afficher ou modifier un tableau (Procédure).</p>
+<p><strong>Donnée.</strong> Cas 1 : calculer l’aire d’un rectangle pour la réutiliser dans un devis.</p>
+<pre>Cas 2 : afficher trois lignes d’en-tête décoratif sur l’écran.
+Cas 3 : déterminer si un entier est pair afin de l’utiliser dans un test Si.</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, choisissez le sous-programme adapté dans le menu.</p>
+<p><strong>Exemple.</strong> Afficher un message de bienvenue à l’écran ne renvoie aucune valeur à réutiliser : c’est une Procédure. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois choix exacts entre Fonction et Procédure.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Afficher un message de bienvenue : Procédure.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Demandez-vous si l’appelant a besoin d’une valeur renvoyée par Retourner pour poursuivre ses calculs.</li>
+        <li>S’il s’agit seulement d’afficher un texte ou d’exécuter une action sans résultat à affecter, choisissez une Procédure.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c7-e6" data-lab
+     data-exercise="algo-c7-e6"
+     data-language="algo"
+     data-height="300"
+     data-stdin="Menu">
+  <script type="text/plain" data-lab-starter>Algorithme CadreTitre
+Variable mot : Chaîne
+
+Procédure AfficherTitre(titre : Chaîne)
+Début
+  // À compléter : écrire "---", puis titre, puis "---".
+FinProcédure
+
+Début
+  Lire mot
+  AfficherTitre(mot)
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Écrire une procédure d’affichage</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la procédure AfficherTitre(titre : Chaîne) pour qu’elle écrive trois lignes : « --- », puis « titre », puis « --- ». Le programme principal lit le mot et appelle AfficherTitre(mot).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Pour éviter de recopier les mêmes lignes d’affichage, vous écrivez une procédure AfficherTitre qui encadre un mot de tirets.</p>
+<p><strong>Donnée.</strong> Un mot (sans espace) lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Complétez la procédure AfficherTitre(titre : Chaîne) pour qu’elle écrive trois lignes : « --- », puis « titre », puis « --- ». Le programme principal lit le mot et appelle AfficherTitre(mot).</p>
+<p><strong>Exemple.</strong> Pour « Menu », la sortie contient trois lignes : « --- », « Menu », « --- ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Exactement trois lignes : deux bordures « --- » encadrant le mot lu.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>Menu</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>---
+Menu
+---</pre></div>
+    </div>
+    <p class="lab__note">Trois lignes produites par la procédure.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Une procédure ne contient pas de Retourner : elle exécute directement ses instructions Écrire.</li>
+        <li>Écrivez trois instructions Écrire dans AfficherTitre : "---", puis titre, puis "---".</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c7-e1" data-lab
      data-exercise="algo-c7-e1"
      data-language="algo"
      data-height="300"
      data-stdin="7">
-  <script type="text/plain" data-lab-starter>Fonction carre(x : Entier) : Entier
+  <script type="text/plain" data-lab-starter>Algorithme CalculCarre
+Variable n : Entier
+
+Fonction carre(x : Entier) : Entier
 Début
-  // À compléter : renvoyer le carré de x (ne pas afficher ici).
-  Retourner 0
+  // À compléter : renvoyer le carré de x (ne pas écrire ici).
+  Retourner -1
 FinFonction
 
 Début
   Lire n
-  Afficher("Carre :", carre(n))
+  Écrire "Carre : ", carre(n)
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Une fonction qui renvoie une valeur</h3>
+    <h3 class="lab__title">Exercice 4 — Une fonction qui renvoie une valeur</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Distinguer Retourner de Afficher dans une fonction.</p>
-    <div class="lab__brief"><p>Complétez la fonction <code>carre</code> pour qu’elle renvoie le carré de son argument (sans rien afficher). Le programme principal lit un entier, appelle la fonction et affiche le résultat sous la forme <code>Carre : &lt;valeur&gt;</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la fonction carre(x : Entier) : Entier pour qu’elle renvoie le carré de x sans rien écrire. Le programme principal affiche « Carre : &lt;valeur&gt; ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous isolez le calcul du carré d’un entier dans une fonction réutilisable, en séparant strictement calcul (dans la fonction) et affichage (dans le programme principal).</p>
+<p><strong>Donnée.</strong> Un entier n lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Complétez la fonction carre(x : Entier) : Entier pour qu’elle renvoie le carré de x sans rien écrire. Le programme principal affiche « Carre : &lt;valeur&gt; ».</p>
+<p><strong>Exemple.</strong> Pour n = 7, le programme écrit « Carre : 49 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La sortie exacte « Carre : &lt;n*n&gt; » pour des entiers positifs, nuls ou grands.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>7</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>Carre : 49</pre></div>
     </div>
-    <p class="lab__note">Le carré de sept vaut quarante-neuf.</p>
+    <p class="lab__note">Le carré de 7 vaut 49.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Une fonction qui renvoie une valeur utilise l’instruction de retour ; l’affichage appartient au programme appelant.</li>
-        <li>Le carré d’un nombre est son produit par lui-même.</li>
-        <li>Étapes : dans la fonction, Retourner x × x ; le principal se contente d’afficher l’étiquette et le résultat de l’appel.</li>
+        <li>Une fonction qui calcule utilise Retourner ; c’est le programme principal qui appelle Écrire.</li>
+        <li>Le carré de x vaut x * x.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c7-e7" data-lab
+     data-exercise="algo-c7-e7"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Modifier un entier passé en paramètre ne change pas la variable de l’appelant.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c7-e7) — Portée locale, Longueur et tableau partagé
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de x (initialement 10) après Tripler(x)]
+# Données : Que vaut x dans le principal ?
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Valeur de T[1] (initialement 3) après Remplacer(T)]
+# Données : Que vaut T[1] dans le principal ?
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Valeur de T[1] après ModifierCase(T)]
+# Données : Que vaut T[1] dans le principal ?
+# @widget:number
+A_COMPLETER
+
+[Cas 4 — Longueur(T) pour T[1..4]]
+# Données : Quelle valeur renvoie Longueur(T) ?
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Prévoir la portée, Longueur(T) et le tableau partagé</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c7-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous tracez l’effet de trois procédures sur un entier et sur un tableau, et vous vérifiez le retour de Longueur(T) sur un tableau reçu en paramètre.</p>
+<p><strong>Donnée.</strong> Dans le programme principal : x ← 10, et T[1..4] contient [3, 8, 5, 2].</p>
+<pre>Cas 1 : on appelle Tripler(x) où Procédure Tripler(a) fait a ← a * 3. Valeur de x après l’appel ?
+Cas 2 : on appelle Remplacer(T) où Procédure Remplacer(L) crée un autre tableau [99] et fait L ← autre. Valeur de T[1] après l’appel ?
+Cas 3 : on appelle ModifierCase(T) où Procédure ModifierCase(L) fait L[1] ← 50. Valeur de T[1] après l’appel ?
+Cas 4 : dans une fonction qui reçoit T, que renvoie Longueur(T) ?</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Si une procédure reçoit un entier a et fait a ← a + 1, la variable d’origine de l’appelant ne change pas (passage par valeur). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les quatre valeurs entières exactes.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Modifier un entier passé en paramètre ne change pas la variable de l’appelant.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Modifier un paramètre entier (a ← ...) ou réaffecter le nom du paramètre tableau (L ← ...) reste purement local à la procédure.</li>
+        <li>Modifier une case du tableau reçu (L[1] ← ...) agit sur le tableau partagé ; Longueur(T) renvoie le nombre total de cases.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c7-e8" data-lab
+     data-exercise="algo-c7-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="6">
+  <script type="text/plain" data-lab-starter>Algorithme CompterPairs
+Variable n, i, compteur : Entier
+
+Fonction est_pair(x : Entier) : Booléen
+Début
+  // À compléter : renvoyer VRAI si x est pair, FAUX sinon.
+  Retourner FAUX
+FinFonction
+
+Début
+  Lire n
+  // À compléter : compter les i de 1 à n tels que est_pair(i) est VRAI, puis écrire compteur.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Écrire et réutiliser un prédicat est_pair</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la fonction booléenne est_pair(x : Entier) : Booléen (renvoie VRAI si x est pair, FAUX sinon), puis comptez dans le principal combien d’entiers entre 1 et n vérifient est_pair(i) et écrivez ce total.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un filtre isole le test de parité dans une fonction booléenne réutilisable, puis l’appelle pour compter les entiers pairs d’un intervalle.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Complétez la fonction booléenne est_pair(x : Entier) : Booléen (renvoie VRAI si x est pair, FAUX sinon), puis comptez dans le principal combien d’entiers entre 1 et n vérifient est_pair(i) et écrivez ce total.</p>
+<p><strong>Exemple.</strong> Pour n = 6, les pairs entre 1 et 6 sont 2, 4 et 6 : le programme écrit 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact d’entiers pairs entre 1 et n, y compris aux bornes inférieures où aucun entier pair n’existe.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>6</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>3</pre></div>
+    </div>
+    <p class="lab__note">2, 4 et 6 : trois entiers pairs.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans est_pair(x), testez x MOD 2 = 0 et renvoyez VRAI ou FAUX.</li>
+        <li>Dans le principal, appelez Si est_pair(i) Alors compteur ← compteur + 1 FinSi.</li>
       </ol>
     </details>
   </div>
@@ -228,37 +703,40 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="5&#10;12&#10;15&#10;14&#10;9&#10;18">
-  <script type="text/plain" data-lab-starter>Variables
-  maximum : Entier
-Fonction calcul_statistiques(notes) : Reel
+  <script type="text/plain" data-lab-starter>Algorithme RelevéStatistiques
+Variable n, i, maximum : Entier
+Variable moyenne : Réel
+
+Fonction calcul_statistiques(notes) : Réel
 Début
-  // À compléter : parcourir le tableau une fois, calculer la moyenne
-  // et mémoriser le maximum dans la variable globale, puis renvoyer
-  // la moyenne.
-  Retourner 0.0
+  // À compléter : un seul parcours de 1 à Longueur(notes), mise à jour de maximum, retour de la moyenne.
+  Retourner -1.0
 FinFonction
 
 Début
   Lire n
-  Tableau notes[n] : Entiers
-  Pour i De 0 A n - 1 Faire
+  Tableau notes[1..n] : Entiers
+  Pour i De 1 À n Faire
     Lire notes[i]
   FinPour
-
-  moyenne <- calcul_statistiques(notes)
-  Afficher(Formater(moyenne, 2), maximum)
+  moyenne ← calcul_statistiques(notes)
+  Écrire Formater(moyenne, 2), " ", maximum
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — calcul_statistiques — sujet d’examen</h3>
+    <h3 class="lab__title">Exercice 7 — calcul_statistiques — sujet d’examen</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Faire renvoyer deux résultats par une même fonction.</p>
-    <div class="lab__brief"><p>Écrivez <code>calcul_statistiques(notes)</code>, une fonction qui reçoit un tableau de notes et <strong>renvoie deux résultats</strong> : la moyenne (division réelle) et le maximum, calculés en un seul parcours. Le programme principal lit un entier n ≥ 1, puis n notes, et affiche la moyenne avec deux décimales suivie du maximum, séparés par une espace. L’atelier ne renvoie qu’une valeur par Retourner : choisissez comment combiner les deux résultats (par exemple mémoriser le maximum dans une variable globale).</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez calcul_statistiques(notes) : Réel pour qu’elle parcoure le tableau (de 1 à Longueur(notes)), mémorise le maximum dans la variable globale maximum et renvoie la moyenne. Le principal affiche la moyenne à 2 décimales suivie d’une espace et du maximum.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un relevé de notes demande de calculer à la fois la moyenne (division réelle) et la note maximale d’un tableau non vide en un seul parcours dans une fonction.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1 suivi de n notes entières, lues une par ligne dans Tableau notes[1..n] : Entiers.</p>
+<p><strong>Attendu.</strong> Complétez calcul_statistiques(notes) : Réel pour qu’elle parcoure le tableau (de 1 à Longueur(notes)), mémorise le maximum dans la variable globale maximum et renvoie la moyenne. Le principal affiche la moyenne à 2 décimales suivie d’une espace et du maximum.</p>
+<p><strong>Exemple.</strong> Pour 5 notes (12, 15, 14, 9, 18), la sortie est « 13.60 18 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La moyenne formatée à 2 décimales et le maximum exact, y compris sur un tableau d’un seul élément ou de valeurs nulles.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
 12
@@ -270,11 +748,10 @@ Fin
     </div>
     <p class="lab__note">Moyenne 13.60 et maximum 18.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Un seul parcours met à jour trois choses : le total des notes, le record courant, et le nombre de notes déjà vues.</li>
-        <li>Le record se mémorise dans la variable globale pendant que la fonction renvoie la moyenne : le principal affiche ensuite les deux résultats.</li>
-        <li>Étapes : total = 0, maximum global = notes[0] ; parcourir : total = total + notes[i], Si notes[i] &gt; maximum Alors maximum = notes[i] ; à la fin Retourner total / Longueur(notes).</li>
+        <li>Initialisez le total à 0 et la variable globale maximum au premier élément notes[1].</li>
+        <li>Utilisez Longueur(notes) pour parcourir le tableau de 1 jusqu’à sa taille, puis renvoyez la division réelle du total par la taille du tableau.</li>
       </ol>
     </details>
   </div>
@@ -285,191 +762,96 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="10">
-  <script type="text/plain" data-lab-starter>Fonction est_premier(n : Entier) : Booleen
+  <script type="text/plain" data-lab-starter>Algorithme CompterPremiers
+Variable limite : Entier
+
+Fonction est_premier(n : Entier) : Booléen
 Début
-  // À compléter : tester la divisibilité de n par les candidats
-  // de 2 à la racine carrée (ou jusqu'à n - 1).
-  Retourner VRAI
+  // À compléter : tester si n est premier.
+  Retourner FAUX
 FinFonction
 
 Fonction compte_premiers(limite : Entier) : Entier
 Début
-  // À compléter : compter les appels à est_premier concluants
-  // entre 2 et limite inclus.
-  Retourner 0
+  // À compléter : compter les nombres premiers de 2 à limite en appelant est_premier.
+  Retourner -1
 FinFonction
 
 Début
   Lire limite
-  Afficher(compte_premiers(limite))
+  Écrire compte_premiers(limite)
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Fonction booléenne et réutilisation</h3>
+    <h3 class="lab__title">Exercice 8 — Fonction booléenne et réutilisation</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire une fonction de test et l’appeler depuis une autre.</p>
-    <div class="lab__brief"><p>Écrivez <code>est_premier(n)</code> qui renvoie VRAI ou FAUX, puis <code>compte_premiers(limite)</code> qui renvoie combien de nombres premiers existent entre 2 et limite inclus. Le programme lit la limite et affiche le compte.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez est_premier(n : Entier) : Booléen (VRAI si n est premier, FAUX sinon) puis compte_premiers(limite : Entier) : Entier qui renvoie combien de nombres premiers existent entre 2 et limite inclus. Le principal lit limite et écrit compte_premiers(limite).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous décomposez un problème arithmétique en deux fonctions complémentaires : un prédicat de primalité puis un compteur qui l’appelle.</p>
+<p><strong>Donnée.</strong> Un entier limite ≥ 1 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Écrivez est_premier(n : Entier) : Booléen (VRAI si n est premier, FAUX sinon) puis compte_premiers(limite : Entier) : Entier qui renvoie combien de nombres premiers existent entre 2 et limite inclus. Le principal lit limite et écrit compte_premiers(limite).</p>
+<p><strong>Exemple.</strong> Pour limite = 10, les nombres premiers sont 2, 3, 5 et 7 : le programme écrit 4. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact de nombres premiers dans [2 ; limite], y compris pour les plus petites valeurs de limite.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>10</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>4</pre></div>
     </div>
-    <p class="lab__note">2, 3, 5 et 7 sont premiers : quatre nombres.</p>
+    <p class="lab__note">2, 3, 5 et 7 sont premiers.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Un nombre premier n’admet aucun diviseur autre que un et lui-même : testez les candidats diviseurs à partir de deux.</li>
-        <li>La fonction de comptage réutilise la fonction de test pour chaque valeur de l’intervalle : c’est la composition des fonctions.</li>
-        <li>Étapes : est_premier : Si n &lt; 2 Alors FAUX ; Pour d De 2 A n-1 : Si n MOD d = 0 Alors Retourner FAUX ; Retourner VRAI. compte_premiers : compteur = 0 ; Pour v De 2 A limite : Si est_premier(v) Alors compteur + 1 ; Retourner compteur.</li>
+        <li>Tout entier strictement inférieur à 2 n’est pas premier ; au-delà, dès qu’un diviseur entre 2 et n − 1 divise n, on peut renvoyer FAUX aussitôt.</li>
+        <li>Dans compte_premiers, parcourez les candidats de 2 à limite et incrémentez un compteur chaque fois que est_premier(v) vaut VRAI.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Quelle est la différence fonction / procédure ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">La fonction renvoie une valeur, la procédure non</button>
-        <button class="opt">La procédure est plus rapide</button>
-        <button class="opt">La fonction ne prend pas de paramètres</button>
-      </div>
-      <div class="q__exp">C'est la seule différence de contrat.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que renvoie une fonction sans return ?</p>
-      <div class="opts">
-        <button class="opt">0</button>
-        <button class="opt" data-correct="1">None (rien d'exploitable)</button>
-        <button class="opt">Une erreur</button>
-      </div>
-      <div class="q__exp">Afficher n'est pas renvoyer.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Portée d'une variable déclarée dans une fonction ?</p>
-      <div class="opts">
-        <button class="opt">Tout le programme</button>
-        <button class="opt">Toutes les fonctions du fichier</button>
-        <button class="opt" data-correct="1">Seulement la fonction</button>
-      </div>
-      <div class="q__exp">C'est une variable locale.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Comment une fonction renvoie-t-elle explicitement un résultat à l'appelant ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">En le renvoyant à l'appelant</button>
-        <button class="opt">En l'affichant</button>
-        <button class="opt">En le stockant dans une globale</button>
-      </div>
-      <div class="q__exp">Le retour transmet une valeur ; afficher ou stocker dans une globale ne constitue pas
-      un retour. Une fonction peut aussi modifier une liste reçue, sans que ce soit une valeur renvoyée.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Une fonction reçoit une liste et ajoute un élément avec append. Que voit l'appelant ?</p>
-      <div class="opts">
-        <button class="opt">La liste initiale est toujours copiée et ne change pas</button>
-        <button class="opt" data-correct="1">La modification de la liste partagée est visible par l'appelant</button>
-        <button class="opt">Une réaffectation automatique de toutes ses variables</button>
-      </div>
-      <div class="q__exp">La liste n'est pas copiée automatiquement : append la modifie en place. Cela ne
-      réaffecte pas les noms de l'appelant.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi éviter les variables globales ?</p>
-      <div class="opts">
-        <button class="opt">Elles sont interdites par Pascal</button>
-        <button class="opt">Elles occupent plus de mémoire</button>
-        <button class="opt" data-correct="1">Elles créent des dépendances cachées, difficiles à tester</button>
-      </div>
-      <div class="q__exp">Paramètres et retour rendent la fonction autonome.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Une fonction bien découpée a…</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Une seule responsabilité</button>
-        <button class="opt">Le plus de paramètres possibles</button>
-        <button class="opt">Toujours trois boucles</button>
-      </div>
-      <div class="q__exp">Une responsabilité = un test facile = une réutilisation possible.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>print au lieu de return</strong> : l'appelant reçoit None.</li>
-      <li><strong>Oublier le return</strong> dans une branche de la fonction.</li>
-      <li><strong>Confondre réaffectation locale et modification d'un objet partagé</strong> : réaffecter un nom ne modifie pas la liste, mais <code>append</code> la modifie en place.</li>
-      <li><strong>Globale là où un paramètre suffit.</strong></li>
-      <li><strong>Une fonction qui fait tout</strong> : lecture, calcul, affichage mélangés.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.fonction</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.procedure</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.longueur</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.portee</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.predicat</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Concevoir une fonction</div>
-    <ol>
-      <li><strong>Nommer</strong> par un verbe d'action : <code>calculer_moyenne</code>, <code>est_premier</code>.</li>
-      <li><strong>Lister les entrées</strong> : ce sont les paramètres.</li>
-      <li><strong>Déterminer la sortie</strong> : le type renvoyé (ou procédure).</li>
-      <li><strong>Écrire le corps</strong> : une seule responsabilité.</li>
-      <li><strong>Tester</strong> depuis le programme principal sur des cas limites.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Fonction = renvoie une valeur ; procédure = agit sans retour.</li>
-      <li><code>return</code> transmet le résultat ; <code>print</code> ne fait qu'afficher.</li>
-      <li>Portée locale : une variable n'existe que dans sa fonction.</li>
-      <li>Plusieurs résultats → un couple (ou un enregistrement).</li>
-      <li>Décomposition = fonctions à responsabilité unique, réutilisables.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je distingue fonction et procédure sans hésiter.</li>
-      <li>Je renvoie mes résultats par return, pas par print.</li>
-      <li>Je limite la portée de mes variables.</li>
-      <li>Je découpe un problème en fonctions testables.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>fonction</li><li>procédure</li><li>paramètre</li><li>return</li>
-      <li>portée locale</li><li>variable globale</li><li>couple de valeurs</li><li>décomposition</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3-4.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez return vs print.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 8.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs 1 et 2 : distinction Retourner vs Écrire et Fonction vs Procédure.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Retracez DemoPorteeTableau (réaffectation locale vs mutation T[i]) et l’usage de Longueur(T).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les cas limites de est_premier (n = 1, n = 2) et calcul_statistiques (n = 1).</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 8 « Tableaux à deux dimensions et chaînes ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre6.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 6</a>
-    <a class="btn btn--primary" href="chapitre8.html">Chapitre 8 — Tableaux 2D et chaînes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre8.html">Chapitre 8 — Tableaux à deux dimensions et chaînes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

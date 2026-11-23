@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.5 (Boucles : TantQue et Répéter)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`aa9a4ab3`)
+- **Livré** : `chapitre5.js` (V2, 4 blocs, 10 QCM réfutés dont F107/F111/F119, mémo, flashcards), `chapitre5-exercices.js` (9 exercices : `e1..e3` + `algo-c2-e3` [`idChapter: 2`] conservés + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 2 P1 (fuite `111` dans `e3.success`, réponses numériques dans `e5`/`e8.hints`) + 5 P2 (`<>` → `≠` dans `e3`, `objectives` affinés, `e3.hints` conceptuels, analogie panier en caisse, `FinSi` + exemple mémo sans fuite + Q6 opt 0) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 5 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `3/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 9/9 solutions passent tous les exemples et tests cachés, 9/9 starters passent 0 test.
+  - Linter `b1-algo` Ch.5 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

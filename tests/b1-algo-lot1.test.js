@@ -30,8 +30,8 @@ test('F109 : format explicite et égalités du maximum', async () => {
   assert.equal((await checked(exercise, exercise.solution)).passed, exercise.tests.length);
   const equalities = exercise.solution.replaceAll('> maximum', '>= maximum');
   const missingFormat = exercise.solution.replace(
-    'Afficher("Max : " & maximum & " (position " & position & ")")',
-    'Afficher(maximum & " : " & position)'
+    'Écrire "Max : ", maximum, " (position ", position, ")"',
+    'Écrire maximum, " : ", position'
   );
   for (const variant of [equalities, missingFormat]) {
     assert.notEqual(variant, exercise.solution);
@@ -47,10 +47,10 @@ test('F112 : domaine non vide, première valeur et nombres négatifs', async () 
   assert.equal(exercise.language, 'algo');
   assert.ok(exercise.brief.includes('n ≥ 1'));
   assert.equal((await checked(exercise, exercise.solution)).passed, exercise.tests.length);
-  const zeroMaximum = exercise.solution.replace('maximum <- t[0]', 'maximum <- 0');
+  const zeroMaximum = exercise.solution.replace('maximum ← T[1]', 'maximum ← 0');
   const omitFirst = exercise.solution.replace(
-    '  Pour i De 0 A n - 1 Faire\n    somme <- somme + t[i]',
-    '  Pour i De 1 A n - 1 Faire\n    somme <- somme + t[i]'
+    '  Pour i De 1 À n Faire\n    somme ← somme + T[i]',
+    '  Pour i De 2 À n Faire\n    somme ← somme + T[i]'
   );
   for (const variant of [zeroMaximum, omitFirst]) {
     assert.notEqual(variant, exercise.solution);

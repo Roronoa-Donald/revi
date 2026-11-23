@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.2 (Variables, types, affectation, DIV et MOD)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`7b2319df`)
+- **Livré** : `chapitre2.js` (V2, 4 blocs, 10 QCM réfutés, mémo, flashcards), `chapitre2-exercices.js` (9 exercices : `e1, e2` conservés + `e4..e10` dont remise `e8` et durée `e9` repris du Ch.1), `algo-c2-e3` déplacé au Ch.5 (`idChapter: 2`).
+- **Checklist A.6** : 1..10 cochés ; 2 P1 (sigle `E-R-C-B` supprimé, renvoi permutation corrigé) + 6 P2 traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 7 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `3/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 9/9 solutions passent tous les exemples et tests cachés (`PseudoCodeEngine` / `runAnalyse`), 9/9 starters passent 0 test.
+  - Linter `b1-algo` Ch.2 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et suite `npm test` complète exécutées une fois en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

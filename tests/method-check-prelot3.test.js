@@ -55,12 +55,12 @@ test('les quatre corrigés passent le contrôle de méthode sur vingt tirages is
 test('un tri par sélection équivalent avec échange conditionnel reste analysable', async () => {
   const original = catalogue.getExercise('algo-c6-e3').solution;
   const alternative = original.replace(
-    '    temp <- t[depart]\n    t[depart] <- t[imin]\n    t[imin] <- temp',
-    '    Si imin <> depart Alors\n      temp <- t[depart]\n      t[depart] <- t[imin]\n      t[imin] <- temp\n    FinSi'
+    '    Échanger T[depart] et T[imin]',
+    '    Si imin ≠ depart Alors\n      Échanger T[depart] et T[imin]\n    FinSi'
   );
   assert.notEqual(original, alternative);
   assert.equal((await isolatedProbe('algo-c6-e3', alternative)).status, 'verified');
-  const ties = original.replace('Si t[i] < t[imin] Alors', 'Si t[i] <= t[imin] Alors');
+  const ties = original.replace('Si T[i] < T[imin] Alors', 'Si T[i] <= T[imin] Alors');
   assert.notEqual(original, ties);
   assert.equal((await isolatedProbe('algo-c6-e3', ties, undefined, '5\n3\n1\n3\n1\n2')).status, 'verified');
 });
@@ -123,14 +123,14 @@ test('les quatre corrigés restent contrôlés sur chacun des exemples et tests 
 
 test('une méthode changée après le contrôle aléatoire est détectée sur les entrées actives', async () => {
   const selection = catalogue.getExercise('algo-c6-e3').solution;
-  const start = selection.indexOf('  Pour depart De 0 A n - 2 Faire');
-  const end = selection.indexOf('\n  ligne <- ""', start);
+  const start = selection.indexOf('  Pour depart De 1 À n - 1 Faire');
+  const end = selection.indexOf('\n  Pour i De 1 À n Faire\n    Si i > 1', start);
   const block = selection.slice(start, end);
   const selective = selection.slice(0, start) + `  Si n = 6 Alors\n${block}\n  Sinon\n` +
-    '    Pour i De 1 A n - 1 Faire\n      pos <- i\n' +
-    '      TantQue pos > 0 ET t[pos - 1] > t[pos] Faire\n' +
-    '        tmp <- t[pos - 1]\n        t[pos - 1] <- t[pos]\n        t[pos] <- tmp\n' +
-    '        pos <- pos - 1\n      FinTantQue\n    FinPour\n  FinSi' + selection.slice(end);
+    '    Pour i De 2 À n Faire\n      pos ← i\n' +
+    '      TantQue pos > 1 ET T[pos - 1] > T[pos] Faire\n' +
+    '        Échanger T[pos - 1] et T[pos]\n' +
+    '        pos ← pos - 1\n      FinTantQue\n    FinPour\n  FinSi' + selection.slice(end);
   assert.equal((await isolatedProbe('algo-c6-e3', selective)).status, 'verified');
   assert.equal((await isolatedProbe('algo-c6-e3', selective, undefined, '4\n4\n3\n2\n1')).status, 'not_evaluable');
 

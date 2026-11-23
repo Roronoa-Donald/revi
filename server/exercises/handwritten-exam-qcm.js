@@ -370,24 +370,24 @@ module.exports = {
       "exp": "Initialisé dans la boucle, il repart de zéro à chaque tour."
     },
     {
-      "stem": "Quel est le dernier indice d'un tableau de n éléments (indexé à partir de 0) ?",
+      "stem": "Quel est le dernier indice d'un tableau Tableau T[1..n] : Entiers ?",
       "opts": [
-        "n",
         "n − 1",
+        "n",
         "n + 1"
       ],
       "correct": 1,
-      "exp": "Les indices vont de 0 à n − 1."
+      "exp": "En base 1, les indices valides vont de 1 (premier élément) à n (dernier élément)."
     },
     {
-      "stem": "Que renvoie une fonction sans return ?",
+      "stem": "Quelle est la différence entre Écrire et Retourner dans une fonction ?",
       "opts": [
-        "0",
-        "None (rien d'exploitable)",
-        "Une erreur"
+        "Les deux renvoient automatiquement la valeur à l'appelant",
+        "Retourner transmet une valeur à l'appelant ; Écrire affiche seulement à l'écran",
+        "Écrire arrête la fonction et renvoie 0"
       ],
       "correct": 1,
-      "exp": "Afficher n'est pas renvoyer : sans return, la valeur est None."
+      "exp": "Afficher avec Écrire ne transmet aucune valeur exploitable ; seule l'instruction Retourner renvoie un résultat à l'appelant."
     },
     {
       "stem": "Condition de validité de la recherche dichotomique ?",

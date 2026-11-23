@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 10 — Du pseudo-code au programme | Algorithmique B1</title>
-<meta name="description" content="Chapitre 10 du cours d'algorithmique B1 : méthode de traduction du pseudo-code, correction d'algorithmes par table de trace, synthèse sur un problème complet. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 10 — Synthèse et conception d’algorithmes | Algo B1</title>
+<meta name="description" content="Chapitre 10 du cours d’algorithmique B1 : Méthode de conception (spécification → structures → découpage), débogage sur cas limites, traduction de pseudo-code et projet de synthèse. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre10.html">
-<meta property="og:title" content="Chapitre 10 — Du pseudo-code au programme | Algorithmique B1">
-<meta property="og:description" content="Chapitre 10 du cours d'algorithmique B1 : méthode de traduction du pseudo-code, correction d'algorithmes par table de trace, synthèse sur un problème complet. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 10 — Synthèse et conception d’algorithmes | Algo B1">
+<meta property="og:description" content="Chapitre 10 du cours d’algorithmique B1 : Méthode de conception (spécification → structures → découpage), débogage sur cas limites, traduction de pseudo-code et projet de synthèse. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,193 +55,560 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 10</p>
-  <h1>Chapitre 10 — Du pseudo-code au programme</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 10</span>
-    <span class="tag tag--time">≈ 3 h de travail</span>
-    <span class="tag tag--time">Synthèse B1</span>
+
+<h1>Chapitre 10 — Synthèse et conception d’algorithmes</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> À l’examen comme en projet, personne ne vous dit « utilisez une boucle <code>Pour</code> et un tableau 1D » : vous recevez un <strong>cahier des charges en français</strong> (facturation à paliers, relevé météo, file d’attente). Ce dernier chapitre assemble tout ce que vous avez appris aux chapitres 1 à 9 en une méthode reproductible : <strong>spécifier, choisir, décomposer, tracer et tester aux bornes</strong>.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.3–Ch.6</strong> — Combiner conditions (<code>Sinon Si</code>), boucles (<code>Pour</code>/<code>TantQue</code>) et tableaux <code>T[1..n]</code> (dont le tri par sélection).</li>
+  <li><strong>Ch.7 §1–§3</strong> — Découper les calculs en fonctions réutilisables avec <code>Retourner</code> et <code>Longueur(T)</code>.</li>
+  <li><strong>Ch.8 §1</strong> — Organiser des données en deux dimensions dans une matrice <code>M[1..L][1..C]</code>.</li>
+  <li><strong>Ch.9 §2</strong> — Choisir la recherche dichotomique lorsque le tableau est déjà trié.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>analyser</strong> un cahier des charges pour choisir les structures de données et de contrôle adaptées ; <span class="tpl-covers">Évalué par : q1, q2, q3, algo-c10-e4, algo-c10-e7, algo-c10-e2</span></li>
+  <li><strong>concevoir</strong> un jeu d’essai de cas limites et <strong>corriger</strong> un algorithme défectueux par trace écrite ; <span class="tpl-covers">Évalué par : q4, q5, q6, q7, algo-c10-e5, algo-c10-e1</span></li>
+  <li><strong>assembler</strong> un programme modulaire complet séparant lecture/affichage dans le principal et calculs dans des fonctions. <span class="tpl-covers">Évalué par : q8, q9, q10, algo-c10-e6, algo-c10-e8, algo-c10-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Méthode de conception en quatre étapes</h2>
+<div class="tpl-explain"><p>Devant un problème neuf, ne vous jetez pas sur le clavier. Suivez toujours la même séquence en <strong>quatre étapes</strong> :</p><ol><li><strong>Entrées et sorties :</strong> listez les types exacts lus par <code>Lire</code>, les préconditions (ex. $n \ge 1$, tableau trié) et le format exact de <code>Écrire</code> (nombre de décimales, sauts de ligne).</li><li><strong>Exemple à la main :</strong> déroulez un petit jeu de données sur papier pour vérifier que vous avez bien compris l’énoncé.</li><li><strong>Choix des structures :</strong> variable simple, tableau <code>T[1..n]</code> ou matrice <code>M[1..L][1..C]</code> ; <code>Pour</code> (tours connus), <code>TantQue</code> (0 tour possible) ou <code>Répéter…Jusqu’à</code> (≥ 1 tour).</li><li><strong>Écriture et trace :</strong> écrivez le pseudo-code en respectant fidèlement chaque condition d’arrêt, puis vérifiez par trace écrite.</li></ol><table><tr><th>Besoin dans l’énoncé</th><th>Brique à choisir</th></tr><tr><td>Tranches exclusives (ex. paliers de remise)</td><td><code>Si … Sinon Si … Sinon … FinSi</code></td></tr><tr><td>Chercher dans un tableau déjà trié</td><td>Recherche dichotomique (Ch.9)</td></tr><tr><td>Calcul réutilisé ou combiné avec un autre</td><td><code>Fonction</code> avec <code>Retourner</code> (Ch.7)</td></tr><tr><td>Données à deux dimensions (lignes × colonnes)</td><td>Matrice <code>M[1..L][1..C]</code> (Ch.8)</td></tr></table></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> construire une maison : on relève d’abord le terrain et le cahier des charges (entrées/sorties), on dessine le plan sur papier (exemple à la main et structures), puis seulement on pose les briques (pseudo-code).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — appliquer les 4 étapes à la traduction de « somme des pairs de 1 à n »</h3>
+  <ol>
+      <li><span class="tpl-step__label">1. Entrées / Sorties</span> <span class="tpl-step__state">Avant : <code>Entrée : entier n ≥ 0</code> · Après : <code>Sortie : un entier S (0 si n &lt; 2).</code></span></li>
+      <li><span class="tpl-step__label">2–3. Exemple + Structures</span> <span class="tpl-step__state">Avant : <code>n = 4 → 2 + 4 = 6</code> · Après : <code>Accumulateur S ← 0, compteur i ← 1, TantQue i &lt;= n avec filtre i MOD 2 = 0.</code></span></li>
+      <li><span class="tpl-step__label">4. Trace sur n = 4</span> <span class="tpl-step__state">Avant : <code>i = 1 (impair), 2 (pair → S=2), 3 (impair), 4 (pair → S=6)</code> · Après : <code>Sortie à i = 5 (&gt; 4) : Écrire S affiche 6.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire le code avant d’avoir vérifié le format de sortie exact (espaces, décimales, ordre des lignes) ou oublier de lire une donnée d’entrée.</span></p>
+  <p><strong>Correction :</strong> <span>Notez toujours le contrat d’entrée/sortie en 2 lignes en haut de votre brouillon avant d’écrire la première instruction.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Entrées/Sorties → Exemple à la main → Structures → Code et trace. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c10-e4, algo-c10-e7, algo-c10-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Déboguer méthodiquement : cas limites et frontières</h2>
+<div class="tpl-explain"><p>Un algorithme qui fonctionne sur un exemple « moyen » peut encore contenir un défaut caché. Un <strong>jeu d’essai rigoureux</strong> vérifie systématiquement <strong>quatre familles de cas limites</strong> :</p><ul><li><strong>Frontières de conditions :</strong> pour « au-delà de 10 articles », testez <em>exactement</em> <code>10</code> et <code>11</code> (repère aussitôt une confusion <code>&gt;</code> vs <code>&gt;=</code>).</li><li><strong>Tailles minimales :</strong> <code>n = 0</code> (somme nulle, 0! = 1) ou <code>n = 1</code> (tableau d’une seule case, 1 personne dans une file), et <code>n = 2</code> (tri de deux éléments inversés).</li><li><strong>Signes et extrêmes :</strong> toutes valeurs négatives (piège <code>maximum ← 0</code>), toutes valeurs égales ou nulles, cible absente ou en première/dernière position.</li><li><strong>Ordre des mises à jour :</strong> dans une boucle, vérifier si une variable est mise à jour avant ou après son utilisation.</li></ul><p>Lorsque le résultat diffère de la valeur attendue, construisez une <strong>table de trace</strong> ligne par ligne sur le plus petit cas qui échoue : la ligne fautive saute aux yeux.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> tester un pont avant son ouverture : on ne se contente pas d’y faire passer une voiture légère au milieu, on vérifie la charge maximale, les points d’appui aux extrémités et le vent latéral.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — déboguer un tarif « 5 % au-delà de 10 articles, 10 % au-delà de 50 » (prix unitaire = 20)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Test frontière 10 et 11</span> <span class="tpl-step__state">Avant : <code>prix = 20 : q = 10 doit payer 200 ; q = 11 doit payer 209 (220 − 11)</code> · Après : <code>Si le code a écrit quantite &gt;= 10, q = 10 paie 190 → défaut de borne trouvé !</code></span></li>
+      <li><span class="tpl-step__label">Test frontière 50 et 51</span> <span class="tpl-step__state">Avant : <code>prix = 20 : q = 50 doit payer 950 (5 %) ; q = 51 doit payer 918 (10 %)</code> · Après : <code>Confirme que quantite &gt; 50 est testé AVANT quantite &gt; 10.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Tester un seul exemple « facile » et modifier des signes au hasard (<code>&gt;</code> en <code>&gt;=</code>) jusqu’à ce que cet exemple passe.</span></p>
+  <p><strong>Correction :</strong> <span>Testez les deux côtés de chaque frontière (10 et 11, 50 et 51) et déroulez une trace écrite sur le plus petit contre-exemple.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit pédagogique F206 (frontières strictes de facturation)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Toujours tester les deux côtés d’une frontière (10/11, 50/51), les petites tailles (0, 1, 2) et les négatifs. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c10-e5, algo-c10-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Architecture modulaire : séparer entrées/sorties et fonctions de calcul</h2>
+<div class="tpl-explain"><p>Sur un problème complet (relevé météo, gestion de file d’attente), une bonne <strong>architecture modulaire</strong> suit deux règles simples :</p><ol><li><strong>Le programme principal</strong> gère les entrées/sorties (<code>Lire</code>, remplissage de <code>T[1..n]</code>, <code>Écrire</code>, <code>Formater</code>) et orchestre les appels ;</li><li><strong>Chaque fonction</strong> porte une seule responsabilité de calcul, reçoit ses données en paramètre, utilise <code>Longueur(T)</code> et renvoie son résultat avec <code>Retourner</code> (une fonction peut en appeler une autre pour éviter toute duplication de boucle).</li></ol><div class="pseudo">Algorithme DemoModulaire<br>// Précondition : n ≥ 1 (division par Longueur(T))<br>Variable n, i : Entier<br><br>Fonction somme_tab(T) : Entier<br>Début<br>&nbsp;&nbsp;s ← 0<br>&nbsp;&nbsp;Pour k De 1 À Longueur(T) Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;s ← s + T[k]<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Retourner s<br>FinFonction<br><br>Fonction moyenne_tab(T) : Réel<br>Début<br>&nbsp;&nbsp;Retourner somme_tab(T) / Longueur(T)<br>FinFonction<br><br>Début<br>&nbsp;&nbsp;Lire n<br>&nbsp;&nbsp;Tableau T[1..n] : Entiers<br>&nbsp;&nbsp;Pour i De 1 À n Faire Lire T[i] FinPour<br>&nbsp;&nbsp;Écrire somme_tab(T)<br>&nbsp;&nbsp;Écrire Formater(moyenne_tab(T), 2)<br>Fin</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un atelier d’horlogerie : l’accueil reçoit la montre et la rend au client (entrées/sorties du principal), chaque établi fabrique un rouage indépendant selon des mesures précises (fonctions pures) sans perturber les autres établis.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — vérifier la file d’attente [5, 10, 2] avant de coder</h3>
+  <ol>
+      <li><span class="tpl-step__label">Personne 1 (durée 5)</span> <span class="tpl-step__state">Avant : <code>cumul avant passage = 0</code> · Après : <code>Attend 0 → total = 0 ; puis cumul passe à 0 + 5 = 5.</code></span></li>
+      <li><span class="tpl-step__label">Personne 2 (durée 10)</span> <span class="tpl-step__state">Avant : <code>cumul avant passage = 5</code> · Après : <code>Attend 5 → total = 5 ; puis cumul passe à 5 + 10 = 15.</code></span></li>
+      <li><span class="tpl-step__label">Personne 3 (durée 2)</span> <span class="tpl-step__state">Avant : <code>cumul avant passage = 15</code> · Après : <code>Attend 15 → total = 20 ; moyenne = 20 / 3 ≈ 6.67 (à 2 décimales).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Tout écrire dans le programme principal en dupliquant la même boucle deux fois, ou mettre <code>Lire</code> / <code>Écrire</code> à l’intérieur d’une fonction de calcul.</span></p>
+  <p><strong>Correction :</strong> <span>Gardez les lectures/affichages dans le principal, mettez chaque calcul dans sa fonction et faites appeler la première fonction par la seconde (ex. <code>temps_moyen</code> appelle <code>attente_totale</code>).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit pédagogique F118 (séparation principal / fonctions de calcul)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Principal = Lire &amp; Écrire ; Fonctions = calculer &amp; Retourner ; une fonction en réutilise une autre sans dupliquer la boucle. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c10-e6, algo-c10-e8, algo-c10-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>6. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>4 étapes</strong> — Entrées/Sorties → Exemple à la main → Choix des structures → Pseudo-code et trace. <code>Ne jamais coder avant de spécifier</code></li>
+      <li><strong>Frontières</strong> — Tester les deux côtés de chaque seuil (ex. 10 et 11, 50 et 51). <code>&gt; vs &gt;= détecté aussitôt</code></li>
+      <li><strong>Cas limites</strong> — n = 0, n = 1, n = 2, valeurs toutes négatives, cible absente ou aux bords. <code>maximum ← T[1], jamais 0</code></li>
+      <li><strong>Entrées/sorties</strong> — Principal = Lire/Écrire/Formater ; Fonctions = calculs purs + Retourner. <code>Longueur(T) dans les fonctions</code></li>
+      <li><strong>Composition</strong> — Une fonction appelle une autre fonction au lieu de dupliquer une boucle. <code>temps_moyen → attente_totale</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Confondre &gt; et &gt;= aux frontières d’un palier (ex. appliquer une remise « au-delà de 10 » dès 10 articles).</li>
+      <li>Dans une file d’attente, ajouter durees[k] à ecoule AVANT d’ajouter ecoule à total (la 1re personne attendrait sa propre durée !).</li>
+      <li>Dupliquer la boucle de calcul dans deux fonctions au lieu de composer.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>7. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quelle est la première étape recommandée avant d’écrire la moindre ligne de pseudo-code face à un cahier des charges ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Préciser entrées, préconditions et format des sorties</button>
+        <button class="opt">Écrire immédiatement une boucle Pour puis l’adapter par essais</button>
+        <button class="opt">Déclarer dix variables globales pour supprimer les paramètres</button>
+        <button class="opt">Trier toutes les données d’entrée même sans besoin dans l’énoncé</button>
+      </div>
+      <div class="q__exp">
+        <div>Clarifier entrées, préconditions et format exact des sorties évite de coder le mauvais problème ou le mauvais format.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Écrire immédiatement une boucle Pour puis… »</span> Choisir une boucle avant d’analyser le problème conduit souvent à des erreurs de structure.</li>
+        <li><span class="q__refut-label">« Déclarer dix variables globales pour supprimer… »</span> Les variables globales créent des effets de bord ; on préfère les paramètres.</li>
+        <li><span class="q__refut-label">« Trier toutes les données d’entrée même… »</span> Trier sans besoin modifie l’ordre d’origine (ce qui fausserait par exemple une file d’attente !).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Pour vérifier si un identifiant figure dans un tableau de 100 000 entiers déjà triés, quelle méthode choisir ?</p>
+      <div class="opts">
+        <button class="opt">Un tri par sélection suivi d’un affichage</button>
+        <button class="opt" data-correct="1">Une recherche dichotomique</button>
+        <button class="opt">Deux boucles Pour imbriquées</button>
+        <button class="opt">Une recherche séquentielle systématique</button>
+      </div>
+      <div class="q__exp">
+        <div>Le tableau étant déjà trié, la dichotomie trouve ou exclut la cible en au plus 17 comparaisons (contre 100 000 en séquentiel).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un tri par sélection suivi d’un… »</span> Le tableau est déjà trié : le retrier serait inutile et lent.</li>
+        <li><span class="q__refut-label">« Deux boucles Pour imbriquées »</span> Deux boucles imbriquées feraient jusqu’à 10 milliards d’opérations pour une simple recherche.</li>
+        <li><span class="q__refut-label">« Une recherche séquentielle systématique »</span> La recherche séquentielle fonctionne mais gaspille l’information que le tableau est trié.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Dans « TantQue i &lt;= n : Si i MOD 2 = 0 Alors S ← S + i FinSi ; i ← i + 1 » (avec i ← 1 et n ≥ 1), que se passe-t-il si i ← i + 1 est mis DANS le Si ?</p>
+      <div class="opts">
+        <button class="opt">L’algorithme calcule deux fois plus vite la somme des pairs</button>
+        <button class="opt">L’algorithme calcule finalement la somme des entiers impairs</button>
+        <button class="opt" data-correct="1">Boucle infinie : dès i = 1, i ne change plus</button>
+        <button class="opt">L’algorithme s’arrête proprement mais renvoie toujours zéro</button>
+      </div>
+      <div class="q__exp">
+        <div>Au départ i = 1 : 1 MOD 2 = 0 est faux, donc i ← i + 1 ne s’exécute jamais et i reste bloqué à 1.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’algorithme calcule deux fois plus vite… »</span> Le programme ne se termine même pas dès que n &gt;= 1.</li>
+        <li><span class="q__refut-label">« L’algorithme calcule finalement la somme… »</span> Aucune addition n’a lieu pour i = 1, et la boucle reste coincée à i = 1.</li>
+        <li><span class="q__refut-label">« L’algorithme s’arrête proprement mais renvoie… »</span> Comme i = 1 &lt;= n reste vrai indéfiniment, la boucle ne s’arrête jamais.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Un tarif accorde 5 % « au-delà de 10 articles » et 10 % « au-delà de 50 articles ». Quelles quantités tester en priorité pour valider les bornes ?</p>
+      <div class="opts">
+        <button class="opt">Seulement 25 et 100</button>
+        <button class="opt">Seulement 1 et 2</button>
+        <button class="opt">Uniquement des multiples de 100</button>
+        <button class="opt" data-correct="1">10, 11, 50 et 51</button>
+      </div>
+      <div class="q__exp">
+        <div>Tester juste sur chaque seuil (10 et 50) et juste au-dessus (11 et 51) détecte immédiatement toute erreur entre &gt; et &gt;=.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Seulement 25 et 100 »</span> 25 et 100 sont loin des frontières : une faute quantite &gt;= 10 passerait inaperçue.</li>
+        <li><span class="q__refut-label">« Seulement 1 et 2 »</span> 1 et 2 ne testent que la première tranche (0 % de remise).</li>
+        <li><span class="q__refut-label">« Uniquement des multiples de 100 »</span> Des multiples de 100 ne testent que la dernière tranche (10 %).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Dans la facturation à paliers (&gt; 50 → 10 %, &gt; 10 → 5 %), que se passe-t-il si on teste Si quantite &gt; 10 AVANT Sinon Si quantite &gt; 50 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Au-delà de 50 articles, la remise reste à 5 %</button>
+        <button class="opt">Les commandes de exactement 10 articles reçoivent 10 % par erreur</button>
+        <button class="opt">Les deux branches s’exécutent l’une après l’autre (15 % de remise)</button>
+        <button class="opt">Le programme déclenche immédiatement une erreur de syntaxe</button>
+      </div>
+      <div class="q__exp">
+        <div>Comme 60 &gt; 10 est déjà vrai, la première branche est prise et la branche &gt; 50 n’est jamais atteinte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Les commandes de exactement 10 articles… »</span> Pour quantite = 10, 10 &gt; 10 est faux : la commande tombe dans le Sinon (0 %).</li>
+        <li><span class="q__refut-label">« Les deux branches s’exécutent l’une après… »</span> Dans une cascade Si…Sinon Si, au maximum une seule branche s’exécute.</li>
+        <li><span class="q__refut-label">« Le programme déclenche immédiatement une erreur… »</span> La syntaxe est valide : c’est une erreur de logique due à l’ordre des conditions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quel cas limite révèle aussitôt un algorithme de maximum qui a initialisé maximum ← 0 ?</p>
+      <div class="opts">
+        <button class="opt">Un tableau contenant des valeurs positives ou nulles [0, 5, 10]</button>
+        <button class="opt" data-correct="1">Un tableau uniquement négatif : [-9, -3, -5]</button>
+        <button class="opt">Un tableau déjà trié en ordre strictement croissant [1, 2, 3]</button>
+        <button class="opt">Un tableau contenant des doublons strictement positifs [4, 4, 4]</button>
+      </div>
+      <div class="q__exp">
+        <div>Si toutes les valeurs sont négatives, aucune n’est &gt; 0, donc l’algorithme renvoie 0 à tort au lieu de -3.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un tableau contenant des valeurs positives… »</span> Sur [0, 5, 10], 10 &gt; 0 remplace bien 0 et masque le défaut.</li>
+        <li><span class="q__refut-label">« Un tableau déjà trié en ordre… »</span> Sur [1, 2, 3], 3 &gt; 0 masque également le défaut.</li>
+        <li><span class="q__refut-label">« Un tableau contenant des doublons strictement… »</span> Sur [4, 4, 4], 4 &gt; 0 masque le défaut.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Quand un algorithme renvoie un mauvais résultat sur un grand jeu de données, quelle démarche de débogage est la plus efficace ?</p>
+      <div class="opts">
+        <button class="opt">Changer plusieurs opérateurs au hasard puis relancer le grand jeu</button>
+        <button class="opt">Tout effacer et réécrire intégralement sans relire l’ancien code</button>
+        <button class="opt" data-correct="1">Isoler un petit cas qui échoue et faire sa trace</button>
+        <button class="opt">Ajouter plusieurs variables globales pour observer le total</button>
+      </div>
+      <div class="q__exp">
+        <div>Isoler un petit contre-exemple (2 ou 3 éléments) et dérouler la table de trace localise exactement la première variable fausse.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Changer plusieurs opérateurs au hasard puis… »</span> Modifier au hasard peut masquer un bogue sur un cas tout en cassant les autres.</li>
+        <li><span class="q__refut-label">« Tout effacer et réécrire intégralement sans… »</span> Sans comprendre la cause du défaut, on risque de reproduire la même erreur.</li>
+        <li><span class="q__refut-label">« Ajouter plusieurs variables globales pour… »</span> Les variables globales compliquent la compréhension au lieu de clarifier la trace.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Dans une architecture modulaire propre, où place-t-on les instructions Lire et Écrire ?</p>
+      <div class="opts">
+        <button class="opt">À l’intérieur de chaque fonction de calcul, même purement utilitaire</button>
+        <button class="opt">Uniquement dans la fonction qui calcule et formate la moyenne</button>
+        <button class="opt">Nulle part : un algorithme bien conçu ne lit jamais au clavier</button>
+        <button class="opt" data-correct="1">Dans le programme principal, en gardant les fonctions pures</button>
+      </div>
+      <div class="q__exp">
+        <div>Garder Lire/Écrire dans le principal permet de réutiliser et tester chaque fonction de calcul indépendamment.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« À l’intérieur de chaque fonction… »</span> Mélanger Lire/Écrire dans une fonction de calcul empêche de la réutiliser dans une autre fonction.</li>
+        <li><span class="q__refut-label">« Uniquement dans la fonction qui calcule… »</span> Une fonction de moyenne doit renvoyer un Réel par Retourner, pas lire ni écrire.</li>
+        <li><span class="q__refut-label">« Nulle part : un algorithme bien… »</span> Les programmes interactifs lisent bien leurs entrées dans le principal.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Dans la file d’attente, pourquoi faire appeler attente_totale(durees) par temps_moyen(durees) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Pour éviter de dupliquer la boucle de calcul</button>
+        <button class="opt">Parce qu’une fonction ne peut jamais contenir de boucle Pour</button>
+        <button class="opt">Parce que Longueur(durees) ne marche que dans une seule fonction</button>
+        <button class="opt">Pour forcer le résultat de la moyenne à devenir un nombre entier</button>
+      </div>
+      <div class="q__exp">
+        <div>Réutiliser attente_totale évite de recopier la logique de cumul et assure que les deux fonctions restent toujours cohérentes.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce qu’une fonction ne peut jamais… »</span> attente_totale contient justement une boucle Pour ; c’est la duplication qui est évitée.</li>
+        <li><span class="q__refut-label">« Parce que Longueur(durees) ne marche… »</span> Longueur(durees) s’utilise librement dans toute fonction recevant durees.</li>
+        <li><span class="q__refut-label">« Pour forcer le résultat… »</span> La division / renvoie un Réel, puis Formater(..., 2) dans le principal assure l’affichage à deux décimales.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans le calcul d’une file d’attente, que se passe-t-il si on ajoute la durée de la personne courante au cumul AVANT d’ajouter ce cumul à l’attente totale ?</p>
+      <div class="opts">
+        <button class="opt">Le résultat reste identique car l’addition de deux entiers est commutative</button>
+        <button class="opt" data-correct="1">Chaque personne compte sa propre durée dans son attente</button>
+        <button class="opt">L’attente totale calculée devient systématiquement égale à zéro</button>
+        <button class="opt">La boucle provoque immédiatement une erreur d’indice hors bornes</button>
+      </div>
+      <div class="q__exp">
+        <div>Si on ajoute durees[k] avant d’accumuler dans total, la 1re personne attend durees[1] au lieu de 0, surestimant le total de la somme des durées.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le résultat reste identique car l’addition… »</span> L’ordre entre deux affectations séquentielles qui se lisent l’une l’autre n’est pas commutatif.</li>
+        <li><span class="q__refut-label">« L’attente totale calculée devient… »</span> Au contraire, le total est surestimé (strictement plus grand que l’attente réelle).</li>
+        <li><span class="q__refut-label">« La boucle provoque immédiatement une erreur… »</span> Les indices 1..Longueur(durees) restent tous valides ; c’est une erreur de logique.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Le jour de l'examen, l'énoncé donne un pseudo-code et demande : « que calcule-t-il ? », « corrigez
-    l'erreur », ou « traduisez-le en Pascal ». Ce chapitre ferme la boucle : tout ce que vous avez appris —
-    variables, conditions, boucles, tableaux, fonctions — sert désormais à lire, corriger et écrire des
-    algorithmes complets.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>traduire fidèlement un pseudo-code en Pascal et en Python ;</li>
-      <li>exécuter un algorithme à la main grâce à une table de trace ;</li>
-      <li>débusquer une erreur de logique (condition, seuil, ordre des tests) ;</li>
-      <li>assembler un programme complet à partir de fonctions simples.</li>
-    </ol>
-  </div>
-
-  <h2>1. Traduire un pseudo-code</h2>
-  <p><strong>Définition.</strong> Le pseudo-code décrit l'algorithme sans syntaxe de langage. Le traduire est une
-  opération mécanique si l'on connaît la table d'équivalence des structures — c'est la même pour tous les
-  exercices.</p>
-  <table>
-    <tr><th>Pseudo-code</th><th>Pascal</th><th>Python</th></tr>
-    <tr><td>x ← 5</td><td>x := 5;</td><td>x = 5</td></tr>
-    <tr><td>Selon x ... cas</td><td>case x of</td><td>if / elif / else</td></tr>
-    <tr><td>Pour i de 1 à n</td><td>for i := 1 to n do</td><td>for i in range(1, n + 1)</td></tr>
-    <tr><td>TantQue c Faire</td><td>while c do</td><td>while c:</td></tr>
-    <tr><td>Répéter ... jusqu'à c</td><td>repeat ... until c</td><td>boucle while inversée</td></tr>
-    <tr><td>div, mod</td><td>div, mod</td><td>// et %</td></tr>
-  </table>
-
-  <div class="pseudo"><b>Pseudo-code — somme des pairs</b><br>Lire n<br>S ← 0 ; i ← 1<br>TantQue i ≤ n Faire<br>&nbsp;&nbsp;Si i mod 2 = 0 Alors S ← S + i<br>&nbsp;&nbsp;i ← i + 1<br>FinTantQue<br>Écrire S</div>
-  <pre><code><span class="k">var</span>
-  n, s, i: integer;
-<span class="k">begin</span>
-  readln(n);
-  s := 0;
-  i := 1;
-  <span class="k">while</span> i &lt;= n <span class="k">do</span>
-  <span class="k">begin</span>
-    <span class="k">if</span> i <span class="k">mod</span> 2 = 0 <span class="k">then</span>
-      s := s + i;
-    i := i + 1;
-  <span class="k">end</span>;
-  writeln(s);
-<span class="k">end</span>.</code></pre>
-  <pre><code>n = <span class="k">int</span>(<span class="k">input</span>())
-
-somme = 0
-i = 1
-<span class="k">while</span> i &lt;= n:
-    <span class="k">if</span> i % 2 == 0:
-        somme += i
-    i += 1
-
-<span class="k">print</span>(somme)</code></pre>
-  <p>La traduction est fidèle parce que chaque ligne du pseudo-code devient une ligne du programme, dans le même
-  ordre, avec les mêmes variables. Résister à l'envie de « réécrire plus malin » : l'examen note la fidélité.</p>
-
-  <div class="box box--it">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Intuition</div>
-    <p>Le pseudo-code est un plan d'architecte, le programme est la maison. On ne modifie pas le plan en
-    construisant : chaque mur a sa place. Si vous pouvez nommer la structure (séquence, Si, TantQue, Pour) à chaque
-    ligne, la traduction se fait toute seule.</p>
-  </div>
-
-  <h2>2. Exécuter un algorithme à la main : la table de trace</h2>
-  <p><strong>Définition.</strong> Une table de trace note, après chaque instruction, la valeur de toutes les
-  variables et éventuellement l'affichage. C'est l'unique méthode fiable pour répondre à « que vaut S à la
-  fin ? ».</p>
-  <p>Pour le pseudo-code ci-dessus avec n = 6 :</p>
-  <table>
-    <tr><th>Tour</th><th>i (au début)</th><th>i mod 2 = 0 ?</th><th>S après</th><th>i après</th></tr>
-    <tr><td>1</td><td>1</td><td>non</td><td>0</td><td>2</td></tr>
-    <tr><td>2</td><td>2</td><td>oui</td><td>2</td><td>3</td></tr>
-    <tr><td>3</td><td>3</td><td>non</td><td>2</td><td>4</td></tr>
-    <tr><td>4</td><td>4</td><td>oui</td><td>6</td><td>5</td></tr>
-    <tr><td>5</td><td>5</td><td>non</td><td>6</td><td>6</td></tr>
-    <tr><td>6</td><td>6</td><td>oui</td><td>12</td><td>7</td></tr>
-  </table>
-  <p>i vaut 7 à la sortie : la condition i ≤ n devient fausse et le programme affiche 12. Une colonne oubliée
-  (l'état du compteur, par exemple) fausse toute la trace.</p>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> La règle des trois points</div>
-    <p>Chaque boucle TantQue doit garantir : une <strong>initialisation</strong> avant la boucle, une
-    <strong>progression</strong> vers l'arrêt dans le corps, une <strong>condition</strong> qui finit par être
-    fausse. À la relecture d'un pseudo-code, vérifie les trois points avant de chercher plus loin : la plupart
-    des erreurs sont là.</p>
-  </div>
-
-  <h2>3. Corriger un algorithme existant</h2>
-  <p>Les erreurs de logique les plus fréquentes ont des visages connus :</p>
-  <table>
-    <tr><th>Erreur</th><th>Symptôme</th><th>Remède</th></tr>
-    <tr><td>Ordre des tests d'une cascade</td><td>Le cas général attrape tout</td><td>Tester du plus exigeant au plus général</td></tr>
-    <tr><td>Borne d'inégalité</td><td>Un cas limite décalé de 1</td><td>Relire « au-delà de » et « à partir de » ; tester la borne</td></tr>
-    <tr><td>Initialisation dans la boucle</td><td>Accumulateur remis à zéro à chaque tour</td><td>Déplacer l'initialisation avant la boucle</td></tr>
-    <tr><td>Progression oubliée</td><td>Boucle infinie</td><td>Règle des trois points</td></tr>
-    <tr><td>Échange sans temporaire</td><td>Une valeur écrasée avant d'être déplacée</td><td>Case temporaire ou affectation simultanée</td></tr>
-  </table>
-  <p>Exemple : une facturation avec remise dégressive où la remise de 10 % s'applique toujours. Le symptôme se
-  voit sur le premier cas de l'énoncé (petite quantité : le prix baisse quand il ne devrait pas). Le remède :
-  une cascade ordonnée, seuil élevé d'abord.</p>
-  <pre><code><span class="k">if</span> quantite &gt; 50:
-    total = total - (total * 10) // 100
-<span class="k">elif</span> quantite &gt; 10:
-    total = total - (total * 5) // 100
-<span class="c"># sinon : aucune remise</span></code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — corriger sans d'abord observer</div>
-    <p>Ne « répare » jamais un algorithme à l'aveugle. D'abord la table de trace sur un cas où le résultat
-    attendu est connu ; ensuite, comparer valeur attendue et valeur calculée à chaque ligne pour localiser la
-    première divergence. C'est elle qui désigne l'erreur, pas l'intuition.</p>
-  </div>
-
-  <h2>4. Assembler un programme complet</h2>
-  <p>Un problème d'examen type combine tout : lecture, calcul par fonctions, affichage. La file d'attente en
-  est l'archétype : n personnes arrivent avec des durées de traitement ; chaque personne attend la somme des
-  durées des précédentes.</p>
-  <pre><code><span class="k">def</span> attente_totale(durees):
-    total = 0
-    ecoule = 0
-    <span class="k">for</span> duree <span class="k">in</span> durees:
-        total += ecoule        <span class="c"># ce qui s'est passe avant moi</span>
-        ecoule += duree        <span class="c"># puis je passe, ma duree s'ecoule</span>
-    <span class="k">return</span> total
-
-<span class="k">def</span> temps_moyen(durees):
-    <span class="k">if</span> <span class="k">not</span> durees:
-        <span class="k">return</span> 0.0
-    <span class="k">return</span> attente_totale(durees) / len(durees)</code></pre>
-  <p>Pour les durées 5, 10, 2 : les attentes valent 0, 5 et 15, soit un total de 20 et une moyenne de 6,67
-  minutes. Le programme principal se réduit à la lecture, deux appels et deux affichages — c'est le signe d'un
-  bon découpage.</p>
-
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique</div>
-    <p>« Lire, calculer, afficher » : trois responsabilités, jamais mélangées. La lecture et l'affichage
-    restent dans le programme principal ; chaque calcul devient une fonction qui reçoit ses données en
-    paramètres et renvoie son résultat.</p>
-  </div>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>8. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c10-e4" data-lab
+     data-exercise="algo-c10-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Redemander un code PIN jusqu’à validation : Répéter…Jusqu’à.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c10-e4) — Choix d’architecture
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Recherche dans 50 000 numéros déjà triés]
+# Données : Quelle brique choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Recherche séquentielle","Recherche dichotomique","Tri par sélection"]}
+A_COMPLETER
+
+[Cas 2 — Calcul réutilisé à 4 endroits (renvoie un nombre)]
+# Données : Quelle brique choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Fonction avec Retourner","Procédure sans retour","Variable globale"]}
+A_COMPLETER
+
+[Cas 3 — Températures sur 7 jours × 24 heures]
+# Données : Quelle structure choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Un seul entier","Tableau 1D","Matrice 2D M[1..7][1..24]"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Choisir l’architecture adaptée à un cahier des charges</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c10-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, choisissez la brique algorithmique la plus adaptée dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire le moindre pseudo-code, vous choisissez la structure algorithmique la plus adaptée à trois besoins issus d’un cahier des charges.</p>
+<p><strong>Donnée.</strong> Cas 1 : retrouver rapidement un numéro de dossier dans une liste de 50 000 numéros déjà classés par ordre croissant.</p>
+<pre>Cas 2 : regrouper un calcul réutilisé à quatre endroits différents du programme (renvoyant un nombre).
+Cas 3 : stocker les températures relevées heure par heure pendant 7 jours (7 lignes × 24 colonnes).</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, choisissez la brique algorithmique la plus adaptée dans le menu.</p>
+<p><strong>Exemple.</strong> Pour redemander un code PIN jusqu’à ce qu’il soit valide, on choisit Répéter…Jusqu’à. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois choix d’architecture exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Redemander un code PIN jusqu’à validation : Répéter…Jusqu’à.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Tableau déjà trié et recherche rapide → dichotomie ; calcul réutilisable renvoyant une valeur → Fonction.</li>
+        <li>Des données indexées par deux coordonnées (jour et heure) s’organisent naturellement en matrice 2D.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c10-e5" data-lab
+     data-exercise="algo-c10-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Diviser par n sans garde échoue au cas limite n = 0.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c10-e5) — Diagnostic d’erreurs sur cas limites
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Anomalie 1 : Si quantite >= 10 pour « au-delà de 10 »]
+# Données : Quel défaut produit cette ligne ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Erreur de borne : 10 articles reçoivent 5 % à tort","Boucle infinie pour quantite = 10","Aucun défaut : >= et > sont identiques"]}
+A_COMPLETER
+
+[Cas 2 — Anomalie 2 : maxi ← 0 sur des températures hivernales]
+# Données : Quel défaut produit cette initialisation ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le maximum est faux si toutes les températures sont négatives","La boucle Pour ne peut pas s’exécuter","Erreur d’indice hors bornes"]}
+A_COMPLETER
+
+[Cas 3 — Anomalie 3 : Pour depart De 1 À n - 2 Faire (tri sélection)]
+# Données : Quel défaut produit cette borne ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Accès hors bornes à T[n + 1]","Les deux dernières cases peuvent rester inversées (ex. n = 2)","Le tableau est trié en ordre décroissant"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Débusquer une erreur par table de trace</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c10-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque anomalie, choisissez le diagnostic exact dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Trois algorithmes presque justes échouent sur un cas limite. Vous identifiez la cause exacte de chaque anomalie sans deviner au hasard.</p>
+<p><strong>Donnée.</strong> Cas 1 : un tarif accorde 5 % « au-delà de 10 articles », mais le code écrit Si quantite &gt;= 10 Alors taux ← 5.</p>
+<pre>Cas 2 : pour calculer le maximum d’un tableau de températures hivernales T[1..n], le code initialise maxi ← 0.
+Cas 3 : pour trier T[1..n] par sélection, la boucle externe s’écrit Pour depart De 1 À n - 2 Faire.</pre>
+<p><strong>Attendu.</strong> Pour chaque anomalie, choisissez le diagnostic exact dans le menu.</p>
+<p><strong>Exemple.</strong> Si un algorithme divise par n sans tester n = 0, le cas limite n = 0 provoque une division par zéro. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois diagnostics exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Diviser par n sans garde échoue au cas limite n = 0.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Testez mentalement chaque code sur une valeur frontière : quantite = 10, un tableau entièrement négatif, ou un tableau de 2 éléments.</li>
+        <li>Comparez systématiquement la sortie produite par le code fautif avec ce qu’exige l’énoncé sur ce petit cas.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c10-e6" data-lab
+     data-exercise="algo-c10-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour [5, 10] : attentes 0 et 5, total 5.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c10-e6) — Trace manuelle d’une file d’attente
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Attente de la 2e personne (file [4, 7, 2])]
+# Données : Minutes :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Attente de la 3e personne (file [4, 7, 2])]
+# Données : Minutes :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Attente totale cumulée]
+# Données : Minutes :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Tracer une file d’attente avant de la coder</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c10-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez le nombre entier de minutes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Dans une file d’attente, chaque personne attend la somme des durées de traitement de toutes les personnes passées avant elle (la 1re attend 0 minute).</p>
+<p><strong>Donnée.</strong> Soit la file de 3 durées [4, 7, 2] minutes :</p>
+<pre>Cas 1 : temps d’attente de la 2e personne.
+Cas 2 : temps d’attente de la 3e personne.
+Cas 3 : attente totale cumulée sur l’ensemble des 3 personnes.</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez le nombre entier de minutes.</p>
+<p><strong>Exemple.</strong> Pour une file [5, 10], la 1re attend 0 min et la 2e attend 5 min : attente totale = 5 min. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois durées d’attente exactes en minutes.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour [5, 10] : attentes 0 et 5, total 5.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>La 1re personne n’attend personne (0 min) ; la 2e attend le temps de la 1re ; la 3e attend la somme des durées des deux premières.</li>
+        <li>L’attente totale additionne les attentes individuelles des trois personnes.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c10-e7" data-lab
+     data-exercise="algo-c10-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="3&#10;15&#10;20&#10;10&#10;5">
+  <script type="text/plain" data-lab-starter>Algorithme PanierNet
+Variable n, i, remise, net : Entier
+
+Fonction total_panier(prix) : Entier
+Début
+  // À compléter : renvoyer la somme des éléments du tableau prix.
+  Retourner -1
+FinFonction
+
+Début
+  Lire n
+  Tableau prix[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire prix[i]
+  FinPour
+  Lire remise
+  // À compléter : appeler total_panier(prix), soustraire remise (plancher 0) et écrire net.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Calculer le total d’un panier avec une fonction</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la fonction total_panier(prix) : Entier qui renvoie la somme des éléments de prix[1..Longueur(prix)]. Le principal lit les données, calcule net ← total_panier(prix) - remise (ramené à 0 si négatif) et écrit net.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous mettez en œuvre la séparation lecture / calcul / affichage en isolant le calcul d’un panier dans une fonction dédiée.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n montants entiers stockés dans Tableau prix[1..n] : Entiers, puis une remise fixe entière (en euros, ≥ 0).</p>
+<p><strong>Attendu.</strong> Complétez la fonction total_panier(prix) : Entier qui renvoie la somme des éléments de prix[1..Longueur(prix)]. Le principal lit les données, calcule net ← total_panier(prix) - remise (ramené à 0 si négatif) et écrit net.</p>
+<p><strong>Exemple.</strong> Pour 3 articles [15, 20, 10] et une remise de 5, le total vaut 45 et le net vaut 40. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le montant net exact (jamais négatif si la remise dépasse le total).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+15
+20
+10
+5</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>40</pre></div>
+    </div>
+    <p class="lab__note">45 - 5 = 40.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans total_panier(prix), parcourez le tableau de 1 à Longueur(prix) avec un accumulateur initialisé à 0.</li>
+        <li>Dans le principal, après avoir soustrait la remise, ramenez le résultat à 0 s’il devient strictement négatif.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c10-e1" data-lab
      data-exercise="algo-c10-e1"
      data-language="algo"
      data-height="300"
      data-stdin="200&#10;60">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme Facturation
+Variable prix, quantite, total, taux : Entier
+Début
   Lire prix, quantite
-
-  // Version défectueuse : la remise ne dépend pas de la quantité.
-  total <- prix * quantite
-  total <- total - (total * 5) DIV 100
-
-  Afficher(total)
+  // Version défectueuse : applique toujours 20 % sans tenir compte des paliers.
+  total ← prix * quantite
+  taux ← 20
+  total ← total - (total * taux) DIV 100
+  Écrire total
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Corriger l’algorithme de facturation</h3>
+    <h3 class="lab__title">Exercice 5 — Corriger l’algorithme de facturation</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Débusquer une erreur de logique dans un algorithme existant.</p>
-    <div class="lab__brief"><p>Cet algorithme est censé calculer le montant d’une facture avec remise dégressive (5 % au-delà de 10 articles, 10 % au-delà de 50), mais il applique toujours la même remise. Corrigez la logique : jusqu’à 10 articles aucune remise, de 11 à 50 articles la remise de 5 %, au-delà de 50 la remise de 10 %. Le programme reçoit le prix unitaire (entier) et la quantité ; affichez le total à payer (entier, la part de remise est arrondie vers le bas par division entière).</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez le montant brut total ← prix * quantite, puis appliquez les tranches strictes : jusqu’à 10 articles aucune remise (0 %), de 11 à 50 articles 5 %, au-delà de 50 articles 10 %. La remise entière vaut (total * taux) DIV 100 (arrondie vers le bas), puis écrivez le total net à payer.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un programme de facturation existant applique une remise fixe erronée quelle que soit la quantité. Vous devez corriger ses paliers en respectant strictement les bornes.</p>
+<p><strong>Donnée.</strong> Deux entiers lus : prix (prix unitaire) et quantite.</p>
+<p><strong>Attendu.</strong> Calculez le montant brut total ← prix * quantite, puis appliquez les tranches strictes : jusqu’à 10 articles aucune remise (0 %), de 11 à 50 articles 5 %, au-delà de 50 articles 10 %. La remise entière vaut (total * taux) DIV 100 (arrondie vers le bas), puis écrivez le total net à payer.</p>
+<p><strong>Exemple.</strong> Pour prix = 200 et quantite = 60, le brut vaut 12000 et la remise de 10 % vaut 1200 : le programme écrit 10800. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le montant net exact dans chaque tranche et sur chacune des bornes frontières (10/11 et 50/51).</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>200
 60</pre></div>
@@ -249,11 +616,10 @@ Fin
     </div>
     <p class="lab__note">12000 avec la remise de 10 % : 10800.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>La remise est un palier : il faut d’abord déterminer dans quelle tranche tombe la quantité.</li>
-        <li>Trois cas s’excluent mutuellement : aucune remise, remise intermédiaire, remise maximale ; le calcul du total est le même, seul le taux change.</li>
-        <li>Étapes : total = prix × quantité ; Si quantite &gt; 50 Alors taux = 10 Sinon Si quantite &gt; 10 Alors taux = 5 Sinon taux = 0 ; total = total - (total × taux) DIV 100 ; afficher.</li>
+        <li>Déterminez d’abord le taux selon la tranche en testant la borne la plus haute (quantite &gt; 50), puis Sinon Si quantite &gt; 10, puis Sinon 0.</li>
+        <li>Vérifiez que les comparaisons sont strictes (&gt;) et non larges (&gt;=) aux frontières 10 et 50.</li>
       </ol>
     </details>
   </div>
@@ -264,34 +630,101 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="10">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme SommePairs
+Variable n, S, i : Entier
+Début
   Lire n
-
-  // À compléter : traduire le pseudo-code de l'énoncé (boucle TantQue,
-  // condition de parité, accumulateur S).
+  // À compléter : traduire le pseudo-code donné (TantQue, parité, accumulateur S) puis écrire S.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Du pseudo-code au programme complet</h3>
+    <h3 class="lab__title">Exercice 6 — Du pseudo-code au programme complet</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Traduire fidèlement un pseudo-code donné.</p>
-    <div class="lab__brief"><p>Voici un pseudo-code : « Lire n ; S ← 0 ; i ← 1 ; TantQue i ≤ n : si i mod 2 = 0 alors S ← S + i ; i ← i + 1 ; FinTantQue ; Écrire S ». Traduisez-le exactement : le programme reçoit n et affiche la somme des entiers pairs de 1 à n.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Traduisez exactement : « Lire n ; S ← 0 ; i ← 1 ; TantQue i ≤ n : si i mod 2 = 0 alors S ← S + i ; i ← i + 1 ; FinTantQue ; Écrire S » (somme des entiers pairs de 1 à n).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous traduisez fidèlement en algorithme exécutable une spécification écrite en pseudo-code compact sur papier.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Traduisez exactement : « Lire n ; S ← 0 ; i ← 1 ; TantQue i ≤ n : si i mod 2 = 0 alors S ← S + i ; i ← i + 1 ; FinTantQue ; Écrire S » (somme des entiers pairs de 1 à n).</p>
+<p><strong>Exemple.</strong> Pour n = 10, 2 + 4 + 6 + 8 + 10 = 30 : le programme écrit 30. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte des entiers pairs entre 1 et n, y compris pour un n nul ou impair.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>10</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>30</pre></div>
     </div>
     <p class="lab__note">2 + 4 + 6 + 8 + 10 = 30.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>La traduction respecte la structure de l’original : la boucle et son compteur tels quels.</li>
-        <li>La condition intérieure filtre les valeurs paires avant d’ajouter au total : testez le reste de la division par deux.</li>
-        <li>Étapes : S = 0 ; i = 1 ; TantQue i &lt;= n Faire : Si i MOD 2 = 0 Alors S = S + i ; i = i + 1 ; afficher S.</li>
+        <li>Respectez exactement la structure TantQue i &lt;= n Faire et l’incrément i ← i + 1 en dehors du Si.</li>
+        <li>La parité se teste par i MOD 2 = 0.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c10-e8" data-lab
+     data-exercise="algo-c10-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="4&#10;-2&#10;0&#10;5&#10;3">
+  <script type="text/plain" data-lab-starter>Algorithme ReleveMeteo
+Variable n, i : Entier
+
+Fonction nb_gel(temps) : Entier
+Début
+  // À compléter : compter les valeurs <= 0 dans temps[1..Longueur(temps)].
+  Retourner -1
+FinFonction
+
+Fonction moyenne_temp(temps) : Réel
+Début
+  // À compléter : calculer et renvoyer la moyenne réelle de temps.
+  Retourner -999.0
+FinFonction
+
+Début
+  Lire n
+  Tableau temps[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire temps[i]
+  FinPour
+  Écrire nb_gel(temps)
+  Écrire Formater(moyenne_temp(temps), 1)
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Synthèse modulaire — relevé de températures</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez deux fonctions : nb_gel(temps) : Entier (nombre de températures ≤ 0) et moyenne_temp(temps) : Réel (moyenne réelle des températures). Le principal lit Tableau temps[1..n] : Entiers puis affiche nb_gel sur la première ligne et moyenne_temp formatée à 1 décimale sur la seconde.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une station météo stocke n relevés quotidiens (entiers, positifs ou négatifs) et demande deux indicateurs calculés par deux fonctions distinctes.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n températures entières (une par ligne).</p>
+<p><strong>Attendu.</strong> Complétez deux fonctions : nb_gel(temps) : Entier (nombre de températures ≤ 0) et moyenne_temp(temps) : Réel (moyenne réelle des températures). Le principal lit Tableau temps[1..n] : Entiers puis affiche nb_gel sur la première ligne et moyenne_temp formatée à 1 décimale sur la seconde.</p>
+<p><strong>Exemple.</strong> Pour 4 températures [-2, 0, 5, 3], il y a 2 jours de gel et la moyenne vaut 1.5 : le programme écrit 2 puis 1.5. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux indicateurs exacts (y compris s’il n’y a aucun jour de gel ou uniquement des températures négatives).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+-2
+0
+5
+3</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>2
+1.5</pre></div>
+    </div>
+    <p class="lab__note">Deux températures &lt;= 0, moyenne 1.5.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Chaque fonction reçoit le tableau temps et utilise Longueur(temps) pour borner son parcours de 1 à la taille du tableau.</li>
+        <li>Vérifiez que 0 °C compte bien comme jour de gel (&lt;= 0) et que la moyenne utilise la division réelle /.</li>
       </ol>
     </details>
   </div>
@@ -302,39 +735,45 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="3&#10;5&#10;10&#10;2">
-  <script type="text/plain" data-lab-starter>Fonction attente_totale(durees) : Entier
+  <script type="text/plain" data-lab-starter>Algorithme FileAttente
+Variable n, i : Entier
+
+Fonction attente_totale(durees) : Entier
 Début
   // À compléter : chaque personne attend la somme des durées qui la précèdent.
-  Retourner 0
+  Retourner -1
 FinFonction
 
-Fonction temps_moyen(durees) : Reel
+Fonction temps_moyen(durees) : Réel
 Début
   // À compléter : réutiliser attente_totale, puis diviser par l'effectif.
-  Retourner 0.0
+  Retourner -1.0
 FinFonction
 
 Début
   Lire n
-  Tableau durees[n] : Entiers
-  Pour i De 0 A n - 1 Faire
+  Tableau durees[1..n] : Entiers
+  Pour i De 1 À n Faire
     Lire durees[i]
   FinPour
-
-  Afficher(attente_totale(durees))
-  Afficher(Formater(temps_moyen(durees), 2))
+  Écrire attente_totale(durees)
+  Écrire Formater(temps_moyen(durees), 2)
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Synthèse — gestion d’une file d’attente</h3>
+    <h3 class="lab__title">Exercice 8 — Synthèse — gestion d’une file d’attente</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n5">Niveau 5 — Challenge</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Combiner tableau, boucle, fonction et condition sur un problème complet.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n durées de traitement (entiers, en minutes) dans l’ordre d’arrivée. Utilisez les fonctions <code>attente_totale(durees)</code> et <code>temps_moyen(durees)</code> pour calculer l’attente totale (somme des durées des personnes précédentes, cumulée pour tout le monde) et le temps moyen d’attente avec deux décimales. Affichez l’attente totale (entier) sur une ligne, puis la moyenne sur la suivante. La lecture des durées peut se faire dans le programme principal ; les boucles de calcul doivent se trouver dans les fonctions.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Utilisez les fonctions attente_totale(durees) et temps_moyen(durees) (qui renvoie un Réel, formaté à deux décimales lors de l’affichage) pour calculer l’attente totale (somme des durées des personnes précédentes, cumulée pour tout le monde) et le temps moyen d’attente avec deux décimales. Affichez l’attente totale (entier) sur une ligne, puis la moyenne sur la suivante. La lecture des durées peut se faire dans le programme principal ; les boucles de calcul doivent se trouver dans les fonctions.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous assemblez tableau, boucle, accumulateur et composition de fonctions pour analyser une file d’attente (premier arrivé, premier servi).</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n durées de traitement entières (en minutes) dans l’ordre d’arrivée, lues dans Tableau durees[1..n] : Entiers.</p>
+<p><strong>Attendu.</strong> Utilisez les fonctions attente_totale(durees) et temps_moyen(durees) (qui renvoie un Réel, formaté à deux décimales lors de l’affichage) pour calculer l’attente totale (somme des durées des personnes précédentes, cumulée pour tout le monde) et le temps moyen d’attente avec deux décimales. Affichez l’attente totale (entier) sur une ligne, puis la moyenne sur la suivante. La lecture des durées peut se faire dans le programme principal ; les boucles de calcul doivent se trouver dans les fonctions.</p>
+<p><strong>Exemple.</strong> Pour 3 durées [5, 10, 2], les attentes individuelles sont 0, 5 et 15 : total 20 et moyenne 6.67. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux lignes exactes (attente totale entière puis moyenne à 2 décimales), y compris pour une seule personne ou des durées égales.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
 5
@@ -347,143 +786,53 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le temps écoulé avant chaque personne est la somme des durées précédentes : maintenez un cumul qui avance dans le tableau.</li>
-        <li>L’attente totale additionne ces cumuls ; la moyenne s’en déduit en divisant par le nombre de personnes.</li>
-        <li>Étapes : dans attente_totale : total = 0, ecoule = 0 ; Pour i De 0 A Longueur(durees)-1 : total = total + ecoule ; ecoule = ecoule + durees[i] ; Retourner total. temps_moyen : Retourner attente_totale(durees) / Longueur(durees).</li>
+        <li>Distinguez bien deux quantités pendant le parcours : le temps déjà écoulé avant l’arrivée de la personne courante, et le cumul de toutes les attentes.</li>
+        <li>Vérifiez sur une file d’une seule personne : elle n’attend personne avant elle (0 minute) ; l’ordre des deux mises à jour dans la boucle est donc décisif.</li>
+        <li>Pour éviter de dupliquer la boucle, faites appeler la première fonction par la seconde.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Traduire fidèlement un pseudo-code, c'est…</p>
-      <div class="opts">
-        <button class="opt">le réécrire avec un algorithme plus efficace</button>
-        <button class="opt" data-correct="1">conserver la structure et l'ordre des instructions</button>
-        <button class="opt">supprimer les variables temporaires</button>
-      </div>
-      <div class="q__exp">La traduction est mécanique : chaque structure garde son équivalent.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans un TantQue, si la progression vers l'arrêt manque, alors…</p>
-      <div class="opts">
-        <button class="opt">le résultat est décalé d'une unité</button>
-        <button class="opt">le programme affiche zéro</button>
-        <button class="opt" data-correct="1">la boucle tourne indéfiniment</button>
-      </div>
-      <div class="q__exp">Sans progression, la condition reste vraie : boucle infinie.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Une remise dégressive (5 % puis 10 %) doit se coder avec…</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">une cascade du seuil le plus haut au plus bas</button>
-        <button class="opt">des tests dans n'importe quel ordre</button>
-        <button class="opt">une boucle Pour</button>
-      </div>
-      <div class="q__exp">Le premier test satisfait prend la main : le cas exigeant doit venir en premier.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert une table de trace ?</p>
-      <div class="opts">
-        <button class="opt">À accélérer le programme</button>
-        <button class="opt" data-correct="1">À suivre les variables instruction par instruction et vérifier le résultat</button>
-        <button class="opt">À générer les tests automatiquement</button>
-      </div>
-      <div class="q__exp">C'est l'exécution manuelle de l'algorithme, colonne par colonne.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans la file d'attente, la première personne…</p>
-      <div class="opts">
-        <button class="opt">attend la durée moyenne</button>
-        <button class="opt">attend la somme de toutes les durées</button>
-        <button class="opt" data-correct="1">n'attend pas</button>
-      </div>
-      <div class="q__exp">Aucune durée ne s'est écoulée avant son passage : attente nulle.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Un bon découpage d'un programme complet place…</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">les calculs dans des fonctions, lecture et affichage dans le principal</button>
-        <button class="opt">tout dans le programme principal</button>
-        <button class="opt">la lecture dans une fonction globale</button>
-      </div>
-      <div class="q__exp">Lire, calculer, afficher : trois responsabilités séparées.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Traduction « améliorée »</strong> : remplacer le TantQue par autre chose alors que la fidélité est notée.</li>
-      <li><strong>Table de trace incomplète</strong> : une variable oubliée fausse le résultat final.</li>
-      <li><strong>Cascade mal ordonnée</strong> : le seuil bas attrape tous les cas.</li>
-      <li><strong>Borne exclusive</strong> : confondre « jusqu'à n » (inclus) et « strictement avant n ».</li>
-      <li><strong>Compteur incrémenté avant le calcul</strong> : le premier tour travaille sur la mauvaise valeur.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>9. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.conception</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.debogage</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.synthese-modulaire</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Face à un pseudo-code inconnu</div>
-    <ol>
-      <li><strong>Identifier les variables</strong> et ce que chacune représente.</li>
-      <li><strong>Repérer les structures</strong> : surligner chaque Si, Pour, TantQue et son corps.</li>
-      <li><strong>Choisir un petit cas d'entrée</strong> (n = 3 ou 4) et dresser la table de trace complète.</li>
-      <li><strong>Nommer le résultat</strong> : savoir ce que calcule l'algorithme avant de le modifier.</li>
-      <li><strong>Corriger ou traduire</strong> structure par structure, puis retracer pour confirmer.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Traduction fidèle : mêmes structures, même ordre, mêmes variables.</li>
-      <li>Table de trace : toutes les variables, tour par tour, affichage compris.</li>
-      <li>La première divergence entre attendu et calculé désigne l'erreur.</li>
-      <li>Cascades de seuils : du plus exigeant au plus général.</li>
-      <li>Programme complet : lire, calculer (fonctions), afficher.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je traduis un pseudo-code en Pascal et en Python sans changer sa logique.</li>
-      <li>Je dresse une table de trace complète sur un petit cas.</li>
-      <li>Je localise une erreur de logique par divergence, pas par intuition.</li>
-      <li>Je découpe un problème complet en fonctions à responsabilité unique.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>traduction</li><li>fidélité</li><li>table de trace</li><li>divergence</li>
-      <li>cascade de seuils</li><li>règle des trois points</li><li>décomposition</li><li>responsabilité unique</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>10. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2, tracez le pseudo-code des exemples.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3-4 de l'atelier.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez la correction d'algorithmes par divergence.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : direction le simulateur d'examen pour vous tester en conditions.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez la méthode en 4 étapes et entraînez-vous à tracer des cas limites (bornes, n = 0, n = 1).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Vérifiez systématiquement les frontières (&gt; vs &gt;=) et l’ordre des affectations dans une boucle.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : veillez à bien séparer lecture/affichage dans le principal et calculs dans les fonctions.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise complète du programme B1 d’Algorithmique — passez au simulateur d’examen !</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre9.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 9</a>
-    <a class="btn btn--primary" href="simulateur-examen.html">Simulateur d'examen <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="../atelier.html">Atelier de pseudo-code <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

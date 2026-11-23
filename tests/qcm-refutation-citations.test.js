@@ -11,7 +11,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PAGES = ['b1-linux/chapitres/chapitre1.html', 'b1-linux/chapitres/chapitre2.html', 'b1-linux/chapitres/chapitre3.html', 'b1-linux/chapitres/chapitre4.html', 'b1-linux/chapitres/chapitre5.html', 'b1-linux/chapitres/chapitre6.html', 'b1-algo/chapitres/chapitre1.html'];
+const PAGES = [
+  'b1-linux/chapitres/chapitre1.html',
+  'b1-linux/chapitres/chapitre2.html',
+  'b1-linux/chapitres/chapitre3.html',
+  'b1-linux/chapitres/chapitre4.html',
+  'b1-linux/chapitres/chapitre5.html',
+  'b1-linux/chapitres/chapitre6.html',
+  'b1-algo/chapitres/chapitre1.html',
+  'b1-algo/chapitres/chapitre2.html',
+  'b1-algo/chapitres/chapitre3.html',
+  'b1-algo/chapitres/chapitre4.html',
+  'b1-algo/chapitres/chapitre5.html',
+  'b1-algo/chapitres/chapitre6.html',
+  'b1-algo/chapitres/chapitre7.html',
+  'b1-algo/chapitres/chapitre8.html',
+  'b1-algo/chapitres/chapitre9.html',
+  'b1-algo/chapitres/chapitre10.html'
+];
 
 const decode = (text) => String(text)
   .replace(/<[^>]+>/g, '')

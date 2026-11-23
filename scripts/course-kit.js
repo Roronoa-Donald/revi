@@ -326,12 +326,19 @@ function resolveCoursePath(courseId, candidates) {
 /* ======================== Feuille de style et script ======================== */
 
 function renderCss(course) {
-  return fs.readFileSync(path.join(TEMPLATES, 'cours.css'), 'utf8')
+  let css = fs.readFileSync(path.join(TEMPLATES, 'cours.css'), 'utf8')
     .replace(/__S__/g, course.slug)
     .replace(/__A__/g, course.accent)
     .replace(/__AD__/g, course.accentDeep)
     .replace(/__AS__/g, course.accentSoft)
     .replace(/__BD__/g, course.accentBorder);
+  if (course.pseudoHighlight) {
+    css = css.replace('\n.pseudo {\n', '\n.pseudo {\n  color: var(--ink);\n');
+  }
+  if (course.extraCss) {
+    css += '\n' + course.extraCss + '\n';
+  }
+  return css;
 }
 
 function renderJs(course) {

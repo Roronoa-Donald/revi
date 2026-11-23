@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.10 (Synthèse et conception d’algorithmes)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`9084ac38`)
+- **Livré** : `chapitre10.js` (V2, 3 blocs dont méthode 4 étapes, F206 frontières strictes et F118 architecture modulaire, 10 QCM réfutés, mémo, flashcards), `chapitre10-exercices.js` (8 exercices : `e1 (F206), e2, e3 (F118)` conservés en base 1 + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 3 P1 (coquille `Ch.3–§6` → `Ch.3–Ch.6` + prérequis `Ch.8 §1` et `Ch.9 §2`, `hints` non directifs sans `durees[i]` sur `e3` + Q10 découplée, exemple Bloc 2 passé à `prix = 20` sans collision avec les 4 tests cachés de `e1`) + 6 P2 (trace 4 étapes Bloc 1, précondition `n ≥ 1` + `≈ 6.67`, Q3/Q9 précisés, `I/O` → `entrées/sorties`, analogie atelier d'horlogerie, 2e indice `e5`, coquille `e2`, `e8`/`e3` affinés) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 3 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `0/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.10 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

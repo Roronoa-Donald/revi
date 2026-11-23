@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.7 (Fonctions et procédures)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`6044eab2`)
+- **Livré** : `chapitre7.js` (V2, 4 blocs dont F113 en pseudo-code pur, 10 QCM réfutés, mémo, flashcards), `chapitre7-exercices.js` (8 exercices : `e1, e2, e3` conservés en base 1 + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 2 P1 (fuites de tests cachés dans `e8.success` et `e3.success`) + 9 P2 (définition nombre premier + composition `compter_positifs` au Bloc 4, `DemoTriple` au Bloc 1, syntaxe paramètre tableau + `Longueur(T)` au Bloc 3, analogie photocopie/cahier, source F113, objectif 3 observable, prérequis `Ch.4 §1–§2`, mémo non-spoiler, `e5` 2e indice, `e8` sortie explicite, `e2` hint2/success affinés) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 5 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `1/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.7 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.8 (Tableaux à deux dimensions et chaînes)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`64af014f`)
+- **Livré** : `chapitre8.js` (V2, 3 blocs dont F114 `LectureMatrice3x4` et F115 double boucle + contre-exemple 1 boucle, 10 QCM réfutés, mémo, flashcards), `chapitre8-exercices.js` (8 exercices : `e1..e3` conservés + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; **0 P1 bloquant** ; 6 P2 appliqués en **1 cycle** (`e7` passé en `guidé`, `algo-c8-e2` ajouté à Obj.1 + verbe observable, prérequis `Ch.2 §3` + `Pas -1`, source F115 traçable, trace numérique `diag`/`anti` Bloc 2 + « coin haut-droit », notation `Longueur(mot) - 1` dans la carte mémo).
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 3 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `3/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.8 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

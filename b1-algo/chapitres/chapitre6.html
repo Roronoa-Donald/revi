@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 6 — Tableaux à une dimension | Algorithmique B1</title>
-<meta name="description" content="Chapitre 6 du cours d'algorithmique B1 : déclaration de tableau, parcours, somme, maximum, minimum, recherche séquentielle, tri simple. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 6 — Tableaux à une dimension | Algo B1</title>
+<meta name="description" content="Chapitre 6 du cours d’algorithmique B1 : Déclaration Tableau[1..n], parcours (somme, maximum), Échanger, recherche séquentielle et tri par sélection. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre6.html">
-<meta property="og:title" content="Chapitre 6 — Tableaux à une dimension | Algorithmique B1">
-<meta property="og:description" content="Chapitre 6 du cours d'algorithmique B1 : déclaration de tableau, parcours, somme, maximum, minimum, recherche séquentielle, tri simple. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 6 — Tableaux à une dimension | Algo B1">
+<meta property="og:description" content="Chapitre 6 du cours d’algorithmique B1 : Déclaration Tableau[1..n], parcours (somme, maximum), Échanger, recherche séquentielle et tri par sélection. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,134 +55,556 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 6</p>
-  <h1>Chapitre 6 — Tableaux à une dimension</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 6</span>
-    <span class="tag tag--time">≈ 3 h de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 6 — Tableaux à une dimension</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Pour stocker 3 notes, trois variables <code>n1</code>, <code>n2</code>, <code>n3</code> suffisent. Pour stocker les 200 notes d’une promotion, les parcourir, trouver la meilleure, chercher une valeur ou les trier par ordre croissant, il est impossible de créer 200 noms différents : on regroupe toutes les valeurs de même type sous un seul nom dans un <strong>tableau</strong> indexé de <code>1</code> à <code>n</code>.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.4 §1</strong> — Parcourir tous les indices de <code>1</code> à <code>n</code> avec <code>Pour i De 1 À n Faire</code>.</li>
+  <li><strong>Ch.4 §3</strong> — Imbriquer deux boucles <code>Pour</code> à compteurs distincts (pour le tri par sélection).</li>
+  <li><strong>Ch.5 §3</strong> — Quitter une boucle dès qu’un élément est trouvé grâce à <code>SortirDeBoucle</code>.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>déclarer</strong>, <strong>remplir</strong> et <strong>indexer</strong> un tableau <code>T[1..n]</code> en base 1 sans dépasser ses bornes ; <span class="tpl-covers">Évalué par : q1, q2, q3, algo-c6-e4, algo-c6-e6</span></li>
+  <li><strong>parcourir</strong> un tableau pour compter, sommer ou trouver le maximum (initialisé à <code>T[1]</code>) ; <span class="tpl-covers">Évalué par : q4, q5, algo-c6-e7, algo-c6-e1</span></li>
+  <li><strong>implémenter</strong> la recherche séquentielle avec arrêt anticipé et gestion de l’absence ; <span class="tpl-covers">Évalué par : q6, q7, algo-c6-e5, algo-c6-e2</span></li>
+  <li><strong>trier</strong> un tableau par sélection à l’aide de l’instruction <code>Échanger</code>. <span class="tpl-covers">Évalué par : q8, q9, q10, algo-c6-e8, algo-c6-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Déclarer, remplir et parcourir un tableau T[1..n]</h2>
+<div class="tpl-explain"><p>Un <strong>tableau à une dimension</strong> rassemble <code>n</code> cases contiguës de <strong>même type</strong>, repérées par leur <strong>indice</strong>. Dans la notation de ce cours, les indices démarrent à <strong>1</strong> et vont jusqu’à <strong><code>n</code></strong> : <code>Tableau T[1..n] : Entiers</code> (ou <code>Réels</code>, <code>Chaînes</code>). Accéder à <code>T[0]</code> ou <code>T[n + 1]</code> provoque une erreur d’indice hors limites.</p><div class="pseudo">Algorithme SommeMax<br>Variable n, i, somme, maximum : Entier<br>Début<br>&nbsp;&nbsp;Lire n<br>&nbsp;&nbsp;Tableau T[1..n] : Entiers<br>&nbsp;&nbsp;Pour i De 1 À n Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Lire T[i]<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;somme ← 0<br>&nbsp;&nbsp;maximum ← T[1]<br>&nbsp;&nbsp;Pour i De 1 À n Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;somme ← somme + T[i]<br>&nbsp;&nbsp;&nbsp;&nbsp;Si T[i] &gt; maximum Alors maximum ← T[i] FinSi<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Écrire somme, " ", maximum<br>Fin</div><p><strong>Règle essentielle pour le maximum (ou le minimum) :</strong> sur un tableau non vide ($n \ge 1$), initialisez toujours <code>maximum ← T[1]</code>, <strong>jamais</strong> à 0, sinon un tableau composé uniquement d’entiers négatifs renverrait 0 à tort.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une rangée de casiers numérotés de 1 à <code>n</code> dans un vestiaire : tous ont le même format, le numéro sur la porte est l’indice (<code>i</code>) et ce qui se trouve dedans est la valeur (<code>T[i]</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — trouver le maximum du tableau négatif T[1..3] = [-8, -3, -10]</h3>
+  <ol>
+      <li><span class="tpl-step__label">Initialisation</span> <span class="tpl-step__state">Avant : <code>T = [-8, -3, -10]</code> · Après : <code>maximum ← T[1] = -8 (jamais 0 !).</code></span></li>
+      <li><span class="tpl-step__label">i = 2 (T[2] = -3)</span> <span class="tpl-step__state">Avant : <code>-3 &gt; -8 est VRAI</code> · Après : <code>maximum ← -3.</code></span></li>
+      <li><span class="tpl-step__label">i = 3 (T[3] = -10)</span> <span class="tpl-step__state">Avant : <code>-10 &gt; -3 est FAUX</code> · Après : <code>maximum reste -3 (exact).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Initialiser <code>maximum ← 0</code> ou confondre l’indice <code>i</code> avec la valeur <code>T[i]</code> (ex. écrire <code>somme ← somme + i</code> au lieu de <code>somme ← somme + T[i]</code>).</span></p>
+  <p><strong>Correction :</strong> <span>Partez toujours de <code>T[1]</code> pour un maximum/minimum. Rappelez-vous : <code>i</code> est le numéro du casier, <code>T[i]</code> est son contenu.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>i</code> = numéro de la porte ; <code>T[i]</code> = ce qui est derrière la porte ; le maximum part toujours de <code>T[1]</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c6-e4, algo-c6-e6, algo-c6-e7, algo-c6-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Échanger deux cases et chercher une valeur (recherche séquentielle)</h2>
+<div class="tpl-explain"><p><strong>Échanger deux variables ou deux cases.</strong> Pour alléger les algorithmes de tri, la notation du cours fournit l’instruction <code>Échanger a et b</code> (qui remplace les trois lignes <code>temp ← a ; a ← b ; b ← temp</code>), applicable directement à deux cases d’un tableau : <code>Échanger T[i] et T[j]</code>.</p><p><strong>Recherche séquentielle.</strong> Pour chercher la première occurrence d’une <code>cible</code> dans un tableau quelconque <code>T[1..n]</code>, on examine les cases de 1 à <code>n</code>. On initialise une sentinelle <code>position ← 0</code> (impossible pour un indice valide 1..n) ; dès que <code>T[i] = cible</code>, on enregistre <code>position ← i</code> et on quitte avec <code>SortirDeBoucle</code>.</p><div class="pseudo">position ← 0<br>Pour i De 1 À n Faire<br>&nbsp;&nbsp;Si T[i] = cible Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;position ← i<br>&nbsp;&nbsp;&nbsp;&nbsp;SortirDeBoucle<br>&nbsp;&nbsp;FinSi<br>FinPour</div><p>Dans le meilleur cas (cible en case 1), 1 comparaison suffit ; dans le pire cas (cible en fin de tableau ou absente), il faut <strong><code>n</code> comparaisons</strong> (complexité linéaire $O(n)$).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> chercher un livre sur une étagère en désordre : on lit les tranches une par une depuis la gauche et on s’arrête dès qu’on le voit ; s’il n’y est pas, on ne peut en être sûr qu’après avoir regardé jusqu’au tout dernier livre.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — chercher 20 dans T[1..5] = [10, 20, 30, 20, 50]</h3>
+  <ol>
+      <li><span class="tpl-step__label">i = 1</span> <span class="tpl-step__state">Avant : <code>T[1] = 10 ≠ 20</code> · Après : <code>position reste 0.</code></span></li>
+      <li><span class="tpl-step__label">i = 2</span> <span class="tpl-step__state">Avant : <code>T[2] = 20 = 20</code> · Après : <code>position ← 2 puis SortirDeBoucle : on ne regarde pas T[4] = 20, la première occurrence (2) est préservée.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier <code>SortirDeBoucle</code> (ce qui écrase <code>position</code> par la <em>dernière</em> occurrence au lieu de la première), ou écrire <code>Sinon Écrire "absent"</code> à l’intérieur de la boucle.</span></p>
+  <p><strong>Correction :</strong> <span>On ne conclut « absent » qu’<strong>après</strong> <code>FinPour</code>, lorsque <code>position = 0</code>. <code>SortirDeBoucle</code> garantit la première occurrence.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>position ← 0</code> avant ; <code>SortirDeBoucle</code> dès trouvé ; “absent” seulement après <code>FinPour</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c6-e5, algo-c6-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Le tri par sélection</h2>
+<div class="tpl-explain"><p>Le <strong>tri par sélection</strong> range <code>T[1..n]</code> en ordre croissant en faisant grandir une zone déjà triée à gauche. Pour chaque position <code>depart</code> de <code>1</code> à <code>n - 1</code> :</p><ol><li>on cherche l’indice <code>imin</code> du plus petit élément dans la zone non triée <code>[depart..n]</code> ;</li><li>on exécute <code>Échanger T[depart] et T[imin]</code>.</li></ol><div class="pseudo">Pour depart De 1 À n - 1 Faire<br>&nbsp;&nbsp;imin ← depart<br>&nbsp;&nbsp;Pour i De depart + 1 À n Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Si T[i] &lt; T[imin] Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;imin ← i<br>&nbsp;&nbsp;&nbsp;&nbsp;FinSi<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Échanger T[depart] et T[imin]<br>FinPour</div><p>La boucle externe s’arrête à <code>n - 1</code> : une fois les $n - 1$ plus petits éléments placés en <code>1..n-1</code>, le dernier élément en <code>T[n]</code> est forcément le plus grand. Si l’on s’arrêtait à <code>n - 2</code>, un tableau de 2 éléments <code>[5, 1]</code> ne ferait aucun échange et resterait non trié ! Pour afficher les éléments sur une seule ligne, la notation du cours permet <code>Écrire T[i] (sans saut de ligne)</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> classer une rangée de cartes posées côte à côte sur la table : on repère la plus petite carte de toute la rangée et on l’<strong>échange</strong> avec celle actuellement en 1re position ; puis on repère la plus petite parmi les cartes restantes et on l’<strong>échange</strong> avec la 2e, jusqu’à l’avant-dernière.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — trier T[1..4] = [5, 2, 8, 1] par sélection</h3>
+  <ol>
+      <li><span class="tpl-step__label">depart = 1</span> <span class="tpl-step__state">Avant : <code>Minimum dans [1..4] : T[4] = 1 (imin = 4)</code> · Après : <code>Échanger T[1] et T[4] → [1, 2, 8, 5].</code></span></li>
+      <li><span class="tpl-step__label">depart = 2</span> <span class="tpl-step__state">Avant : <code>Minimum dans [2..4] : T[2] = 2 (imin = 2)</code> · Après : <code>Échanger T[2] et T[2] → [1, 2, 8, 5].</code></span></li>
+      <li><span class="tpl-step__label">depart = 3 (= n - 1)</span> <span class="tpl-step__state">Avant : <code>Minimum dans [3..4] : T[4] = 5 (imin = 4)</code> · Après : <code>Échanger T[3] et T[4] → [1, 2, 5, 8] (trié !).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Arrêter la boucle externe à <code>n - 2</code> (ce qui oublie les deux dernières cases), ou échanger à l’intérieur de la boucle interne au lieu de garder seulement <code>imin</code>.</span></p>
+  <p><strong>Correction :</strong> <span>La boucle externe va bien de <code>1</code> à <code>n - 1</code> (inclus), et l’unique <code>Échanger T[depart] et T[imin]</code> se place <strong>après</strong> la boucle interne.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Sélection = <code>depart</code> de <code>1</code> à <code>n - 1</code>, un seul <code>Échanger</code> par passe, après la recherche de <code>imin</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c6-e8, algo-c6-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>6. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Déclaration</strong> — Tableau T[1..n] : Entiers (ou Réels, Chaînes). Indices valides : 1 à n inclus. <code>T[1] premier, T[n] dernier</code></li>
+      <li><strong>Maximum</strong> — Sur un tableau non vide (n ≥ 1), partir de maximum ← T[1], jamais de 0. <code>Si T[i] &gt; maximum Alors…</code></li>
+      <li><strong>Échanger</strong> — Permute deux variables ou deux cases de tableau en une instruction. <code>Échanger T[depart] et T[imin]</code></li>
+      <li><strong>Recherche séq.</strong> — position ← 0 ; parcourir 1..n ; SortirDeBoucle dès T[i] = cible. Pire cas : n comparaisons. <code>Si position = 0 → &quot;absent&quot;</code></li>
+      <li><strong>Tri sélection</strong> — Pour depart de 1 à n − 1, trouver imin dans [depart..n], puis Échanger T[depart] et T[imin]. <code>n − 1 passes, 1 échange/passe</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Accéder à T[0] ou T[n + 1] sur T[1..n] provoque une erreur hors bornes.</li>
+      <li>Initialiser maximum ← 0 échoue dès que le tableau ne contient que des nombres négatifs.</li>
+      <li>Écrire "absent" dans un Sinon à l’intérieur de la boucle affiche "absent" à chaque case différente.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>7. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Dans Tableau notes[1..8] : Entiers, quel est l’indice du premier élément et celui du dernier ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">1 et 8</button>
+        <button class="opt">0 et 7</button>
+        <button class="opt">0 et 8</button>
+        <button class="opt">1 et 7</button>
+      </div>
+      <div class="q__exp">
+        <div>Un tableau déclaré [1..8] est indexé de 1 (premier élément) à 8 (dernier élément).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 0 et 7 »</span> 0..7 correspondrait à une indexation partant de zéro, pas à la déclaration [1..8] du cours.</li>
+        <li><span class="q__refut-label">« 0 et 8 »</span> De 0 à 8 inclus, il y aurait 9 cases et non 8.</li>
+        <li><span class="q__refut-label">« 1 et 7 »</span> 7 est l’avant-dernier indice : la 8e case porte bien l’indice 8.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Que produit l’accès à T[0] ou T[n + 1] sur Tableau T[1..n] : Entiers ?</p>
+      <div class="opts">
+        <button class="opt">La valeur 0 est renvoyée automatiquement</button>
+        <button class="opt" data-correct="1">Une erreur d’indice hors limites</button>
+        <button class="opt">Le tableau s’agrandit tout seul d’une case</button>
+        <button class="opt">Le programme lit la case T[1] par défaut</button>
+      </div>
+      <div class="q__exp">
+        <div>Seuls les indices entiers de 1 à n existent dans T[1..n] ; tout autre indice déclenche une erreur hors limites.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La valeur 0 est renvoyée automatiquement »</span> Un indice invalide ne renvoie jamais 0 silencieusement.</li>
+        <li><span class="q__refut-label">« Le tableau s’agrandit tout seul d’une… »</span> Un tableau a une taille fixe n définie à sa déclaration.</li>
+        <li><span class="q__refut-label">« Le programme lit la case T[1]… »</span> Le moteur ne remplace pas un indice hors bornes par 1.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Quelle boucle affiche un tableau T[1..n] du dernier élément au premier ?</p>
+      <div class="opts">
+        <button class="opt">Pour i De 1 À n Faire Écrire T[i] FinPour</button>
+        <button class="opt">Pour i De n À 1 Faire Écrire T[i] FinPour (sans Pas)</button>
+        <button class="opt" data-correct="1">Pour i De n À 1 Pas -1 Faire Écrire T[i] FinPour</button>
+        <button class="opt">Pour i De n - 1 À 0 Pas -1 Faire Écrire T[i] FinPour</button>
+      </div>
+      <div class="q__exp">
+        <div>Avec Pas -1, i décroît de n jusqu’à 1 inclus et parcourt exactement toutes les cases à l’envers.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Pour i De 1… »</span> Cette boucle affiche le tableau dans l’ordre normal, du premier au dernier.</li>
+        <li><span class="q__refut-label">« Pour i De n À 1 Faire… »</span> Sans Pas -1, le pas par défaut +1 fait 0 tour dès que n &gt; 1.</li>
+        <li><span class="q__refut-label">« Pour i De n -… »</span> Cette boucle oublie T[n] et tente d’accéder à T[0] hors limites.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Pourquoi initialise-t-on maximum ← T[1] au lieu de maximum ← 0 pour chercher le maximum d’un tableau non vide ?</p>
+      <div class="opts">
+        <button class="opt">Parce que 0 n’est pas un nombre entier autorisé dans un tableau</button>
+        <button class="opt">Parce que T[1] est toujours garanti d’être le plus grand élément</button>
+        <button class="opt">Parce qu’on ne peut pas affecter 0 avant d’entrer dans Pour</button>
+        <button class="opt" data-correct="1">Parce que 0 serait faux si toutes les valeurs sont négatives</button>
+      </div>
+      <div class="q__exp">
+        <div>Si T = [-5, -2, -9], partir de 0 laisserait maximum à 0 (absent du tableau) au lieu de -2.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que 0 n’est… »</span> 0 est bien un Entier valide ; le défaut est logique, pas de type.</li>
+        <li><span class="q__refut-label">« Parce que T[1] est toujours garanti… »</span> T[1] est seulement un premier candidat provisoire, mis à jour si une case suivante le dépasse.</li>
+        <li><span class="q__refut-label">« Parce qu’on ne peut pas affecter… »</span> On initialise très bien somme ← 0 avant Pour ; seul le maximum doit partir d’un élément réel du tableau.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Dans une boucle qui additionne les éléments de T[1..n], que calcule par erreur somme ← somme + i ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">La somme des indices 1..n au lieu des valeurs</button>
+        <button class="opt">La somme exacte de toutes les valeurs stockées dans le tableau T</button>
+        <button class="opt">Le nombre total d’éléments strictement positifs dans le tableau</button>
+        <button class="opt">Le produit cumulé de toutes les valeurs stockées dans le tableau</button>
+      </div>
+      <div class="q__exp">
+        <div>i est l’indice (le numéro de case), pas son contenu : pour sommer les valeurs, il faut écrire somme ← somme + T[i].</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La somme exacte de toutes… »</span> T n’est même pas lu dans somme ← somme + i.</li>
+        <li><span class="q__refut-label">« Le nombre total d’éléments strictement positifs… »</span> Pour compter des éléments positifs, il faudrait un test Si T[i] &gt; 0 et un + 1.</li>
+        <li><span class="q__refut-label">« Le produit cumulé de toutes… »</span> L’opérateur utilisé est +, jamais *.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Dans la recherche séquentielle de la première occurrence, que se passe-t-il si on oublie SortirDeBoucle ?</p>
+      <div class="opts">
+        <button class="opt">L’algorithme provoque immédiatement une boucle infinie</button>
+        <button class="opt" data-correct="1">En cas de doublons, position retient la dernière occurrence</button>
+        <button class="opt">L’algorithme répond systématiquement « absent » à la fin</button>
+        <button class="opt">L’algorithme s’arrête systématiquement après la première case</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans SortirDeBoucle, la boucle continue jusqu’à n et écrase position chaque fois que la cible réapparaît.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’algorithme provoque immédiatement une boucle… »</span> Une boucle Pour de 1 à n se termine toujours après n tours.</li>
+        <li><span class="q__refut-label">« L’algorithme répond systématiquement « absent… »</span> Si la cible existe, position est bien mise à jour, mais potentiellement écrasée plus loin.</li>
+        <li><span class="q__refut-label">« L’algorithme s’arrête systématiquement après… »</span> Au contraire, sans SortirDeBoucle elle va toujours jusqu’à la dernière case.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Dans un tableau de 50 éléments non triés, combien de comparaisons fait la recherche séquentielle si la cible est absente ?</p>
+      <div class="opts">
+        <button class="opt">1 comparaison</button>
+        <button class="opt">25 comparaisons</button>
+        <button class="opt" data-correct="1">50 comparaisons</button>
+        <button class="opt">0 comparaison</button>
+      </div>
+      <div class="q__exp">
+        <div>Le tableau n’étant pas trié, il faut inspecter toutes les 50 cases avant d’être certain que la cible est absente.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 1 comparaison »</span> 1 comparaison est le meilleur cas (cible trouvée en case 1).</li>
+        <li><span class="q__refut-label">« 25 comparaisons »</span> 25 est une moyenne en cas de présence, pas le cas où la cible est absente.</li>
+        <li><span class="q__refut-label">« 0 comparaison »</span> Il faut au moins parcourir le tableau pour savoir ce qu’il contient.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Dans le tri par sélection de T[1..n], quel est l’effet de l’instruction Échanger T[depart] et T[imin] ?</p>
+      <div class="opts">
+        <button class="opt">Elle efface le contenu de T[depart] et le remplace par 0</button>
+        <button class="opt">Elle décale toutes les cases du tableau d’un cran vers la droite</button>
+        <button class="opt">Elle trie d’un seul coup toute la partie restante du tableau</button>
+        <button class="opt" data-correct="1">Elle permute directement les contenus des deux cases</button>
+      </div>
+      <div class="q__exp">
+        <div>Échanger permute proprement les valeurs contenues aux indices depart et imin.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle efface le contenu de T[depart]… »</span> Aucune valeur n’est perdue ni remplacée par 0 : les deux valeurs échangent leur place.</li>
+        <li><span class="q__refut-label">« Elle décale toutes les cases… »</span> Seules les deux cases depart et imin changent de contenu.</li>
+        <li><span class="q__refut-label">« Elle trie d’un seul coup toute… »</span> Chaque échange ne place définitivement qu’un seul élément (en T[depart]).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Dans le tri par sélection de T[1..n], pourquoi la boucle externe s’arrête-t-elle à n − 1 et pas à n − 2 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Pour ordonner aussi les deux dernières cases T[n − 1] et T[n]</button>
+        <button class="opt">Parce que la case T[n] n’existe pas dans un tableau de taille n</button>
+        <button class="opt">Parce qu’on a besoin de n passes complètes pour trier n éléments</button>
+        <button class="opt">Parce que l’instruction Échanger ne fonctionne pas sur l’indice 1</button>
+      </div>
+      <div class="q__exp">
+        <div>S’arrêter à n − 2 laisserait T[n − 1] et T[n] potentiellement inversés (ex. sur [5, 1], 0 passe serait faite !).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que la case T[n] n’existe… »</span> En base 1, T[n] est bien la dernière case du tableau.</li>
+        <li><span class="q__refut-label">« Parce qu’on a besoin… »</span> n − 1 passes suffisent : quand n − 1 éléments sont placés, le n-ième est automatiquement le plus grand.</li>
+        <li><span class="q__refut-label">« Parce que l’instruction Échanger ne fonctionne… »</span> Échanger fonctionne sur n’importe quelle paire d’indices valides de 1 à n.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans le tri par sélection, combien d’échanges sont effectués au total pour un tableau de taille n ?</p>
+      <div class="opts">
+        <button class="opt">Exactement 1 échange</button>
+        <button class="opt" data-correct="1">n − 1 échanges (un par passe)</button>
+        <button class="opt">n × n échanges</button>
+        <button class="opt">Aucun échange si n est pair</button>
+      </div>
+      <div class="q__exp">
+        <div>La boucle externe fait n − 1 tours et exécute un seul Échanger à la fin de chaque tour.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Exactement 1 échange »</span> Il faut un échange par passe (sauf optimisation), pas un seul pour tout le tableau.</li>
+        <li><span class="q__refut-label">« n × n échanges »</span> n × n est de l’ordre du nombre de comparaisons des deux boucles imbriquées, pas du nombre d’échanges : un seul Échanger par passe donne n − 1 échanges.</li>
+        <li><span class="q__refut-label">« Aucun échange si n est pair »</span> La parité de n n’a aucun rapport avec le nombre d’échanges.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Trente notes à manipuler : trente variables ? Impossible à maintenir. Le <em>tableau</em> range plusieurs
-    valeurs du même type sous un seul nom, chacune repérée par un indice. C'est la structure de données de base
-    de tout le cours.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>Déclarer et remplir un tableau ;</li>
-      <li>le parcourir avec la bonne borne ;</li>
-      <li>calculer somme, moyenne, maximum et minimum ;</li>
-      <li>implémenter la recherche séquentielle ;</li>
-      <li>implémenter un tri simple (sélection).</li>
-    </ol>
-  </div>
-
-  <h2>1. Déclarer et remplir un tableau</h2>
-  <p><strong>Définition.</strong> Un tableau est une suite de cases de même type, repérées par un indice. En
-  pseudo-code et en Pascal, la taille est fixée à la déclaration ; les indices peuvent démarrer à 1 en Pascal,
-  ils démarrent à 0 en Python.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Tableau t[100] : Entiers<br>Lire n<br>Pour i de 0 à n−1 Faire<br>&nbsp;&nbsp;Lire t[i]<br>FinPour</div>
-  <pre><code><span class="k">var</span> t: <span class="k">array</span>[1..100] <span class="k">of</span> integer;
-n, i: integer;
-...
-<span class="k">for</span> i := 1 <span class="k">to</span> n <span class="k">do</span>
-  readln(t[i]);</code></pre>
-  <pre><code>n = int(input())
-t = []
-<span class="k">for</span> i <span class="k">in</span> range(n):
-    t.append(int(input()))</code></pre>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> Deux conventions d'indices</div>
-    <p>En Pascal, on déclare souvent <code>array[1..n]</code> : le premier élément est <code>t[1]</code>, le
-    dernier <code>t[n]</code>. En Python, un tableau de n éléments va de <code>t[0]</code> à <code>t[n−1]</code>.
-    Les algorithmes sont identiques, seules les bornes des boucles changent.</p>
-  </div>
-
-  <h2>2. Parcourir un tableau</h2>
-  <pre><code><span class="c"># Somme en un seul parcours, avec maximum</span>
-somme = 0
-maximum = t[0]
-<span class="k">for</span> valeur <span class="k">in</span> t:
-    somme += valeur
-    <span class="k">if</span> valeur &gt; maximum:
-        maximum = valeur
-
-print(somme)
-print(maximum)</code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — maximum initialisé à zéro</div>
-    <p>Initialiser le maximum à 0 donne un résultat faux si toutes les valeurs sont négatives (le maximum
-    resterait 0, valeur qui n'est même pas dans le tableau). Toujours partir du <strong>premier élément</strong>.</p>
-  </div>
-
-  <h2>3. La recherche séquentielle</h2>
-  <div class="pseudo"><b>Pseudo-code</b><br>trouve ← −1<br>Pour i de 0 à n−1 Faire<br>&nbsp;&nbsp;Si t[i] = cible Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;trouve ← i<br>&nbsp;&nbsp;&nbsp;&nbsp;SortirDeBoucle<br>&nbsp;&nbsp;FinSi<br>FinPour</div>
-  <pre><code>trouve = -1
-<span class="k">for</span> i <span class="k">in</span> range(n):
-    <span class="k">if</span> t[i] == cible:
-        trouve = i
-        <span class="k">break</span>
-
-<span class="k">if</span> trouve == -1:
-    print("absent")
-<span class="k">else</span>:
-    print(trouve + 1)</code></pre>
-  <p>On compare les éléments un par un depuis le début ; la première occurrence gagne. Si la boucle se termine
-  sans succès, la convention −1 (ou « absent ») signale l'échec.</p>
-
-  <h2>4. Le tri par sélection</h2>
-  <div class="pseudo"><b>Pseudo-code</b><br>Pour debut de 0 à n−2 Faire<br>&nbsp;&nbsp;imin ← debut<br>&nbsp;&nbsp;Pour i de debut+1 à n−1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Si t[i] &lt; t[imin] Alors imin ← i<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Échanger t[debut] et t[imin]<br>FinPour</div>
-  <pre><code><span class="k">for</span> debut <span class="k">in</span> range(n - 1):
-    imin = debut
-    <span class="k">for</span> i <span class="k">in</span> range(debut + 1, n):
-        <span class="k">if</span> t[i] &lt; t[imin]:
-            imin = i
-    t[debut], t[imin] = t[imin], t[debut]</code></pre>
-  <p>La partie triée grandit depuis le début : à chaque tour, on cherche le minimum de ce qui reste et on l'échange
-  avec la première position libre.</p>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>8. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c6-e4" data-lab
+     data-exercise="algo-c6-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour T[1..3] = [10, 20, 30], T[1] vaut 10.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c6-e4) — Indices en base 1
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de notes[1]]
+# Données : notes[1..5] = [12, 8, 17, 14, 9]
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Valeur de notes[4]]
+# Données : notes[1..5] = [12, 8, 17, 14, 9]
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Indice du dernier élément]
+# Données : Pour Tableau notes[1..5], quel est le plus grand indice valide ?
+# @widget:number
+A_COMPLETER
+
+[Cas 4 — Accès à notes[0] ou notes[6]]
+# Données : Que produit un accès hors de [1..5] ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Renvoie 0 automatiquement","Erreur d’indice hors limites","Lit le premier élément par défaut"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Lire les indices et bornes d’un tableau 1..n</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c6-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 à 3 : saisissez l’entier exact. Cas 4 : choisissez le diagnostic correct.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un tableau notes déclaré Tableau notes[1..5] : Entiers contient dans l’ordre les cinq valeurs 12, 8, 17, 14, 9. Vous vérifiez l’accès par indice en base 1.</p>
+<p><strong>Donnée.</strong> Tableau notes[1..5] = [12, 8, 17, 14, 9] :</p>
+<pre>Cas 1 : que vaut notes[1] ?
+Cas 2 : que vaut notes[4] ?
+Cas 3 : quel est l’indice du dernier élément ?
+Cas 4 : que se passe-t-il si on lit notes[0] ou notes[6] ?</pre>
+<p><strong>Attendu.</strong> Cas 1 à 3 : saisissez l’entier exact. Cas 4 : choisissez le diagnostic correct.</p>
+<p><strong>Exemple.</strong> Pour T[1..3] = [10, 20, 30], T[1] vaut 10 et le dernier indice vaut 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts et le comportement hors bornes.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour T[1..3] = [10, 20, 30], T[1] vaut 10.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Avec Tableau T[1..n], le premier élément est en position 1 et le dernier en position n.</li>
+        <li>Tout indice &lt; 1 ou &gt; n est hors des limites du tableau.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c6-e5" data-lab
+     data-exercise="algo-c6-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Dans [4, 9, 4], 4 apparaît en premier en position 1.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c6-e5) — Échanger et recherche séquentielle
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de T[1] après Échanger T[1] et T[5]]
+# Données : Départ : T[1..5] = [15, 7, 22, 7, 30]
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Position de la 1re occurrence de 7]
+# Données : Dans T[1..5] = [15, 7, 22, 7, 30] (indices 1..5)
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Comparaisons dans le pire cas (cible absente)]
+# Données : Tableau de 5 éléments : combien de cases faut-il tester ?
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Tracer Échanger et la recherche séquentielle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c6-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous vérifiez l’effet de Échanger sur deux cases d’un tableau et le résultat d’une recherche séquentielle avec doublons.</p>
+<p><strong>Donnée.</strong> Soit T[1..5] = [15, 7, 22, 7, 30].</p>
+<pre>Cas 1 : après Échanger T[1] et T[5], que vaut T[1] ?
+Cas 2 : quelle position renvoie la recherche séquentielle de la première occurrence de 7 ?
+Cas 3 : combien de comparaisons faut-il au maximum pour conclure qu’une valeur est absente d’un tableau de 5 cases ?</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Dans [4, 9, 4], la première occurrence de 4 est en position 1. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Dans [4, 9, 4], 4 apparaît en premier en position 1.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Échanger T[1] et T[5] permute le contenu des cases 1 et 5 sans modifier les autres.</li>
+        <li>La recherche séquentielle s’arrête dès la première correspondance ; si la cible est absente, il faut avoir vérifié toutes les cases.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c6-e6" data-lab
+     data-exercise="algo-c6-e6"
+     data-language="algo"
+     data-height="300"
+     data-stdin="3&#10;10&#10;20&#10;30">
+  <script type="text/plain" data-lab-starter>Algorithme TableauInverse
+Variable n, i : Entier
+Début
+  Lire n
+  Tableau T[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire T[i]
+  FinPour
+  // À compléter : afficher T[n], T[n-1], ..., T[1], un par ligne.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Afficher un tableau à l’envers</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Stockez les n entiers dans Tableau T[1..n] : Entiers, puis affichez-les du dernier au premier (de n à 1), un entier par ligne.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un historique de mesures a été saisi du plus ancien au plus récent dans un tableau ; vous l’affichez dans l’ordre inverse.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1 sur une première ligne, suivi de n entiers (un par ligne).</p>
+<p><strong>Attendu.</strong> Stockez les n entiers dans Tableau T[1..n] : Entiers, puis affichez-les du dernier au premier (de n à 1), un entier par ligne.</p>
+<p><strong>Exemple.</strong> Pour n = 3 et les valeurs 10, 20, 30, le programme écrit 30, puis 20, puis 10. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les n valeurs affichées exactement en ordre inverse, une par ligne.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
+10
+20
+30</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>30
+20
+10</pre></div>
+    </div>
+    <p class="lab__note">De l’indice 3 à l’indice 1.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Le tableau T[1..n] est déjà déclaré et rempli dans le squelette : il ne reste qu’à écrire la boucle d’affichage.</li>
+        <li>Utilisez une boucle Pour qui démarre à n et descend jusqu’à 1 avec un pas négatif.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c6-e7" data-lab
+     data-exercise="algo-c6-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="4&#10;8&#10;12&#10;10&#10;15">
+  <script type="text/plain" data-lab-starter>Algorithme CompterAdmis
+Variable n, i, admis : Entier
+Début
+  Lire n
+  Tableau notes[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire notes[i]
+  FinPour
+  // À compléter : compter combien de notes valent au moins 10 et écrire le résultat.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Compter les notes au-dessus de la moyenne</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Remplissez Tableau notes[1..n] : Entiers, comptez combien de cases valent au moins 10, puis écrivez ce total.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un enseignant saisit les n notes d’un devoir dans un tableau et veut savoir combien d’étudiants ont obtenu au moins 10.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n entiers (les notes sur 20), un par ligne.</p>
+<p><strong>Attendu.</strong> Remplissez Tableau notes[1..n] : Entiers, comptez combien de cases valent au moins 10, puis écrivez ce total.</p>
+<p><strong>Exemple.</strong> Pour 4 notes (8, 12, 10, 15), trois notes valent au moins 10 : le programme écrit 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact d’éléments &gt;= 10 (y compris 0 si aucun).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
+8
+12
+10
+15</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>3</pre></div>
+    </div>
+    <p class="lab__note">12, 10 et 15 valent au moins 10.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Initialisez un compteur admis à 0 avant la boucle de parcours.</li>
+        <li>À chaque tour de 1 à n, comparez la valeur de la case notes[i] au seuil 10 avant d’incrémenter le compteur.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c6-e1" data-lab
      data-exercise="algo-c6-e1"
      data-language="algo"
      data-height="300"
      data-stdin="5&#10;12&#10;15&#10;14&#10;9&#10;18">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme SommeEtMax
+Variable n, i, somme, maximum : Entier
+Début
   Lire n
-  Tableau t[n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Lire t[i]
+  Tableau T[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire T[i]
   FinPour
-
   // À compléter : un seul parcours pour la somme ET le maximum
   // (le maximum part du premier élément, jamais de zéro).
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Somme et maximum d’un tableau</h3>
+    <h3 class="lab__title">Exercice 5 — Somme et maximum d’un tableau</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Parcourir un tableau une seule fois pour deux résultats.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n ≥ 1, puis n entiers : le tableau contient donc au moins une valeur. Affichez la somme sur une ligne, puis le maximum sur la suivante, en un seul parcours.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez en un seul parcours la somme et le maximum de T[1..n] (le maximum part du premier élément T[1], jamais de zéro), puis écrivez la somme sur la première ligne et le maximum sur la seconde.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous analysez une série de relevés stockés dans un tableau non vide pour obtenir en un seul parcours leur somme et leur plus grande valeur.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1 (le tableau contient donc au moins une valeur), suivi de n entiers, un par ligne.</p>
+<p><strong>Attendu.</strong> Calculez en un seul parcours la somme et le maximum de T[1..n] (le maximum part du premier élément T[1], jamais de zéro), puis écrivez la somme sur la première ligne et le maximum sur la seconde.</p>
+<p><strong>Exemple.</strong> Pour 5 valeurs (12, 15, 14, 9, 18), la somme vaut 68 et le maximum vaut 18 : le programme écrit 68 puis 18. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Deux lignes exactes (somme puis maximum), y compris lorsque toutes les valeurs sont négatives ou qu’il n’y a qu’un seul élément.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
 12
@@ -193,13 +615,12 @@ Fin
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>68
 18</pre></div>
     </div>
-    <p class="lab__note">Somme 68, maximum 18 (dernier élément).</p>
+    <p class="lab__note">Somme 68, maximum 18.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Deux accumulateurs évoluent dans la même boucle : un total qui s’enrichit et un record qui ne fait que monter.</li>
-        <li>Le maximum initial est le premier élément du tableau : zéro serait faux dès que toutes les valeurs sont négatives.</li>
-        <li>Étapes : somme = 0, maximum = t[0] ; Pour i De 0 A n-1 : somme = somme + t[i] ; Si t[i] &gt; maximum Alors maximum = t[i] ; afficher somme puis maximum.</li>
+        <li>Initialisez somme à 0 et maximum au premier élément T[1] (jamais à 0, sinon des valeurs toutes négatives donneraient un faux maximum 0).</li>
+        <li>Dans la même boucle de 1 à n, ajoutez T[i] à somme et mettez à jour maximum dès que T[i] le dépasse strictement.</li>
       </ol>
     </details>
   </div>
@@ -209,47 +630,105 @@ Fin
      data-exercise="algo-c6-e2"
      data-language="algo"
      data-height="300"
-     data-stdin="5&#10;10&#10;20&#10;30&#10;20&#10;50&#10;20">
-  <script type="text/plain" data-lab-starter>Début
+     data-stdin="5&#10;14&#10;25&#10;31&#10;25&#10;9&#10;25">
+  <script type="text/plain" data-lab-starter>Algorithme RechercheSequentielle
+Variable n, i, cible, position : Entier
+Début
   Lire n
-  Tableau t[n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Lire t[i]
+  Tableau T[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire T[i]
   FinPour
   Lire cible
-
-  // À compléter : parcourir le tableau, mémoriser la première
-  // occurrence (position numérotée à partir de 1) et afficher
-  // cette position ou "absent".
+  // À compléter : chercher la première occurrence de cible dans T[1..n], écrire sa position ou "absent".
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Recherche séquentielle</h3>
+    <h3 class="lab__title">Exercice 6 — Recherche séquentielle</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Implémenter la recherche dans un tableau.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n entiers, puis une valeur cible. Affichez la position de la première occurrence de la cible dans le tableau (positions numérotées à partir de 1), ou <code>absent</code> si elle n’y figure pas.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Parcourez T[1..n] du début à la fin ; dès que T[i] = cible, mémorisez i et quittez la boucle avec SortirDeBoucle. Écrivez la position trouvée (entre 1 et n), ou « absent » si la cible ne figure pas dans le tableau.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un carnet d’identifiants non trié doit retrouver la première position où apparaît une valeur cible.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n entiers (un par ligne), puis une valeur cible sur la dernière ligne.</p>
+<p><strong>Attendu.</strong> Parcourez T[1..n] du début à la fin ; dès que T[i] = cible, mémorisez i et quittez la boucle avec SortirDeBoucle. Écrivez la position trouvée (entre 1 et n), ou « absent » si la cible ne figure pas dans le tableau.</p>
+<p><strong>Exemple.</strong> Pour [14, 25, 31, 25, 9] et cible 25, la première occurrence est en position 2 : le programme écrit 2. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La position exacte (1..n) de la première occurrence, ou le mot « absent ».</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
-10
-20
-30
-20
-50
-20</pre></div>
+14
+25
+31
+25
+9
+25</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>2</pre></div>
     </div>
-    <p class="lab__note">La cible 20 apparaît d’abord en position 2.</p>
+    <p class="lab__note">La cible 25 apparaît d’abord en position 2.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>La première occurrence gagne : dès qu’une case égale la cible, la réponse est connue.</li>
-        <li>Une sortie anticipée de boucle existe dans le dialecte ; sinon, un drapeau trouvé et la position suffisent.</li>
-        <li>Étapes : position = 0 ; Pour i De 0 A n-1 : Si t[i] = cible Alors position = i + 1 et SortirDeBoucle ; à la sortie, Si position = 0 Alors afficher absent Sinon afficher position.</li>
+        <li>Utilisez une valeur sentinelle position ← 0 avant la boucle : comme les indices valides partent de 1, 0 signifie « non trouvé ».</li>
+        <li>Dès qu’une case égale cible, enregistrez son indice et interrompez la boucle pour préserver la première occurrence.</li>
+        <li>Ce n’est qu’après la boucle que vous décidez d’écrire « absent » ou la position trouvée.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c6-e8" data-lab
+     data-exercise="algo-c6-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Sur [4, 1, 3], après la passe 1 : 1 4 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c6-e8) — Trace du tri par sélection
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Passe 1 : indice imin du minimum dans [6, 5, 2, 1]]
+# Données : Indice (entre 1 et 4) :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Tableau après échange de la passe 1]
+# Données : Quatre entiers séparés par une espace :
+# @widget:text
+A_COMPLETER
+
+[Cas 3 — Tableau après la passe 2 (depart = 2)]
+# Données : Quatre entiers séparés par une espace :
+# @widget:text
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Tracer deux passes du tri par sélection</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c6-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : un entier entre 1 et 4. Cas 2 et 3 : quatre entiers séparés par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire le tri par sélection complet, vous suivez à la main l’état du tableau T[1..4] = [6, 5, 2, 1] lors des deux premières passes.</p>
+<p><strong>Donnée.</strong> Tableau de départ T[1..4] = [6, 5, 2, 1] :</p>
+<pre>Cas 1 : indice imin du minimum trouvé lors de la passe 1 (depart = 1).
+Cas 2 : contenu complet du tableau après l’échange de la passe 1 (4 entiers séparés par une espace).
+Cas 3 : contenu complet du tableau après la passe 2 (depart = 2, 4 entiers séparés par une espace).</pre>
+<p><strong>Attendu.</strong> Cas 1 : un entier entre 1 et 4. Cas 2 et 3 : quatre entiers séparés par une espace.</p>
+<p><strong>Exemple.</strong> Sur [4, 1, 3], la passe 1 trouve le minimum 1 à l’indice 2 et échange T[1] et T[2], donnant 1 4 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> L’indice imin exact et les deux états successifs du tableau.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Sur [4, 1, 3], après la passe 1 : 1 4 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Passe 1 : parcourez les indices de 1 à 4 pour repérer l’indice imin du plus petit élément, puis échangez T[1] et T[imin].</li>
+        <li>Passe 2 : repartez du tableau obtenu après la passe 1, cherchez le minimum dans [2..4], puis échangez-le avec T[2].</li>
       </ol>
     </details>
   </div>
@@ -260,28 +739,27 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="5&#10;5&#10;2&#10;8&#10;1&#10;9">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme TriSelection
+Variable n : Entier
+// À compléter : déclarer les variables et Tableau T[1..n] : Entiers, lire les n valeurs, trier par sélection puis afficher sur une ligne.
+Début
   Lire n
-  Tableau t[n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Lire t[i]
-  FinPour
-
-  // À compléter : tri par sélection (minimum de la partie non triée,
-  // échange), puis affichage des valeurs sur une ligne séparées
-  // par des espaces.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Tri par sélection</h3>
+    <h3 class="lab__title">Exercice 8 — Tri par sélection</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Implémenter un tri simple du cours, case par case.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n entiers. Triez le tableau par sélection : cherchez le minimum de la partie non triée et échangez-le avec la première position libre, puis recommencez. Affichez les valeurs triées sur une ligne, séparées par des espaces.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Triez T[1..n] en ordre croissant par sélection (en utilisant Échanger T[depart] et T[imin]), puis écrivez les n valeurs triées sur une seule ligne, séparées par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous triez un tableau d’entiers en ordre croissant par la méthode du tri par sélection : à chaque étape, placer le minimum de la partie non triée à sa position définitive.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n entiers (un par ligne).</p>
+<p><strong>Attendu.</strong> Triez T[1..n] en ordre croissant par sélection (en utilisant Échanger T[depart] et T[imin]), puis écrivez les n valeurs triées sur une seule ligne, séparées par une espace.</p>
+<p><strong>Exemple.</strong> Pour [5, 2, 8, 1, 9], le tableau trié s’affiche « 1 2 5 8 9 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Une ligne contenant les n entiers en ordre croissant séparés par une espace, y compris pour 2 éléments, tableau déjà trié, inversé ou avec doublons.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
 5
@@ -295,143 +773,55 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>À chaque tour, la partie déjà triée grandit d’une case : le minimum restant vient s’y installer par échange.</li>
-        <li>L’échange de deux cases exige une case témoin, comme pour permuter deux variables.</li>
-        <li>Étapes : Pour depart De 0 A n-2 : imin = depart ; Pour i De depart+1 A n-1 : Si t[i] &lt; t[imin] Alors imin = i ; échanger t[depart] et t[imin] ; construire la ligne triée en parcourant le tableau.</li>
+        <li>Imbriquez deux boucles Pour : la boucle externe fait avancer la frontière depart de 1 jusqu’à l’avant-dernière case (n − 1).</li>
+        <li>La boucle interne repère seulement l’indice du minimum dans la zone non triée ; l’unique échange a lieu juste après cette boucle.</li>
+        <li>Pour afficher toutes les valeurs sur une seule ligne, utilisez Écrire … (sans saut de ligne) en ajoutant une espace avant chaque valeur à partir du 2e élément.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Pourquoi un tableau plutôt que 30 variables ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Pour manipuler une collection avec un seul nom et des boucles</button>
-        <button class="opt">Pour aller plus vite</button>
-        <button class="opt">Pour économiser la mémoire</button>
-      </div>
-      <div class="q__exp">Le tableau permet un traitement uniforme par indice.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">En Python, le dernier indice d'un tableau de n éléments est…</p>
-      <div class="opts">
-        <button class="opt">n</button>
-        <button class="opt" data-correct="1">n − 1</button>
-        <button class="opt">1</button>
-      </div>
-      <div class="q__exp">Les indices vont de 0 à n − 1.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Comment initialiser le maximum ?</p>
-      <div class="opts">
-        <button class="opt">À 0</button>
-        <button class="opt">À −1</button>
-        <button class="opt" data-correct="1">Au premier élément du tableau</button>
-      </div>
-      <div class="q__exp">Sinon les valeurs toutes négatives donnent un maximum faux.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que fait la recherche séquentielle si la valeur apparaît deux fois ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Elle renvoie la première occurrence</button>
-        <button class="opt">Elle renvoie la dernière occurrence</button>
-        <button class="opt">Elle signale une erreur</button>
-      </div>
-      <div class="q__exp">Le parcours s'arrête au premier succès.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Principe du tri par sélection ?</p>
-      <div class="opts">
-        <button class="opt">Échanger les paires voisines mal ordonnées</button>
-        <button class="opt" data-correct="1">Chercher le minimum restant et l'échanger à sa place</button>
-        <button class="opt">Découper le tableau en deux moitiés</button>
-      </div>
-      <div class="q__exp">Chaque tour place définitivement une valeur.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Une boucle interne de sélection parcourt…</p>
-      <div class="opts">
-        <button class="opt">Tout le tableau à chaque tour</button>
-        <button class="opt">Un seul élément</button>
-        <button class="opt" data-correct="1">La partie non encore triée</button>
-      </div>
-      <div class="q__exp">La zone de recherche rétrécit à chaque tour.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Hors des bornes</strong> : <code>range(1, n+1)</code> au lieu de <code>range(n)</code> selon le cas.</li>
-      <li><strong>Maximum/minimum à 0</strong> au lieu du premier élément.</li>
-      <li><strong>Mélanger indice et valeur</strong> : <code>t[i]</code> est une valeur, <code>i</code> une position.</li>
-      <li><strong>Oublier le break</strong> : la recherche continue et renvoie la dernière occurrence.</li>
-      <li><strong>Échange sans temporaire</strong> (hors affectation simultanée).</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>9. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.tableau</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.echanger</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.parcours-tableau</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.recherche-sequentielle</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.tri-selection</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Traiter un tableau</div>
-    <ol>
-      <li><strong>Lire la taille</strong> puis les éléments, dans le même ordre que l'énoncé.</li>
-      <li><strong>Choisir la borne</strong> selon la convention d'indices.</li>
-      <li><strong>Un seul parcours</strong> quand c'est possible (accumulateurs partagés).</li>
-      <li><strong>Initialiser</strong> min/max au premier élément.</li>
-      <li><strong>Tester</strong> : un élément, valeurs négatives, doublons.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Tableau = plusieurs valeurs, un nom, un indice par case.</li>
-      <li>Indices 0..n−1 (Python) ou 1..n (Pascal selon déclaration).</li>
-      <li>Somme/maximum : un seul parcours, accumulateurs.</li>
-      <li>Recherche séquentielle : première occurrence ou « absent ».</li>
-      <li>Tri par sélection : minimum restant échangé à sa place.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je déclare et remplis un tableau sans déborder.</li>
-      <li>J'écris un parcours avec les bonnes bornes.</li>
-      <li>J'initialise min/max correctement.</li>
-      <li>J'implémente recherche et tri par sélection.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>déclaration</li><li>indice</li><li>bornes de parcours</li><li>somme/moyenne</li>
-      <li>maximum/minimum</li><li>recherche séquentielle</li><li>tri par sélection</li><li>échange</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>10. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez le tri par sélection.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 7.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez le bloc 1 : déclaration T[1..n], différence entre indice i et valeur T[i], et maximum ← T[1].</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Retracez une recherche séquentielle avec doublons et une passe de tri par sélection.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les bornes n − 1 du tri par sélection et le cas limite n = 1.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 7 « Fonctions et procédures ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre5.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 5</a>
-    <a class="btn btn--primary" href="chapitre7.html">Chapitre 7 — Fonctions et procédures <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre7.html">Chapitre 7 — Fonctions et procédures <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

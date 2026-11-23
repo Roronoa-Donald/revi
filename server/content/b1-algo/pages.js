@@ -2,20 +2,15 @@
 
 /**
  * Pages transverses et assemblage du cours « Algorithmique B1 ».
- * Généré par scripts/generate-courses.js (migration Vague 2).
+ * Généré par scripts/generate-courses.js (Vague 2).
+ * Notation du cours uniquement (Décision 2) : pseudo-code (←, base 1, Écrire, Lire, Échanger, Selon, Procédure, Sinon Si).
+ * Zéro Python, zéro Pascal.
  */
 
-const fs = require('fs');
-const path = require('path');
-const { ic, box, crumb } = require('../../../scripts/course-kit');
+const { ic, box, qcm, cards, bands, crumb } = require('../../../scripts/course-kit');
+const examQcm = require('../../exercises/handwritten-exam-qcm')['b1-algo'];
 
-const SNAPSHOT_PATH = path.join(__dirname, '_legacy_snapshot.json');
 const PSEUDO_SCRIPTS = ['/assets/js/pseudo-grammar.js', '/assets/js/pseudo-highlight.js'];
-
-function loadSnapshot() {
-  if (!fs.existsSync(SNAPSHOT_PATH)) return {};
-  return JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-}
 
 function chnav(back, forward) {
   const links = ['  <div class="chnav">'];
@@ -24,6 +19,13 @@ function chnav(back, forward) {
   links.push('  </div>');
   return links.join('\n');
 }
+
+function disclaimer(course, extra) {
+  return '  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail. ' +
+    (extra || '') + 'Sources : ' + course.sources + '.</p>';
+}
+
+/* ======================== Accueil ======================== */
 
 function index(course, chapterList) {
   const toc = chapterList.map(ch =>
@@ -63,7 +65,7 @@ function index(course, chapterList) {
       '      <a class="btn" href="chapitres/simulateur-examen.html">' + ic('clipboard') + ' Examens blancs</a>',
       '    </p>'
     ].join('\n')),
-    '  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail. Sources : ' + course.sources + '.</p>'
+    disclaimer(course)
   ].join('\n\n');
 
   return {
@@ -75,6 +77,8 @@ function index(course, chapterList) {
     }
   };
 }
+
+/* ======================== Sommaire ======================== */
 
 function sommaire(course, chapterList) {
   const toc = chapterList.map(ch => {
@@ -93,6 +97,14 @@ function sommaire(course, chapterList) {
     '  <div class="toc">',
     toc,
     '  </div>',
+    '  <h2>Ressources transverses</h2>',
+    '  <div class="toc">',
+    '    <a class="toc__item" href="chapitres/cartes.html"><span class="toc__n">' + ic('cards') + '</span><span><span class="toc__t">Cartes de révision</span><br><span class="toc__d">Toutes les notions clés des dix chapitres, à retourner pour s’auto-tester.</span></span></a>',
+    '    <a class="toc__item" href="chapitres/formules.html"><span class="toc__n">' + ic('file') + '</span><span><span class="toc__t">Formules &amp; mémo</span><br><span class="toc__d">Syntaxe complète du pseudo-code, DIV/MOD, boucles, tableaux, fonctions et pièges fréquents.</span></span></a>',
+    '    <a class="toc__item" href="atelier.html"><span class="toc__n">' + ic('terminal') + '</span><span><span class="toc__t">Atelier de pseudo-code</span><br><span class="toc__d">Écrire et exécuter des algorithmes en pseudo-code directement dans la page.</span></span></a>',
+    '    <a class="toc__item" href="exercices/exercices.html"><span class="toc__n">' + ic('blocks') + '</span><span><span class="toc__t">Exercices &amp; projet de synthèse</span><br><span class="toc__d">Entraînement gradué et sujet intégrateur en pseudo-code.</span></span></a>',
+    '    <a class="toc__item" href="chapitres/simulateur-examen.html"><span class="toc__n">' + ic('clipboard') + '</span><span><span class="toc__t">Examens blancs</span><br><span class="toc__d">Deux sujets chronométrés de 2 h avec corrigés complets et QCM final sécurisé.</span></span></a>',
+    '  </div>',
     chnav({ href: 'index.html', label: 'Accueil du cours' }, { href: 'chapitres/chapitre1.html', label: 'Chapitre 1 — Introduction à l’algorithmique' })
   ].join('\n\n');
 
@@ -105,6 +117,8 @@ function sommaire(course, chapterList) {
     }
   };
 }
+
+/* ======================== Atelier ======================== */
 
 function atelier(course) {
   const starter = [
@@ -182,7 +196,7 @@ function atelier(course) {
       '    </ul>'
     ].join('\n')),
     chnav({ href: 'sommaire.html', label: 'Sommaire' }, { href: 'chapitres/chapitre1.html', label: 'Chapitre 1 — Introduction à l’algorithmique' }),
-    '  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail. Sources : ' + course.sources + '.</p>'
+    disclaimer(course)
   ].join('\n\n');
 
   return {
@@ -195,9 +209,407 @@ function atelier(course) {
   };
 }
 
+/* ======================== Cartes de révision ======================== */
+
+function cartes(course, chapterList) {
+  const keyCards = [
+    {
+      q: 'Différence entre div et mod (et attention aux nombres négatifs) ?',
+      a: '<code>a DIV b</code> donne le quotient entier et <code>a MOD b</code> donne le reste. Attention dès qu’un opérande est <strong>négatif</strong> : la troncature vers zéro donne <code>-7 div 3 = -2</code> et <code>-7 mod 3 = -1</code>, tandis que le quotient plancher de l’interpréteur du cours arrondit vers moins l’infini (<code>-7 DIV 3 = -3</code> et <code>-7 MOD 3 = 2</code>).'
+    },
+    {
+      q: 'Quelle égalité relie dividende, diviseur, quotient et reste ?',
+      a: 'Pour <code>a ≥ 0</code> et <code>b > 0</code> : <code>a = b × (a DIV b) + (a MOD b)</code> avec <code>0 ≤ a MOD b < b</code>.'
+    },
+    {
+      q: 'Syracuse : que fait-on et quelle est la limite mathématique ?',
+      a: 'Pour un entier <strong>strictement positif</strong> <code>n ≥ 1</code> : tant que <code>n ≠ 1</code>, pair → <code>n DIV 2</code>, impair → <code>3n + 1</code>. C’est une <strong>conjecture</strong> : la terminaison n’est pas démontrée pour tous les entiers positifs.'
+    },
+    {
+      q: 'Comment garantir la terminaison d’une boucle TantQue ?',
+      a: 'Montrer qu’un entier borné inférieurement (variant) doit <strong>progresser strictement</strong> (diminuer d’au moins 1) vers la borne d’arrêt à chaque tour.'
+    },
+    {
+      q: 'Portée d’une variable locale dans une fonction ou une boucle ?',
+      a: 'Une variable créée dans une fonction est locale à cet appel et disparaît à sa fin ; une <strong>boucle ne crée pas</strong> de nouvelle portée à l’intérieur d’une fonction.'
+    },
+    {
+      q: 'Pourquoi éviter les variables globales autant que possible ?',
+      a: 'Modifier des variables globales depuis plusieurs fonctions crée des <strong>effets de bord</strong> cachés qui rendent les bugs difficiles à localiser ; on préfère transmettre les données par paramètres et <code>Retourner</code>.'
+    },
+    {
+      q: 'Quelle est la méthode classique pour parcourir une matrice M[1..L][1..C] ?',
+      a: 'Deux boucles <code>Pour</code> imbriquées (<code>i</code> de 1 à <code>L</code>, <code>j</code> de 1 à <code>C</code>). Ce n’est toutefois pas unique : <strong>une seule boucle</strong> suffit aussi en calculant <code>lig ← k DIV C + 1</code> et <code>col ← k MOD C + 1</code>.'
+    }
+  ];
+
+  const seen = new Set(keyCards.map(c => c.q.slice(0, 22).toLowerCase()));
+  const modules = [{ title: 'Points clés d’examen', items: keyCards }];
+  let totalCards = keyCards.length;
+  for (const ch of chapterList) {
+    const items = (ch.flashcards || []).filter(fc => {
+      const low = String(fc.q || '').toLowerCase();
+      if (low.includes('variables globales')) return false;
+      const k = low.slice(0, 22);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    if (items.length > 0) {
+      modules.push({ title: 'Chapitre ' + ch.n + ' — ' + ch.title, items });
+      totalCards += items.length;
+    }
+  }
+
+  const body = [
+    crumb(course, [{ href: '../index.html', label: course.brand }, { href: '../sommaire.html', label: 'Sommaire' }, { label: 'Cartes' }]),
+    '  <h1>Cartes de révision — Algorithmique B1</h1>',
+    '  <p class="lead">' + totalCards + ' flashcards en pseudo-code pour réviser activement les dix chapitres. Cliquez sur une carte pour la retourner, puis notez votre maîtrise (système Leitner).</p>',
+    cards(modules),
+    chnav({ href: '../sommaire.html', label: 'Sommaire' }, { href: 'formules.html', label: 'Formules & mémo' }),
+    disclaimer(course)
+  ].join('\n\n');
+
+  return {
+    'chapitres/cartes.html': {
+      title: 'Flashcards — ' + course.brand,
+      description: 'Cartes de révision du cours d’algorithmique B1 en pseudo-code (système Leitner).',
+      active: 'cartes',
+      body
+    }
+  };
+}
+
+/* ======================== Formules & mémo ======================== */
+
+function formules(course) {
+  const body = [
+    crumb(course, [{ href: '../index.html', label: course.brand }, { href: '../sommaire.html', label: 'Sommaire' }, { label: 'Formules & mémo' }]),
+    '  <h1>Formules &amp; mémo — Pseudo-code B1</h1>',
+    '  <p class="lead">Toute la syntaxe officielle du cours sur une page de référence : types, opérateurs, conditions, boucles, tableaux, fonctions et algorithmes classiques.</p>',
+
+    '  <h2>1. Structure, types et opérateurs (Ch.1–2)</h2>',
+    '  <table><thead><tr><th>Notion</th><th>Notation du cours</th><th>Exemple / Remarque</th></tr></thead><tbody>' +
+    '    <tr><td>Structure</td><td><code>Algorithme Nom … Début … Fin</code></td><td>Variables déclarées avant <code>Début</code></td></tr>' +
+    '    <tr><td>Types</td><td><code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code></td><td>Booléens : <code>VRAI</code> / <code>FAUX</code></td></tr>' +
+    '    <tr><td>Affectation</td><td><code>x ← expression</code></td><td>Évalue la droite, puis range dans la gauche</td></tr>' +
+    '    <tr><td>Entrée / Sortie</td><td><code>Lire x</code> ; <code>Écrire a, b</code></td><td><code>Écrire a (sans saut de ligne)</code></td></tr>' +
+    '    <tr><td>Division entière &amp; reste</td><td><code>a DIV b</code> et <code>a MOD b</code></td><td>Pour <code>a ≥ 0, b &gt; 0</code> : <code>a = b × (a DIV b) + (a MOD b)</code>. Négatifs : troncature vers zéro donne <code>-7 div 3 = -2</code> et <code>-7 mod 3 = -1</code> ; quotient plancher de l’interpréteur donne <code>-7 DIV 3 = -3</code> et <code>-7 MOD 3 = 2</code>.</td></tr>' +
+    '    <tr><td>Formatage réel</td><td><code>Formater(x, d)</code></td><td><code>Formater(13.6, 2)</code> → <code>13.60</code></td></tr>' +
+    '  </tbody></table>',
+
+    '  <h2>2. Conditions et boucles (Ch.3–5)</h2>',
+    '  <table><thead><tr><th>Structure</th><th>Syntaxe</th><th>Quand la choisir</th></tr></thead><tbody>' +
+    '    <tr><td>Test alternatif</td><td><code>Si c1 Alors … Sinon Si c2 Alors … Sinon … FinSi</code></td><td>Au plus 1 branche exécutée (0 si pas de <code>Sinon</code>)</td></tr>' +
+    '    <tr><td>Choix multiple</td><td><code>Selon x Faire 1 : … Sinon : … FinSelon</code></td><td>Une même variable comparée à des valeurs exactes</td></tr>' +
+    '    <tr><td>Opérateurs logiques</td><td><code>ET</code>, <code>OU</code>, <code>NON</code></td><td>Priorité : <code>NON</code> &gt; <code>ET</code> &gt; <code>OU</code></td></tr>' +
+    '    <tr><td>Boucle bornée</td><td><code>Pour i De a À b [Pas p] Faire … FinPour</code></td><td>Nombre de tours connu d’avance (<code>b − a + 1</code> tours si pas +1)</td></tr>' +
+    '    <tr><td>Boucle pré-testée</td><td><code>TantQue cond Faire … FinTantQue</code></td><td>Continue tant que VRAI ; <strong>0 tour possible</strong></td></tr>' +
+    '    <tr><td>Boucle post-testée</td><td><code>Répéter … Jusqu’à cond</code></td><td>S’arrête quand VRAI ; <strong>au moins 1 tour</strong></td></tr>' +
+    '    <tr><td>Sortie anticipée</td><td><code>SortirDeBoucle</code></td><td>Quitte aussitôt la boucle la plus interne</td></tr>' +
+    '  </tbody></table>',
+
+    '  <h2>3. Tableaux, matrices, chaînes et sous-programmes (Ch.6–9)</h2>',
+    '  <table><thead><tr><th>Structure</th><th>Syntaxe</th><th>Point clé</th></tr></thead><tbody>' +
+    '    <tr><td>Tableau 1D</td><td><code>Tableau T[1..n] : Entiers</code></td><td>Indices de <code>1</code> à <code>n</code> ; <code>Échanger T[i] et T[j]</code></td></tr>' +
+    '    <tr><td>Matrice 2D</td><td><code>Tableau M[1..L][1..C] : Entiers</code></td><td>Ligne puis colonne : <code>M[i][j]</code> ; anti-diagonale <code>M[i][n + 1 - i]</code></td></tr>' +
+    '    <tr><td>Chaîne</td><td><code>Longueur(mot)</code>, <code>mot[i]</code></td><td>Dans l’interpréteur : indices <code>0</code> à <code>Longueur(mot) - 1</code> ; immuable (concaténation <code>+</code>)</td></tr>' +
+    '    <tr><td>Fonction</td><td><code>Fonction f(x : Entier) : Entier … Retourner … FinFonction</code></td><td>Calcule et renvoie une valeur exploitable</td></tr>' +
+    '    <tr><td>Procédure</td><td><code>Procédure p(x : Chaîne) … FinProcédure</code></td><td>Exécute une action sans valeur de retour</td></tr>' +
+    '    <tr><td>Prédéfinis</td><td><code>Longueur(x)</code>, <code>Formater(x, d)</code>, <code>Abs(a)</code></td><td><code>pgcd(a, 0) = Abs(a)</code>, <code>pgcd(0, 0) = 0</code></td></tr>' +
+    '  </tbody></table>',
+
+    box('pitfall', 'Les 6 pièges d’examen à relire avant de rendre sa copie', 'warning', [
+      '    <ul>',
+      '      <li>Initialiser un maximum à <code>0</code> au lieu de <code>T[1]</code> (échoue sur un tableau tout négatif).</li>',
+      '      <li>Inverser la condition après <code>Jusqu’à</code> (qui exprime l’<strong>arrêt</strong>, contraire de <code>TantQue</code>).</li>',
+      '      <li>Confondre <code>&gt;</code> et <code>&gt;=</code> sur une borne de palier (toujours tester 10 et 11).</li>',
+      '      <li>Écrire <code>gauche ← milieu</code> sans <code>+ 1</code> dans la recherche dichotomique (boucle infinie).</li>',
+      '      <li>Oublier <code>Abs(a)</code> dans le cas de base de <code>pgcd(a, b)</code> ou oublier le cas de base d’une récursion.</li>',
+      '      <li>Confondre <code>Écrire</code> (affiche) et <code>Retourner</code> (renvoie une valeur à l’appelant).</li>',
+      '    </ul>'
+    ].join('\n')),
+
+    chnav({ href: 'cartes.html', label: 'Flashcards' }, { href: 'simulateur-examen.html', label: 'Examens blancs' }),
+    disclaimer(course)
+  ].join('\n\n');
+
+  return {
+    'chapitres/formules.html': {
+      title: 'Formules & mémo — ' + course.brand,
+      description: 'Fiche mémo complète du cours d’algorithmique B1 en pseudo-code : types, DIV/MOD, conditions, boucles, tableaux, fonctions et algorithmes classiques.',
+      active: 'formules',
+      body
+    }
+  };
+}
+
+/* ======================== Examens blancs ======================== */
+
+function examens(course) {
+  const sujets = [
+    {
+      title: 'Examen blanc n°1 — Fondamentaux, boucles et tableaux',
+      intro: 'Sujet type examen (durée 2 h, /20) — trace écrite, conditions, boucle conditionnelle et tableau 1D en base 1.',
+      items: [
+        {
+          num: 'Exercice 1',
+          badge: '/5 — Trace & DIV/MOD',
+          text: 'Dresser la table de trace de : <code>a ← 17 ; b ← 5 ; q ← a DIV b ; r ← a MOD b ; a ← q + r ; b ← a * 2</code>. Puis donner le résultat de <code>-7 DIV 3</code> et <code>-7 MOD 3</code> en quotient plancher.',
+          sol: '<code>q = 3</code>, <code>r = 2</code>, puis <code>a = 5</code> et <code>b = 10</code>. En quotient plancher (interpréteur du cours) : <code>-7 DIV 3 = -3</code> et <code>-7 MOD 3 = 2</code> (car <code>3 × (-3) + 2 = -7</code> avec <code>0 ≤ 2 &lt; 3</code>).'
+        },
+        {
+          num: 'Exercice 2',
+          badge: '/5 — Conditions & bornes',
+          text: 'Un parking facture : 0 € jusqu’à 30 minutes incluses, 3 € de 31 à 120 minutes incluses, 8 € au-delà de 120 minutes. Écrire l’algorithme complet en pseudo-code avec <code>Si … Sinon Si … Sinon … FinSi</code> et indiquer les quatre durées frontières à tester.',
+          sol: '<pre><code>Algorithme Parking\nVariable minutes, tarif : Entier\nDébut\n  Lire minutes\n  Si minutes &lt;= 30 Alors\n    tarif ← 0\n  Sinon Si minutes &lt;= 120 Alors\n    tarif ← 3\n  Sinon\n    tarif ← 8\n  FinSi\n  Écrire tarif\nFin</code></pre>Frontières à tester : <code>30</code>, <code>31</code>, <code>120</code> et <code>121</code>.'
+        },
+        {
+          num: 'Exercice 3',
+          badge: '/5 — Boucle conditionnelle',
+          text: 'Écrire un algorithme utilisant <code>Répéter…Jusqu’à</code> qui demande une note entière jusqu’à ce qu’elle soit comprise entre 0 et 20 inclus, puis affiche la note retenue et le nombre de saisies. Expliquer pourquoi <code>Répéter…Jusqu’à</code> est plus naturel ici que <code>TantQue</code>.',
+          sol: '<pre><code>Algorithme ControleNote\nVariable note, essais : Entier\nDébut\n  essais ← 0\n  Répéter\n    Lire note\n    essais ← essais + 1\n  Jusqu’à note &gt;= 0 ET note &lt;= 20\n  Écrire note, " ", essais\nFin</code></pre>On doit lire la note au moins une fois avant de pouvoir la tester : <code>Répéter…Jusqu’à</code> garantit ≥ 1 tour et s’arrête dès que la condition de validité devient vraie.'
+        },
+        {
+          num: 'Exercice 4',
+          badge: '/5 — Tableau 1D & recherche',
+          text: 'Écrire un algorithme qui lit <code>n ≥ 1</code>, remplit <code>Tableau T[1..n] : Entiers</code>, puis affiche le maximum (initialisé correctement) et la première position d’une <code>cible</code> lue ensuite (ou <code>absent</code>).',
+          sol: 'Initialiser <code>maxi ← T[1]</code> (jamais 0) et <code>position ← 0</code>. Parcourir <code>i</code> de <code>1</code> à <code>n</code> pour le maximum, puis chercher la cible avec <code>SortirDeBoucle</code> dès <code>T[i] = cible</code> afin de conserver la première occurrence.'
+        }
+      ]
+    },
+    {
+      title: 'Examen blanc n°2 — Fonctions, matrices, tris et récursivité',
+      intro: 'Sujet complet de fin de semestre (durée 2 h, /20) — conception modulaire, matrice carrée, dichotomie et fonction récursive.',
+      items: [
+        {
+          num: 'Exercice 1',
+          badge: '/5 — Fonctions & portée',
+          text: 'Expliquer la différence entre (a) réaffecter un paramètre tableau <code>L ← autre</code> dans une procédure et (b) modifier une case <code>L[1] ← 42</code>. Illustrer par un court exemple en pseudo-code.',
+          sol: '(a) La réaffectation du nom <code>L</code> reste purement locale : le tableau de l’appelant ne change pas. (b) Modifier une case <code>L[1] ← 42</code> agit sur le tableau partagé et reste visible par l’appelant après le retour.'
+        },
+        {
+          num: 'Exercice 2',
+          badge: '/5 — Matrice carrée',
+          text: 'Soit <code>Tableau M[1..n][1..n] : Entiers</code> déjà rempli. Écrire en une seule boucle le calcul de la somme de la diagonale principale et de l’anti-diagonale.',
+          sol: '<pre><code>diag ← 0\nanti ← 0\nPour i De 1 À n Faire\n  diag ← diag + M[i][i]\n  anti ← anti + M[i][n + 1 - i]\nFinPour</code></pre>En base 1, la somme <code>ligne + colonne</code> sur l’anti-diagonale vaut toujours <code>n + 1</code>.'
+        },
+        {
+          num: 'Exercice 3',
+          badge: '/5 — Recherche dichotomique',
+          text: 'Écrire la recherche dichotomique d’une <code>cible</code> dans un tableau trié <code>T[1..n]</code>. Pourquoi doit-on écrire <code>gauche ← milieu + 1</code> (et pas <code>gauche ← milieu</code>) ?',
+          sol: 'Avec <code>gauche ← 1</code>, <code>droite ← n</code>, <code>TantQue gauche &lt;= droite</code>, <code>milieu ← (gauche + droite) DIV 2</code> : exclure <code>milieu</code> (déjà comparé) assure que <code>droite - gauche</code> diminue strictement à chaque tour, évitant une boucle infinie quand <code>gauche = droite</code>.'
+        },
+        {
+          num: 'Exercice 4',
+          badge: '/5 — Récursivité & PGCD',
+          text: 'Écrire la fonction récursive <code>pgcd(a : Entier, b : Entier) : Entier</code> gérant aussi les entiers négatifs et <code>(0, 0)</code>. Citer les deux conditions qui garantissent l’arrêt d’une fonction récursive.',
+          sol: '<pre><code>Fonction pgcd(a : Entier, b : Entier) : Entier\nDébut\n  Si b = 0 Alors\n    Retourner Abs(a)\n  FinSi\n  Retourner pgcd(b, a MOD b)\nFinFonction</code></pre>Terminaison : un cas de base terminal (<code>b = 0</code>) et une quantité entière bornée inférieurement qui diminue strictement vers ce cas à chaque appel.'
+        }
+      ]
+    }
+  ];
+
+  const itemHtml = (item) => [
+    '  <div class="item">',
+    '    <div class="item__head"><span class="item__num">' + item.num + '</span><span class="badge">' + item.badge + '</span></div>',
+    '    <p>' + item.text + '</p>',
+    '    <details><summary>Corrigé</summary><div class="sol">' + item.sol + '</div></details>',
+    '  </div>'
+  ].join('\n');
+
+  const body = [
+    crumb(course, [{ href: '../index.html', label: course.brand }, { href: '../sommaire.html', label: 'Sommaire' }, { label: 'Examens blancs' }]),
+    '  <h1>Simulateur d’examen — Algorithmique B1</h1>',
+    '  <p class="lead">Deux sujets blancs chronométrés de 2 h en pseudo-code du cours, suivis d’un QCM final sécurisé couvrant les dix chapitres.</p>',
+    [
+      '  <div class="box box--method" data-timer data-minutes="120">',
+      '    <div class="box__title">' + ic('clock') + ' Chronomètre d’examen — 2 h</div>',
+      '    <p>Rédigez chaque algorithme sur papier ou dans l’atelier avant d’ouvrir les corrigés. Réservez 15 minutes pour tracer vos boucles sur les cas limites.</p>',
+      '    <p><button class="btn btn--primary" data-start>' + ic('play') + ' Démarrer le chrono</button>',
+      '       <span data-clock style="font-weight:800;font-size:1.1rem;margin-left:12px">120:00</span></p>',
+      '  </div>'
+    ].join('\n'),
+    sujets.map(sujet => '  <h2>' + sujet.title + '</h2>\n\n  <p class="lead">' + sujet.intro + '</p>\n\n' +
+      sujet.items.map(itemHtml).join('\n\n')).join('\n\n'),
+    '  <h2>QCM final — toutes notions</h2>',
+    '  ' + qcm(examQcm, { mastery: true, secure: true }),
+    box('method', 'Barème de maîtrise', 'compass', '    ' + bands([
+      { cls: 'low', text: '&lt; 50 % — reprenez les chapitres concernés et leurs exercices guidés avant un nouveau sujet.' },
+      { cls: 'mid', text: '50–69 % — tracez à la main les boucles, indices base 1 et cas limites.' },
+      { cls: 'good', text: '70–94 % — solide ; vérifiez la récursivité et la portée des paramètres.' },
+      { cls: 'top', text: '≥ 95 % — maîtrise complète avant l’examen.' }
+    ])),
+    chnav({ href: '../sommaire.html', label: 'Sommaire' }, { href: '../exercices/exercices.html', label: 'Exercices & projet' }),
+    disclaimer(course)
+  ].join('\n\n');
+
+  return {
+    'chapitres/simulateur-examen.html': {
+      title: 'Examens blancs — ' + course.brand,
+      description: 'Examens blancs chronométrés d’algorithmique B1 en pseudo-code avec corrigés détaillés et QCM final sécurisé.',
+      active: 'sim',
+      extraScripts: PSEUDO_SCRIPTS,
+      body
+    }
+  };
+}
+
+/* ======================== Exercices & projet ======================== */
+
+function exercices(course) {
+  const block = (badge, cls, intro, sol) => [
+    '  <div class="item">',
+    '    <div class="item__head"><span class="badge badge--' + cls + '">' + badge + '</span></div>',
+    '    <ol>',
+    intro.map(line => '      <li>' + line + '</li>').join('\n'),
+    '    </ol>',
+    '    <details><summary>Corrections en pseudo-code</summary><div class="sol"><pre><code>' + sol + '</code></pre></div></details>',
+    '  </div>'
+  ].join('\n');
+
+  const body = [
+    crumb(course, [{ href: '../index.html', label: course.brand }, { href: '../sommaire.html', label: 'Sommaire' }, { label: 'Exercices & projet' }]),
+    '  <h1>Exercices supplémentaires &amp; projet de synthèse</h1>',
+    '  <p class="lead">Exercices gradués en pseudo-code du cours pour renforcer vos réflexes, suivis d’un projet complet testable directement dans l’<a href="../atelier.html">atelier de pseudo-code</a>.</p>',
+
+    '  <h2>1. Entraînement gradué</h2>',
+    block('Échauffement (Ch.1–5)', 'n1', [
+      'Convertir une durée en secondes en heures, minutes et secondes à l’aide de <code>DIV</code> et <code>MOD</code>.',
+      'Calculer la somme des multiples de 5 compris entre 1 et <code>n</code> avec une boucle <code>Pour</code>.',
+      'Compter combien de fois il faut diviser un entier <code>n ≥ 1</code> par 2 (<code>DIV 2</code>) pour atteindre 0.'
+    ], [
+      '// 1. Durée',
+      'h ← total DIV 3600 ; reste ← total MOD 3600',
+      'm ← reste DIV 60 ; s ← reste MOD 60',
+      '',
+      '// 2. Multiples de 5',
+      'somme ← 0',
+      'Pour i De 1 À n Faire',
+      '  Si i MOD 5 = 0 Alors somme ← somme + i FinSi',
+      'FinPour',
+      '',
+      '// 3. Divisions par 2',
+      'c ← 0',
+      'TantQue n &gt; 0 Faire',
+      '  n ← n DIV 2 ; c ← c + 1',
+      'FinTantQue'
+    ].join('\n')),
+
+    block('Consolidation (Ch.6–9)', 'n3', [
+      'Compter le nombre de valeurs strictement supérieures à la moyenne dans <code>T[1..n]</code>.',
+      'Vérifier si un mot est un palindrome (sans modifier la chaîne : comparer <code>mot[i]</code> et <code>mot[L - 1 - i]</code> pour <code>i</code> de <code>0</code> à <code>L DIV 2 - 1</code>).',
+      'Écrire une fonction récursive <code>compter_chiffres_rec(n)</code> renvoyant le nombre de chiffres d’un entier <code>n ≥ 0</code>.'
+    ], [
+      '// 1. Supérieures à la moyenne',
+      's ← 0 ; Pour i De 1 À n Faire s ← s + T[i] FinPour',
+      'moy ← s / n ; c ← 0',
+      'Pour i De 1 À n Faire',
+      '  Si T[i] &gt; moy Alors c ← c + 1 FinSi',
+      'FinPour',
+      '',
+      '// 2. Palindrome (indices 0..Longueur(mot)-1)',
+      'ok ← VRAI ; L ← Longueur(mot)',
+      'Pour i De 0 À (L DIV 2) - 1 Faire',
+      '  Si mot[i] ≠ mot[L - 1 - i] Alors ok ← FAUX ; SortirDeBoucle FinSi',
+      'FinPour',
+      '',
+      '// 3. Compter les chiffres (récursif)',
+      'Fonction compter_chiffres_rec(n : Entier) : Entier',
+      'Début',
+      '  Si n &lt; 10 Alors Retourner 1 FinSi',
+      '  Retourner 1 + compter_chiffres_rec(n DIV 10)',
+      'FinFonction'
+    ].join('\n')),
+
+    '  <h2>2. Projet intégrateur — Gestion d’un relevé de promotion</h2>',
+    box('objectifs', 'Cahier des charges du projet', 'target', [
+      '    <p>Écrivez un algorithme complet et modulaire en pseudo-code qui lit un entier <code>n ≥ 1</code>, puis <code>n</code> notes entières sur 20 stockées dans <code>Tableau notes[1..n] : Entiers</code>, puis produit un bilan complet à l’aide de quatre sous-programmes :</p>',
+      '    <ol>',
+      '      <li><code>moyenne_notes(T) : Réel</code> — renvoie la moyenne réelle du tableau ;</li>',
+      '      <li><code>meilleure_note(T) : Entier</code> — renvoie le maximum (initialisé à <code>T[1]</code>) ;</li>',
+      '      <li><code>nb_admis(T) : Entier</code> — renvoie le nombre de notes <code>&gt;= 10</code> ;</li>',
+      '      <li><code>trier_notes(T)</code> (procédure) — trie le tableau sur place par sélection en utilisant <code>Échanger</code>.</li>',
+      '    </ol>',
+      '    <p>Le programme principal lit les données, appelle ces sous-programmes puis affiche la moyenne formatée à 2 décimales, la meilleure note, le nombre d’admis et les notes triées sur une ligne.</p>'
+    ].join('\n')),
+    '  <details>',
+    '    <summary>Voir une solution de référence en pseudo-code (après avoir essayé !)</summary>',
+    '    <div class="sol"><pre><code>' + [
+      'Algorithme BilanPromotion',
+      'Variable n, i : Entier',
+      '',
+      'Fonction moyenne_notes(T) : Réel',
+      'Début',
+      '  s ← 0',
+      '  Pour k De 1 À Longueur(T) Faire s ← s + T[k] FinPour',
+      '  Retourner s / Longueur(T)',
+      'FinFonction',
+      '',
+      'Fonction meilleure_note(T) : Entier',
+      'Début',
+      '  m ← T[1]',
+      '  Pour k De 2 À Longueur(T) Faire',
+      '    Si T[k] &gt; m Alors m ← T[k] FinSi',
+      '  FinPour',
+      '  Retourner m',
+      'FinFonction',
+      '',
+      'Fonction nb_admis(T) : Entier',
+      'Début',
+      '  c ← 0',
+      '  Pour k De 1 À Longueur(T) Faire',
+      '    Si T[k] &gt;= 10 Alors c ← c + 1 FinSi',
+      '  FinPour',
+      '  Retourner c',
+      'FinFonction',
+      '',
+      'Procédure trier_notes(T)',
+      'Début',
+      '  Pour dep De 1 À Longueur(T) - 1 Faire',
+      '    imin ← dep',
+      '    Pour j De dep + 1 À Longueur(T) Faire',
+      '      Si T[j] &lt; T[imin] Alors imin ← j FinSi',
+      '    FinPour',
+      '    Échanger T[dep] et T[imin]',
+      '  FinPour',
+      'FinProcédure',
+      '',
+      'Début',
+      '  Lire n',
+      '  Tableau notes[1..n] : Entiers',
+      '  Pour i De 1 À n Faire Lire notes[i] FinPour',
+      '  Écrire "Moyenne : ", Formater(moyenne_notes(notes), 2)',
+      '  Écrire "Max : ", meilleure_note(notes)',
+      '  Écrire "Admis : ", nb_admis(notes)',
+      '  trier_notes(notes)',
+      '  Pour i De 1 À n Faire',
+      '    Si i &gt; 1 Alors Écrire " " (sans saut de ligne)',
+      '    Écrire notes[i] (sans saut de ligne)',
+      '  FinPour',
+      '  Écrire ""',
+      'Fin'
+    ].join('\n') + '</code></pre></div>',
+    '  </details>',
+    chnav({ href: '../sommaire.html', label: 'Sommaire' }, { href: '../chapitres/simulateur-examen.html', label: 'Examens blancs' }),
+    disclaimer(course)
+  ].join('\n\n');
+
+  return {
+    'exercices/exercices.html': {
+      title: 'Exercices & projet de synthèse — ' + course.brand,
+      description: 'Exercices supplémentaires gradués et projet intégrateur d’algorithmique B1 en pseudo-code.',
+      active: 'exercices',
+      extraScripts: PSEUDO_SCRIPTS,
+      body
+    }
+  };
+}
+
+/* ======================== Assemblage ======================== */
+
 function render(kit, course, chapterList) {
   const pages = {};
-  const snap = loadSnapshot();
 
   const chaptersWithNav = chapterList.map((ch, idx) => {
     const next = chapterList[idx + 1];
@@ -210,48 +622,24 @@ function render(kit, course, chapterList) {
 
   for (const ch of chaptersWithNav) {
     const rel = 'chapitres/chapitre' + ch.n + '.html';
-    if (ch.template === 2) {
-      const body = kit.chapter(course, ch);
-      pages[rel] = {
-        title: 'Chapitre ' + ch.n + ' — ' + ch.title + ' | ' + course.brand,
-        description: 'Chapitre ' + ch.n + ' du cours d’algorithmique B1 : ' + ch.toc + ' Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.',
-        active: 'ch' + ch.n,
-        dataChapter: ch.n,
-        extraScripts: PSEUDO_SCRIPTS,
-        body
-      };
-    } else if (snap[rel]) {
-      pages[rel] = {
-        title: snap[rel].title || ('Chapitre ' + ch.n + ' — ' + ch.title + ' | ' + course.brand),
-        description: snap[rel].description || ('Chapitre ' + ch.n + ' du cours d’algorithmique B1.'),
-        active: 'ch' + ch.n,
-        dataChapter: ch.n,
-        extraScripts: PSEUDO_SCRIPTS,
-        body: snap[rel].body
-      };
-    }
+    const body = kit.chapter(course, ch);
+    pages[rel] = {
+      title: 'Chapitre ' + ch.n + ' — ' + ch.title + ' | ' + course.brand,
+      description: 'Chapitre ' + ch.n + ' du cours d’algorithmique B1 : ' + ch.toc + ' Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.',
+      active: 'ch' + ch.n,
+      dataChapter: ch.n,
+      extraScripts: PSEUDO_SCRIPTS,
+      body
+    };
   }
 
   Object.assign(pages, index(course, chapterList));
   Object.assign(pages, sommaire(course, chapterList));
   Object.assign(pages, atelier(course));
-
-  const legacyMeta = [
-    ['chapitres/cartes.html', 'cartes'],
-    ['chapitres/formules.html', 'formules'],
-    ['exercices/exercices.html', 'exercices'],
-    ['chapitres/simulateur-examen.html', 'sim']
-  ];
-  for (const [rel, active] of legacyMeta) {
-    if (snap[rel]) {
-      pages[rel] = {
-        title: snap[rel].title,
-        description: snap[rel].description,
-        active,
-        body: snap[rel].body
-      };
-    }
-  }
+  Object.assign(pages, cartes(course, chapterList));
+  Object.assign(pages, formules(course));
+  Object.assign(pages, examens(course));
+  Object.assign(pages, exercices(course));
 
   return pages;
 }

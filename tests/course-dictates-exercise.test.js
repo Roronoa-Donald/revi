@@ -82,13 +82,36 @@ test('acceptation 2 : b1-python py-c5-e3 signale le module json jamais enseigné
   assert.equal(f.taughtAt, null);
 });
 
-test('acceptation 3 : b1-algo signale langage-interdit python et pascal sur les pages', () => {
+test('acceptation 3 : b1-algo a 0 langage-interdit python/pascal et le linter les détecte sur fixture synthétique', () => {
+  // Vague 2 : tous les chapitres (Ch.1..10) et pages transverses de b1-algo sont désormais en pseudo-code pur (Décision 2) ;
+  // l'ancien contrôle positif sur les pages historiques devient son contraire (0 violation dans b1-algo),
+  // et la détection de python/pascal sur page est prouvée sur une fixture synthétique isolée.
   const r = lintCourse('b1-algo');
   assert.deepEqual(r.errors, []);
-  const forbidden = r.findings.filter((f) => f.kind === 'langage-interdit' && f.source === 'page');
-  assert.ok(forbidden.some((f) => f.language === 'python'), 'python');
-  assert.ok(forbidden.some((f) => f.language === 'pascal'), 'pascal');
-  for (const f of forbidden) assert.ok(f.file.startsWith('b1-algo/') && f.line > 0, f.file);
+  const forbidden = r.findings.filter((f) => f.kind === 'langage-interdit');
+  assert.deepEqual(forbidden, [], 'b1-algo ne doit plus contenir aucune mention python ou pascal');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w05-lang-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-algo'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'fx-algo/chapitres'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-algo/notions.json'), JSON.stringify({
+      course: 'fx-algo', lang: 'pseudo', version: 1,
+      migrated: { '1': true },
+      forbidden: { languages: ['python', 'pascal'], scope: 'pages-et-labs' },
+      notions: []
+    }));
+    fs.writeFileSync(path.join(tmp, 'fx-algo/chapitres/chapitre1.html'),
+      '<main><p>Traduction Python : print(1)</p><p>En Pascal : writeln(1);</p></main>');
+    const det = lintCourse('fx-algo', { root: tmp, exercises: [] });
+    assert.deepEqual(det.errors, []);
+    const hits = det.findings.filter((f) => f.kind === 'langage-interdit' && f.source === 'page');
+    assert.ok(hits.some((f) => f.language === 'python'), 'python détecté sur fixture');
+    assert.ok(hits.some((f) => f.language === 'pascal'), 'pascal détecté sur fixture');
+    for (const f of hits) assert.ok(f.file.startsWith('fx-algo/') && f.line > 0, f.file);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('acceptation 4 : fixture conforme = 0 constat, exit 0 ; chapitre 2 = exit 1', () => {

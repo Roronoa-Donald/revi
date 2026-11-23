@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 8 — Tableaux 2D et chaînes | Algorithmique B1</title>
-<meta name="description" content="Chapitre 8 du cours d'algorithmique B1 : matrices, double boucle, diagonale principale et anti-diagonale, traitement des chaînes caractère par caractère. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 8 — Tableaux à deux dimensions et chaînes | Algo B1</title>
+<meta name="description" content="Chapitre 8 du cours d’algorithmique B1 : Matrices 2D M[1..L][1..C], double boucle vs contre-exemple à une boucle, diagonales d’une matrice carrée et parcours de chaînes. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre8.html">
-<meta property="og:title" content="Chapitre 8 — Tableaux 2D et chaînes | Algorithmique B1">
-<meta property="og:description" content="Chapitre 8 du cours d'algorithmique B1 : matrices, double boucle, diagonale principale et anti-diagonale, traitement des chaînes caractère par caractère. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 8 — Tableaux à deux dimensions et chaînes | Algo B1">
+<meta property="og:description" content="Chapitre 8 du cours d’algorithmique B1 : Matrices 2D M[1..L][1..C], double boucle vs contre-exemple à une boucle, diagonales d’une matrice carrée et parcours de chaînes. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,171 +55,514 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 8</p>
-  <h1>Chapitre 8 — Tableaux à deux dimensions et chaînes</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 8</span>
-    <span class="tag tag--time">≈ 3 h de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 8 — Tableaux à deux dimensions et chaînes</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Un emploi du temps (jours × créneaux), un plateau d’échecs (8 × 8), une image en pixels ou un relevé de notes par étudiant et par matière : dès que les données s’organisent en <strong>lignes et colonnes</strong>, un tableau à une dimension ne suffit plus : on passe au <strong>tableau à deux dimensions (matrice)</strong>. Dans le même esprit, une <strong>chaîne de caractères</strong> se parcourt caractère par caractère comme une suite indexée.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.2 §3</strong> — Calculer un quotient entier <code>DIV</code> et un reste <code>MOD</code>.</li>
+  <li><strong>Ch.4 §1 &amp; §3</strong> — Imbriquer deux boucles <code>Pour</code> (et utiliser un pas négatif <code>Pas -1</code>).</li>
+  <li><strong>Ch.6 §1</strong> — Déclarer et parcourir un tableau 1D <code>T[1..n]</code>.</li>
+  <li><strong>Ch.7 §3</strong> — Connaître la taille d’une collection avec <code>Longueur(...)</code>.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>déclarer</strong>, <strong>remplir</strong> et <strong>parcourir</strong> une matrice <code>M[1..L][1..C]</code> par deux boucles imbriquées, et <strong>calculer</strong> un accès équivalent en une seule boucle via <code>DIV</code>/<code>MOD</code> ; <span class="tpl-covers">Évalué par : q1, q2, q3, q4, algo-c8-e4, algo-c8-e6, algo-c8-e1, algo-c8-e2</span></li>
+  <li><strong>exploiter</strong> les relations d’indices d’une matrice carrée (diagonale principale <code>i = j</code> et anti-diagonale <code>i + j = n + 1</code>) ; <span class="tpl-covers">Évalué par : q5, q6, algo-c8-e5, algo-c8-e2</span></li>
+  <li><strong>parcourir</strong> et <strong>reconstruire</strong> une chaîne de caractères (indices <code>0</code> à <code>Longueur(mot) - 1</code>, immuabilité et concaténation). <span class="tpl-covers">Évalué par : q7, q8, q9, q10, algo-c8-e7, algo-c8-e8, algo-c8-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Matrices 2D : déclaration, lecture et parcours</h2>
+<div class="tpl-explain"><p>Une <strong>matrice</strong> de <code>L</code> lignes et <code>C</code> colonnes se déclare <code>Tableau M[1..L][1..C] : Entiers</code> (ou <code>Réels</code>, <code>Chaînes</code>). La case à la ligne <code>i</code> et à la colonne <code>j</code> s’écrit <code>M[i][j]</code> (toujours <strong>ligne d’abord, colonne ensuite</strong>, indices de <code>1</code> à <code>L</code> et de <code>1</code> à <code>C</code>).</p><p><strong>Schéma classique (deux boucles imbriquées) :</strong> la boucle externe parcourt les lignes <code>i</code> de <code>1</code> à <code>L</code>, et la boucle interne parcourt les colonnes <code>j</code> de <code>1</code> à <code>C</code> (<code>L × C</code> cases visitées). Voici un bloc autonome complet qui initialise et lit une matrice 3 × 4 puis affiche <code>M[2][3]</code> :</p><div class="pseudo">Algorithme LectureMatrice3x4<br>Variable i, j : Entier<br>Début<br>&nbsp;&nbsp;Tableau M[1..3][1..4] : Entiers<br>&nbsp;&nbsp;Pour i De 1 À 3 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Pour j De 1 À 4 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Lire M[i][j]<br>&nbsp;&nbsp;&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Écrire M[2][3]<br>Fin</div><p><strong>Attention (contre-exemple à une seule boucle) :</strong> la méthode à deux boucles imbriquées est le schéma <em>classique</em> le plus lisible, mais ce n’est <strong>pas la seule façon</strong> de parcourir une matrice : avec <code>DIV</code> et <code>MOD</code>, <strong>une seule boucle</strong> suffit aussi à visiter les <code>L × C</code> cases :</p><div class="pseudo">Algorithme ParcoursUneBoucle<br>Variable k, lig, col : Entier<br>Début<br>&nbsp;&nbsp;Tableau M[1..2][1..3] : Entiers<br>&nbsp;&nbsp;M[1][1] ← 1 ; M[1][2] ← 2 ; M[1][3] ← 3<br>&nbsp;&nbsp;M[2][1] ← 4 ; M[2][2] ← 5 ; M[2][3] ← 6<br>&nbsp;&nbsp;Pour k De 0 À 2 * 3 - 1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;lig ← k DIV 3 + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;col ← k MOD 3 + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire M[lig][col]<br>&nbsp;&nbsp;FinPour<br>Fin</div><div class="out">1
+2
+3
+4
+5
+6</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un immeuble avec <code>L</code> étages et <code>C</code> appartements par étage : pour visiter tous les logements, on monte étage par étage (boucle externe <code>i</code>) et, à chaque étage, on passe devant chaque porte de 1 à <code>C</code> (boucle interne <code>j</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre LectureMatrice3x4 sur 1..12 et ParcoursUneBoucle sur k = 4</h3>
+  <ol>
+      <li><span class="tpl-step__label">LectureMatrice3x4</span> <span class="tpl-step__state">Avant : <code>Ligne 1 = [1,2,3,4], Ligne 2 = [5,6,7,8], Ligne 3 = [9,10,11,12]</code> · Après : <code>M[2][3] est la 3e colonne de la 2e ligne : 7.</code></span></li>
+      <li><span class="tpl-step__label">ParcoursUneBoucle (k = 4, C = 3)</span> <span class="tpl-step__state">Avant : <code>lig ← 4 DIV 3 + 1 = 2 ; col ← 4 MOD 3 + 1 = 2</code> · Après : <code>Accède à M[2][2] = 5 en une seule boucle.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Inverser ligne et colonne (écrire <code>M[j][i]</code> alors que <code>j</code> va jusqu’à <code>C &gt; L</code> → erreur hors bornes), ou croire qu’il est impossible de parcourir une matrice autrement qu’avec deux boucles.</span></p>
+  <p><strong>Correction :</strong> <span>Retenez l’ordre <code>M[ligne][colonne]</code> ; utilisez deux boucles imbriquées par clarté, tout en sachant qu’un parcours à une seule boucle via <code>DIV</code>/<code>MOD</code> existe.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit F115 (parcours à une boucle) et hypothèse du rédacteur (inversion M[j][i])</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>M[ligne][colonne]</code> : <code>i</code> de 1 à <code>L</code>, <code>j</code> de 1 à <code>C</code> — deux boucles par clarté, une seule boucle possible via <code>DIV</code>/<code>MOD</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c8-e4, algo-c8-e6, algo-c8-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Matrices carrées : diagonale principale et anti-diagonale</h2>
+<div class="tpl-explain"><p>Une matrice est <strong>carrée d’ordre <code>n</code></strong> lorsqu’elle possède autant de lignes que de colonnes : <code>Tableau M[1..n][1..n] : Entiers</code>. Ses deux diagonales obéissent à des relations d’indices simples qui évitent d’écrire une double boucle :</p><ul><li><strong>Diagonale principale</strong> (du coin haut-gauche au coin bas-droit) : même ligne et même colonne → <code>M[i][i]</code> pour <code>i</code> de <code>1</code> à <code>n</code>.</li><li><strong>Anti-diagonale</strong> (du coin haut-droit au coin bas-gauche) : en base 1, la somme des deux indices vaut toujours <code>n + 1</code>, donc la colonne vaut <code>n + 1 - i</code> → <code>M[i][n + 1 - i]</code>.</li></ul><div class="pseudo">diag ← 0 ; anti ← 0<br>Pour i De 1 À n Faire<br>&nbsp;&nbsp;diag ← diag + M[i][i]<br>&nbsp;&nbsp;anti ← anti + M[i][n + 1 - i]<br>FinPour</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un damier carré : la diagonale principale descend d’un pas à droite à chaque ligne descendue (<code>i, i</code>), tandis que l’anti-diagonale part du coin haut-droit (<code>1, n</code>) et recule d’une colonne à chaque ligne descendue (<code>i, n + 1 - i</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — calculer diag et anti sur la matrice 3 × 3 [[1, 2, 10], [4, 5, 6], [7, 8, 9]]</h3>
+  <ol>
+      <li><span class="tpl-step__label">i = 1</span> <span class="tpl-step__state">Avant : <code>diag = 0, anti = 0 ; n + 1 - 1 = 3</code> · Après : <code>diag ← 0 + M[1][1] = 1 ; anti ← 0 + M[1][3] = 10.</code></span></li>
+      <li><span class="tpl-step__label">i = 2</span> <span class="tpl-step__state">Avant : <code>diag = 1, anti = 10 ; n + 1 - 2 = 2</code> · Après : <code>diag ← 1 + M[2][2] = 6 ; anti ← 10 + M[2][2] = 15.</code></span></li>
+      <li><span class="tpl-step__label">i = 3</span> <span class="tpl-step__state">Avant : <code>diag = 6, anti = 15 ; n + 1 - 3 = 1</code> · Après : <code>diag ← 6 + M[3][3] = 15 ; anti ← 15 + M[3][1] = 22.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>M[i][n - i]</code> en base 1 : pour <code>i = n</code>, <code>n - n = 0</code> déclenche une erreur hors bornes !</span></p>
+  <p><strong>Correction :</strong> <span>En base 1, la somme <code>ligne + colonne</code> sur l’anti-diagonale vaut <code>n + 1</code> (car <code>1 + n = n + 1</code>), donc l’indice de colonne est bien <code>n + 1 - i</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Base 1 : diagonale = <code>M[i][i]</code> ; anti-diagonale = <code>M[i][n + 1 - i]</code> (une seule boucle). »</p>
+<p class="tpl-practice">Pratique guidée : algo-c8-e5, algo-c8-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Chaînes de caractères : parcours, longueur et reconstruction</h2>
+<div class="tpl-explain"><p>Une <code>Chaîne</code> se consulte caractère par caractère à l’aide des crochets <code>mot[i]</code>, et sa taille est donnée par <code>Longueur(mot)</code>. <strong>Point d’attention important dans l’interpréteur du cours :</strong> alors que les tableaux déclarés <code>T[1..n]</code> commencent à l’indice <code>1</code>, les caractères d’une <code>Chaîne</code> sont indexés de <strong><code>0</code> à <code>Longueur(mot) - 1</code></strong> (par exemple dans <code>"CODE"</code> : <code>mot[0] = "C"</code> et <code>mot[3] = "E"</code>).</p><p><strong>Immuabilité :</strong> on ne peut <em>pas</em> écrire <code>mot[0] ← "M"</code> pour modifier un caractère sur place. Pour transformer ou inverser une chaîne, on part d’une chaîne vide <code>res ← ""</code> et on ajoute chaque caractère par <strong>concaténation</strong> (<code>+</code>) :</p><div class="pseudo">Algorithme DemoChaine<br>Variable mot, res : Chaîne<br>Variable i : Entier<br>Début<br>&nbsp;&nbsp;mot ← "ALGO"<br>&nbsp;&nbsp;res ← ""<br>&nbsp;&nbsp;Pour i De Longueur(mot) - 1 À 0 Pas -1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;res ← res + mot[i]<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Écrire res<br>Fin</div><div class="out">OGLA</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un collier de perles scellé : vous pouvez lire chaque perle une par une et compter combien il y en a (<code>Longueur</code>), mais pour changer l’ordre des perles vous devez enfiler un nouveau collier perle après perle (<code>res ← res + mot[i]</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer DemoChaine sur mot = &quot;ALGO&quot; (Longueur = 4)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Départ</span> <span class="tpl-step__state">Avant : <code>res = &quot;&quot;, indices 3 → 2 → 1 → 0</code> · Après : <code>i = 3 : mot[3] = &quot;O&quot; → res = &quot;O&quot;.</code></span></li>
+      <li><span class="tpl-step__label">i = 2, 1, 0</span> <span class="tpl-step__state">Avant : <code>mot[2]=&quot;G&quot;, mot[1]=&quot;L&quot;, mot[0]=&quot;A&quot;</code> · Après : <code>res devient &quot;OG&quot;, puis &quot;OGL&quot;, puis &quot;OGLA&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Parcourir une chaîne de <code>1</code> à <code>Longueur(mot)</code> (qui rate le 1er caractère <code>mot[0]</code> et dépasse à droite), ou tenter <code>mot[i] ← "x"</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Dans l’interpréteur, parcourez toujours une chaîne de <code>0</code> à <code>Longueur(mot) - 1</code> et reconstruisez une nouvelle chaîne par concaténation.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>comportement documenté de l’interpréteur du cours</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Chaîne : indices <code>0</code> à <code>Longueur(mot) - 1</code> ; immuable → on reconstruit avec <code>res ← res + mot[i]</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c8-e7, algo-c8-e8, algo-c8-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>6. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Matrice 2D</strong> — Tableau M[1..L][1..C] : Entiers. Toujours ligne puis colonne : M[i][j]. <code>L × C cases au total</code></li>
+      <li><strong>Parcours matrice</strong> — Méthode classique : 2 boucles Pour imbriquées (i de 1 à L, j de 1 à C) ; 1 seule boucle reste possible avec DIV/MOD. <code>k DIV C + 1 ; k MOD C + 1</code></li>
+      <li><strong>Diagonales (n × n)</strong> — Principale : M[i][i] ; anti-diagonale (base 1) : M[i][n + 1 - i] en une seule boucle. <code>Pour i De 1 À n Faire</code></li>
+      <li><strong>Chaîne (indices)</strong> — Dans l’interpréteur : indices de 0 à Longueur(mot) − 1 ; lecture seule. <code>mot[0] premier, mot[Longueur(mot) - 1] dernier</code></li>
+      <li><strong>Concaténation</strong> — Construire une nouvelle chaîne depuis "" avec +. <code>res ← res + mot[i]</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Confondre M[i][j] (ligne i, colonne j) et M[j][i] provoque des accès hors bornes si L ≠ C.</li>
+      <li>Écrire M[i][n - i] en base 1 accède à la colonne 0 quand i = n (il faut n + 1 - i).</li>
+      <li>Modifier mot[i] ← ... directement est interdit : reconstruisez par concaténation.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>7. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Dans Tableau M[1..4][1..6] : Entiers, que désigne M[3][5] ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Ligne 3, colonne 5</button>
+        <button class="opt">Ligne 5, colonne 3</button>
+        <button class="opt">La 3e valeur d’une matrice de 5 cases</button>
+        <button class="opt">Un accès hors limites car 5 &gt; 4</button>
+      </div>
+      <div class="q__exp">
+        <div>Le premier indice est la ligne (3 ≤ 4) et le second est la colonne (5 ≤ 6) : M[3][5] est parfaitement valide.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Ligne 5, colonne 3 »</span> Le premier crochet désigne toujours la ligne, jamais la colonne.</li>
+        <li><span class="q__refut-label">« La 3e valeur d’une matrice… »</span> Une matrice 4 × 6 comporte 24 cases, pas 5.</li>
+        <li><span class="q__refut-label">« Un accès hors limites… »</span> 5 est un indice de colonne, comparé à C = 6 (et non à L = 4).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Combien de cases contient une matrice déclarée Tableau M[1..3][1..5] : Entiers ?</p>
+      <div class="opts">
+        <button class="opt">8 cases</button>
+        <button class="opt" data-correct="1">15 cases</button>
+        <button class="opt">9 cases</button>
+        <button class="opt">25 cases</button>
+      </div>
+      <div class="q__exp">
+        <div>Une matrice de 3 lignes et 5 colonnes contient 3 × 5 = 15 cases.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 8 cases »</span> 8 = 3 + 5 additionne les dimensions au lieu de les multiplier.</li>
+        <li><span class="q__refut-label">« 9 cases »</span> 9 correspondrait à une matrice carrée 3 × 3.</li>
+        <li><span class="q__refut-label">« 25 cases »</span> 25 correspondrait à une matrice carrée 5 × 5.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Quelle est la méthode à deux boucles étudiée en cours pour parcourir toute une matrice M[1..L][1..C] ?</p>
+      <div class="opts">
+        <button class="opt">Une boucle Pour sur les lignes suivie séparément d’une boucle sur les colonnes</button>
+        <button class="opt">Une boucle TantQue sans jamais utiliser d’indice de colonne</button>
+        <button class="opt" data-correct="1">Deux boucles Pour imbriquées (une seule boucle reste aussi possible via DIV et MOD)</button>
+        <button class="opt">Quatre boucles Pour imbriquées afin de couvrir les quatre bords de la matrice</button>
+      </div>
+      <div class="q__exp">
+        <div>Le schéma classique imbrique deux boucles Pour (i de 1 à L, j de 1 à C), même si un parcours à une seule boucle via DIV/MOD existe aussi.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Une boucle Pour sur les lignes… »</span> Deux boucles séparées (non imbriquées) ne visiteraient pas chaque couple (i, j).</li>
+        <li><span class="q__refut-label">« Une boucle TantQue sans jamais utiliser… »</span> Il faut bien faire varier ligne et colonne pour atteindre toutes les cases.</li>
+        <li><span class="q__refut-label">« Quatre boucles Pour imbriquées afin… »</span> Deux dimensions nécessitent au plus deux boucles imbriquées (ou une seule avec DIV/MOD), jamais quatre.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Dans le contre-exemple à une seule boucle sur M[1..2][1..3] (Pour k De 0 À 5), que donnent k DIV 3 + 1 et k MOD 3 + 1 pour k = 3 ?</p>
+      <div class="opts">
+        <button class="opt">Ligne 1, colonne 3</button>
+        <button class="opt">Ligne 1, colonne 1</button>
+        <button class="opt">Ligne 2, colonne 3</button>
+        <button class="opt" data-correct="1">Ligne 2, colonne 1</button>
+      </div>
+      <div class="q__exp">
+        <div>3 DIV 3 + 1 = 2 et 3 MOD 3 + 1 = 1 : k = 3 tombe exactement au début de la 2e ligne (M[2][1]).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Ligne 1, colonne 3 »</span> Ligne 1 colonne 3 correspond à k = 2 (2 DIV 3 + 1 = 1, 2 MOD 3 + 1 = 3).</li>
+        <li><span class="q__refut-label">« Ligne 1, colonne 1 »</span> Ligne 1 colonne 1 correspond à k = 0.</li>
+        <li><span class="q__refut-label">« Ligne 2, colonne 3 »</span> Ligne 2 colonne 3 correspond à k = 5 (5 DIV 3 + 1 = 2, 5 MOD 3 + 1 = 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">En base 1, sur une matrice carrée M[1..n][1..n], quelle expression accède à la case de l’anti-diagonale à la ligne i ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">M[i][n + 1 - i]</button>
+        <button class="opt">M[i][n - i]</button>
+        <button class="opt">M[i][i]</button>
+        <button class="opt">M[n][i]</button>
+      </div>
+      <div class="q__exp">
+        <div>En base 1, i + j = n + 1 : pour i = 1 on obtient j = n, et pour i = n on obtient j = 1.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« M[i][n - i] »</span> Pour i = n, n - i vaut 0, qui est hors limites en base 1.</li>
+        <li><span class="q__refut-label">« M[i][i] »</span> M[i][i] désigne la diagonale principale, pas l’anti-diagonale.</li>
+        <li><span class="q__refut-label">« M[n][i] »</span> M[n][i] parcourt seulement la dernière ligne horizontale de la matrice.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Combien de boucles suffisent pour calculer la somme de la diagonale principale d’une matrice carrée n × n ?</p>
+      <div class="opts">
+        <button class="opt">Toujours deux boucles imbriquées obligatoires</button>
+        <button class="opt" data-correct="1">Une seule boucle Pour i De 1 À n Faire</button>
+        <button class="opt">Autant de boucles que de valeurs négatives</button>
+        <button class="opt">Aucune boucle, une seule addition suffit pour tout n</button>
+      </div>
+      <div class="q__exp">
+        <div>Comme j = i sur la diagonale principale, une seule boucle sur i additionne M[i][i] en n tours au lieu de n × n.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Toujours deux boucles imbriquées obligatoires »</span> Deux boucles avec Si i = j parcourent inutilement n × n cases alors que n suffisent.</li>
+        <li><span class="q__refut-label">« Autant de boucles que de valeurs… »</span> Le signe des valeurs n’influe pas sur le nombre de boucles nécessaires.</li>
+        <li><span class="q__refut-label">« Aucune boucle, une seule addition suffit… »</span> Quand n est saisi au clavier, on ne peut pas écrire n additions à la main.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Dans l’interpréteur du cours, pour mot ← "SALUT", quels sont les indices du premier et du dernier caractère ?</p>
+      <div class="opts">
+        <button class="opt">1 et 5</button>
+        <button class="opt">0 et 5</button>
+        <button class="opt" data-correct="1">0 et 4</button>
+        <button class="opt">1 et 4</button>
+      </div>
+      <div class="q__exp">
+        <div>Longueur("SALUT") vaut 5 et les chaînes sont indexées à partir de 0 : premier caractère à 0 ("S"), dernier à 4 ("T").</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 1 et 5 »</span> 1..5 est l’indexation d’un tableau Tableau T[1..5], pas celle d’une Chaîne dans l’interpréteur.</li>
+        <li><span class="q__refut-label">« 0 et 5 »</span> L’indice 5 vaut Longueur(mot) et dépasse la fin de la chaîne.</li>
+        <li><span class="q__refut-label">« 1 et 4 »</span> Partir de 1 oublierait la première lettre "S" située en mot[0].</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Que se passe-t-il si on tente d’écrire mot[0] ← "B" sur une variable Chaîne ?</p>
+      <div class="opts">
+        <button class="opt">La première lettre de mot devient "B" en place</button>
+        <button class="opt">La lettre "B" est ajoutée automatiquement à la fin de mot</button>
+        <button class="opt">Toute la chaîne mot est effacée et remplacée par "B"</button>
+        <button class="opt" data-correct="1">Une erreur se produit car une chaîne est immuable</button>
+      </div>
+      <div class="q__exp">
+        <div>Une chaîne ne se modifie pas case par case : il faut construire une nouvelle chaîne par concaténation.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La première lettre de mot devient… »</span> Contrairement à un tableau, une chaîne ne permet pas l’affectation sur une case isolée.</li>
+        <li><span class="q__refut-label">« La lettre &quot;B&quot; est ajoutée automatiquement… »</span> Pour ajouter "B" à la fin, il faut écrire mot ← mot + "B".</li>
+        <li><span class="q__refut-label">« Toute la chaîne mot est effacée… »</span> L’instruction échoue avant toute modification de mot.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Pour inverser mot, quelle boucle parcourt tous ses caractères du dernier au premier ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Pour i De Longueur(mot) - 1 À 0 Pas -1 Faire</button>
+        <button class="opt">Pour i De Longueur(mot) À 1 Pas -1 Faire</button>
+        <button class="opt">Pour i De 0 À Longueur(mot) - 1 Faire</button>
+        <button class="opt">Pour i De Longueur(mot) - 1 À 0 Faire (sans Pas)</button>
+      </div>
+      <div class="q__exp">
+        <div>On part du dernier indice Longueur(mot) − 1 et on descend jusqu’à 0 inclus avec Pas -1.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Pour i De Longueur(mot) À… »</span> Longueur(mot) est hors bornes et on s’arrêterait avant le premier caractère mot[0].</li>
+        <li><span class="q__refut-label">« Pour i De 0 À Longueur(mot)… »</span> Cette boucle lit mot dans l’ordre normal, pas à l’envers.</li>
+        <li><span class="q__refut-label">« Pour i De Longueur(mot) - 1 À 0 Faire… »</span> Sans Pas -1, la boucle a un pas par défaut +1 et fait 0 tour dès que Longueur(mot) &gt; 1.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans l’inversion d’une chaîne, quelle doit être la valeur initiale de l’accumulateur inverse avant la boucle ?</p>
+      <div class="opts">
+        <button class="opt">0</button>
+        <button class="opt" data-correct="1">"" (chaîne vide)</button>
+        <button class="opt">mot</button>
+        <button class="opt">Longueur(mot)</button>
+      </div>
+      <div class="q__exp">
+        <div>"" est l’élément neutre de la concaténation : ajouter les caractères un par un à "" reconstruit le mot inversé.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 0 »</span> 0 est un entier, pas l’élément neutre d’une chaîne de caractères.</li>
+        <li><span class="q__refut-label">« mot »</span> Partir de mot garderait tout le mot original devant les caractères inversés.</li>
+        <li><span class="q__refut-label">« Longueur(mot) »</span> Longueur(mot) est un entier, pas une chaîne vide.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Un amphithéâtre se décrit par des rangées et des sièges : une seule coordonnée ne suffit pas pour
-    désigner votre place. De même, une grille de notes (étudiants × matières) demande deux indices. Et quand
-    l'information devient du texte, la chaîne se parcourt exactement comme un tableau de caractères.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>déclarer et remplir un tableau à deux dimensions ;</li>
-      <li>parcourir une matrice avec une double boucle (somme, maximum) ;</li>
-      <li>exploiter la diagonale principale et l'anti-diagonale d'une matrice carrée ;</li>
-      <li>traiter une chaîne comme une collection indexée de caractères.</li>
-    </ol>
-  </div>
-
-  <h2>1. Une matrice, c'est un tableau de tableaux</h2>
-  <p><strong>Définition.</strong> Un tableau à deux dimensions (matrice) range ses éléments selon deux indices :
-  le premier désigne la <em>ligne</em>, le second la <em>colonne</em>. On déclare ses deux tailles à l'avance.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Tableau T[1..L, 1..C] : Entiers<br>Pour i de 1 à L Faire<br>&nbsp;&nbsp;Pour j de 1 à C Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "T[", i, ",", j, "] = "<br>&nbsp;&nbsp;&nbsp;&nbsp;Lire T[i, j]<br>&nbsp;&nbsp;FinPour<br>FinPour</div>
-  <pre><code><span class="k">var</span>
-  t: <span class="k">array</span>[1..3, 1..4] <span class="k">of</span> integer;
-  i, j: integer;
-<span class="k">begin</span>
-  <span class="k">for</span> i := 1 <span class="k">to</span> 3 <span class="k">do</span>
-    <span class="k">for</span> j := 1 <span class="k">to</span> 4 <span class="k">do</span>
-      readln(t[i, j]);
-<span class="k">end</span>;</code></pre>
-  <p>Dans cet exemple Python, saisissez trois lignes de quatre entiers séparés par des espaces.</p>
-  <pre><code><span class="c"># Python : une liste de listes, indices a partir de 0</span>
-matrice = []
-<span class="k">for</span> i <span class="k">in</span> range(3):
-    ligne = [int(v) <span class="k">for</span> v <span class="k">in</span> input().split()]
-    matrice.append(ligne)
-
-<span class="k">print</span>(matrice[1][2])   <span class="c"># ligne 2, colonne 3 (0-based)</span></code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — deux conventions d'indices</div>
-    <p>Pascal et le pseudo-code numérotent souvent à partir de 1 ; Python à partir de 0. Les formules de
-    l'examen sont en général écrites avec des indices qui commencent à 1 : retranscris-les en décalant d'une
-    unité, mais ne mélange jamais les deux conventions dans le même programme.</p>
-  </div>
-
-  <h2>2. Parcourir une matrice : la double boucle</h2>
-  <p>Une méthode classique pour visiter chaque cellule utilise une boucle pour les lignes qui contient une boucle pour les colonnes. La somme
-  des éléments illustre le schéma :</p>
-  <pre><code>total = 0
-<span class="k">for</span> ligne <span class="k">in</span> matrice:
-    <span class="k">for</span> valeur <span class="k">in</span> ligne:
-        total += valeur</code></pre>
-  <p>Le nombre d'itérations est le produit des deux tailles : une matrice 3 × 4 impose 12 tours de boucle
-  interne. Pour la somme, l'ordre des deux boucles n'a pas d'importance ; pour certains parcours (par colonne),
-  c'est lui qui décide.</p>
-
-  <div class="box box--it">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Intuition</div>
-    <p>La boucle externe avance d'une ligne comme la main qui descend une page ; la boucle interne lit la ligne
-    de gauche à droite comme l'œil qui balaie. On ne change de ligne qu'une fois la ligne courante finie.</p>
-  </div>
-
-  <details>
-    <summary>Pour aller plus loin — un indice linéaire</summary>
-    <p>Pour une matrice rectangulaire non vide, une seule boucle est aussi possible : <code>//</code> retrouve
-    la ligne et <code>%</code> la colonne à partir d'un indice linéaire.</p>
-    <pre><code>matrice = [[1, 2, 3], [4, 5, 6]]
-lignes = len(matrice)
-colonnes = len(matrice[0])
-<span class="k">for</span> indice <span class="k">in</span> range(lignes * colonnes):
-    ligne = indice // colonnes
-    colonne = indice % colonnes
-    print(matrice[ligne][colonne])</code></pre>
-  </details>
-
-  <h2>3. Diagonales d'une matrice carrée</h2>
-  <p><strong>Définition.</strong> Dans une matrice carrée de taille n, la <em>diagonale principale</em> réunit les
-  éléments où l'indice de ligne égale l'indice de colonne. L'<em>anti-diagonale</em> réunit ceux dont les indices
-  sont complémentaires : leur somme vaut la taille plus une (convention 1-based).</p>
-  <table>
-    <tr><th>Diagonale</th><th>Convention 1-based</th><th>Convention Python (0-based)</th></tr>
-    <tr><td>Principale</td><td>T[i, i]</td><td>matrice[i][i]</td></tr>
-    <tr><td>Anti-diagonale</td><td>T[i, n + 1 - i]</td><td>matrice[i][n - 1 - i]</td></tr>
-  </table>
-  <pre><code>diagonale = 0
-anti_diagonale = 0
-<span class="k">for</span> i <span class="k">in</span> range(n):
-    diagonale += matrice[i][i]
-    anti_diagonale += matrice[i][n - 1 - i]</code></pre>
-  <p>Une seule boucle suffit : les deux diagonales visitent exactement un élément par ligne. C'est l'indice qui
-  fait le travail, pas la double boucle.</p>
-
-  <h2>4. Les chaînes, des tableaux de caractères</h2>
-  <p><strong>Définition.</strong> Une chaîne est une suite finie de caractères, indexée comme un tableau : chaque
-  position porte un caractère unique. Sa <em>longueur</em> se connaît sans compter (<code>length</code> en Pascal,
-  <code>len</code> en Python).</p>
-  <pre><code><span class="k">var</span>
-  mot: <span class="k">string</span>;
-<span class="k">begin</span>
-  readln(mot);
-  writeln(mot[1]);          <span class="c">{ premier caractere, indices 1-based }</span>
-  writeln(length(mot));     <span class="c">{ longueur }</span>
-<span class="k">end</span>;</code></pre>
-  <pre><code>mot = <span class="k">input</span>()
-<span class="k">print</span>(mot[0])        <span class="c"># premier caractere, indices 0-based</span>
-<span class="k">print</span>(<span class="k">len</span>(mot))      <span class="c"># longueur</span>
-<span class="k">print</span>(mot[len(mot) - 1])   <span class="c"># dernier caractere</span></code></pre>
-  <p>Reconstruire une chaîne se fait en partant d'une chaîne vide et en ajoutant les caractères un à un, dans
-  l'ordre voulu. Pour inverser un mot, on parcourt les positions du dernier au premier :</p>
-  <pre><code>inverse = ""
-<span class="k">for</span> i <span class="k">in</span> range(len(mot) - 1, -1, -1):
-    inverse += mot[i]</code></pre>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> Le pas de la boucle</div>
-    <p>La forme <code>range(début, arrêt, pas)</code> descend quand le pas vaut -1 : l'arrêt est exclu, d'où le
-    second -1 pour englober la position 0. En Pascal, la boucle <code>for...downto</code> joue le même rôle.</p>
-  </div>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>8. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c8-e4" data-lab
+     data-exercise="algo-c8-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="M[1][2] = 9 (ligne 1, colonne 2).">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c8-e4) — Coordonnées dans une matrice 2D
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de M[2][3]]
+# Données : Ligne 2, colonne 3 :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Valeur de M[3][1]]
+# Données : Ligne 3, colonne 1 :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Nombre total de cases de M[1..3][1..4]]
+# Données : Total de cases :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Lire une case M[i][j] dans une matrice</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c8-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un tableau de résultats mensuels est rangé dans une matrice M[1..3][1..4] (3 lignes, 4 colonnes) indexée à partir de 1.</p>
+<p><strong>Donnée.</strong> Matrice M[1..3][1..4] :</p>
+<pre>Ligne 1 : 4  9  2  7
+Ligne 2 : 6  1  8  5
+Ligne 3 : 3  10 11 12
+Cas 1 : valeur de M[2][3] (ligne 2, colonne 3).
+Cas 2 : valeur de M[3][1] (ligne 3, colonne 1).
+Cas 3 : nombre total de cases de M[1..3][1..4].</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Dans cette même grille, M[1][2] désigne la ligne 1, colonne 2, soit 9. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>M[1][2] = 9 (ligne 1, colonne 2).</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Le premier indice entre crochets désigne toujours la ligne, le second la colonne (tous deux à partir de 1).</li>
+        <li>Une matrice de L lignes et C colonnes contient L × C cases.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c8-e5" data-lab
+     data-exercise="algo-c8-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Sur [[1, 3], [4, 2]], diagonale = 3, anti-diagonale = 7.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c8-e5) — Diagonale principale et anti-diagonale
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Somme de la diagonale principale]
+# Données : Entier :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Colonne j de l’anti-diagonale pour i = 1 (n = 3)]
+# Données : Indice j :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Somme de l’anti-diagonale]
+# Données : Entier :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Repérer les diagonales d’une matrice carrée</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c8-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Sur une matrice carrée d’ordre n (indexée de 1 à n), vous appliquez les relations d’indices de la diagonale principale et de l’anti-diagonale.</p>
+<p><strong>Donnée.</strong> Matrice carrée M[1..3][1..3] (n = 3) :</p>
+<pre>Ligne 1 : 2  4  6
+Ligne 2 : 1  5  9
+Ligne 3 : 8  3  7
+Cas 1 : somme de la diagonale principale (M[i][i] pour i = 1, 2, 3).
+Cas 2 : indice de colonne j de l’anti-diagonale à la ligne i = 1 (formule j = n + 1 - i).
+Cas 3 : somme de l’anti-diagonale (M[i][n + 1 - i] pour i = 1, 2, 3).</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Sur une matrice 2 × 2 [[1, 3], [4, 2]], la diagonale principale vaut 1 + 2 = 3 et l’anti-diagonale 3 + 4 = 7. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Sur [[1, 3], [4, 2]], diagonale = 3, anti-diagonale = 7.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Diagonale principale : additionnez les cases où ligne = colonne (M[1][1], M[2][2], M[3][3]).</li>
+        <li>Anti-diagonale en base 1 : la somme des deux indices vaut toujours n + 1 (ici 4).</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c8-e6" data-lab
+     data-exercise="algo-c8-e6"
+     data-language="algo"
+     data-height="300"
+     data-stdin="2&#10;3&#10;1 2 3&#10;10 20 30&#10;2">
+  <script type="text/plain" data-lab-starter>Algorithme SommeLigne
+Variable L, C, i, j, k, somme : Entier
+Début
+  Lire L, C
+  Tableau M[1..L][1..C] : Entiers
+  Pour i De 1 À L Faire
+    Pour j De 1 À C Faire
+      Lire M[i][j]
+    FinPour
+  FinPour
+  Lire k
+  // À compléter : additionner les C éléments de la ligne k et écrire la somme.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Somme d’une ligne précise d’une matrice</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> À partir de la matrice M[1..L][1..C] déjà remplie, parcourez la ligne k de la colonne 1 à C et écrivez la somme de ses éléments.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Dans un tableau de ventes (lignes = magasins, colonnes = trimestres), vous calculez le total d’un seul magasin identifié par son numéro de ligne k.</p>
+<p><strong>Donnée.</strong> L et C (dimensions ≥ 1), puis L lignes de C entiers, puis un numéro de ligne k (1 ≤ k ≤ L).</p>
+<p><strong>Attendu.</strong> À partir de la matrice M[1..L][1..C] déjà remplie, parcourez la ligne k de la colonne 1 à C et écrivez la somme de ses éléments.</p>
+<p><strong>Exemple.</strong> Pour une matrice 2 × 3 [[1, 2, 3], [10, 20, 30]] et k = 2, la somme de la ligne 2 vaut 60. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte des C éléments de la ligne k.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
+3
+1 2 3
+10 20 30
+2</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>60</pre></div>
+    </div>
+    <p class="lab__note">Ligne 2 : 10 + 20 + 30 = 60.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>La ligne k est fixée : une seule boucle Pour sur les colonnes j de 1 à C suffit.</li>
+        <li>Additionnez chaque case M[k][j] dans un accumulateur initialisé à 0.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c8-e1" data-lab
      data-exercise="algo-c8-e1"
      data-language="algo"
      data-height="300"
      data-stdin="2&#10;3&#10;1 2 3&#10;4 5 6">
-  <script type="text/plain" data-lab-starter>Début
-  Lire l, c
-  Tableau m[l][c] : Entiers
-  Pour i De 0 A l - 1 Faire
-    Pour j De 0 A c - 1 Faire
-      Lire m[i][j]
+  <script type="text/plain" data-lab-starter>Algorithme SommeMatrice
+Variable L, C, i, j, somme : Entier
+Début
+  Lire L, C
+  Tableau M[1..L][1..C] : Entiers
+  Pour i De 1 À L Faire
+    Pour j De 1 À C Faire
+      Lire M[i][j]
     FinPour
   FinPour
-
-  // À compléter : additionner tous les éléments de la matrice
-  // et afficher la somme.
+  // À compléter : additionner tous les éléments de M[1..L][1..C] et écrire la somme.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Somme d’une matrice</h3>
+    <h3 class="lab__title">Exercice 4 — Somme d’une matrice</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Parcourir un tableau à deux dimensions.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier l (lignes), un entier c (colonnes), puis l × c entiers rangés ligne par ligne (chaque ligne contient c valeurs séparées par des espaces). Affichez la somme de tous les éléments de la matrice.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Additionnez tous les éléments de M[1..L][1..C] par un double parcours lignes puis colonnes, puis écrivez la somme totale.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous totalisez l’ensemble des valeurs numériques d’une grille rectangulaire à L lignes et C colonnes.</p>
+<p><strong>Donnée.</strong> Un entier L (lignes), un entier C (colonnes), puis L lignes de C entiers séparés par des espaces.</p>
+<p><strong>Attendu.</strong> Additionnez tous les éléments de M[1..L][1..C] par un double parcours lignes puis colonnes, puis écrivez la somme totale.</p>
+<p><strong>Exemple.</strong> Pour la matrice 2 × 3 [[1, 2, 3], [4, 5, 6]], la somme vaut 21. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte de tous les éléments, y compris avec une seule ligne ou des valeurs négatives.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
 3
@@ -229,11 +572,109 @@ Fin
     </div>
     <p class="lab__note">1 + 2 + 3 + 4 + 5 + 6 = 21.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Le parcours naturel imbrique deux boucles : une par ligne, une par colonne.</li>
-        <li>Un accumulateur unique suffit : chaque case visitée ajoute sa contribution.</li>
-        <li>Étapes : somme = 0 ; Pour i De 0 A l-1 : Pour j De 0 A c-1 : somme = somme + m[i][j] ; afficher somme.</li>
+        <li>Initialisez un unique accumulateur somme ← 0 avant les deux boucles imbriquées.</li>
+        <li>La boucle externe parcourt les lignes (1 à L) et la boucle interne parcourt les colonnes (1 à C) en ajoutant M[i][j].</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c8-e7" data-lab
+     data-exercise="algo-c8-e7"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour &quot;CODE&quot; : longueur 4, dernier indice 3, mot[0] = C.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c8-e7) — Indices dans une chaîne
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Longueur("ALGO2026")]
+# Données : Nombre de caractères :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Indice du dernier caractère de "ALGO2026"]
+# Données : Indice :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Caractère mot[2] dans "ALGO2026"]
+# Données : Caractère (sans guillemets) :
+# @widget:text
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Indexation et longueur d’une chaîne de caractères</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c8-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 et 2 : entiers. Cas 3 : une seule lettre majuscule (sans guillemets).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Dans l’interpréteur du cours, les caractères d’une Chaîne sont indexés de 0 à Longueur(mot) − 1. Vous vérifiez les indices sur un mot concret avant de programmer.</p>
+<p><strong>Donnée.</strong> Soit mot ← "ALGO2026" :</p>
+<pre>Cas 1 : valeur renvoyée par Longueur(mot).
+Cas 2 : indice du dernier caractère de mot.
+Cas 3 : caractère obtenu par mot[2].</pre>
+<p><strong>Attendu.</strong> Cas 1 et 2 : entiers. Cas 3 : une seule lettre majuscule (sans guillemets).</p>
+<p><strong>Exemple.</strong> Pour mot ← "CODE", Longueur(mot) vaut 4, mot[0] vaut C et le dernier caractère est à l’indice 3 (E). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois valeurs exactes.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour "CODE" : longueur 4, dernier indice 3, mot[0] = C.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>L’indexation d’une Chaîne démarre à 0 : mot[0] est le 1er caractère, mot[1] le 2e, etc.</li>
+        <li>L’indice du dernier caractère vaut toujours Longueur(mot) − 1.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c8-e8" data-lab
+     data-exercise="algo-c8-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="ananas&#10;a">
+  <script type="text/plain" data-lab-starter>Algorithme CompterCaractere
+Variable mot, cible : Chaîne
+Variable i, compteur : Entier
+Début
+  Lire mot
+  Lire cible
+  // À compléter : compter combien de fois cible apparaît dans mot, puis écrire compteur.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Compter un caractère dans un mot</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Parcourez mot de l’indice 0 à Longueur(mot) − 1, comptez les occurrences exactes de cible (sensible à la casse), puis écrivez ce nombre.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un analyseur de texte compte combien de fois une lettre donnée apparaît dans un mot.</p>
+<p><strong>Donnée.</strong> Un mot (sans espace) sur la première ligne, puis un caractère cible sur la seconde ligne.</p>
+<p><strong>Attendu.</strong> Parcourez mot de l’indice 0 à Longueur(mot) − 1, comptez les occurrences exactes de cible (sensible à la casse), puis écrivez ce nombre.</p>
+<p><strong>Exemple.</strong> Dans « ananas », la lettre « a » apparaît 3 fois : le programme écrit 3. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact d’occurrences (y compris 0 si la lettre est absente).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>ananas
+a</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>3</pre></div>
+    </div>
+    <p class="lab__note">Trois lettres a dans ananas.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Initialisez un compteur à 0 avant la boucle Pour sur les indices de 0 à Longueur(mot) − 1.</li>
+        <li>Comparez chaque caractère mot[i] à cible avec un test Si.</li>
       </ol>
     </details>
   </div>
@@ -244,29 +685,27 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="3&#10;1 2 3&#10;4 5 6&#10;7 8 9">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme DiagonalesMatrice
+Variable n : Entier
+// À compléter : déclarer M[1..n][1..n], la lire, calculer les sommes des deux diagonales et les écrire.
+Début
   Lire n
-  Tableau m[n][n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Pour j De 0 A n - 1 Faire
-      Lire m[i][j]
-    FinPour
-  FinPour
-
-  // À compléter : somme de la diagonale principale (m[i][i]) et de
-  // l'anti-diagonale (colonne qui diminue quand la ligne augmente).
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Diagonale d’une matrice carrée</h3>
+    <h3 class="lab__title">Exercice 7 — Diagonale d’une matrice carrée</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Exploiter la relation entre indices de ligne et de colonne.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n lignes de n entiers. Affichez la somme de la diagonale principale (éléments où numéro de ligne et numéro de colonne sont égaux), puis celle de l’anti-diagonale, chacune sur sa ligne.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Remplissez Tableau M[1..n][1..n] : Entiers, calculez la somme de la diagonale principale puis celle de l’anti-diagonale en une seule boucle, et écrivez ces deux sommes sur deux lignes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Sur une grille carrée d’ordre n, vous calculez en un seul parcours la somme des deux diagonales sans double boucle inutile.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n lignes de n entiers séparés par des espaces.</p>
+<p><strong>Attendu.</strong> Remplissez Tableau M[1..n][1..n] : Entiers, calculez la somme de la diagonale principale puis celle de l’anti-diagonale en une seule boucle, et écrivez ces deux sommes sur deux lignes.</p>
+<p><strong>Exemple.</strong> Pour la matrice 3 × 3 [[1, 2, 3], [4, 5, 6], [7, 8, 9]], la diagonale vaut 15 (1+5+9) et l’anti-diagonale vaut 15 (3+5+7). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux sommes exactes sur deux lignes (y compris pour n = 1 où la cellule unique appartient aux deux diagonales).</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
 1 2 3
@@ -277,11 +716,10 @@ Fin
     </div>
     <p class="lab__note">Diagonale 1 + 5 + 9 ; anti-diagonale 3 + 5 + 7.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Sur la diagonale principale, ligne et colonne portent le même indice : une seule boucle suffit.</li>
-        <li>Sur l’anti-diagonale, la colonne vaut l’indice complémentaire : dernière colonne pour la première ligne, et ainsi de suite.</li>
-        <li>Étapes : diag = 0 et anti = 0 ; Pour i De 0 A n-1 : diag = diag + m[i][i] ; anti = anti + m[i][n - 1 - i] ; afficher diag puis anti.</li>
+        <li>Déclarez et lisez d’abord la matrice M[1..n][1..n] avec deux boucles imbriquées de 1 à n.</li>
+        <li>Une seule boucle sur i de 1 à n suffit ensuite : la diagonale principale est en (i, i) et la colonne de l’anti-diagonale décroît de n à 1 quand i croît de 1 à n.</li>
       </ol>
     </details>
   </div>
@@ -292,170 +730,81 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="bonjour">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme InverserChaine
+Variable mot : Chaîne
+// À compléter : déclarer les variables utiles, reconstruire le mot à l'envers et l'écrire.
+Début
   Lire mot
-
-  // À compléter : reconstruire le mot à l'envers (du dernier caractère
-  // au premier) par concaténation, puis l'afficher.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Inverser une chaîne sans découpage automatique</h3>
+    <h3 class="lab__title">Exercice 8 — Inverser une chaîne sans découpage automatique</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Traiter une chaîne comme une collection indexée.</p>
-    <div class="lab__brief"><p>Le programme reçoit un mot (sans espace). Affichez-le à l’envers en le reconstruisant caractère par caractère : partez d’une chaîne vide et ajoutez les caractères du dernier au premier (le prédéfini <code>Longueur</code> donne la taille, l’indexation démarre à zéro).</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Partez d’une chaîne vide et ajoutez les caractères de mot du dernier (indice Longueur(mot) − 1) au premier (indice 0), puis écrivez la chaîne inversée.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Les chaînes étant immuables, vous reconstruisez un mot à l’envers caractère par caractère par concaténation.</p>
+<p><strong>Donnée.</strong> Un mot non vide (sans espace) lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Partez d’une chaîne vide et ajoutez les caractères de mot du dernier (indice Longueur(mot) − 1) au premier (indice 0), puis écrivez la chaîne inversée.</p>
+<p><strong>Exemple.</strong> Pour « bonjour », le programme écrit « ruojnob ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le mot inversé exact, y compris pour un mot d’une seule lettre ou un palindrome.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>bonjour</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>ruojnob</pre></div>
     </div>
     <p class="lab__note">Le mot lu de droite à gauche.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Une chaîne se lit case par case comme un tableau : chaque position porte un caractère.</li>
-        <li>Reconstruire se fait en partant d’une chaîne vide et en concaténant les caractères dans l’ordre voulu.</li>
-        <li>Étapes : inverse = "" ; Pour i De Longueur(mot) - 1 A 0 Pas -1 Faire : inverse = inverse &amp; mot[i] ; afficher inverse.</li>
+        <li>Initialisez une chaîne accumulateur vide "" avant la boucle.</li>
+        <li>Parcourez les indices à rebours avec un pas de −1 depuis le dernier caractère jusqu’à 0, en concaténant chaque caractère lu.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">En Python, comment accède-t-on à l'élément de la ligne 2, colonne 3 d'une matrice M ?</p>
-      <div class="opts">
-        <button class="opt">M[2][3]</button>
-        <button class="opt" data-correct="1">M[1][2]</button>
-        <button class="opt">M[2, 3]</button>
-      </div>
-      <div class="q__exp">Les indices Python partent de 0 : ligne 2 donne 1, colonne 3 donne 2.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans la méthode à deux boucles étudiée, comment parcourt-on les lignes et leurs colonnes ?</p>
-      <div class="opts">
-        <button class="opt">Deux boucles successives et indépendantes</button>
-        <button class="opt">Une boucle limitée aux lignes</button>
-        <button class="opt" data-correct="1">Deux boucles imbriquées : les colonnes à l'intérieur des lignes</button>
-      </div>
-      <div class="q__exp">La boucle interne parcourt les colonnes de chaque ligne ; deux boucles indépendantes
-      ou un parcours limité aux lignes ne suivent pas ce schéma. Une seule boucle avec indice linéaire est
-      aussi possible, mais ce n'est pas la méthode demandée.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans la diagonale principale d'une matrice carrée…</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">l'indice de ligne égale l'indice de colonne</button>
-        <button class="opt">ligne + colonne = n</button>
-        <button class="opt">la colonne vaut n - ligne</button>
-      </div>
-      <div class="q__exp">T[i, i] : même indice des deux côtés.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Anti-diagonale d'un tableau T[1..n, 1..n] : la colonne vaut…</p>
-      <div class="opts">
-        <button class="opt">i</button>
-        <button class="opt" data-correct="1">n + 1 - i</button>
-        <button class="opt">n - i</button>
-      </div>
-      <div class="q__exp">La somme ligne + colonne reste constante et vaut n + 1.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut len("algo") en Python ?</p>
-      <div class="opts">
-        <button class="opt">3</button>
-        <button class="opt">5</button>
-        <button class="opt" data-correct="1">4</button>
-      </div>
-      <div class="q__exp">Quatre caractères, numérotés de 0 à 3.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pour afficher un mot à l'envers sans slicing, on…</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">reconstruit une chaîne du dernier caractère au premier</button>
-        <button class="opt">trie les caractères puis les affiche</button>
-        <button class="opt">affiche la chaîne deux fois</button>
-      </div>
-      <div class="q__exp">On part d'une chaîne vide et on ajoute les caractères en partant de la fin.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Permuter ligne et colonne</strong> : T[i][j] et T[j][i] ne désignent pas la même cellule.</li>
-      <li><strong>Mélanger les conventions d'indices</strong> dans un même programme.</li>
-      <li><strong>Boucle interne qui tourne sur les lignes</strong> : relire l'énoncé, savoir ce que chaque indice désigne.</li>
-      <li><strong>Formule d'anti-diagonale décalée</strong> : la vérifier sur une matrice 2 × 2 dessinée.</li>
-      <li><strong>Indexer une chaîne au-delà de sa longueur</strong> : le dernier indice est longueur - 1 en Python.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>9. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.tableau2d</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.matrice-diagonale</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.chaine-parcours</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Travailler sur une matrice</div>
-    <ol>
-      <li><strong>Dessiner</strong> la matrice sur papier avec ses indices de ligne et de colonne.</li>
-      <li><strong>Nommer</strong> ce que représente chaque indice (i = ligne, j = colonne) dans un commentaire.</li>
-      <li><strong>Écrire</strong> la double boucle, puis la relation d'indices demandée (diagonale, voisin...).</li>
-      <li><strong>Vérifier les bornes</strong> : première et dernière ligne, première et dernière colonne.</li>
-      <li><strong>Tester</strong> sur le plus petit cas : une matrice 1 × 1, puis 2 × 2.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Une matrice a deux indices : ligne d'abord, colonne ensuite.</li>
-      <li>Parcours complet = double boucle imbriquée ; le nombre de tours vaut lignes × colonnes.</li>
-      <li>Diagonale principale : T[i, i] ; anti-diagonale : T[i, n + 1 - i] (1-based).</li>
-      <li>Une chaîne s'indexe comme un tableau de caractères ; longueur = len.</li>
-      <li>Inverser = reconstruire du dernier indice vers le premier.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je me repère dans une matrice sans confondre les deux indices.</li>
-      <li>J'écris une double boucle de lecture ou de calcul sans hésiter.</li>
-      <li>Je retrouve les formules des deux diagonales.</li>
-      <li>Je parcours une chaîne dans les deux sens.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>matrice</li><li>ligne et colonne</li><li>double boucle</li><li>diagonale principale</li>
-      <li>anti-diagonale</li><li>chaîne de caractères</li><li>indice</li><li>longueur</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>10. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2 avec une matrice dessinée.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3-4 de l'atelier.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : revérifie la formule de l'anti-diagonale.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : passez au chapitre 9, les algorithmes classiques.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs 1 et 3 : ordre M[ligne][colonne] et indices 0..Longueur(mot)−1 d’une chaîne.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez la formule d’anti-diagonale M[i][n + 1 - i] et le parcours à rebours d’une chaîne.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les cas limites (matrice 1 × 1, chaîne d’un caractère, lettre absente).</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 9 « Algorithmes classiques : tris, dichotomie, récursivité ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre7.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 7</a>
-    <a class="btn btn--primary" href="chapitre9.html">Chapitre 9 — Algorithmes classiques <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre9.html">Chapitre 9 — Algorithmes classiques : tris, dichotomie, récursivité <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

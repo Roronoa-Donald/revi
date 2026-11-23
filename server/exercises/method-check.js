@@ -82,6 +82,19 @@ function walkStatements(stmts, onStmt, onExpr, depth = 0) {
         for (const idx of stmt.indices || []) walkExpr(idx, onExpr);
         walkExpr(stmt.value, onExpr);
         break;
+      case 'SwapStatement':
+        for (const side of [stmt.a, stmt.b]) {
+          for (const idx of (side && side.indices) || []) walkExpr(idx, onExpr);
+        }
+        break;
+      case 'SelonStatement':
+        walkExpr(stmt.subject, onExpr);
+        for (const c of stmt.cases || []) {
+          for (const v of c.values || []) walkExpr(v, onExpr);
+          walkStatements(c.body, onStmt, onExpr, depth);
+        }
+        if (stmt.elseBody) walkStatements(stmt.elseBody, onStmt, onExpr, depth);
+        break;
       case 'IfStatement':
         walkExpr(stmt.condition, onExpr);
         walkStatements(stmt.thenBranch, onStmt, onExpr, depth);
@@ -136,6 +149,9 @@ function validateStaticMethod(exerciseId, ast) {
       if (LOOP_TYPES.has(stmt.type)) maxLoopDepth = Math.max(maxLoopDepth, depth + 1);
       if (stmt.type === 'ReadStatement') hasRead = true;
       if (stmt.type === 'IndexedAssignmentStatement') hasIndexedWrite = true;
+      if (stmt.type === 'SwapStatement' && ((stmt.a && stmt.a.indices && stmt.a.indices.length) || (stmt.b && stmt.b.indices && stmt.b.indices.length))) {
+        hasIndexedWrite = true;
+      }
     }, () => {});
     if (maxLoopDepth < 2 || !hasRead || !hasIndexedWrite) {
       return { ok: false, reason: 'structure_tri_absente' };

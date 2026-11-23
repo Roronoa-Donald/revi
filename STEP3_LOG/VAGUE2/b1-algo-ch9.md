@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.9 (Algorithmes classiques : tris, dichotomie, récursivité)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`6f69b0c4`)
+- **Livré** : `chapitre9.js` (V2, 3 blocs dont F116/F117/F119 et Descente/Remontée `Fact(3)` T4, 10 QCM réfutés, mémo, flashcards), `chapitre9-exercices.js` (8 exercices : `e1 (F117), e2, e3 (F116)` conservés en base 1 + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 2 P1 (réfutation `'3'` de Q5 corrigée, `hints` non directifs en autonome sur `e8` et `e3`) + 6 P2 (bloc pseudo-code tri à bulles au Bloc 1, prérequis `Ch.2 §3` + `Ch.5 §1 & §3` + `Ch.6 §1–§3`, valeurs d'exemples diversifiées sans recouvrement avec les tests cachés + trace `pgcd(-42, -18)` en 3 étapes, `n >= 1` et valeur absolue précisés, paramètre `k` aligné sur `e7`/`e8`, Cas 3 de `e5` sur le 2e milieu `6`) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 4 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `3/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.9 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

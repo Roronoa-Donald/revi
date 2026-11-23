@@ -135,14 +135,24 @@ test('une mutation de la permutation est interceptée par les tests cachés (alg
   assert.equal(execution.stop?.reason, 'wrong_output');
 });
 
-test('exigence reportée : le quotient plancher et la convention de remise sont inscrits au plan de la Vague 2 (Ch.2 algo)', () => {
-  // Pilote Vague 1 : le Ch.1 algo n'enseigne plus DIV ; l'ancienne garantie (quotient plancher, remise arrondie vers le bas)
-  // est reportée au chapitre où la division entière est enseignée. Ce test empêche de la perdre : elle doit rester dans le plan
-  // tant que le Ch.2 n'est pas reconstruit, puis être remplacée par une assertion sur la page du Ch.2.
+test('exigence reportée vérifiée sur Ch.2 algo : quotient plancher, remise arrondie vers le bas et bornes 59/60/3600', async () => {
+  // Vague 2 : le Ch.2 algo est désormais reconstruit ; l'ancienne vérification sur 04_PLAN_PAR_VAGUES.md
+  // est remplacée par la vérification directe sur la page b1-algo/chapitres/chapitre2.html et les exercices
+  // repris du Ch.1 (algo-c2-e8 remise DIV 100 et algo-c2-e9 durée 59/60/3600).
   const fs = require('node:fs');
   const path = require('node:path');
-  const plan = fs.readFileSync(path.join(__dirname, '../STEP2_PLAN/04_PLAN_PAR_VAGUES.md'), 'utf8');
-  assert.match(plan, /quotient plancher/);
-  assert.match(plan, /arrondit la remise vers le bas avant de la soustraire/);
-  assert.match(plan, /bornes 59\/60\/3600/);
+  const ch2 = fs.readFileSync(path.join(__dirname, '../b1-algo/chapitres/chapitre2.html'), 'utf8');
+  assert.match(ch2, /quotient plancher/i);
+  assert.match(ch2, /-7\s*DIV\s*4\s*=\s*-2/);
+  assert.match(ch2, /-7\s*MOD\s*4\s*=\s*1/);
+
+  const remise = catalogue.getExercise('algo-c2-e8');
+  assert.ok(remise, 'algo-c2-e8 (remise) présent au Ch.2');
+  assert.match(remise.brief, /arrondie vers le bas/i);
+  const duree = catalogue.getExercise('algo-c2-e9');
+  assert.ok(duree, 'algo-c2-e9 (durée DIV/MOD) présent au Ch.2');
+  const stdins = new Set(duree.tests.map(t => t.stdin.trim()));
+  for (const b of ['59', '60', '3600']) {
+    assert.ok(stdins.has(b), `algo-c2-e9 teste la borne ${b}`);
+  }
 });

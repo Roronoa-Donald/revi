@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 9 — Algorithmes classiques | Algorithmique B1</title>
-<meta name="description" content="Chapitre 9 du cours d'algorithmique B1 : tri à bulles optimisé, recherche dichotomique et récursivité (cas de base, Euclide). Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 9 — Algorithmes classiques : tris, dichotomie, récursivité | Algo B1</title>
+<meta name="description" content="Chapitre 9 du cours d’algorithmique B1 : Tri à bulles avec arrêt anticipé, recherche dichotomique sur tableau trié, récursivité (pile d’appels, factorielle, PGCD d’Euclide avec Abs). Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre9.html">
-<meta property="og:title" content="Chapitre 9 — Algorithmes classiques | Algorithmique B1">
-<meta property="og:description" content="Chapitre 9 du cours d'algorithmique B1 : tri à bulles optimisé, recherche dichotomique et récursivité (cas de base, Euclide). Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 9 — Algorithmes classiques : tris, dichotomie, récursivité | Algo B1">
+<meta property="og:description" content="Chapitre 9 du cours d’algorithmique B1 : Tri à bulles avec arrêt anticipé, recherche dichotomique sur tableau trié, récursivité (pile d’appels, factorielle, PGCD d’Euclide avec Abs). Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,176 +55,555 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 9</p>
-  <h1>Chapitre 9 — Algorithmes classiques : tris, dichotomie, récursivité</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 9</span>
-    <span class="tag tag--time">≈ 4 h de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 9 — Algorithmes classiques : tris, dichotomie, récursivité</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Au chapitre 6, vous avez découvert la recherche séquentielle (qui examine jusqu’à $n$ cases) et le tri par sélection. Ce chapitre rassemble trois grands classiques que tout informaticien doit savoir dérouler et coder : le <strong>tri à bulles</strong> (avec arrêt anticipé), la <strong>recherche dichotomique</strong> (qui trouve un élément parmi un million en au plus 20 comparaisons sur un tableau trié) et la <strong>récursivité</strong> (une fonction qui s’appelle elle-même sur un sous-problème plus petit).</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.2 §3</strong> — Calculer un quotient entier <code>DIV</code> et un reste <code>MOD</code>.</li>
+  <li><strong>Ch.5 §1 &amp; §3</strong> — Écrire une boucle <code>TantQue</code> qui termine et utiliser <code>SortirDeBoucle</code>.</li>
+  <li><strong>Ch.6 §1–§3</strong> — Parcourir un tableau <code>T[1..n]</code> et utiliser <code>Échanger</code>.</li>
+  <li><strong>Ch.7 §1</strong> — Écrire une <code>Fonction</code> avec paramètres et <code>Retourner</code>.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>dérouler</strong> et <strong>implémenter</strong> le tri à bulles avec drapeau d’arrêt anticipé et réduction de borne ; <span class="tpl-covers">Évalué par : q1, q2, q3, algo-c9-e4, algo-c9-e1</span></li>
+  <li><strong>implémenter</strong> la recherche dichotomique sur un tableau trié <code>T[1..n]</code> et justifier sa précondition ; <span class="tpl-covers">Évalué par : q4, q5, q6, algo-c9-e5, algo-c9-e2</span></li>
+  <li><strong>concevoir</strong> et <strong>tracer</strong> (descente et remontée) une fonction récursive qui termine, dont la factorielle et <code>pgcd</code> avec <code>Abs</code>. <span class="tpl-covers">Évalué par : q7, q8, q9, q10, algo-c9-e6, algo-c9-e7, algo-c9-e8, algo-c9-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Le tri à bulles avec arrêt anticipé</h2>
+<div class="tpl-explain"><p>Le <strong>tri à bulles</strong> parcourt le tableau de gauche à droite en comparant chaque paire voisine <code>T[i]</code> et <code>T[i + 1]</code> : si <code>T[i] &gt; T[i + 1]</code>, on exécute <code>Échanger T[i] et T[i + 1]</code>. Après chaque passage, le plus grand élément de la zone non triée a « remonté » tout à droite.</p><p>Deux améliorations le rendent beaucoup plus propre : (1) un booléen <code>a_trier</code> stoppe le tri dès qu’un passage complet n’effectue <strong>aucun échange</strong> (le tableau est déjà trié) ; (2) on <strong>réduit la zone comparée d’une case</strong> à chaque passage (<code>limite ← limite - 1</code>) car l’élément arrivé en fin de zone est déjà à sa place définitive.</p><p>Voici la trace sans réduction de borne sur <code>[5, 2, 8, 1]</code> (note : la 4e passe de vérification n’est pas obligatoire lorsque l’on réduit la limite d’une case à chaque passage et que l’on s’arrête dès <code>limite = 1</code>, ce qui donne 3 passages) :</p><table><tr><th>Passe</th><th>Tableau avant</th><th>Échanges</th><th>Tableau après</th></tr><tr><td>1</td><td>5 2 8 1</td><td>(5,2), (8,1)</td><td>2 5 1 8</td></tr><tr><td>2</td><td>2 5 1 8</td><td>(5,1)</td><td>2 1 5 8</td></tr><tr><td>3</td><td>2 1 5 8</td><td>(2,1)</td><td>1 2 5 8</td></tr><tr><td>4 (vérification)</td><td>1 2 5 8</td><td>aucun</td><td>1 2 5 8 (arrêt)</td></tr></table><div class="pseudo">a_trier ← VRAI ; limite ← n ; passages ← 0<br>TantQue a_trier ET limite &gt; 1 Faire<br>&nbsp;&nbsp;a_trier ← FAUX<br>&nbsp;&nbsp;Pour i De 1 À limite - 1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Si T[i] &gt; T[i + 1] Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Échanger T[i] et T[i + 1]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a_trier ← VRAI<br>&nbsp;&nbsp;&nbsp;&nbsp;FinSi<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;limite ← limite - 1<br>&nbsp;&nbsp;passages ← passages + 1<br>FinTantQue</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> des bulles d’air dans un verre d’eau : à chaque passage, la plus grande valeur encore libre remonte en fin de zone ; si aucune permutation n’a lieu pendant tout un passage, le tableau est stabilisé.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — vérifier le nombre de passages sur [2, 5, 6, 9] (déjà trié)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Passe 1</span> <span class="tpl-step__state">Avant : <code>a_trier ← FAUX, limite = 4</code> · Après : <code>Compare (2,5), (5,6), (6,9) : aucun échange → a_trier reste FAUX, passages = 1.</code></span></li>
+      <li><span class="tpl-step__label">Test TantQue</span> <span class="tpl-step__state">Avant : <code>a_trier vaut FAUX</code> · Après : <code>Arrêt immédiat après 1 seul passage (au lieu de n − 1).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier de remettre <code>a_trier ← FAUX</code> au début de chaque passage (la boucle ne s’arrête jamais par le drapeau), ou écrire <code>Pour i De 1 À limite</code> (qui accède à <code>T[limite + 1]</code> hors bornes !).</span></p>
+  <p><strong>Correction :</strong> <span>Réinitialisez <code>a_trier ← FAUX</code> au début de chaque tour de <code>TantQue</code> et bornez la boucle interne à <code>limite - 1</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Bulles = voisins <code>i</code> et <code>i + 1</code> jusqu’à <code>limite - 1</code> ; drapeau à <code>FAUX</code> en début de passe, <code>limite ← limite - 1</code> en fin de passe. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c9-e4, algo-c9-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. La recherche dichotomique (sur tableau trié)</h2>
+<div class="tpl-explain"><p>Lorsque le tableau <code>T[1..n]</code> est <strong>déjà trié en ordre croissant</strong>, il est inutile de tout parcourir. La <strong>recherche dichotomique</strong> maintient un intervalle <code>[gauche..droite]</code> (initialement <code>1..n</code>), examine le milieu <code>milieu ← (gauche + droite) DIV 2</code> et élimine <strong>la moitié</strong> des cases restantes à chaque comparaison :</p><ul><li>si <code>T[milieu] = cible</code> → trouvé à la position <code>milieu</code> ;</li><li>si <code>T[milieu] &lt; cible</code> → la cible ne peut être qu’à droite : <code>gauche ← milieu + 1</code> ;</li><li>sinon (<code>T[milieu] &gt; cible</code>) → la cible ne peut être qu’à gauche : <code>droite ← milieu - 1</code>.</li></ul><div class="pseudo">gauche ← 1 ; droite ← n ; position ← 0<br>TantQue gauche &lt;= droite Faire<br>&nbsp;&nbsp;milieu ← (gauche + droite) DIV 2<br>&nbsp;&nbsp;Si T[milieu] = cible Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;position ← milieu<br>&nbsp;&nbsp;&nbsp;&nbsp;SortirDeBoucle<br>&nbsp;&nbsp;Sinon Si T[milieu] &lt; cible Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;gauche ← milieu + 1<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;droite ← milieu - 1<br>&nbsp;&nbsp;FinSi<br>FinTantQue</div><p><strong>Efficacité :</strong> comme la taille de la zone est divisée par 2 à chaque tour, pour $n = 1\,000$ éléments il faut au plus <strong>10 comparaisons</strong> (et au plus 20 pour $1\,000\,000$, soit un coût logarithmique $O(\log_2 n)$). <strong>Précondition absolue :</strong> le tableau <em>doit</em> être trié, sinon la moitié éliminée peut contenir la cible.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> chercher un mot dans un dictionnaire papier : vous ouvrez au milieu ; si le mot cherché vient après dans l’ordre alphabétique, vous écartez d’un coup toute la première moitié du livre et recommencez sur la seconde.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — chercher 5 (absent) dans T[1..4] = [2, 4, 6, 8]</h3>
+  <ol>
+      <li><span class="tpl-step__label">Tour 1</span> <span class="tpl-step__state">Avant : <code>gauche = 1, droite = 4 → milieu = 2 (T[2] = 4)</code> · Après : <code>4 &lt; 5 → gauche ← 3 (zone [3..4]).</code></span></li>
+      <li><span class="tpl-step__label">Tour 2</span> <span class="tpl-step__state">Avant : <code>gauche = 3, droite = 4 → milieu = 3 (T[3] = 6)</code> · Après : <code>6 &gt; 5 → droite ← 2.</code></span></li>
+      <li><span class="tpl-step__label">Sortie</span> <span class="tpl-step__state">Avant : <code>gauche = 3 &gt; droite = 2</code> · Après : <code>Condition gauche &lt;= droite fausse → position reste 0 → &quot;absent&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>gauche ← milieu</code> ou <code>droite ← milieu</code> (sans <code>+ 1</code> / <code>- 1</code>) : lorsque <code>gauche = droite</code>, l’intervalle ne rétrécit plus et provoque une boucle infinie.</span></p>
+  <p><strong>Correction :</strong> <span>Comme <code>T[milieu]</code> vient d’être testé et écarté, excluez-le toujours avec <code>milieu + 1</code> ou <code>milieu - 1</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Tableau trié obligatoire ; <code>TantQue gauche &lt;= droite</code> ; exclure le milieu (<code>+ 1</code> / <code>- 1</code>) pour garantir l’arrêt. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c9-e5, algo-c9-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Récursivité : cas de base, pile d’appels et PGCD (Abs)</h2>
+<div class="tpl-explain"><p>Une fonction est <strong>récursive</strong> lorsqu’elle s’appelle elle-même dans sa propre définition. Pour éviter une <strong>définition circulaire</strong> infinie qui saturerait la mémoire (pile d’appels), toute fonction récursive doit réunir <strong>deux garanties</strong> :</p><ol><li>un <strong>cas de base</strong> (condition d’arrêt qui renvoie directement une valeur sans nouvel appel) ;</li><li>un <strong>appel récursif sur un argument entier (ou sa valeur absolue) qui diminue strictement</strong> vers ce cas de base (même principe de terminaison qu’au Ch.5).</li></ol><p><strong>Exemple 1 — Factorielle récursive (pour $n \ge 1$) :</strong> <code>Si n &lt;= 1 Alors Retourner 1 FinSi ; Retourner n * Fact(n - 1)</code>. Voici comment la pile exécute <code>Fact(3)</code> :</p><ul><li><strong>Descente des appels : Fact(3) → 3 * Fact(2) → 3 * (2 * Fact(1))</strong></li><li><strong>Remontée des résultats : Fact(1)=1 → Fact(2)=2 → Fact(3)=6</strong></li></ul><p><strong>Exemple 2 — Algorithme d’Euclide et <code>Abs(a)</code> :</strong> la fonction prédéfinie <code>Abs(a)</code> renvoie la valeur absolue $|a|$ (toujours $\ge 0$). Pour calculer le plus grand commun diviseur de deux entiers <code>a</code> et <code>b</code> — y compris négatifs ou nuls, avec la convention <code>pgcd(0, 0) = 0</code> — on écrit :</p><div class="pseudo">Algorithme DemoPgcd<br><br>Fonction pgcd(a : Entier, b : Entier) : Entier<br>Début<br>&nbsp;&nbsp;Si b = 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Retourner Abs(a)<br>&nbsp;&nbsp;FinSi<br>&nbsp;&nbsp;Retourner pgcd(b, a MOD b)<br>FinFonction<br><br>Début<br>&nbsp;&nbsp;Écrire pgcd(42, 18)<br>&nbsp;&nbsp;Écrire pgcd(-14, 0)<br>&nbsp;&nbsp;Écrire pgcd(0, 0)<br>Fin</div><div class="out">6
+14
+0</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> des poupées russes gigognes : pour compter combien de poupées contient la grande boîte, vous l’ouvrez et ajoutez 1 au nombre de poupées dans la poupée intérieure, jusqu’à tomber sur la plus petite poupée pleine (cas de base) qui ne s’ouvre plus.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer pgcd(-42, -18) étape par étape</h3>
+  <ol>
+      <li><span class="tpl-step__label">Appel 1 : pgcd(-42, -18)</span> <span class="tpl-step__state">Avant : <code>-42 MOD -18 = -6 (quotient plancher : 2 × (-18) + (-6) = -42)</code> · Après : <code>Appelle pgcd(-18, -6).</code></span></li>
+      <li><span class="tpl-step__label">Appel 2 : pgcd(-18, -6)</span> <span class="tpl-step__state">Avant : <code>-18 MOD -6 = 0</code> · Après : <code>Appelle pgcd(-6, 0).</code></span></li>
+      <li><span class="tpl-step__label">Appel 3 : cas de base b = 0</span> <span class="tpl-step__state">Avant : <code>a = -6, b = 0</code> · Après : <code>Retourner Abs(-6) = 6 (toujours non négatif ; pour (0, 0), Abs(0) = 0).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier le cas de base (définition circulaire infinie), ou écrire <code>Retourner a</code> au lieu de <code>Retourner Abs(a)</code> dans <code>pgcd</code> (ce qui renvoie un PGCD négatif pour <code>pgcd(-14, 0)</code>).</span></p>
+  <p><strong>Correction :</strong> <span>Placez toujours le cas de base en toute première ligne de la fonction récursive, et appliquez <code>Abs(a)</code> au cas <code>b = 0</code> de <code>pgcd</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>constat d’audit pédagogique F116 (PGCD sur négatifs et zéro)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Récursivité = cas de base d’abord + argument qui diminue strictement vers lui ; <code>pgcd(a, 0) = Abs(a)</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c9-e6, algo-c9-e7, algo-c9-e8, algo-c9-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>6. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Tri à bulles</strong> — Compare T[i] et T[i + 1] jusqu’à limite − 1 ; drapeau a_trier + limite ← limite - 1. <code>Déjà trié → 1 seul passage</code></li>
+      <li><strong>Dichotomie</strong> — Tableau TRIÉ obligatoire ; milieu ← (gauche + droite) DIV 2 ; gauche ← milieu + 1 ou droite ← milieu − 1. <code>Au plus 10 tests pour 1 000 cases</code></li>
+      <li><strong>Récursivité</strong> — Fonction qui s’appelle elle-même : cas de base terminal + diminution stricte (sinon définition circulaire). <code>Fact(3) → 3*Fact(2) → … → 6</code></li>
+      <li><strong>Abs(a)</strong> — Prédéfini renvoyant la valeur absolue |a| (toujours ≥ 0). <code>Abs(-8) = 8 ; Abs(0) = 0</code></li>
+      <li><strong>PGCD d’Euclide</strong> — Si b = 0 → Abs(a) ; sinon pgcd(b, a MOD b). Convention : pgcd(0, 0) = 0. <code>pgcd(-42, -18) = 6</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Lancer une recherche dichotomique sur un tableau non trié donne des résultats faux.</li>
+      <li>Écrire gauche ← milieu (sans + 1) dans la dichotomie crée une boucle infinie.</li>
+      <li>Oublier Abs(a) dans pgcd renvoie un résultat négatif pour des entrées négatives.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>7. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">À quoi sert le drapeau booléen a_trier dans le tri à bulles optimisé ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">À arrêter le tri dès qu’un passage n’a fait aucun échange</button>
+        <button class="opt">À inverser automatiquement l’ordre du tri en ordre décroissant</button>
+        <button class="opt">À doubler la taille du tableau si des doublons sont présents</button>
+        <button class="opt">À éviter toute comparaison entre les éléments voisins T[i] et T[i + 1]</button>
+      </div>
+      <div class="q__exp">
+        <div>Si une passe complète ne fait aucun échange, toutes les paires voisines sont déjà ordonnées : le tableau est trié.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« À inverser automatiquement l’ordre… »</span> L’ordre dépend du sens du test (&gt; ou &lt;), pas du drapeau a_trier.</li>
+        <li><span class="q__refut-label">« À doubler la taille du tableau… »</span> La taille d’un tableau ne change jamais pendant le tri.</li>
+        <li><span class="q__refut-label">« À éviter toute comparaison entre… »</span> Le drapeau ne dispense pas de comparer les voisins pendant la passe : il évite seulement les passes suivantes inutiles.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans le tri à bulles sur T[1..limite], pourquoi la boucle interne s’arrête-t-elle à limite − 1 ?</p>
+      <div class="opts">
+        <button class="opt">Parce que la dernière case T[limite] n’est jamais triée</button>
+        <button class="opt" data-correct="1">Parce qu’on compare T[i] avec T[i + 1] (qui vaut T[limite] au dernier tour)</button>
+        <button class="opt">Parce que le tableau est indexé à partir de zéro</button>
+        <button class="opt">Parce qu’on ne peut faire qu’un seul échange par passe</button>
+      </div>
+      <div class="q__exp">
+        <div>Quand i = limite − 1, i + 1 vaut limite ; aller jusqu’à i = limite tenterait de lire T[limite + 1] hors bornes.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce que la dernière case T[limite]… »</span> T[limite] est bien comparé lors du tour i = limite − 1.</li>
+        <li><span class="q__refut-label">« Parce que le tableau est indexé… »</span> En base 1, les indices vont de 1 à limite ; c’est bien l’accès à T[i + 1] qui impose i &lt;= limite - 1.</li>
+        <li><span class="q__refut-label">« Parce qu’on ne peut faire qu’un… »</span> Le tri à bulles peut effectuer plusieurs échanges au cours d’une même passe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Sur un tableau de 50 éléments déjà triés en ordre croissant, combien de passages fait le tri à bulles avec arrêt anticipé ?</p>
+      <div class="opts">
+        <button class="opt">50 passages</button>
+        <button class="opt">49 passages</button>
+        <button class="opt" data-correct="1">1 passage</button>
+        <button class="opt">0 passage</button>
+      </div>
+      <div class="q__exp">
+        <div>Le premier passage constate qu’aucun échange n’est nécessaire (a_trier reste FAUX) et arrête aussitôt le tri.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 50 passages »</span> Sans arrêt anticipé il en faudrait au plus 49, jamais 50.</li>
+        <li><span class="q__refut-label">« 49 passages »</span> 49 passages est le pire cas (tableau inversé), pas le cas déjà trié.</li>
+        <li><span class="q__refut-label">« 0 passage »</span> Il faut au moins un passage pour vérifier que toutes les paires voisines sont bien ordonnées.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Quelle précondition est indispensable avant de lancer une recherche dichotomique sur T[1..n] ?</p>
+      <div class="opts">
+        <button class="opt">Le tableau doit contenir uniquement des entiers positifs</button>
+        <button class="opt">La taille n du tableau doit être une puissance de 2</button>
+        <button class="opt">La valeur cible doit être présente au moins une fois</button>
+        <button class="opt" data-correct="1">Le tableau doit être déjà trié</button>
+      </div>
+      <div class="q__exp">
+        <div>Éliminer une moitié du tableau après avoir comparé cible à T[milieu] n’est valide que si les valeurs sont ordonnées.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le tableau doit contenir uniquement… »</span> La dichotomie fonctionne tout aussi bien avec des entiers négatifs ou nuls, du moment qu’ils sont triés.</li>
+        <li><span class="q__refut-label">« La taille n du tableau doit… »</span> La division entière DIV 2 gère n’importe quelle taille n ≥ 1.</li>
+        <li><span class="q__refut-label">« La valeur cible doit être présente… »</span> Si la cible est absente, la boucle s’arrête proprement quand gauche &gt; droite.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Dans la recherche dichotomique, si T[milieu] &lt; cible, quelle mise à jour garantit la terminaison ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">gauche ← milieu + 1</button>
+        <button class="opt">gauche ← milieu (sans + 1)</button>
+        <button class="opt">droite ← milieu - 1</button>
+        <button class="opt">droite ← milieu + 1</button>
+      </div>
+      <div class="q__exp">
+        <div>Comme T[milieu] &lt; cible, ni milieu ni rien à sa gauche ne peut égaler cible : la zone devient [milieu + 1..droite].</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« gauche ← milieu (sans + 1) »</span> Ne pas exclure milieu risque une boucle infinie lorsque gauche = droite.</li>
+        <li><span class="q__refut-label">« droite ← milieu - 1 »</span> Diminuer droite chercherait les valeurs plus petites, alors que cible est plus grande que T[milieu].</li>
+        <li><span class="q__refut-label">« droite ← milieu + 1 »</span> Modifier droite conserve la moitié gauche (valeurs ≤ T[milieu]) au lieu de la moitié droite, et lorsque gauche = droite, droite ← milieu + 1 sort même des bornes du tableau.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Environ combien de comparaisons au maximum fait la recherche dichotomique dans un tableau trié de 1 000 éléments ?</p>
+      <div class="opts">
+        <button class="opt">1 000 comparaisons</button>
+        <button class="opt" data-correct="1">10 comparaisons</button>
+        <button class="opt">500 comparaisons</button>
+        <button class="opt">100 comparaisons</button>
+      </div>
+      <div class="q__exp">
+        <div>On divise la taille par 2 à chaque étape et 2^10 = 1 024 ≥ 1 000 : 10 comparaisons suffisent au pire cas.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 1 000 comparaisons »</span> 1 000 comparaisons correspond à la recherche séquentielle (pire cas), pas à la dichotomie.</li>
+        <li><span class="q__refut-label">« 500 comparaisons »</span> 500 correspond à la moyenne d’une recherche séquentielle.</li>
+        <li><span class="q__refut-label">« 100 comparaisons »</span> Chaque étape coupe par 2 (échelle logarithmique), pas par 10.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Quelles deux conditions garantissent qu’une fonction récursive se termine ?</p>
+      <div class="opts">
+        <button class="opt">Utiliser une boucle Pour et au moins deux variables globales</button>
+        <button class="opt">Afficher chaque appel avec Écrire et retourner un réel</button>
+        <button class="opt" data-correct="1">Un cas de base terminal et un argument qui diminue strictement vers lui</button>
+        <button class="opt">Ne jamais prendre de paramètre entier en entrée de la fonction</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans cas de base ou sans diminution stricte vers ce cas, les appels forment une définition circulaire infinie.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Utiliser une boucle Pour… »</span> Une fonction récursive remplace la boucle par des appels à elle-même ; les globales ne garantissent pas l’arrêt.</li>
+        <li><span class="q__refut-label">« Afficher chaque appel avec Écrire… »</span> Afficher ne fait pas progresser l’argument vers un cas d’arrêt.</li>
+        <li><span class="q__refut-label">« Ne jamais prendre de paramètre entier… »</span> Les fonctions récursives utilisent au contraire un paramètre entier qui décroît vers le cas de base.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Dans l’exécution de Fact(3), dans quel ordre les multiplications s’effectuent-elles ?</p>
+      <div class="opts">
+        <button class="opt">Toutes d’un seul coup avant le premier appel récursif</button>
+        <button class="opt">Uniquement pendant la descente, sans jamais remonter de résultat</button>
+        <button class="opt">Elles ne s’exécutent pas car Fact(1) s’arrête sans rien renvoyer</button>
+        <button class="opt" data-correct="1">Pendant la remontée des résultats, une fois le cas de base Fact(1) = 1 atteint</button>
+      </div>
+      <div class="q__exp">
+        <div>Les appels descendent jusqu’au cas de base Fact(1) = 1, puis les résultats remontent : Fact(2) = 2, Fact(3) = 6.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Toutes d’un seul coup avant… »</span> Fact(3) ne peut pas calculer 3 * Fact(2) avant de connaître le résultat de Fact(2).</li>
+        <li><span class="q__refut-label">« Uniquement pendant la descente, sans jamais… »</span> La descente empile les appels en attente ; les produits se calculent au retour.</li>
+        <li><span class="q__refut-label">« Elles ne s’exécutent pas car Fact(1)… »</span> Fact(1) renvoie justement 1, ce qui débloque toute la remontée.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Que renvoie pgcd(a, 0) dans la définition retenue en cours ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Abs(a)</button>
+        <button class="opt">0 pour tout entier a</button>
+        <button class="opt">a même si a est négatif</button>
+        <button class="opt">Une erreur de division par zéro</button>
+      </div>
+      <div class="q__exp">
+        <div>Tout entier non nul divise 0, donc le plus grand diviseur commun positif de a et 0 est Abs(a) (et pgcd(0, 0) = 0).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 0 pour tout entier a »</span> Pour a = 8 et b = 0, 8 divise à la fois 8 et 0, donc pgcd(8, 0) vaut 8 et non 0.</li>
+        <li><span class="q__refut-label">« a même si a est négatif »</span> Par définition, le PGCD est toujours positif ou nul : pour a = -8, il faut Abs(-8) = 8.</li>
+        <li><span class="q__refut-label">« Une erreur de division par zéro »</span> Le cas b = 0 est justement traité en tête avant tout calcul de a MOD b.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Que renvoie pgcd(0, 0) selon la convention du cours ?</p>
+      <div class="opts">
+        <button class="opt">1</button>
+        <button class="opt" data-correct="1">0</button>
+        <button class="opt">Une erreur fatale</button>
+        <button class="opt">Infini</button>
+      </div>
+      <div class="q__exp">
+        <div>Avec Si b = 0 Alors Retourner Abs(a), pour a = 0 et b = 0 la fonction renvoie Abs(0) = 0.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 1 »</span> La convention mathématique et algorithmique standard pose pgcd(0, 0) = 0, pas 1.</li>
+        <li><span class="q__refut-label">« Une erreur fatale »</span> Comme b = 0 est intercepté par le cas de base, aucune division par 0 n’est exécutée.</li>
+        <li><span class="q__refut-label">« Infini »</span> Un algorithme renvoie un entier fini : ici Abs(0) = 0.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Chercher un mot dans un dictionnaire de 1 000 pages : personne ne tourne les pages une à une. On ouvre
-    au milieu, on élimine la moitié, on recommence. Ce geste, c'est la dichotomie. Et trier, chercher,
-    diviser pour régner : ces schémas reviennent dans chaque examen.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>écrire le tri à bulles et l'optimiser avec un indicateur d'échange ;</li>
-      <li>implémenter la recherche dichotomique et justifier sa condition de validité ;</li>
-      <li>compter les étapes d'un tri à bulles (table de trace) ;</li>
-      <li>écrire une fonction récursive avec son cas de base.</li>
-    </ol>
-  </div>
-
-  <h2>1. Le tri à bulles</h2>
-  <p><strong>Définition.</strong> Le tri à bulles parcourt le tableau en échangeant les paires voisines mal
-  ordonnées. À chaque passage complet, la plus grande valeur non classée « remonte » vers sa place définitive,
-  à la fin.</p>
-  <pre><code><span class="k">for</span> i <span class="k">in</span> range(fin - 1):
-    <span class="k">if</span> tableau[i] &gt; tableau[i + 1]:
-        tableau[i], tableau[i + 1] = tableau[i + 1], tableau[i]</code></pre>
-  <p>Le périmètre rétrécit : après le premier passage, la dernière case est bonne ; après le deuxième, les deux
-  dernières, et ainsi de suite. Pour n ≥ 2 valeurs, au plus n - 1 passages suffisent pour trier, même si le
-  tableau est à l'envers. Un passage de vérification supplémentaire n'est pas obligatoire si ces n - 1
-  passages ont déjà été effectués.</p>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> L'optimisation par indicateur d'échange</div>
-    <p>Si un passage complet n'a rien échangé, le tableau est déjà trié : inutile de continuer. Un booléen,
-    remis à faux au début du passage et levé dès qu'un échange a lieu, permet l'arrêt anticipé. Un tableau déjà
-    trié se termine alors en un seul passage.</p>
-  </div>
-
-  <h2>2. Table de trace d'un tri</h2>
-  <p>L'examen demande de compter les passages. Méthode : simuler chaque passage sur papier, noter le tableau
-  après chaque tour. La variante ci-dessous refait un parcours complet jusqu'à un passage sans échange.</p>
-  <table>
-    <tr><th>Passage</th><th>Tableau avant</th><th>Échanges</th><th>Tableau après</th></tr>
-    <tr><td>1</td><td>5 2 8 1</td><td>(5,2), (8,1)</td><td>2 5 1 8</td></tr>
-    <tr><td>2</td><td>2 5 1 8</td><td>(5,1)</td><td>2 1 5 8</td></tr>
-    <tr><td>3</td><td>2 1 5 8</td><td>(2,1)</td><td>1 2 5 8</td></tr>
-    <tr><td>4</td><td>1 2 5 8</td><td>aucun</td><td>arrêt</td></tr>
-  </table>
-  <p>Le tableau est trié au troisième passage ; dans cette variante, le quatrième passage de vérification,
-  sans échange, déclenche l'arrêt. L'exercice ci-dessous réduit la partie à comparer et s'arrête aussi après
-  n - 1 passages : il ne compte donc pas forcément ce tour supplémentaire.</p>
-
-  <h2>3. La recherche dichotomique</h2>
-  <p><strong>Définition.</strong> La dichotomie cherche dans un tableau <strong>trié</strong> en comparant la
-  cible au milieu de la zone de recherche : selon le résultat, la moitié restante est éliminée. L'espace de
-  recherche est divisé par deux à chaque étape.</p>
-  <div class="pseudo"><b>Pseudo-code</b><br>début ← 1 ; fin ← n ; trouvé ← Faux<br>TantQue début ≤ fin ET NON trouvé Faire<br>&nbsp;&nbsp;milieu ← (début + fin) div 2<br>&nbsp;&nbsp;Si T[milieu] = cible Alors trouvé ← Vrai<br>&nbsp;&nbsp;Sinon Si T[milieu] &lt; cible Alors début ← milieu + 1<br>&nbsp;&nbsp;Sinon fin ← milieu - 1<br>FinTantQue</div>
-  <pre><code>debut = 0
-fin = n - 1
-<span class="k">while</span> debut &lt;= fin:
-    milieu = (debut + fin) // 2
-    <span class="k">if</span> tableau[milieu] == cible:
-        <span class="k">break</span>            <span class="c"># la zone se resserre sinon</span>
-    <span class="k">elif</span> tableau[milieu] &lt; cible:
-        debut = milieu + 1
-    <span class="k">else</span>:
-        fin = milieu - 1</code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — un tableau non trié</div>
-    <p>La dichotomie suppose un tableau <strong>trié</strong> en ordre croissant. Sur un tableau quelconque, la
-    comparaison au milieu ne prouve rien : la cible peut être de l'autre côté. Condition de validité
-    systématiquement citée en examen. Second piège : bouger les <em>bornes</em> de la zone, jamais le tableau.</p>
-  </div>
-
-  <div class="box box--it">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Pourquoi c'est plus rapide</div>
-    <p>Sur 1 000 éléments, une recherche séquentielle regarde jusqu'à 1 000 valeurs ; la dichotomie en examine
-    une dizaine, car 2 puissance 10 dépasse 1 000. Diviser par deux est bien plus puissant que retirer une
-    valeur à la fois.</p>
-  </div>
-
-  <h2>4. La récursivité</h2>
-  <p><strong>Définition.</strong> Une fonction récursive s'appelle elle-même. Sa définition comporte toujours
-  deux parties : un <em>cas de base</em> qui répond sans rappel, et un <em>cas récursif</em> qui réduit le
-  problème vers le cas de base.</p>
-  <pre><code><span class="k">def</span> puissance(base, exposant):
-    <span class="k">if</span> exposant == 0:          <span class="c"># cas de base</span>
-        <span class="k">return</span> 1
-    <span class="k">return</span> base * puissance(base, exposant - 1)
-
-<span class="k">def</span> pgcd(a, b):                <span class="c"># Euclide</span>
-    <span class="k">if</span> b == 0:                 <span class="c"># cas de base</span>
-        <span class="k">return</span> abs(a)
-    <span class="k">return</span> pgcd(b, a % b)</code></pre>
-  <p>Pour deux entiers, y compris négatifs, le PGCD est positif ou nul : <code>abs(a)</code> donne la valeur
-  absolue de a. Comme <code>math.gcd</code> en Python, nous adoptons la convention <code>pgcd(0, 0) = 0</code>.</p>
-  <table>
-    <tr><th>Appel</th><th>Cas</th><th>Résultat</th></tr>
-    <tr><td>puissance(2, 3)</td><td>2 × puissance(2, 2)</td><td>8</td></tr>
-    <tr><td>puissance(2, 0)</td><td>cas de base</td><td>1</td></tr>
-    <tr><td>pgcd(48, 36)</td><td>pgcd(36, 12)</td><td>12</td></tr>
-    <tr><td>pgcd(12, 0)</td><td>cas de base</td><td>12</td></tr>
-    <tr><td>pgcd(-8, 0)</td><td>cas de base</td><td>8</td></tr>
-    <tr><td>pgcd(0, 0)</td><td>convention</td><td>0</td></tr>
-  </table>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Schéma de la pile d'appels (Call Stack) — Exemple de <code>Fact(3)</code></div>
-    <p>Pour bien visualiser comment l'ordinateur exécute une fonction récursive comme la factorielle (<code>Fact(n) = 1</code> si <code>n &lt;= 1</code>, sinon <code>n * Fact(n - 1)</code>), suivez l'aller-retour dans la pile d'appels :</p>
-    <pre><code>Descente des appels : Fact(3) → 3 * Fact(2) → 3 * (2 * Fact(1))
-  ├─ Niveau 1 : Fact(3) attend le résultat de Fact(2)   [n = 3]
-  ├─ Niveau 2 : Fact(2) attend le résultat de Fact(1)   [n = 2]
-  └─ Niveau 3 : Fact(1) atteint le cas de base (n &lt;= 1) et renvoie 1
-
-Remontée des résultats : Fact(1)=1 → Fact(2)=2 → Fact(3)=6
-  ├─ Niveau 3 renvoie 1
-  ├─ Niveau 2 calcule 2 * 1 = 2 et renvoie 2
-  └─ Niveau 1 calcule 3 * 2 = 6 et renvoie 6</code></pre>
-    <p><strong>Pourquoi ce n'est pas une définition circulaire :</strong> un débutant a souvent l'impression qu'une fonction qui s'appelle elle-même tourne en rond à l'infini. Il n'y a <em>aucune</em> définition circulaire car <code>n</code> décroît strictement à chaque étape (<code>n - 1</code> : de <code>3</code> à <code>2</code>, puis à <code>1</code>) jusqu'à atteindre obligatoirement le cas de base (<code>n &lt;= 1</code>), qui répond immédiatement sans faire de nouvel appel.</p>
-  </div>
-
-  <div class="box box--mnemo">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Mnémotechnique</div>
-    <p>« D'abord la base, ensuite la baisse » : le cas de base s'écrit avant tout, et chaque appel doit faire
-    <em>baisser</em> le paramètre (exposant - 1, valeur absolue de b réduite par le reste) vers ce cas de base. Sans réduction, la
-    récursion ne s'arrête jamais.</p>
-  </div>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>8. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c9-e4" data-lab
+     data-exercise="algo-c9-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Sur [3, 1, 2], après passe 1 : 1 2 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c9-e4) — Trace du tri à bulles
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Tableau [4, 2, 7, 1] après passe 1]
+# Données : Quatre entiers séparés par une espace :
+# @widget:text
+A_COMPLETER
+
+[Cas 2 — Tableau après passe 2]
+# Données : Quatre entiers séparés par une espace :
+# @widget:text
+A_COMPLETER
+
+[Cas 3 — Passages sur [1, 3, 5, 9] (arrêt anticipé)]
+# Données : Nombre de passages :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Tracer le tri à bulles pas à pas</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c9-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 et 2 : quatre entiers séparés par une espace. Cas 3 : un entier.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous déroulez le tri à bulles (avec réduction de la zone comparée et drapeau d’arrêt anticipé) sur de petits tableaux avant de le coder.</p>
+<p><strong>Donnée.</strong> Cas 1 : sur T[1..4] = [4, 2, 7, 1], contenu complet du tableau après la passe 1 (4 entiers séparés par une espace).</p>
+<pre>Cas 2 : à partir du résultat de la passe 1, contenu complet du tableau après la passe 2 (4 entiers séparés par une espace).
+Cas 3 : sur le tableau déjà trié [1, 3, 5, 9], combien de passages effectue le tri à bulles avec arrêt anticipé ?</pre>
+<p><strong>Attendu.</strong> Cas 1 et 2 : quatre entiers séparés par une espace. Cas 3 : un entier.</p>
+<p><strong>Exemple.</strong> Sur [3, 1, 2], la passe 1 compare (3,1) → échange [1,3,2], puis (3,2) → échange [1,2,3]. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux états intermédiaires exacts et le nombre de passages sur tableau déjà trié.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Sur [3, 1, 2], après passe 1 : 1 2 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Lors d’une passe, comparez chaque paire voisine T[i] et T[i + 1] de gauche à droite et échangez dès que T[i] &gt; T[i + 1].</li>
+        <li>Sur un tableau déjà trié, le premier passage vérifie toutes les paires sans effectuer d’échange, puis le drapeau met fin au tri.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c9-e5" data-lab
+     data-exercise="algo-c9-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Sur [1..5], premier milieu = (1 + 5) DIV 2 = 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c9-e5) — Trace de la recherche dichotomique
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Premier indice milieu pour [1..7]]
+# Données : Indice milieu :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Nouvelle borne gauche après le 1er test]
+# Données : Indice gauche :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Deuxième indice milieu calculé]
+# Données : Indice milieu au 2e tour :
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Dérouler une recherche dichotomique en base 1</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c9-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On cherche la cible 19 dans le tableau trié T[1..7] = [3, 7, 11, 15, 19, 23, 27] avec gauche ← 1, droite ← 7 et milieu ← (gauche + droite) DIV 2.</p>
+<p><strong>Donnée.</strong> Tableau trié T[1..7] = [3, 7, 11, 15, 19, 23, 27], cible = 19 :</p>
+<pre>Cas 1 : valeur du premier indice milieu calculé.
+Cas 2 : nouvelle valeur de la borne gauche après cette première comparaison.
+Cas 3 : valeur du deuxième indice milieu calculé sur la nouvelle zone [gauche..7].</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Sur T[1..5] = [2, 6, 10, 14, 18], le premier milieu est (1 + 5) DIV 2 = 3 (valeur 10). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois indices exacts de la trace dichotomique.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Sur [1..5], premier milieu = (1 + 5) DIV 2 = 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Au premier tour, calculez (gauche + droite) DIV 2 puis comparez T[milieu] à 19.</li>
+        <li>Si T[milieu] &lt; cible, gauche avance juste après milieu ; recalculez ensuite (gauche + droite) DIV 2 sur ce nouvel intervalle.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c9-e6" data-lab
+     data-exercise="algo-c9-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Fact(3) = 6 ; Abs(-5) = 5.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c9-e6) — Récursivité et Abs(a)
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Valeur de Fact(4)]
+# Données : Entier :
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Valeur de pgcd(-12, 0)]
+# Données : Entier :
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Fonction récursive sans cas de base]
+# Données : Quel comportement observe-t-on ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Elle renvoie automatiquement 0","Définition circulaire : appels infinis jusqu’au débordement de pile","Elle exécute un seul appel puis s’arrête"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Cas de base, Abs(a) et terminaison récursive</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c9-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 et 2 : entiers exacts. Cas 3 : choisissez le diagnostic exact dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous vérifiez l’évaluation d’appels récursifs simples, le rôle de Abs(a) sur un entier négatif et la condition d’arrêt d’une fonction récursive.</p>
+<p><strong>Donnée.</strong> On considère Fact(n) (Fact(1) = 1, Fact(n) = n × Fact(n − 1)) et pgcd(a, b) (si b = 0 retourner Abs(a), sinon pgcd(b, a MOD b)).</p>
+<pre>Cas 1 : valeur renvoyée par Fact(4).
+Cas 2 : valeur renvoyée par pgcd(-12, 0).
+Cas 3 : que provoque une fonction récursive qui s’appelle elle-même sans cas de base ?</pre>
+<p><strong>Attendu.</strong> Cas 1 et 2 : entiers exacts. Cas 3 : choisissez le diagnostic exact dans le menu.</p>
+<p><strong>Exemple.</strong> Fact(3) vaut 3 × 2 × 1 = 6 ; Abs(-5) vaut 5. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux entiers exacts et le diagnostic de terminaison.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Fact(3) = 6 ; Abs(-5) = 5.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Déroulez la descente des appels jusqu’au cas de base, puis remontez les multiplications.</li>
+        <li>Abs(a) renvoie toujours une valeur positive ou nulle, quel que soit le signe de a.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c9-e7" data-lab
+     data-exercise="algo-c9-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="4">
+  <script type="text/plain" data-lab-starter>Algorithme SommeRecursive
+Variable n : Entier
+
+Fonction somme_rec(k : Entier) : Entier
+Début
+  // À compléter : cas de base (k = 0), puis appel récursif sans boucle.
+  Retourner -1
+FinFonction
+
+Début
+  Lire n
+  Écrire somme_rec(n)
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Somme récursive de 1 à n</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez la fonction récursive somme_rec(k : Entier) : Entier (sans aucune boucle), puis le principal lit n et écrit somme_rec(n).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous écrivez votre première fonction récursive (sans boucle) : la somme des entiers de 1 à n définie par somme(0) = 0 et somme(n) = n + somme(n − 1).</p>
+<p><strong>Donnée.</strong> Un entier n (0 ≤ n ≤ 100) lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Complétez la fonction récursive somme_rec(k : Entier) : Entier (sans aucune boucle), puis le principal lit n et écrit somme_rec(n).</p>
+<p><strong>Exemple.</strong> Pour n = 4, 4 + 3 + 2 + 1 + 0 = 10 : le programme écrit 10. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte pour tout entier n ≥ 0, y compris au cas de base.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>10</pre></div>
+    </div>
+    <p class="lab__note">1 + 2 + 3 + 4 = 10.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Écrivez en premier le cas de base : lorsque k = 0, la somme vaut 0.</li>
+        <li>Dans le cas général, renvoyez k ajouté au résultat de l’appel récursif sur k − 1.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c9-e1" data-lab
      data-exercise="algo-c9-e1"
      data-language="algo"
      data-height="300"
      data-stdin="5&#10;5&#10;2&#10;8&#10;1&#10;9">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme TriBulles
+Variable n, i : Entier
+Début
   Lire n
-  Tableau t[n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Lire t[i]
+  Tableau T[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire T[i]
   FinPour
-
-  // À compléter : tri à bulles avec arrêt anticipé (un passage sans
-  // échange suffit), puis affichage des valeurs et du nombre de passages.
+  // À compléter : tri à bulles avec arrêt anticipé et réduction de la borne,
+  // puis affichage des valeurs sur une ligne et du nombre de passages sur la suivante.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Tri à bulles</h3>
+    <h3 class="lab__title">Exercice 5 — Tri à bulles</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Implémenter le tri à bulles avec arrêt anticipé.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n entiers. Triez-les par la méthode des bulles : répétez des passages qui échangent les paires voisines mal ordonnées. Après chaque passage, réduisez d’une case la partie encore à comparer. Arrêtez dès qu’un passage n’échange rien ou que cette partie compte au plus une case. Affichez les valeurs triées sur une ligne, séparées par des espaces, suivies du nombre de passages effectués sur la ligne suivante.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Triez T[1..n] en ordre croissant par la méthode des bulles : répétez des passages qui échangent les paires voisines mal ordonnées. Après chaque passage, réduisez d’une case la partie encore à comparer. Arrêtez dès qu’un passage n’échange rien ou que cette partie compte au plus une case. Écrivez les valeurs triées sur une ligne (séparées par une espace), puis le nombre de passages effectués sur la ligne suivante.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous implémentez le tri à bulles optimisé : réduction d’une case de la zone à comparer après chaque passe et arrêt anticipé dès qu’une passe ne fait aucun échange.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n entiers (un par ligne) stockés dans Tableau T[1..n] : Entiers.</p>
+<p><strong>Attendu.</strong> Triez T[1..n] en ordre croissant par la méthode des bulles : répétez des passages qui échangent les paires voisines mal ordonnées. Après chaque passage, réduisez d’une case la partie encore à comparer. Arrêtez dès qu’un passage n’échange rien ou que cette partie compte au plus une case. Écrivez les valeurs triées sur une ligne (séparées par une espace), puis le nombre de passages effectués sur la ligne suivante.</p>
+<p><strong>Exemple.</strong> Pour 5 valeurs [5, 2, 8, 1, 9], le programme écrit « 1 2 5 8 9 » puis « 4 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les valeurs triées sur la 1re ligne et le nombre exact de passages sur la 2e ligne (y compris pour un tableau déjà trié ou inversé).</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
 5
@@ -239,9 +618,9 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un passage compare chaque paire voisine de la partie non triée et échange quand l’ordre est mauvais.</li>
-        <li>Deux conditions d’arrêt se combinent : soit un passage complet n’a fait aucun échange, soit la partie à comparer est réduite à une case.</li>
-        <li>Étapes : passages = 0, a_trier = VRAI, limite = n ; TantQue a_trier ET limite &gt; 1 Faire : a_trier = FAUX ; comparer et échanger les voisins jusqu’à limite - 2 ; limite = limite - 1 ; passages = passages + 1 ; afficher la ligne triée puis passages.</li>
+        <li>Maintenez un drapeau booléen a_trier (initialisé à VRAI), une borne limite ← n et un compteur passages ← 0 ; bouclez tant que a_trier ET limite &gt; 1.</li>
+        <li>Au début de chaque passage, passez a_trier à FAUX, comparez chaque voisin T[i] et T[i + 1] jusqu’à limite − 1, échangez avec Échanger et remettez a_trier à VRAI en cas d’échange.</li>
+        <li>En fin de passage, décrémentez limite de 1 et incrémentez passages de 1.</li>
       </ol>
     </details>
   </div>
@@ -252,29 +631,33 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="5&#10;2&#10;5&#10;8&#10;12&#10;20&#10;12">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme RechercheDichotomique
+Variable n, i, cible : Entier
+Début
   Lire n
-  Tableau t[n] : Entiers
-  Pour i De 0 A n - 1 Faire
-    Lire t[i]
+  Tableau T[1..n] : Entiers
+  Pour i De 1 À n Faire
+    Lire T[i]
   FinPour
   Lire cible
-
-  // À compléter : recherche dichotomique avec bornes gauche et droite,
-  // milieu recalculé à chaque tour ; afficher la position (à partir
-  // de 1) ou "absent".
+  // À compléter : recherche dichotomique sur T[1..n] (gauche ← 1, droite ← n),
+  // écrire la position (1..n) ou "absent".
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Recherche dichotomique</h3>
+    <h3 class="lab__title">Exercice 6 — Recherche dichotomique</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Diviser l’espace de recherche à chaque étape.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier n, puis n entiers <strong>triés en ordre croissant</strong>, puis une valeur cible. Implémentez la recherche dichotomique (comparer la cible à l’élément médian et éliminer la moitié exclue) et affichez la position de la cible (positions numérotées à partir de 1), ou <code>absent</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Implémentez la recherche dichotomique sur T[1..n] avec les bornes gauche ← 1 et droite ← n ; écrivez la position (de 1 à n) où la cible apparaît, ou « absent ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Dans un index déjà trié par ordre croissant, vous recherchez une cible en divisant la zone de recherche par deux à chaque étape.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 1, puis n entiers triés en ordre croissant (un par ligne), puis une valeur cible.</p>
+<p><strong>Attendu.</strong> Implémentez la recherche dichotomique sur T[1..n] avec les bornes gauche ← 1 et droite ← n ; écrivez la position (de 1 à n) où la cible apparaît, ou « absent ».</p>
+<p><strong>Exemple.</strong> Pour [2, 5, 8, 12, 20] et cible 12, le programme écrit 4. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La position exacte (1..n) aux bornes comme au milieu, ou « absent » si la cible ne figure pas dans le tableau.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>5
 2
@@ -285,13 +668,61 @@ Fin
 12</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>4</pre></div>
     </div>
-    <p class="lab__note">Douze se trouve en position 4.</p>
+    <p class="lab__note">12 se trouve en position 4.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Maintenez deux bornes délimitant la zone où la cible peut encore se trouver.</li>
-        <li>Comparez la cible à l’élément du milieu : égale (trouvé), plus petite (chercher à gauche), plus grande (chercher à droite).</li>
-        <li>Étapes : gauche = 0, droite = n - 1 ; TantQue gauche &lt;= droite : milieu = (gauche + droite) DIV 2 ; Si t[milieu] = cible Alors afficher milieu + 1 et SortirDeBoucle ; Sinon Si t[milieu] &lt; cible Alors gauche = milieu + 1 Sinon droite = milieu - 1 ; si la boucle finit sans succès, afficher absent.</li>
+        <li>Bouclez TantQue gauche &lt;= droite Faire et calculez milieu ← (gauche + droite) DIV 2.</li>
+        <li>Comparez T[milieu] à cible : égalité (mémoriser/écrire puis SortirDeBoucle), trop petit (avancer gauche à milieu + 1) ou trop grand (reculer droite à milieu − 1).</li>
+        <li>Si la boucle se termine sans avoir trouvé la cible, écrivez « absent ».</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c9-e8" data-lab
+     data-exercise="algo-c9-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="4729">
+  <script type="text/plain" data-lab-starter>Algorithme SommeChiffresRec
+Variable n : Entier
+
+Fonction somme_chiffres(k : Entier) : Entier
+Début
+  // À compléter : cas de base puis appel récursif (sans boucle).
+  Retourner -1
+FinFonction
+
+Début
+  Lire n
+  Écrire somme_chiffres(n)
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Somme récursive des chiffres d’un entier</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez une fonction récursive somme_chiffres(k : Entier) : Entier (sans aucune boucle) qui renvoie la somme des chiffres décimaux de k, puis écrivez son résultat.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Au chapitre 5, vous avez additionné les chiffres d’un entier avec une boucle TantQue. Vous reformulez le même problème sous forme purement récursive.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Écrivez une fonction récursive somme_chiffres(k : Entier) : Entier (sans aucune boucle) qui renvoie la somme des chiffres décimaux de k, puis écrivez son résultat.</p>
+<p><strong>Exemple.</strong> Pour 4729, 4 + 7 + 2 + 9 = 22 : le programme écrit 22. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte des chiffres pour tout entier positif ou nul, y compris à un seul chiffre.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4729</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>22</pre></div>
+    </div>
+    <p class="lab__note">4 + 7 + 2 + 9 = 22.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Que vaut la somme des chiffres d’un entier k qui ne comporte qu’un seul chiffre ?</li>
+        <li>Comment séparer le dernier chiffre de k du reste de ses chiffres à l’aide de la division entière (Ch.2) ?</li>
       </ol>
     </details>
   </div>
@@ -302,36 +733,41 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="2&#10;10&#10;48&#10;36">
-  <script type="text/plain" data-lab-starter>Fonction puissance(base : Entier, exposant : Entier) : Entier
+  <script type="text/plain" data-lab-starter>Algorithme PuissanceEtPgcd
+Variable base, exposant, a, b : Entier
+
+Fonction puissance(base : Entier, exposant : Entier) : Entier
 Début
-  // À compléter : cas de base (exposant nul), puis appel récursif
-  // avec un exposant réduit d'une unité.
-  Retourner 0
+  // À compléter : cas de base puis appel récursif (aucune boucle).
+  Retourner -1
 FinFonction
 
 Fonction pgcd(a : Entier, b : Entier) : Entier
 Début
-  // À compléter : algorithme d'Euclide (le reste remplace le diviseur) ;
-  // le résultat est positif ou nul même pour des entrées négatives.
-  Retourner 0
+  // À compléter : algorithme d'Euclide récursif, résultat >= 0 même pour des entiers négatifs.
+  Retourner -1
 FinFonction
 
 Début
   Lire base, exposant, a, b
-  Afficher(puissance(base, exposant))
-  Afficher(pgcd(a, b))
+  Écrire puissance(base, exposant)
+  Écrire pgcd(a, b)
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Récursivité — puissance et PGCD</h3>
+    <h3 class="lab__title">Exercice 8 — Récursivité — puissance et PGCD</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n5">Niveau 5 — Challenge</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire deux fonctions récursives et les combiner.</p>
-    <div class="lab__brief"><p>Écrivez deux fonctions récursives (aucune boucle dans leur corps) : <code>puissance(base, exposant)</code> renvoie base élevée à l’exposant, et <code>pgcd(a, b)</code> applique l’algorithme d’Euclide. Les quatre entrées sont des entiers garantis dans les bornes <code>|base| ≤ 10</code>, <code>0 ≤ exposant ≤ 15</code> et <code>|a|, |b| ≤ 1000000000000</code> : ces bornes assurent des résultats exacts et une profondeur de récursion modérée. Le PGCD est positif ou nul, y compris pour les entiers négatifs ; on adopte <code>puissance(0, 0) = 1</code> et <code>pgcd(0, 0) = 0</code>. Le programme lit base, exposant, puis a et b, et affiche les deux résultats sur deux lignes.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Complétez les fonctions récursives puissance(base, exposant) et pgcd(a, b) (algorithme d’Euclide, résultat positif ou nul y compris pour les entiers négatifs ; conventions puissance(0, 0) = 1 et pgcd(0, 0) = 0). Le principal affiche les deux résultats sur deux lignes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous écrivez deux fonctions récursives classiques (sans boucle dans leur corps) et veillez à traiter correctement tous les cas limites, y compris zéro et les entiers négatifs.</p>
+<p><strong>Donnée.</strong> Quatre entiers lus (base, exposant, a, b) dans les bornes |base| ≤ 10, 0 ≤ exposant ≤ 15 et |a|, |b| ≤ 1000000000000 (profondeur de récursion modérée).</p>
+<p><strong>Attendu.</strong> Complétez les fonctions récursives puissance(base, exposant) et pgcd(a, b) (algorithme d’Euclide, résultat positif ou nul y compris pour les entiers négatifs ; conventions puissance(0, 0) = 1 et pgcd(0, 0) = 0). Le principal affiche les deux résultats sur deux lignes.</p>
+<p><strong>Exemple.</strong> Pour base = 2, exposant = 10, a = 48 et b = 36, le programme écrit 1024 puis 12. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les deux résultats exacts, y compris aux bornes maximales, pour exposant = 0, a ou b négatifs et le couple nul.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>2
 10
@@ -340,148 +776,57 @@ Fin
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>1024
 12</pre></div>
     </div>
-    <p class="lab__note">2 puissance 10 = 1024 ; PGCD de 48 et 36 = 12.</p>
+    <p class="lab__note">2 puissance 10 = 1024 ; PGCD(48, 36) = 12.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Chaque fonction récursive écrit d’abord son cas de base : exposant nul pour la puissance, second opérande nul pour le PGCD.</li>
-        <li>Le cas récursif réduit le problème vers le cas de base : l’exposant baisse de un ; pour le PGCD, le reste de la division remplace le diviseur.</li>
-        <li>Étapes : puissance : Si exposant = 0 Alors Retourner 1 Sinon Retourner base × puissance(base, exposant - 1). pgcd : Si b = 0 Alors Retourner Abs(a) Sinon Retourner pgcd(b, a MOD b).</li>
+        <li>Pour puissance, quel exposant permet de répondre sans nouvel appel, et comment ramener un exposant supérieur vers ce cas ?</li>
+        <li>Pour pgcd, assurez-vous que le cas d’arrêt intercepte b = 0 avant tout reste de division et garantit un résultat non négatif quel que soit le signe des entrées.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Le tri à bulles compare et échange…</p>
-      <div class="opts">
-        <button class="opt">chaque élément avec le minimum du tableau</button>
-        <button class="opt" data-correct="1">les éléments voisins deux à deux</button>
-        <button class="opt">le premier élément avec le dernier</button>
-      </div>
-      <div class="q__exp">Les paires voisines mal ordonnées sont échangées à chaque passage.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert l'indicateur d'échange du tri à bulles ?</p>
-      <div class="opts">
-        <button class="opt">À compter les valeurs triées</button>
-        <button class="opt">À éviter les doublons</button>
-        <button class="opt" data-correct="1">À détecter un passage sans échange pour s'arrêter</button>
-      </div>
-      <div class="q__exp">Un passage sans échange signifie que le tableau est trié.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Condition indispensable pour utiliser la recherche dichotomique ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le tableau doit être trié</button>
-        <button class="opt">Le tableau doit être de taille paire</button>
-        <button class="opt">Le tableau doit contenir des entiers</button>
-      </div>
-      <div class="q__exp">Sans tri, la comparaison au milieu n'élimine rien.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans la dichotomie, si T[milieu] &lt; cible, alors…</p>
-      <div class="opts">
-        <button class="opt">fin ← milieu</button>
-        <button class="opt" data-correct="1">début ← milieu + 1</button>
-        <button class="opt">on recherche dans tout le tableau</button>
-      </div>
-      <div class="q__exp">La cible est forcément dans la moitié droite : milieu est déjà exclu.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Tout algorithme récursif comporte obligatoirement…</p>
-      <div class="opts">
-        <button class="opt">Une boucle TantQue</button>
-        <button class="opt">Deux fonctions</button>
-        <button class="opt" data-correct="1">Un cas de base qui s'arrête sans rappel</button>
-      </div>
-      <div class="q__exp">Sans cas de base, la récursion ne s'arrête jamais.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que renvoie pgcd(a, 0) pour tout entier a ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">abs(a)</button>
-        <button class="opt">Toujours 0</button>
-        <button class="opt">Toujours a</button>
-      </div>
-      <div class="q__exp">Le cas de base renvoie la valeur absolue : pour a = -8, c'est 8, donc ni 0 ni a.
-      Pour a = 0, la convention retenue donne 0.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Boucle interne du tri à bulles mal bornée</strong> : le dernier échange déborde du tableau.</li>
-      <li><strong>Zone rétrécie oubliée</strong> : re-parcourir les cases déjà classées.</li>
-      <li><strong>Dichotomie sur tableau non trié</strong> : résultat faux sans message d'erreur.</li>
-      <li><strong>Milieu calculé hors zone</strong> : oublier de resserrer début ou fin crée une boucle infinie.</li>
-      <li><strong>Récursion sans cas de base</strong> ou sans réduction : appel infini.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>9. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.abs</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.tri-bulles</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.dichotomie</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.recursivite</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Aborder un algorithme classique</div>
-    <ol>
-      <li><strong>Identifier le schéma</strong> : tri par échange, recherche par division, ou appel de soi-même.</li>
-      <li><strong>Traiter les petits cas</strong> d'abord : tableau d'une ou deux valeurs, exposant 0, b = 0.</li>
-      <li><strong>Écrire la boucle interne</strong> (ou l'appel récursif) et la condition d'arrêt ensemble.</li>
-      <li><strong>Faire une table de trace</strong> sur 4-5 valeurs pour vérifier chaque étape.</li>
-      <li><strong>Compter les étapes</strong> demandées par l'énoncé : passages, comparaisons, appels.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Tri à bulles : paires voisines échangées, n - 1 passages au pire.</li>
-      <li>Indicateur d'échange : arrêt dès qu'un passage complet n'échange rien.</li>
-      <li>Dichotomie : tableau trié obligatoire, moitié éliminée à chaque étape.</li>
-      <li>Récursivité : cas de base + appel qui réduit le problème.</li>
-      <li>Euclide : pgcd(a, b) = pgcd(b, a mod b), cas de base b = 0.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>J'écris le tri à bulles avec sa condition d'arrêt.</li>
-      <li>Je compte les passages d'un tri grâce à une table de trace.</li>
-      <li>Je cite la condition de validité de la dichotomie.</li>
-      <li>J'écris une fonction récursive avec son cas de base.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>tri à bulles</li><li>passage</li><li>indicateur d'échange</li><li>dichotomie</li>
-      <li>milieu</li><li>récursivité</li><li>cas de base</li><li>algorithme d'Euclide</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>10. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 3 et refaites les traces sur papier.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3-4 de l'atelier.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez la dichotomie sur tableau non trié.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : dernier chapitre, du pseudo-code au programme.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les trois mécanismes clés : arrêt anticipé (bulles), exclusion du milieu (dichotomie) et cas de base (récursivité).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Retracez à la main la descente/remontée de Fact(3) et une recherche dichotomique avec cible absente.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez pgcd sur les couples négatifs et nuls ainsi que le nombre de passages du tri à bulles.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 10 « Synthèse et conception d’algorithmes ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre8.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 8</a>
-    <a class="btn btn--primary" href="chapitre10.html">Chapitre 10 — Du pseudo-code au programme <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre10.html">Chapitre 10 — Synthèse et conception d’algorithmes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 2 — Variables, types et affectation | Algorithmique B1</title>
-<meta name="description" content="Chapitre 2 du cours d'algorithmique B1 : déclaration, types de base, affectation, échange de variables, div et mod, Pascal et Python. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 2 — Variables, types, affectation, DIV et MOD | Algo B1</title>
+<meta name="description" content="Chapitre 2 du cours d’algorithmique B1 : Types Entier, Réel, Chaîne, Booléen, priorité des opérateurs, Formater, division entière DIV, reste MOD et permutation. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre2.html">
-<meta property="og:title" content="Chapitre 2 — Variables, types et affectation | Algorithmique B1">
-<meta property="og:description" content="Chapitre 2 du cours d'algorithmique B1 : déclaration, types de base, affectation, échange de variables, div et mod, Pascal et Python. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 2 — Variables, types, affectation, DIV et MOD | Algo B1">
+<meta property="og:description" content="Chapitre 2 du cours d’algorithmique B1 : Types Entier, Réel, Chaîne, Booléen, priorité des opérateurs, Formater, division entière DIV, reste MOD et permutation. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,156 +55,578 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 2</p>
-  <h1>Chapitre 2 — Variables, types et affectation</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 2</span>
-    <span class="tag tag--time">≈ 2 h de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 2 — Variables, types, affectation, DIV et MOD</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Au chapitre 1, vous avez calculé l’aire d’un rectangle et le total simple d’une commande. Mais dès qu’une caisse doit appliquer une <strong>remise en pourcentage</strong>, calculer une <strong>moyenne à deux décimales</strong> ou découper un chronomètre en <strong>heures, minutes et secondes</strong>, les quatre opérations ordinaires ne suffisent plus : il faut choisir le bon <strong>type</strong>, maîtriser la <strong>division entière</strong> (<code>DIV</code> et <code>MOD</code>) et savoir formater un résultat réel.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §2</strong> — Afficher du texte et des résultats de calculs avec <code>Écrire</code>.</li>
+  <li><strong>Ch.1 §3</strong> — Déclarer une variable avant <code>Début</code> et lui ranger une valeur avec <code>←</code>.</li>
+  <li><strong>Ch.1 §4</strong> — Lire une donnée au clavier avec <code>Lire</code>.</li>
+  <li><strong>Ch.1 §5</strong> — Suivre l’évolution de chaque variable dans une table de trace.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>choisir</strong> le type adapté (<code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code>) pour représenter une donnée ; <span class="tpl-covers">Évalué par : q1, q2, algo-c2-e4</span></li>
+  <li><strong>évaluer</strong> une expression en respectant les priorités et <strong>formater</strong> un réel avec <code>Formater</code> ; <span class="tpl-covers">Évalué par : q3, q4, algo-c2-e6, algo-c2-e2</span></li>
+  <li><strong>calculer</strong> un quotient entier (<code>DIV</code>) et un reste (<code>MOD</code>) et <strong>distinguer</strong> troncature vers zéro et quotient plancher ; <span class="tpl-covers">Évalué par : q5, q6, q7, algo-c2-e5, algo-c2-e7</span></li>
+  <li><strong>appliquer</strong> <code>DIV</code> et <code>MOD</code> pour calculer une remise arrondie vers le bas, découper une durée ou décomposer un entier ; <span class="tpl-covers">Évalué par : q8, q9, algo-c2-e8, algo-c2-e9, algo-c2-e10</span></li>
+  <li><strong>permuter</strong> deux variables sans perte de valeur à l’aide d’une variable temporaire. <span class="tpl-covers">Évalué par : q10, algo-c2-e1</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Les quatre types de base : Entier, Réel, Chaîne et Booléen</h2>
+<div class="tpl-explain"><p>En algorithmique, chaque variable a un <strong>type</strong> déclaré avant <code>Début</code>. Le type fixe les valeurs permises et les opérations autorisées :</p><table><tr><th>Type</th><th>Valeurs possibles</th><th>Exemples</th></tr><tr><td><code>Entier</code></td><td>Nombres entiers positifs, négatifs ou nuls</td><td><code>0</code>, <code>42</code>, <code>-7</code></td></tr><tr><td><code>Réel</code></td><td>Nombres décimaux (point décimal dans le code)</td><td><code>3.14</code>, <code>-0.5</code>, <code>12.0</code></td></tr><tr><td><code>Chaîne</code></td><td>Suite de caractères entre guillemets</td><td><code>"Awa"</code>, <code>"42"</code>, <code>""</code></td></tr><tr><td><code>Booléen</code></td><td>Exactement deux valeurs logiques</td><td><code>VRAI</code>, <code>FAUX</code></td></tr></table><p>Attention : <code>"42"</code> (entre guillemets) est une <code>Chaîne</code> de deux caractères, pas un <code>Entier</code>. Le type <code>Booléen</code> servira dès le chapitre 3 pour décider quelles instructions exécuter.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> quatre formats de casiers dans un entrepôt : un casier à billes entières (<code>Entier</code>), une éprouvette graduée (<code>Réel</code>), une boîte à étiquettes textuelles (<code>Chaîne</code>) et un simple interrupteur allumé/éteint (<code>Booléen</code> : <code>VRAI</code> ou <code>FAUX</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — déclarer les variables d’une fiche étudiant</h3>
+  <ol>
+      <li><span class="tpl-step__label">Âge : 19 ans</span> <span class="tpl-step__state">Avant : <code>Nombre sans virgule</code> · Après : <code>Variable age : Entier</code></span></li>
+      <li><span class="tpl-step__label">Moyenne : 14.25</span> <span class="tpl-step__state">Avant : <code>Nombre décimal</code> · Après : <code>Variable moyenne : Réel</code></span></li>
+      <li><span class="tpl-step__label">Nom : &quot;Kofi&quot; et admis : oui/non</span> <span class="tpl-step__state">Avant : <code>Un texte et un état binaire</code> · Après : <code>Variable nom : Chaîne ; Variable admis : Booléen (admis ← VRAI)</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Déclarer une moyenne ou un prix avec centimes en <code>Entier</code>, ou confondre <code>"VRAI"</code> (chaîne) avec <code>VRAI</code> (booléen).</span></p>
+  <p><strong>Correction :</strong> <span>Dès qu’une partie décimale peut exister, déclarez <code>Réel</code>. Les constantes booléennes <code>VRAI</code> et <code>FAUX</code> s’écrivent sans guillemets.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Quatre questions pour choisir le type : faut-il <strong>compter</strong> (<code>Entier</code>), <strong>mesurer</strong> avec décimales (<code>Réel</code>), <strong>nommer</strong> du texte (<code>Chaîne</code>) ou <strong>trancher</strong> <code>VRAI</code>/<code>FAUX</code> (<code>Booléen</code>) ?</p>
+<p class="tpl-practice">Pratique guidée : algo-c2-e4</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Expressions, priorités et formatage des réels (Formater)</h2>
+<div class="tpl-explain"><p>Une <strong>expression</strong> combine variables, constantes et opérateurs pour produire une valeur. L’ordre d’évaluation suit la priorité mathématique :</p><ol><li>les <strong>parenthèses</strong> <code>( … )</code> d’abord ;</li><li>la multiplication <code>*</code> (ou <code>×</code>), la division réelle <code>/</code>, <code>DIV</code> et <code>MOD</code> (de gauche à droite) ;</li><li>l’addition <code>+</code> et la soustraction <code>-</code> (de gauche à droite).</li></ol><p>Pour afficher un nombre réel avec un nombre précis de chiffres après le point (par exemple deux décimales sur une note ou un prix), la notation du cours dispose du prédéfini <code>Formater(valeur, nbDecimales)</code> : <code>Formater(13.8, 2)</code> renvoie le texte <code>"13.80"</code>.</p><div class="pseudo">Algorithme Bulletin<br>Variable cc, ex : Entier<br>Variable moy : Réel<br>Début<br>&nbsp;&nbsp;cc ← 12<br>&nbsp;&nbsp;ex ← 15<br>&nbsp;&nbsp;moy ← 0.4 * cc + 0.6 * ex<br>&nbsp;&nbsp;Écrire Formater(moy, 2)<br>Fin</div><div class="out">13.80</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une calculatrice scientifique puis une imprimante de tickets : l’expression calcule le nombre exact en mémoire, et <code>Formater</code> décide combien de chiffres imprimer sur le ticket.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — calculer (10 + 14) / 2 contre 10 + 14 / 2</h3>
+  <ol>
+      <li><span class="tpl-step__label">Sans parenthèses : 10 + 14 / 2</span> <span class="tpl-step__state">Avant : <code>La division est prioritaire sur +</code> · Après : <code>14 / 2 = 7, puis 10 + 7 = 17 (faux pour une moyenne !)</code></span></li>
+      <li><span class="tpl-step__label">Avec parenthèses : (10 + 14) / 2</span> <span class="tpl-step__state">Avant : <code>Les parenthèses imposent la somme d’abord</code> · Après : <code>24 / 2 = 12</code></span></li>
+      <li><span class="tpl-step__label">Mise en forme à 2 décimales</span> <span class="tpl-step__state">Avant : <code>Formater(12, 2)</code> · Après : <code>&quot;12.00&quot;</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>moyenne ← a + b / 2</code> sans parenthèses autour de <code>a + b</code>.</span></p>
+  <p><strong>Correction :</strong> <span>La division <code>/</code> étant prioritaire sur <code>+</code>, seul <code>b</code> est divisé par 2. Écrivez toujours <code>(a + b) / 2</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Parenthèses, puis produits/divisions, puis additions/soustractions ; <code>Formater</code> agit à l’affichage, jamais au milieu d’un calcul. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c2-e6, algo-c2-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Division entière (DIV) et reste (MOD)</h2>
+<div class="tpl-explain"><p>La division réelle <code>7 / 2</code> vaut <code>3.5</code>. En algorithmique, on a souvent besoin du <strong>quotient entier</strong> et du <strong>reste</strong> :</p><ul><li><code>a DIV b</code> donne le quotient entier de <code>a</code> par <code>b</code> (avec $b \neq 0$) ;</li><li><code>a MOD b</code> donne le reste associé.</li></ul><p>Pour tout dividende $a \ge 0$ et tout diviseur $b &gt; 0$, ils vérifient l’égalité fondamentale :</p><p>$$a = b \times (a \text{ DIV } b) + (a \text{ MOD } b) \qquad \text{avec } 0 \le (a \text{ MOD } b) &lt; b$$</p><p><strong>Conventions sur les entiers négatifs (à connaître).</strong> Dès que le dividende est négatif, deux conventions existent selon les systèmes et sujets d’examen :</p><table><tr><th>Convention</th><th>Direction de l’arrondi</th><th>Exemple <code>-7 DIV 3</code> et <code>-7 MOD 3</code></th><th>Exemple <code>-7 DIV 4</code> et <code>-7 MOD 4</code></th></tr><tr><td>Troncature <strong>vers zéro</strong></td><td>Supprime la partie décimale</td><td><code>-7 div 3 = -2</code> et <code>-7 mod 3 = -1</code></td><td><code>-7 div 4 = -1</code> et <code>-7 mod 4 = -3</code></td></tr><tr><td><strong>Quotient plancher</strong> (vers <strong>moins l’infini</strong>)</td><td>Entier immédiatement inférieur ($\lfloor a/b \rfloor$)</td><td><code>-7 DIV 3 = -3</code> et <code>-7 MOD 3 = 2</code></td><td><code>-7 DIV 4 = -2</code> et <code>-7 MOD 4 = 1</code></td></tr></table><p><strong>Convention de l’interpréteur du cours : quotient plancher (<code>-7 DIV 4 = -2</code>).</strong> Dans notre interpréteur de pseudo-code, <code>DIV</code> calcule le quotient plancher (arrondi vers moins l’infini) et <code>MOD</code> garde le signe du diviseur : <code>-7 DIV 4</code> vaut <code>-2</code> et <code>-7 MOD 4</code> vaut <code>1</code> (on vérifie : $4 \times (-2) + 1 = -7$). Pour les nombres positifs, les deux conventions coïncident toujours.</p><div class="pseudo">Algorithme DivisionNegative<br>Variable a : Entier<br>Début<br>&nbsp;&nbsp;a ← -7<br>&nbsp;&nbsp;Écrire a DIV 3, " ", a MOD 3<br>&nbsp;&nbsp;Écrire a DIV 4, " ", a MOD 4<br>Fin</div><div class="out">-3 2
+-2 1</div><p><strong>Convention de remise entière.</strong> Pour calculer une remise de <code>taux</code> % sur un montant entier, <strong>on arrondit la remise vers le bas avant de la soustraire</strong> : <code>remise ← (totalPlein * taux) DIV 100</code>, puis <code>net ← totalPlein - remise</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> pour des entiers positifs, ranger des œufs dans des boîtes de 6 : avec 17 œufs, <code>17 DIV 6 = 2</code> donne les boîtes complètes et <code>17 MOD 6 = 5</code> les œufs restants (pour les négatifs en quotient plancher, pensez plutôt à une droite graduée où l’on recule jusqu’à l’entier immédiatement à gauche).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — calculer une remise de 15 % sur 999 F et vérifier -7 DIV 4</h3>
+  <ol>
+      <li><span class="tpl-step__label">Remise entière</span> <span class="tpl-step__state">Avant : <code>totalPlein = 999, taux = 15</code> · Après : <code>remise ← (999 * 15) DIV 100 = 14985 DIV 100 = 149 (arrondi vers le bas)</code></span></li>
+      <li><span class="tpl-step__label">Net à payer</span> <span class="tpl-step__state">Avant : <code>net ← totalPlein - remise</code> · Après : <code>net = 999 - 149 = 850</code></span></li>
+      <li><span class="tpl-step__label">Quotient plancher négatif</span> <span class="tpl-step__state">Avant : <code>-7 / 4 = -1.75</code> · Après : <code>Vers moins l’infini : -7 DIV 4 = -2 et -7 MOD 4 = 1 (car 4 × (-2) + 1 = -7)</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>(totalPlein DIV 100) * taux</code> au lieu de <code>(totalPlein * taux) DIV 100</code>, ou diviser par 0.</span></p>
+  <p><strong>Correction :</strong> <span>Diviser d’abord par 100 jette les unités et dizaines avant de multiplier (pour 99 F et 50 %, 99 DIV 100 donnerait 0 !). Multipliez toujours avant d’appliquer <code>DIV 100</code>, et vérifiez que le diviseur n’est jamais nul.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <strong>DIV</strong> = combien de paquets complets ; <strong>MOD</strong> = ce qui déborde du dernier paquet. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c2-e5, algo-c2-e7, algo-c2-e8</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Décomposer en cascade et permuter deux variables</h2>
+<div class="tpl-explain"><p>Deux motifs reviennent dans presque tous les algorithmes de base :</p><ul><li><strong>Décomposer une durée (ou un nombre) :</strong> on extrait la plus grande unité par <code>DIV</code>, on conserve le reste par <code>MOD</code>, puis on recommence sur ce reste. Pour des secondes : <code>heures ← total DIV 3600</code>, <code>reste ← total MOD 3600</code>, <code>minutes ← reste DIV 60</code>, <code>secondes ← reste MOD 60</code>. Vérifiez toujours les bornes <strong>59</strong> (<code>0 h 0 min 59 s</code>), <strong>60</strong> (<code>0 h 1 min 0 s</code>) et <strong>3600</strong> (<code>1 h 0 min 0 s</code>).</li><li><strong>Permuter deux variables sans perte :</strong> comme chaque affectation écrase l’ancienne valeur (<code>a ← b</code> efface aussitôt le contenu initial de <code>a</code>), échanger deux variables exige une troisième variable temporaire <code>temp</code> : on sauvegarde <code>a</code> dans <code>temp</code>, on copie <code>b</code> dans <code>a</code>, puis on recopie <code>temp</code> dans <code>b</code>.</li></ul><div class="pseudo">Algorithme Permuter<br>Variable a, b, temp : Entier<br>Début<br>&nbsp;&nbsp;a ← 3<br>&nbsp;&nbsp;b ← 8<br>&nbsp;&nbsp;temp ← a<br>&nbsp;&nbsp;a ← b<br>&nbsp;&nbsp;b ← temp<br>&nbsp;&nbsp;Écrire a, " ", b<br>Fin</div><div class="out">8 3</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> rendre la monnaie avec des billets de 100, puis de 10, puis des pièces de 1 (<code>DIV</code> prend les gros billets, <code>MOD</code> garde le reste) ; et pour permuter deux variables, échanger le contenu de deux verres pleins (eau et jus) en utilisant un troisième verre vide (<code>temp</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — découper 3665 secondes en heures, minutes et secondes</h3>
+  <ol>
+      <li><span class="tpl-step__label">Heures</span> <span class="tpl-step__state">Avant : <code>total = 3665</code> · Après : <code>heures ← 3665 DIV 3600 = 1 ; reste ← 3665 MOD 3600 = 65</code></span></li>
+      <li><span class="tpl-step__label">Minutes</span> <span class="tpl-step__state">Avant : <code>reste = 65</code> · Après : <code>minutes ← 65 DIV 60 = 1</code></span></li>
+      <li><span class="tpl-step__label">Secondes</span> <span class="tpl-step__state">Avant : <code>reste = 65</code> · Après : <code>secondes ← 65 MOD 60 = 5 → affichage : 1 h 1 min 5 s</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Calculer <code>minutes ← total DIV 60</code> au lieu de <code>reste DIV 60</code> : pour 3665 s, cela donne 61 minutes au lieu de 1 !</span></p>
+  <p><strong>Correction :</strong> <span>Après avoir extrait les heures avec <code>DIV 3600</code>, travaillez impérativement sur le reste <code>total MOD 3600</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Gros paquets d’abord (<code>DIV 3600</code>), puis reste (<code>MOD 3600</code>), puis paquets moyens (<code>DIV 60</code>), puis miettes (<code>MOD 60</code>) ; pour permuter, toujours un 3e verre vide. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c2-e1, algo-c2-e9, algo-c2-e10</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>4 types</strong> — Entier (sans virgule), Réel (décimal), Chaîne (texte entre guillemets), Booléen (VRAI / FAUX). <code>Variable ok : Booléen</code></li>
+      <li><strong>Priorités</strong> — Parenthèses &gt; *, /, DIV, MOD &gt; +, -. Mettre des parenthèses en cas de doute. <code>(a + b) / 2</code></li>
+      <li><strong>Formater</strong> — Formater(x, k) met un réel en forme avec k chiffres après le point. <code>Formater(13.8, 2) → 13.80</code></li>
+      <li><strong>DIV et MOD</strong> — Quotient entier et reste : a = b × (a DIV b) + (a MOD b), 0 ≤ r &lt; b pour a ≥ 0, b &gt; 0. <code>17 DIV 5 = 3 ; 17 MOD 5 = 2</code></li>
+      <li><strong>Négatifs</strong> — Troncature vers zéro (-7 div 3 = -2, mod = -1) vs quotient plancher vers -∞ (-7 DIV 4 = -2, MOD = 1). <code>Interpréteur : quotient plancher</code></li>
+      <li><strong>Remise &amp; durée</strong> — Remise : (total * taux) DIV 100 (arrondi bas). Durée : DIV 3600, MOD 3600, DIV 60, MOD 60. <code>3665 s → 1 h 1 min 5 s</code></li>
+      <li><strong>Permutation</strong> — Troisième variable temporaire indispensable pour ne pas écraser une valeur. <code>temp ← a ; a ← b ; b ← temp</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>"42" entre guillemets est une Chaîne, pas un Entier.</li>
+      <li>a + b / 2 divise seulement b par 2 ; écrivez (a + b) / 2.</li>
+      <li>Pour une remise, multipliez avant DIV 100 ; pour une durée, appliquez DIV 60 sur le reste MOD 3600.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quel type choisir pour stocker la moyenne d’un élève susceptible de valoir 13.75 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Réel</button>
+        <button class="opt">Entier</button>
+        <button class="opt">Chaîne</button>
+        <button class="opt">Booléen</button>
+      </div>
+      <div class="q__exp">
+        <div>Un nombre avec partie décimale se représente par le type Réel.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Entier »</span> Un Entier ne stocke que des nombres sans virgule : il ne peut pas représenter 13.75.</li>
+        <li><span class="q__refut-label">« Chaîne »</span> Une Chaîne stocke du texte : on ne peut pas faire directement des calculs arithmétiques dessus.</li>
+        <li><span class="q__refut-label">« Booléen »</span> Un Booléen ne prend que deux valeurs (VRAI ou FAUX), pas une note chiffrée.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Quelle est la différence entre la valeur VRAI et la valeur "VRAI" ?</p>
+      <div class="opts">
+        <button class="opt">Aucune : les guillemets sont toujours facultatifs en pseudo-code</button>
+        <button class="opt" data-correct="1">VRAI est un Booléen tandis que "VRAI" est une Chaîne de quatre caractères</button>
+        <button class="opt">VRAI est une variable non déclarée alors que "VRAI" est un Entier</button>
+        <button class="opt">Les deux sont invalides car le pseudo-code n’accepte que des nombres</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans guillemets, VRAI est une constante booléenne ; entre guillemets, "VRAI" est un simple texte.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Aucune : les guillemets sont toujours… »</span> Les guillemets changent le type : tout ce qu’ils entourent devient une Chaîne de caractères.</li>
+        <li><span class="q__refut-label">« VRAI est une variable non déclarée… »</span> VRAI est une constante logique du langage, et "VRAI" est une Chaîne, jamais un Entier.</li>
+        <li><span class="q__refut-label">« Les deux sont invalides… »</span> Le pseudo-code manipule quatre types de base : Entier, Réel, Chaîne et Booléen.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Que vaut l’expression 10 + 14 / 2 ?</p>
+      <div class="opts">
+        <button class="opt">12</button>
+        <button class="opt">24</button>
+        <button class="opt" data-correct="1">17</button>
+        <button class="opt">7</button>
+      </div>
+      <div class="q__exp">
+        <div>La division est prioritaire sur l’addition : 14 / 2 = 7, puis 10 + 7 = 17.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 12 »</span> 12 serait le résultat de (10 + 14) / 2 avec des parenthèses autour de la somme.</li>
+        <li><span class="q__refut-label">« 24 »</span> 24 est seulement la somme 10 + 14 sans aucune division.</li>
+        <li><span class="q__refut-label">« 7 »</span> 7 est seulement le résultat de 14 / 2, sans ajouter 10.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Que produit Écrire Formater(12, 2) ?</p>
+      <div class="opts">
+        <button class="opt">"12" (sans décimale)</button>
+        <button class="opt">"12.2"</button>
+        <button class="opt">"14"</button>
+        <button class="opt" data-correct="1">"12.00"</button>
+      </div>
+      <div class="q__exp">
+        <div>Formater(valeur, 2) affiche exactement deux chiffres après le point décimal, soit 12.00.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« &quot;12&quot; (sans décimale) »</span> 12 serait affiché par Écrire 12 sans appel à Formater.</li>
+        <li><span class="q__refut-label">« &quot;12.2&quot; »</span> Le second argument 2 indique le nombre de décimales souhaité, pas le chiffre à coller après le point.</li>
+        <li><span class="q__refut-label">« &quot;14&quot; »</span> Formater ne fait pas d’addition : il met en forme l’affichage d’un nombre réel.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">On répartit 23 élèves par groupes de 4. Que valent 23 DIV 4 et 23 MOD 4 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">5 groupes complets et 3 élèves restants</button>
+        <button class="opt">6 groupes complets et 1 élève restant</button>
+        <button class="opt">4 groupes complets et 7 élèves restants</button>
+        <button class="opt">5.75 groupes et 0 élève restant</button>
+      </div>
+      <div class="q__exp">
+        <div>23 = 4 × 5 + 3 avec 0 ≤ 3 &lt; 4 : le quotient entier vaut 5 et le reste vaut 3.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 6 groupes complets et 1 élève… »</span> 4 × 6 = 24 dépasse 23 : on ne peut pas former 6 groupes complets.</li>
+        <li><span class="q__refut-label">« 4 groupes complets et 7 élèves… »</span> Un reste doit être strictement inférieur au diviseur 4 : 7 contient encore un groupe de 4.</li>
+        <li><span class="q__refut-label">« 5.75 groupes et 0 élève restant »</span> DIV renvoie toujours un entier, jamais un nombre décimal comme 5.75.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Selon la convention du quotient plancher (celle de l’interpréteur du cours), que vaut -7 DIV 4 ?</p>
+      <div class="opts">
+        <button class="opt">-1 (entier)</button>
+        <button class="opt" data-correct="1">-2</button>
+        <button class="opt">2</button>
+        <button class="opt">-1.75</button>
+      </div>
+      <div class="q__exp">
+        <div>-7 / 4 = -1,75 ; en arrondissant vers moins l’infini (quotient plancher), on obtient -2.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« -1 (entier) »</span> -1 correspond à la troncature vers zéro, pas au quotient plancher.</li>
+        <li><span class="q__refut-label">« 2 »</span> Le quotient d’un négatif par un positif est négatif, jamais +2.</li>
+        <li><span class="q__refut-label">« -1.75 »</span> DIV produit toujours un Entier ; -1.75 est le résultat de la division réelle /.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">En troncature vers zéro, que vaut -7 mod 3 (avec -7 div 3 = -2) ?</p>
+      <div class="opts">
+        <button class="opt">2</button>
+        <button class="opt">1</button>
+        <button class="opt" data-correct="1">-1</button>
+        <button class="opt">-2</button>
+      </div>
+      <div class="q__exp">
+        <div>On garde l’égalité -7 = 3 × (-2) + (-1) : en troncature vers zéro, le reste vaut -1.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 2 »</span> 2 est le reste en quotient plancher (où -7 DIV 3 = -3, car 3 × (-3) + 2 = -7).</li>
+        <li><span class="q__refut-label">« 1 »</span> 3 × (-2) + 1 = -5 ≠ -7 : l’égalité fondamentale n’est pas vérifiée.</li>
+        <li><span class="q__refut-label">« -2 »</span> -2 est le quotient entier en troncature vers zéro, pas le reste.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Un article coûte 99 F avec 50 % de remise arrondie vers le bas. Quelle formule donne la bonne remise entière ?</p>
+      <div class="opts">
+        <button class="opt">(99 DIV 100) * 50</button>
+        <button class="opt">99 DIV 50</button>
+        <button class="opt">(99 MOD 100) * 50</button>
+        <button class="opt" data-correct="1">(99 * 50) DIV 100</button>
+      </div>
+      <div class="q__exp">
+        <div>99 × 50 = 4950, puis 4950 DIV 100 = 49 : multiplier avant de diviser évite de perdre les dizaines et unités.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« (99 DIV 100) * 50 »</span> 99 DIV 100 vaut 0 : la remise serait nulle (0 × 50 = 0) au lieu de 49.</li>
+        <li><span class="q__refut-label">« 99 DIV 50 »</span> 99 DIV 50 vaut 1, ce qui calcule combien de fois 50 entre dans 99, pas 50 % de 99.</li>
+        <li><span class="q__refut-label">« (99 MOD 100) * 50 »</span> 99 MOD 100 vaut 99, puis multiplié par 50 donne 4950 (100 fois trop grand).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Pour découper 3665 secondes en heures, minutes et secondes, quelle erreur donne 61 minutes au lieu de 1 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Calculer minutes ← 3665 DIV 60 au lieu de (3665 MOD 3600) DIV 60</button>
+        <button class="opt">Calculer heures ← 3665 DIV 3600 au lieu de 3665 MOD 3600</button>
+        <button class="opt">Calculer secondes ← 3665 MOD 60 au lieu de 3665 DIV 60</button>
+        <button class="opt">Utiliser une variable de type Entier pour les minutes</button>
+      </div>
+      <div class="q__exp">
+        <div>3665 DIV 60 compte aussi les 60 minutes déjà extraites dans l’heure : il faut diviser le reste 3665 MOD 3600 par 60.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Calculer heures ← 3665 DIV 3600… »</span> 3665 DIV 3600 = 1 heure est bien le calcul correct des heures complètes.</li>
+        <li><span class="q__refut-label">« Calculer secondes ← 3665… »</span> 3665 MOD 60 = 5 donne correctement les secondes restantes, jamais 61 minutes.</li>
+        <li><span class="q__refut-label">« Utiliser une variable de type Entier… »</span> Le nombre de minutes dans une durée découpée est bien un Entier compris entre 0 et 59.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Avec a = 4 et b = 9, quelle suite d’instructions échange correctement a et b ?</p>
+      <div class="opts">
+        <button class="opt">a ← b ; b ← a</button>
+        <button class="opt" data-correct="1">temp ← a ; a ← b ; b ← temp</button>
+        <button class="opt">temp ← a ; b ← a ; a ← temp</button>
+        <button class="opt">a ← temp ; temp ← b ; b ← a</button>
+      </div>
+      <div class="q__exp">
+        <div>On sauvegarde d’abord a dans temp (4), on écrase a par b (9), puis on recopie temp (4) dans b.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« a ← b… »</span> Sans variable temporaire, a ← b écrase 4 et les deux variables finissent à 9.</li>
+        <li><span class="q__refut-label">« temp ← a ; b… »</span> b ← a écrase 9 par 4 : la valeur 9 est définitivement perdue.</li>
+        <li><span class="q__refut-label">« a ← temp ; temp… »</span> temp n’a pas encore de valeur au début : a ← temp écrase 4 par une valeur indéfinie.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>On vous confie deux dossiers physiques à échanger entre deux tiroirs. Impossible de les échanger sans une
-    troisième case pour poser l'un des deux. Les variables se comportent exactement ainsi : l'échange passe
-    toujours par une variable temporaire.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>Déclarer une variable avec le bon type (entier, réel, chaîne, booléen) ;</li>
-      <li>prédire le résultat d'une affectation, y compris <code>x ← x + 1</code> ;</li>
-      <li>utiliser <code>div</code> et <code>mod</code> (Python : <code>//</code> et <code>%</code>) ;</li>
-      <li>échanger le contenu de deux variables.</li>
-    </ol>
-  </div>
-
-  <h2>1. La variable : un nom, un type, une valeur</h2>
-  <p><strong>Définition.</strong> Une variable est un emplacement mémoire nommé qui contient une valeur de son
-  type. Le type est déclaré avant l'usage en Pascal ; il est déduit de la valeur en Python.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Variable age : Entier<br>Variable moyenne : Réel<br>Variable nom : Chaîne<br>Variable admis : Booléen</div>
-  <pre><code><span class="k">var</span>
-  age: integer;
-  moyenne: real;
-  nom: string;
-  admis: boolean;
-<span class="k">begin</span>
-  age := 20;
-  moyenne := 13.5;
-<span class="k">end</span>.</code></pre>
-  <pre><code>age = 20
-moyenne = 13.5
-nom = "Ali"
-admis = True</code></pre>
-
-  <table>
-    <tr><th>Pseudo-code</th><th>Pascal</th><th>Python</th><th>Exemple</th></tr>
-    <tr><td>Entier</td><td><code>integer</code></td><td><code>int</code></td><td>42, −7</td></tr>
-    <tr><td>Réel</td><td><code>real</code></td><td><code>float</code></td><td>3.14</td></tr>
-    <tr><td>Chaîne</td><td><code>string</code></td><td><code>str</code></td><td>"bonjour"</td></tr>
-    <tr><td>Booléen</td><td><code>boolean</code></td><td><code>bool</code></td><td>True / False</td></tr>
-  </table>
-
-  <h2>2. L'affectation</h2>
-  <p><strong>Définition.</strong> L'affectation (<code>←</code> en pseudo-code, <code>:=</code> en Pascal,
-  <code>=</code> en Python) calcule l'expression de droite puis range le résultat dans la variable de gauche.
-  L'ancienne valeur est écrasée.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>x ← 5<br>x ← x + 1 &nbsp; <span class="c">// x vaut maintenant 6</span></div>
-  <pre><code>x := 5;
-x := x + 1;   <span class="c">(* x vaut 6 *)</span></code></pre>
-  <pre><code>x = 5
-x += 1        # x vaut 6</code></pre>
-
-  <div class="box box--intuition">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
-    <p><code>x ← x + 1</code> ne veut pas dire « x est égal à x + 1 » (impossible !) : la flèche est un ordre.
-    « Prenez la valeur actuelle de x, ajoutez 1, rangez le résultat dans x ». Toujours lire la droite d'abord.</p>
-  </div>
-
-  <h2>3. div et mod</h2>
-  <p><strong>Définition.</strong> Pour deux entiers a et b : <code>a div b</code> donne le quotient entier de la
-  division, <code>a mod b</code> le reste.</p>
-  <table>
-    <tr><th>Opération</th><th>Pseudo-code</th><th>Pascal</th><th>Python</th></tr>
-    <tr><td>Division entière</td><td>div</td><td><code>div</code></td><td><code>//</code></td></tr>
-    <tr><td>Reste</td><td>mod</td><td><code>mod</code></td><td><code>%</code></td></tr>
-  </table>
-  <p>Pour un dividende positif ou nul et un diviseur strictement positif, les résultats coïncident. Le diviseur
-  doit toujours être non nul.</p>
-  <pre><code>17 div 5 = 3    <span class="c">(* 3 × 5 = 15, reste 2 *)</span>
-17 mod 5 = 2</code></pre>
-
-  <details>
-    <summary>Pour aller plus loin — nombres négatifs</summary>
-    <p>Selon le <a href="https://www.freepascal.org/docs-html/ref/refsu44.html">guide Free Pascal 3.2.2</a>,
-    <code>div</code> arrondit le quotient vers zéro et <code>mod</code> donne un reste du signe du dividende :
-    <code>-7 div 3 = -2</code> et <code>-7 mod 3 = -1</code>. En
-    <a href="https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations">Python 3</a>,
-    <code>//</code> arrondit vers moins l'infini et le reste <code>%</code> a le signe du diviseur.</p>
-    <pre><code>print(-7 // 3, -7 % 3)
-print(7 // -3, 7 % -3)</code></pre>
-    <p>Ces deux lignes affichent respectivement <code>-3 2</code> et <code>-3 -2</code>.</p>
-  </details>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> L'identité à retenir</div>
-    <p>Pour tout a et b ≠ 0 : <code>a = (a div b) × b + (a mod b)</code>. En Python, l'identité est aussi
-    <code>a = (a // b) × b + (a % b)</code>, avec ses propres conventions de signes. Elle sert à vérifier un
-    découpage (heures/minutes, billets/reste, boîtes/pièces) et revient dans presque tous les sujets.</p>
-  </div>
-
-  <h2>4. Échanger deux variables</h2>
-  <div class="pseudo"><b>Pseudo-code</b><br>temp ← a<br>a ← b<br>b ← temp</div>
-  <pre><code>temp := a;
-a := b;
-b := temp;</code></pre>
-  <pre><code>a, b = b, a        # affectation simultanée
-<span class="c"># ou, façon manuelle :</span>
-temp = a
-a = b
-b = temp</code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège — l'échange sans case temporaire</div>
-    <p>Écrire <code>a ← b</code> puis <code>b ← a</code> perd la valeur initiale de a : après la première
-    affectation, les deux variables contiennent la valeur de b. La variable temporaire est obligatoire
-    (sauf affectation simultanée en Python).</p>
-  </div>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c2-e4" data-lab
+     data-exercise="algo-c2-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour la valeur 12.50, le type est Réel.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c2-e4) — Choisir le bon type
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Associer quatre données à leur type]
+# Données : Reliez chaque donnée du formulaire au type approprié.
+# @widget:assoc {"left":["Nombre d’absences (ex. 3)","Moyenne générale (ex. 14.75)","Prénom de l’élève (ex. \"Awa\")","Statut inscrit (VRAI ou FAUX)"],"right":["Booléen","Chaîne","Entier","Réel"]}
+A_COMPLETER
+
+[Cas 2 — La valeur "42" entre guillemets]
+# Données : Donnée écrite dans le pseudo-code : code ← "42"
+# Données : Quel est le type de cette valeur ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Entier","Réel","Chaîne","Booléen"]}
+A_COMPLETER
+
+[Cas 3 — Une variable à deux états]
+# Données : Donnée : estMajeur ← VRAI
+# Données : Quel type faut-il déclarer pour estMajeur ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Entier","Booléen","Chaîne","Réel"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Choisir le type adapté à chaque donnée</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c2-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque donnée à son type. Cas 2 et 3 : choisissez le type exact dans chaque menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un formulaire d’inscription scolaire enregistre quatre informations différentes : vous choisissez le type de variable qui convient à chacune.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre données à relier à leur type (nombre d’absences, moyenne générale, prénom de l’élève, statut « inscrit » vrai/faux). Cas 2 : la valeur "42" écrite entre guillemets. Cas 3 : une variable estMajeur qui ne peut prendre que VRAI ou FAUX.</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque donnée à son type. Cas 2 et 3 : choisissez le type exact dans chaque menu.</p>
+<p><strong>Exemple.</strong> Pour le prix en euros 12.50, le type est Réel ; pour un âge entier 19, le type est Entier. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 : quatre associations exactes ; cas 2 : Chaîne (les guillemets en font un texte) ; cas 3 : Booléen.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour la valeur 12.50, le type est Réel.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Un nombre sans virgule est Entier ; un nombre avec partie décimale est Réel.</li>
+        <li>Tout ce qui est entouré de guillemets est une Chaîne, même s’il ne contient que des chiffres.</li>
+        <li>Une information qui ne vaut que VRAI ou FAUX est de type Booléen.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e5" data-lab
+     data-exercise="algo-c2-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour 13 DIV 4, le résultat est 3.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c2-e5) — Calculer DIV et MOD
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — 17 DIV 5]
+# Données : Calculez le quotient entier de 17 par 5.
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — 17 MOD 5]
+# Données : Calculez le reste de la division entière de 17 par 5.
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — 3661 DIV 3600]
+# Données : Combien d’heures complètes (3600 s) contient 3661 secondes ?
+# @widget:number
+A_COMPLETER
+
+[Cas 4 — -7 DIV 4 (quotient plancher)]
+# Données : Calculez -7 DIV 4 selon la convention du quotient plancher (arrondi vers moins l’infini).
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Calculer DIV et MOD à la main</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c2-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact produit par l’opération.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant d’écrire des algorithmes qui découpent des durées ou des sommes, vous vérifiez votre maîtrise de la division entière DIV et du reste MOD, y compris sur un dividende négatif en quotient plancher.</p>
+<p><strong>Donnée.</strong> Quatre expressions :</p>
+<pre>Cas 1 : 17 DIV 5
+Cas 2 : 17 MOD 5
+Cas 3 : 3661 DIV 3600
+Cas 4 : -7 DIV 4 (convention du quotient plancher utilisée par l’interpréteur)</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact produit par l’opération.</p>
+<p><strong>Exemple.</strong> Pour 13 DIV 4, le quotient entier vaut 3 et 13 MOD 4 vaut 1 (car 13 = 4 × 3 + 1). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les quatre entiers exacts : quotient de 17 par 5, reste de 17 par 5, quotient de 3661 par 3600 et quotient plancher de -7 par 4.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour 13 DIV 4, le résultat est 3.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Pour a ≥ 0 et b &gt; 0, cherchez q et r tels que a = b × q + r avec 0 ≤ r &lt; b.</li>
+        <li>Pour -7 DIV 4 en quotient plancher : -7 / 4 = -1,75 ; l’entier immédiatement inférieur (vers moins l’infini) est -2.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e6" data-lab
+     data-exercise="algo-c2-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour Formater(7.5, 2), le résultat est 7.50.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c2-e6) — Priorité et Formater
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Sans parenthèses]
+# Données : Expression : 2 + 3 × 4
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Avec parenthèses]
+# Données : Expression : (2 + 3) × 4
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Affichage à deux décimales]
+# Données : Expression : Formater(13.8, 2) — saisissez le texte produit sans guillemets.
+# @widget:text
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Priorité des opérateurs et affichage formaté</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c2-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez exactement la valeur obtenue.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un oubli de parenthèses ou une confusion sur Formater fausse la note affichée sur un bulletin. Vous prédisez le résultat exact de trois expressions.</p>
+<p><strong>Donnée.</strong> Trois expressions :</p>
+<pre>Cas 1 : 2 + 3 × 4
+Cas 2 : (2 + 3) × 4
+Cas 3 : Formater(13.8, 2)</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez exactement la valeur obtenue.</p>
+<p><strong>Exemple.</strong> Pour 1 + 2 × 5, la multiplication passe avant l’addition : on obtient 11. Pour Formater(7.5, 2), on obtient 7.50. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Cas 1 et 2 : les deux entiers exacts ; cas 3 : la chaîne formatée avec exactement deux chiffres après le point.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour Formater(7.5, 2), le résultat est 7.50.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>La multiplication × (ou *) est prioritaire sur l’addition + ; les parenthèses forcent l’ordre de calcul.</li>
+        <li>Formater(x, 2) renvoie un texte contenant exactement deux chiffres après le point décimal, en complétant par un zéro si besoin.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e7" data-lab
+     data-exercise="algo-c2-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="135">
+  <script type="text/plain" data-lab-starter>Algorithme ConvertirMinutes
+Variable totalMinutes, heures, minutes : Entier
+Début
+  Lire totalMinutes
+  // À compléter : calculer heures et minutes avec DIV et MOD, puis écrire "H h M min".
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Convertir des minutes en heures et minutes</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez le nombre d’heures complètes avec DIV 60, le nombre de minutes restantes avec MOD 60, puis écrivez-les au format « H h M min ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un lecteur vidéo indique la durée d’un film en minutes totales et doit l’afficher en heures et minutes.</p>
+<p><strong>Donnée.</strong> Un entier positif ou nul totalMinutes lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Calculez le nombre d’heures complètes avec DIV 60, le nombre de minutes restantes avec MOD 60, puis écrivez-les au format « H h M min ».</p>
+<p><strong>Exemple.</strong> Pour 135 minutes, 135 DIV 60 = 2 et 135 MOD 60 = 15 : le programme écrit « 2 h 15 min ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Une seule ligne au format « H h M min » pour toute durée entière positive ou nulle.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>135</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>2 h 15 min</pre></div>
+    </div>
+    <p class="lab__note">135 = 2 × 60 + 15.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Une heure vaut 60 minutes : heures ← totalMinutes DIV 60.</li>
+        <li>Les minutes restantes après les heures entières sont données par totalMinutes MOD 60.</li>
+        <li>Écrire concatène sans espace automatique : pensez aux espaces dans les chaînes " h " et " min".</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c2-e1" data-lab
      data-exercise="algo-c2-e1"
      data-language="algo"
      data-height="300"
      data-stdin="3&#10;8">
-  <script type="text/plain" data-lab-starter>Début
-  Lire a, b
-
-  // À compléter : échanger les contenus de a et b, puis les afficher
-  // sur une même ligne, séparés par une espace.
+  <script type="text/plain" data-lab-starter>Algorithme Permutation
+Variable a, b, temp : Entier
+Début
+  Lire a
+  Lire b
+  // À compléter : échanger les contenus de a et b, puis les écrire séparés par une espace.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Permuter deux valeurs</h3>
+    <h3 class="lab__title">Exercice 5 — Permuter deux valeurs</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Échanger le contenu de deux variables.</p>
-    <div class="lab__brief"><p>Le programme reçoit deux entiers, chacun sur une ligne. Échangez leurs valeurs : la première valeur lue doit être affichée en second et la seconde en premier, séparées par une espace.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Échangez les contenus de a et b à l’aide d’une variable temporaire, puis écrivez a et b sur une même ligne, séparés par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Deux scores ont été saisis dans le mauvais ordre ; vous devez échanger les contenus des deux variables avant de les afficher.</p>
+<p><strong>Donnée.</strong> Deux entiers a et b, chacun sur une ligne.</p>
+<p><strong>Attendu.</strong> Échangez les contenus de a et b à l’aide d’une variable temporaire, puis écrivez a et b sur une même ligne, séparés par une espace.</p>
+<p><strong>Exemple.</strong> Pour 3 puis 8, les variables sont permutées et le programme écrit « 8 3 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Une ligne contenant la seconde valeur suivie d’une espace puis de la première valeur.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>3
 8</pre></div>
@@ -214,9 +636,9 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Une affectation écrase l’ancien contenu : copier a dans b perdrait b.</li>
-        <li>Une variable intermédiaire sert de boîte témoin : on y range une valeur avant de l’écraser.</li>
-        <li>Étapes : temp reçoit a ; a reçoit b ; b reçoit temp ; afficher a puis b sur la même ligne, séparés par une espace.</li>
+        <li>Une affectation écrase l’ancien contenu : copier directement b dans a ferait perdre la valeur initiale de a.</li>
+        <li>Utilisez une variable temporaire temp : temp ← a ; a ← b ; b ← temp.</li>
+        <li>Avec Écrire, placez explicitement une espace entre les deux valeurs : Écrire a, " ", b.</li>
       </ol>
     </details>
   </div>
@@ -227,23 +649,29 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="12&#10;15">
-  <script type="text/plain" data-lab-starter>Début
-  Lire controle, examen
-
-  // À compléter : calculer la moyenne pondérée et l'afficher
-  // avec deux décimales (voir le prédéfini Formater).
+  <script type="text/plain" data-lab-starter>Algorithme MoyennePonderee
+Variable controle, examen : Entier
+Variable moyenne : Réel
+Début
+  Lire controle
+  Lire examen
+  // À compléter : calculer moyenne et l'écrire avec deux décimales grâce à Formater.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Moyenne pondérée</h3>
+    <h3 class="lab__title">Exercice 6 — Moyenne pondérée</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Calculer une moyenne pondérée sans perdre les décimales.</p>
-    <div class="lab__brief"><p>Le programme reçoit une note de contrôle continu (sur 20, entier) et une note d’examen (sur 20, entier). La moyenne pondérée vaut 40 % du contrôle continu plus 60 % de l’examen. Affichez-la avec exactement deux décimales.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez la moyenne pondérée (0.4 × contrôle + 0.6 × examen) dans une variable de type Réel, puis écrivez-la avec exactement deux décimales grâce à Formater.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un module de B1 combine une note de contrôle continu (40 %) et une note d’examen (60 %) pour produire la moyenne du relevé.</p>
+<p><strong>Donnée.</strong> Deux entiers sur 20, un par ligne : la note de contrôle continu, puis la note d’examen.</p>
+<p><strong>Attendu.</strong> Calculez la moyenne pondérée (0.4 × contrôle + 0.6 × examen) dans une variable de type Réel, puis écrivez-la avec exactement deux décimales grâce à Formater.</p>
+<p><strong>Exemple.</strong> Pour 12 au contrôle continu et 15 à l’examen, 0.4 × 12 + 0.6 × 15 = 13.8 : le programme écrit « 13.80 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La moyenne pondérée affichée avec exactement deux chiffres après le point décimal.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>12
 15</pre></div>
@@ -253,181 +681,188 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>La moyenne pondérée combine les deux notes avec leurs poids respectifs, dont la somme vaut un.</li>
-        <li>L’affichage avec deux décimales est une question de format, pas de calcul : un prédéfini de l’atelier transforme un nombre en chaîne avec le nombre de décimales voulu.</li>
-        <li>Étapes : moyenne = 0,4 × contrôle + 0,6 × examen ; afficher Formater(moyenne, 2).</li>
+        <li>Déclarez moyenne de type Réel afin de conserver la partie décimale.</li>
+        <li>Calculez moyenne ← 0.4 * controle + 0.6 * examen.</li>
+        <li>Écrivez le résultat avec Écrire Formater(moyenne, 2).</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="algo-c2-e3" data-lab
-     data-exercise="algo-c2-e3"
+<div class="lab" id="algo-c2-e8" data-lab
+     data-exercise="algo-c2-e8"
      data-language="algo"
      data-height="300"
-     data-stdin="4729">
-  <script type="text/plain" data-lab-starter>Début
-  Lire nombre
-
-  // À compléter : extraire les chiffres un à un (division entière
-  // et reste) et afficher leur somme.
+     data-stdin="1500&#10;2&#10;10">
+  <script type="text/plain" data-lab-starter>Algorithme CommandeRemise
+Variable prix, quantite, taux, totalPlein, remise, net : Entier
+Début
+  Lire prix
+  Lire quantite
+  Lire taux
+  // À compléter : totalPlein, remise arrondie vers le bas avec DIV 100, puis net.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Somme des chiffres</h3>
+    <h3 class="lab__title">Exercice 7 — Repas et commandes avec remise en pourcentage</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Calculez le total plein (prix × quantité), la remise arrondie vers le bas ((total_plein × taux) DIV 100), puis écrivez le net à payer (total_plein − remise).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un restaurant applique une remise en pourcentage sur une commande de repas. La caisse travaille en francs entiers : on arrondit la remise vers le bas avant de la soustraire.</p>
+<p><strong>Donnée.</strong> Trois entiers, un par ligne : le prix unitaire d’un repas, la quantité commandée et le taux de remise entier en pourcentage (de 0 à 100).</p>
+<p><strong>Attendu.</strong> Calculez le total plein (prix × quantité), la remise arrondie vers le bas ((total_plein × taux) DIV 100), puis écrivez le net à payer (total_plein − remise).</p>
+<p><strong>Exemple.</strong> Pour un prix 1500, une quantité 2 et une remise de 10 %, le total plein est 3000, la remise vaut (3000 × 10) DIV 100 = 300 et le net à payer est 2700. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Un seul entier : le montant net à payer après déduction de la remise arrondie vers le bas.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>1500
+2
+10</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>2700</pre></div>
+    </div>
+    <p class="lab__note">Total plein 3000, remise 300, net 2700.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Calculez d’abord totalPlein ← prix * quantite.</li>
+        <li>Multipliez par taux AVANT de faire DIV 100 : (totalPlein * taux) DIV 100 évite de perdre les centaines avant le pourcentage.</li>
+        <li>Soustrayez ensuite : net ← totalPlein - remise, puis écrivez net.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e9" data-lab
+     data-exercise="algo-c2-e9"
+     data-language="algo"
+     data-height="300"
+     data-stdin="5025">
+  <script type="text/plain" data-lab-starter>Algorithme DecouperDuree
+Variable totalSecondes : Entier
+// À compléter : déclarer les variables utiles, lire totalSecondes, calculer et écrire "H h M min S s".
+Début
+  Lire totalSecondes
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Découper une durée en heures, minutes et secondes</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Décomposer un entier chiffre par chiffre.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier positif. Affichez la somme de ses chiffres.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Convertissez totalSecondes en heures, minutes et secondes restantes, puis écrivez le résultat au format « H h M min S s ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un chronomètre mesure une course en secondes totales et doit l’afficher en heures, minutes et secondes.</p>
+<p><strong>Donnée.</strong> Un entier positif ou nul totalSecondes lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Convertissez totalSecondes en heures, minutes et secondes restantes, puis écrivez le résultat au format « H h M min S s ».</p>
+<p><strong>Exemple.</strong> Pour 5025 secondes : 1 heure, 23 minutes et 45 secondes → le programme écrit « 1 h 23 min 45 s ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Une seule ligne exactement au format « H h M min S s », y compris aux bornes 59, 60 et 3600.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4729</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>22</pre></div>
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>5025</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>1 h 23 min 45 s</pre></div>
     </div>
-    <p class="lab__note">4 + 7 + 2 + 9 = 22.</p>
+    <p class="lab__note">5025 = 1 × 3600 + 23 × 60 + 45.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le reste de la division par dix isole le chiffre des unités.</li>
-        <li>La division entière par dix retire le chiffre des unités : répétez l’extraction jusqu’à épuisement du nombre.</li>
-        <li>Étapes : tant que le nombre n’est pas nul, ajouter le reste sur dix à la somme, puis diviser le nombre par dix (division entière) ; afficher la somme.</li>
+        <li>Une heure contient 3600 secondes : heures ← totalSecondes DIV 3600 et reste ← totalSecondes MOD 3600.</li>
+        <li>Sur le reste (compris entre 0 et 3599), appliquez DIV 60 pour les minutes et MOD 60 pour les secondes.</li>
+        <li>Vérifiez les espaces dans Écrire heures, " h ", minutes, " min ", secondes, " s".</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e10" data-lab
+     data-exercise="algo-c2-e10"
+     data-language="algo"
+     data-height="300"
+     data-stdin="472">
+  <script type="text/plain" data-lab-starter>Algorithme TroisChiffres
+Variable n, centaines, dizaines, unites, somme : Entier
+Début
+  Lire n
+  // À compléter : extraire centaines, dizaines, unites, puis écrire les chiffres et leur somme.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 9 — Décomposer un entier à trois chiffres</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Extrayez les centaines, les dizaines et les unités avec DIV et MOD, puis écrivez les trois chiffres séparés par des espaces sur une première ligne et leur somme sur une seconde ligne.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un contrôle de saisie vérifie un code numérique à trois chiffres en extrayant ses centaines, ses dizaines, ses unités et leur somme (sans utiliser de boucle).</p>
+<p><strong>Donnée.</strong> Un entier n compris entre 100 et 999 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Extrayez les centaines, les dizaines et les unités avec DIV et MOD, puis écrivez les trois chiffres séparés par des espaces sur une première ligne et leur somme sur une seconde ligne.</p>
+<p><strong>Exemple.</strong> Pour 472, les chiffres sont 4, 7 et 2 et leur somme vaut 13 : le programme écrit « 4 7 2 » puis « 13 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Deux lignes : les trois chiffres séparés par une espace, puis leur somme.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>472</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>4 7 2
+13</pre></div>
+    </div>
+    <p class="lab__note">4 + 7 + 2 = 13.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>centaines ← n DIV 100 isole le premier chiffre.</li>
+        <li>dizaines ← (n DIV 10) MOD 10 et unites ← n MOD 10 isolent les deux autres chiffres.</li>
+        <li>La somme vaut centaines + dizaines + unites.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Que fait <code>x ← x + 1</code> ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Elle augmente x d'une unité</button>
-        <button class="opt">Elle compare x et x + 1</button>
-        <button class="opt">Elle provoque une erreur</button>
-      </div>
-      <div class="q__exp">La droite est calculée puis rangée dans x.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>17 mod 5</code> ?</p>
-      <div class="opts">
-        <button class="opt">3</button>
-        <button class="opt" data-correct="1">2</button>
-        <button class="opt">3.4</button>
-      </div>
-      <div class="q__exp">17 = 3 × 5 + 2 : le reste est 2.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>17 div 5</code> ?</p>
-      <div class="opts">
-        <button class="opt">3.4</button>
-        <button class="opt">2</button>
-        <button class="opt" data-correct="1">3</button>
-      </div>
-      <div class="q__exp">Le quotient entier est 3.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">En Pascal, quel symbole compare deux valeurs ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1"><code>=</code></button>
-        <button class="opt"><code>:=</code></button>
-        <button class="opt"><code>==</code></button>
-      </div>
-      <div class="q__exp"><code>:=</code> affecte ; <code>=</code> compare (Pascal n'a pas de <code>==</code>).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi une variable temporaire pour échanger ?</p>
-      <div class="opts">
-        <button class="opt">Pour aller plus vite</button>
-        <button class="opt" data-correct="1">Pour ne pas perdre la première valeur lors de l'écrasement</button>
-        <button class="opt">Pour respecter le typage</button>
-      </div>
-      <div class="q__exp">Sans elle, la valeur initiale est écrasée avant d'être recopiée.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel type pour une note avec décimales ?</p>
-      <div class="opts">
-        <button class="opt">Entier</button>
-        <button class="opt">Booléen</button>
-        <button class="opt" data-correct="1">Réel</button>
-      </div>
-      <div class="q__exp">Une valeur décimale exige le type réel (<code>real</code>/<code>float</code>).</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Échanger sans variable temporaire.</li>
-      <li>Confondre <code>div</code> et <code>/</code> (division réelle).</li>
-      <li>Utiliser une variable non initialisée.</li>
-      <li>Confondre <code>=</code> et <code>:=</code> en Pascal.</li>
-      <li>Mélanger les types : ranger du texte dans un entier.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.booleen</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.div-mod</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.formater</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.types</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.expressions</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.division-entiere</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.permutation</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Choisir ses variables</div>
-    <ol>
-      <li><strong>Une variable par donnée</strong> du problème, avec un nom explicite.</li>
-      <li><strong>Un type par nature de valeur</strong> : compte → entier, mesure → réel.</li>
-      <li><strong>Initialiser</strong> avant toute lecture.</li>
-      <li><strong>Vérifier</strong> chaque affectation avec une table de trace.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Variable = nom + type + valeur ; le type fixe les opérations permises.</li>
-      <li>Affectation : toujours calculer la droite, puis ranger à gauche.</li>
-      <li><code>div</code>/<code>mod</code> (Python : <code>//</code>/<code>%</code>) : quotient et reste entiers.</li>
-      <li>Identité : <code>a = (a div b) × b + (a mod b)</code>.</li>
-      <li>Échange = trois affectations avec temporaire.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je déclare chaque variable avec le bon type.</li>
-      <li>Je prédis le résultat de toute affectation.</li>
-      <li>Je découpe une valeur avec <code>div</code> et <code>mod</code>.</li>
-      <li>J'échange deux variables sans perdre de valeur.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>déclaration</li><li>types de base</li><li>affectation <code>←</code></li>
-      <li><code>x ← x + 1</code></li><li><code>div</code></li><li><code>mod</code></li>
-      <li>identité de la division euclidienne</li><li>échange avec temporaire</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 1-2.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez <code>div</code>/<code>mod</code>.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 3.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs 1 à 3 : les quatre types, la priorité des opérateurs et le couple DIV/MOD.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites les exercices guidés sur DIV/MOD et vérifiez les bornes 59, 60 et 3600.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : relisez la distinction entre troncature vers zéro et quotient plancher.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 3 « Conditions (test alternatif) ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre1.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 1</a>
-    <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Conditions <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Conditions (test alternatif) <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

@@ -52,6 +52,30 @@ function unique(nodes, description) {
   return nodes[0];
 }
 
+function pseudoText(node) {
+  if (node.nodeName === '#text') return node.value;
+  if (node.tagName === 'br') return '\n';
+  return (node.childNodes || []).map(pseudoText).join('');
+}
+
+function pseudoContaining(doc, marker) {
+  const node = unique(
+    all(doc, n => hasClass(n, 'pseudo') && pseudoText(n).includes(marker)),
+    `pseudo ${marker}`
+  );
+  return pseudoText(node).replace(/\u00a0/g, ' ');
+}
+
+function countAstLoops(node) {
+  if (!node || typeof node !== 'object') return 0;
+  let total = (node.type === 'ForStatement' || node.type === 'WhileStatement' || node.type === 'RepeatStatement') ? 1 : 0;
+  for (const val of Object.values(node)) {
+    if (Array.isArray(val)) for (const item of val) total += countAstLoops(item);
+    else if (val && typeof val === 'object') total += countAstLoops(val);
+  }
+  return total;
+}
+
 function codeContaining(doc, marker) {
   return text(unique(all(doc, node => node.tagName === 'code' && text(node).includes(marker)), `code ${marker}`));
 }
@@ -134,25 +158,28 @@ async function wrongOnAtLeastOneTest(item, variant) {
   assert.fail('aucun test caché ne rejette la variante');
 }
 
-test('F107 : distinguer continuation TantQue et arrêt Répéter', () => {
+test('F107 : distinguer continuation TantQue et arrêt Répéter', async () => {
   // Pilote Vague 1 : le Ch.1 ne présente plus de tableau des structures avec TantQue/Répéter (mots-clés non enseignés à ce stade) ;
   // la distinction continuation / arrêt est portée par le Ch.5, où ces boucles sont enseignées, et le Ch.1 ne les cite plus.
   assert.doesNotMatch(normalized(document('b1-algo/chapitres/chapitre1.html')), /TantQue|Répéter/);
   // Exigence d'origine rétablie (avec « arrête ») : TantQue continue tant que vraie, Répéter s'arrête quand vraie.
   assert.match(normalized(document('b1-algo/chapitres/chapitre5.html')), /TantQue.*vraie.*Répéter.*arrête.*vraie/i);
-  const example = codeContaining(document('b1-algo/chapitres/chapitre5.html'), 'choix = int(input(');
-  expectOutput(example, '3\n1\n', 'Entrez 1 pour continuer : Entrez 1 pour continuer :');
-  expectOutput(example, '1\n', 'Entrez 1 pour continuer :');
+  // Vague 2 (Décision 2) : b1-algo est en pseudo-code pur, l'exemple est vérifié sur le bloc pseudo-code MenuValide.
+  const example = pseudoContaining(document('b1-algo/chapitres/chapitre5.html'), 'Algorithme MenuValide');
+  await expectAlgoOutput(example, '3\n1\n', 'Entrez 1 pour continuer : \nEntrez 1 pour continuer :');
+  await expectAlgoOutput(example, '1\n', 'Entrez 1 pour continuer :');
 });
 
-test('F108 : conventions des signes et cartes de division', () => {
+test('F108 : conventions des signes et cartes de division', async () => {
   const chapter = document('b1-algo/chapitres/chapitre2.html');
   const content = normalized(chapter);
   assert.match(content, /-7 div 3\s*=\s*-2/);
   assert.match(content, /-7 mod 3\s*=\s*-1/);
   assert.match(content, /vers zéro/i);
-  assert.match(content, /moins l'infini/i);
-  expectOutput(codeContaining(chapter, 'print(-7 // 3, -7 % 3)'), '', '-3 2\n-3 -2');
+  assert.match(content, /moins l['’]infini/i);
+  // Vague 2 (Décision 2) : vérification exécutée en pseudo-code du cours (quotient plancher) sur le bloc DivisionNegative.
+  const example = pseudoContaining(chapter, 'Algorithme DivisionNegative');
+  await expectAlgoOutput(example, '', '-3 2\n-2 1');
   const cards = document('b1-algo/chapitres/cartes.html');
   assert.match(normalized(cardContaining(cards, 'Différence entre div et mod')), /négatif/i);
   const equality = normalized(cardContaining(cards, 'Quelle égalité relie dividende'));
@@ -161,72 +188,82 @@ test('F108 : conventions des signes et cartes de division', () => {
   assert.match(normalized(document('b1-algo/chapitres/formules.html')), /-7 mod 3.*-1/);
 });
 
-test('F110 : zéro ou une branche selon la présence de Sinon', () => {
+test('F110 : zéro ou une branche selon la présence de Sinon', async () => {
   const chapter = document('b1-algo/chapitres/chapitre3.html');
   const question = questionContaining(chapter, 'Au maximum, combien de branches');
   assert.match(correctAnswer(question), /Une seule/i);
   assert.match(normalized(question), /aucune.*Sinon/i);
-  const code = codeContaining(chapter, 'elif note >= 8');
+  // Vague 2 (Décision 2) : exécution du bloc pseudo-code Sinon Si du Ch.3.
+  const code = pseudoContaining(chapter, 'Sinon Si note >= 8');
   for (const [score, output] of [[12, 'Admis'], [9, 'Rattrapage'], [4, 'Ajourné']]) {
-    expectOutput(`note = ${score}\n${code}`, '', output);
+    await expectAlgoOutput(code, `${score}\n`, output);
   }
   const simulation = questionContaining(document('b1-algo/chapitres/simulateur-examen.html'), 'si aucune condition');
   assert.match(correctExamAnswer(simulation, 'si aucune condition'), /Aucune branche/i);
-  expectOutput('x = 0\nif x > 2:\n    print("première")\nelif x > 1:\n    print("seconde")\nprint("fin")', '', 'fin');
+  await expectAlgoOutput('Algorithme SansSinon\nVariable x : Entier\nDébut\n  x ← 0\n  Si x > 2 Alors\n    Écrire "première"\n  Sinon Si x > 1 Alors\n    Écrire "seconde"\n  FinSi\n  Écrire "fin"\nFin', '', 'fin');
 });
 
-test('F111 : Syracuse positive, entrées invalides et conjecture', () => {
+test('F111 : Syracuse positive, entrées invalides et conjecture', async () => {
   const chapter = document('b1-algo/chapitres/chapitre5.html');
   const content = normalized(chapter);
   assert.match(content, /entier strictement positif/i);
   assert.match(content, /pas démontr[ée].*tous les entiers positifs/i);
-  const code = codeContaining(chapter, 'etapes = 0');
+  // Vague 2 (Décision 2) : exécution du bloc pseudo-code SyracuseComplet du Ch.5.
+  const code = pseudoContaining(chapter, 'Algorithme SyracuseComplet');
   for (const [input, output] of [['1\n', '0'], ['6\n', '8'], ['0\n', 'La valeur doit être strictement positive.'], ['-3\n', 'La valeur doit être strictement positive.']]) {
-    expectOutput(code, input, output);
+    await expectAlgoOutput(code, input, output);
   }
   const card = normalized(cardContaining(document('b1-algo/chapitres/cartes.html'), 'Syracuse : que fait-on'));
   assert.match(card, /strictement positif/i);
   assert.match(card, /conjecture/i);
 });
 
-test('F113 : réaffectation locale et mutation de liste partagée', () => {
+test('F113 : réaffectation locale et mutation de liste partagée', async () => {
   const chapter = document('b1-algo/chapitres/chapitre7.html');
-  const code = codeContaining(chapter, 'def remplacer(liste):');
-  expectOutput(code, '', '[1]\n[1, 2]');
+  // Vague 2 (Décision 2) : exécution du bloc pseudo-code DemoPorteeTableau du Ch.7.
+  const code = pseudoContaining(chapter, 'Procédure Remplacer(liste)');
+  await expectAlgoOutput(code, '', '1 2\n42 2');
   assert.match(normalized(chapter), /réaffectation.*locale/i);
   assert.match(normalized(chapter), /liste partagée/i);
   const question = questionContaining(chapter, 'Une fonction reçoit une liste');
   assert.match(correctAnswer(question), /visible.*appelant/i);
   const cards = document('b1-algo/chapitres/cartes.html');
-  assert.match(normalized(cardContaining(cards, "Portée d'une variable locale")), /boucle.*ne crée pas/i);
+  assert.match(normalized(cardContaining(cards, 'Portée d’une variable locale')), /boucle.*ne crée pas/i);
   assert.match(normalized(cardContaining(cards, 'variables globales')), /effets de bord/i);
 });
 
-test('F114 : initialisation de la matrice dans le bloc autonome', () => {
-  const code = codeContaining(document('b1-algo/chapitres/chapitre8.html'), 'matrice.append(ligne)');
-  expectOutput(code, '1 2 3 4\n5 6 7 8\n9 10 11 12\n', '7');
+test('F114 : initialisation de la matrice dans le bloc autonome', async () => {
+  const code = pseudoContaining(document('b1-algo/chapitres/chapitre8.html'), 'Algorithme LectureMatrice3x4');
+  await expectAlgoOutput(code, '1 2 3 4\n5 6 7 8\n9 10 11 12\n', '7');
 });
 
-test('F115 : schéma classique à deux boucles et contre-exemple à une boucle', () => {
+test('F115 : schéma classique à deux boucles et contre-exemple à une boucle', async () => {
   const chapter = document('b1-algo/chapitres/chapitre8.html');
   const question = questionContaining(chapter, 'méthode à deux boucles étudiée');
   assert.match(correctAnswer(question), /Deux.*imbriquées/i);
   assert.match(normalized(question), /seule boucle/i);
-  const code = codeContaining(chapter, 'for indice in range(lignes * colonnes):');
-  expectOutput(code, '', '1\n2\n3\n4\n5\n6');
-  const astCheck = `import ast\nimport sys\nsource = sys.stdin.read()\ntree = ast.parse(source)\nprint(sum(isinstance(node, (ast.For, ast.While)) for node in ast.walk(tree)))`;
-  expectOutput(astCheck, code, '1');
+  // Vague 2 (Décision 2) : exécution du contre-exemple pseudo-code ParcoursUneBoucle et contrôle AST = 1 boucle.
+  const code = pseudoContaining(chapter, 'Algorithme ParcoursUneBoucle');
+  await expectAlgoOutput(code, '', '1\n2\n3\n4\n5\n6');
+  const ast = new PseudoCodeEngine.Parser(new PseudoCodeEngine.Lexer(code).tokenize()).parse();
+  assert.equal(countAstLoops(ast), 1, 'ParcoursUneBoucle doit contenir exactement 1 boucle');
   const card = normalized(cardContaining(document('b1-algo/chapitres/cartes.html'), 'Quelle est la méthode classique pour parcourir une matrice'));
   assert.match(card, /une seule boucle/i);
 });
 
 test('F116 : PGCD non négatif, zéro et entiers négatifs', async () => {
   const chapter = document('b1-algo/chapitres/chapitre9.html');
-  const code = codeContaining(chapter, 'def pgcd(a, b):');
-  const verification = `${code}\nimport math\nfor a in range(-12, 13):\n    for b in range(-12, 13):\n        assert pgcd(a, b) == math.gcd(a, b), (a, b, pgcd(a, b))\nprint("625 couples")`;
-  expectOutput(verification, '', '625 couples');
+  // Vague 2 (Décision 2) : vérification du bloc pseudo-code DemoPgcd du Ch.9 + tous les couples [-6..6] en pseudo-code.
+  const code = pseudoContaining(chapter, 'Algorithme DemoPgcd');
+  await expectAlgoOutput(code, '', '6\n14\n0');
+  const fnDef = code.slice(code.indexOf('Fonction pgcd'), code.indexOf('FinFonction') + 'FinFonction'.length);
+  const gcdJs = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y !== 0) { const t = x % y; x = y; y = t; } return x; };
+  const couples = [[-12, -8], [-12, 8], [12, -8], [0, -7], [-7, 0], [0, 0], [48, 36], [17, 13]];
+  const calls = couples.map(([a, b]) => `  Écrire pgcd(${a}, ${b})`).join('\n');
+  const expected = couples.map(([a, b]) => String(gcdJs(a, b))).join('\n');
+  await expectAlgoOutput(`Algorithme TestPgcd\n${fnDef}\nDébut\n${calls}\nFin`, '', expected);
   const question = questionContaining(chapter, 'Que renvoie pgcd(a, 0)');
-  assert.match(correctAnswer(question), /(?:abs\(a\)|\|a\|)/);
+  assert.match(correctAnswer(question), /(?:Abs\(a\)|\|a\|)/i);
   assert.match(normalized(chapter), /pgcd\(0, 0\)\s*=\s*0/i);
   const item = exercise('algo-c9-e3');
   await checkExercise(item);
@@ -273,20 +310,21 @@ test('F118 : lecture autorisée dans le programme principal, calculs en fonction
   await checkExercise(item);
 });
 
-test('F119 : progression entière bornée, contre-exemple et récursion', () => {
+test('F119 : progression entière bornée, contre-exemple et récursion', async () => {
   const chapter = document('b1-algo/chapitres/chapitre5.html');
   assert.match(normalized(chapter), /entier.*diminue.*strictement/i);
   assert.match(normalized(chapter), /divis.*par deux.*sans jamais atteindre zéro/i);
-  const code = codeContaining(chapter, 'compteur = 3');
-  expectOutput(code, '', '0');
+  // Vague 2 (Décision 2) : exécution du bloc pseudo-code Decompte du Ch.5.
+  const code = pseudoContaining(chapter, 'Algorithme Decompte');
+  await expectAlgoOutput(code, '', '0');
   const rational = 'from fractions import Fraction\nx = Fraction(1)\nfor step in range(100):\n    x /= 2\nassert x > 0\nprint("positif après 100 divisions exactes")';
   expectOutput(rational, '', 'positif après 100 divisions exactes');
-  const question = questionContaining(chapter, "garantit l'arrêt de la boucle");
+  const question = questionContaining(chapter, 'garantit l’arrêt de la boucle');
   assert.match(correctAnswer(question), /diminuer.*1/i);
   const simulator = document('b1-algo/chapitres/simulateur-examen.html');
   const recursion = questionContaining(simulator, "garantit l'arrêt d'une fonction récursive");
   assert.match(correctExamAnswer(recursion, "garantit l'arrêt d'une fonction récursive"), /cas de base.*diminue/i);
-  assert.match(normalized(cardContaining(document('b1-algo/chapitres/cartes.html'), "terminaison d'une boucle")), /progresser strictement/i);
+  assert.match(normalized(cardContaining(document('b1-algo/chapitres/cartes.html'), 'terminaison d’une boucle')), /progresser strictement/i);
 });
 
 test('F109 : format et première égalité préservés', async () => {
@@ -302,14 +340,16 @@ test('F112 : tableau non vide et valeur négative préservés', async () => {
   assert.match(item.brief, /n ≥ 1.*au moins une valeur/s);
   await checkExercise(item);
   await expectAlgoOutput(item.solution, '1\n-9\n', '-9\n-9');
-  await wrongOnAtLeastOneTest(item, item.solution.replace('maximum <- t[0]', 'maximum <- 0'));
+  // Vague 2 (base 1, notation ←) : la mutation vérifie toujours qu'initialiser maximum à 0 échoue sur un tableau tout négatif.
+  await wrongOnAtLeastOneTest(item, item.solution.replace('maximum ← T[1]', 'maximum ← 0'));
 });
 
 test('F205 : tri par sélection et dernier échange préservés', async () => {
   const item = exercise('algo-c6-e3');
   await checkExercise(item);
   await expectAlgoOutput(item.solution, '2\n5\n1\n', '1 5');
-  await wrongOnAtLeastOneTest(item, item.solution.replace('Pour depart De 0 A n - 2', 'Pour depart De 0 A n - 3'));
+  // Vague 2 (base 1) : s'arrêter à n - 2 au lieu de n - 1 oublie les deux dernières cases.
+  await wrongOnAtLeastOneTest(item, item.solution.replace('Pour depart De 1 À n - 1', 'Pour depart De 1 À n - 2'));
 });
 
 test('F206 : frontières strictes de facturation préservées', async () => {

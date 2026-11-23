@@ -34,6 +34,7 @@ function entry(spec, chapter) {
   return {
     id: spec.id,
     chapter,
+    ...(spec.idChapter ? { idChapter: spec.idChapter } : {}),
     // Rang d'affichage explicite dans le chapitre (facultatif) : les exercices qui en ont un passent avant les autres, qui
     // restent triés par identifiant (voir scripts/generate-code-labs.js).
     ...(spec.position ? { position: spec.position } : {}),

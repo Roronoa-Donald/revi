@@ -32,9 +32,9 @@ if (process.env.REVI_LOT1_ISOLATED !== '1') {
       '--dir', '/project', '--dir', '/project/server', '--dir', '/project/server/exercises',
       '--dir', '/project/server/services', '--dir', '/project/tests',
       '--dir', '/project/assets', '--dir', '/project/assets/js',
-      '--dir', '/project/server/content', '--dir', '/project/server/content/lib', '--dir', '/project/server/content/b1-algo',
+      '--dir', '/project/server/content', '--dir', '/project/server/content/lib',
       '--ro-bind', path.join(root, 'server/content/lib/exercise-contract.js'), '/project/server/content/lib/exercise-contract.js',
-      '--ro-bind', path.join(root, 'server/content/b1-algo/chapitre1-exercices.js'), '/project/server/content/b1-algo/chapitre1-exercices.js',
+      '--ro-bind', path.join(root, 'server/content/b1-algo'), '/project/server/content/b1-algo',
       '--ro-bind', path.join(root, 'assets/js/engines'), '/project/assets/js/engines',
       '--ro-bind', path.join(root, 'server/exercises/b1-algo.js'), '/project/server/exercises/b1-algo.js',
       '--ro-bind', path.join(root, 'server/exercises/runner.js'), '/project/server/exercises/runner.js',
@@ -223,7 +223,7 @@ pgcd(premier, second)
     await checkExample(item, item.solution);
     const correct = await checked(item, item.solution);
     assert.equal(correct.passed, item.tests.length);
-    const wrong = item.solution.replace('passages <- passages + 1', 'passages <- passages + 2');
+    const wrong = item.solution.replace('passages ← passages + 1', 'passages ← passages + 2');
     assert.notEqual(wrong, item.solution);
     assert.equal((await runTests(item, wrong, { execute })).stop.reason, 'wrong_output');
     context.diagnostic(`F117 : ${correct.passed}/${correct.total} tests passés et mutation rejetée`);
@@ -263,21 +263,21 @@ pgcd(premier, second)
       {
         id: 'algo-c6-e3',
         mutations: [
-          ['dernier passage omis', 'Pour depart De 0 A n - 2 Faire', 'Pour depart De 0 A n - 3 Faire'],
-          ['minimum mal suivi', 'Si t[i] < t[imin] Alors', 'Si t[i] < t[depart] Alors']
+          ['dernier passage omis', 'Pour depart De 1 À n - 1 Faire', 'Pour depart De 1 À n - 2 Faire'],
+          ['minimum mal suivi', 'Si T[i] < T[imin] Alors', 'Si T[i] < T[depart] Alors']
         ]
       },
       {
         id: 'algo-c9-e1',
         mutations: [
-          ['arrêt prématuré', 'a_trier <- VRAI\n        a_trier <- FAUX', 'a_trier <- FAUX']
+          ['arrêt prématuré', '        a_trier ← VRAI\n      FinSi', '        a_trier ← FAUX\n      FinSi']
         ]
       },
       {
         id: 'algo-c9-e2',
         mutations: [
-          ['position décalée', 'Afficher(milieu + 1)', 'Afficher(milieu)'],
-          ['valeur absente incorrecte', 'Afficher("absent")', 'Afficher("-1")']
+          ['position décalée', 'position ← milieu', 'position ← milieu + 1'],
+          ['valeur absente incorrecte', 'Écrire "absent"', 'Écrire "-1"']
         ]
       },
       {
@@ -296,8 +296,8 @@ pgcd(premier, second)
       }
     ];
     cases[1].mutations = [
-      ['arrêt prématuré', '        a_trier <- VRAI\n      FinSi', '        a_trier <- FAUX\n      FinSi'],
-      ['passage sans échange omis', '    passages <- passages + 1', '    Si a_trier Alors\n      passages <- passages + 1\n    FinSi']
+      ['arrêt prématuré', '        a_trier ← VRAI\n      FinSi', '        a_trier ← FAUX\n      FinSi'],
+      ['passage sans échange omis', '    passages ← passages + 1', '    Si a_trier Alors\n      passages ← passages + 1\n    FinSi']
     ];
     for (const { id, mutations } of cases) {
       const item = exercise(id);

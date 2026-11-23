@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 3 — Conditions (test alternatif) | Algorithmique B1</title>
-<meta name="description" content="Chapitre 3 du cours d'algorithmique B1 : Si...Alors...Sinon, Si imbriqués, Selon (case of), conditions composées avec ET/OU. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 3 — Conditions (test alternatif) | Algo B1</title>
+<meta name="description" content="Chapitre 3 du cours d’algorithmique B1 : Test alternatif simple et double (Si/Sinon), chaînes Sinon Si, choix multiple Selon et opérateurs logiques ET, OU, NON. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre3.html">
-<meta property="og:title" content="Chapitre 3 — Conditions (test alternatif) | Algorithmique B1">
-<meta property="og:description" content="Chapitre 3 du cours d'algorithmique B1 : Si...Alors...Sinon, Si imbriqués, Selon (case of), conditions composées avec ET/OU. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 3 — Conditions (test alternatif) | Algo B1">
+<meta property="og:description" content="Chapitre 3 du cours d’algorithmique B1 : Test alternatif simple et double (Si/Sinon), chaînes Sinon Si, choix multiple Selon et opérateurs logiques ET, OU, NON. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,146 +55,563 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
-  <h1>Chapitre 3 — Conditions (test alternatif)</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 3</span>
-    <span class="tag tag--time">≈ 2 h 30 de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 3 — Conditions (test alternatif)</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Jusqu’ici, tous nos algorithmes exécutaient toutes leurs instructions du haut vers le bas, sans jamais choisir. Pour décider si un étudiant est <em>Admis</em>, au <em>Rattrapage</em> ou <em>Ajourné</em>, ou si une année est <em>bissextile</em>, un algorithme doit tester une <strong>condition booléenne</strong> et emprunter uniquement le chemin adapté.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.2 §1</strong> — Une condition produit un <code>Booléen</code> : <code>VRAI</code> ou <code>FAUX</code>.</li>
+  <li><strong>Ch.2 §3</strong> — <code>MOD</code> permet de tester la divisibilité (ex. <code>n MOD 2 = 0</code> pour un nombre pair).</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>écrire</strong> un test alternatif simple (<code>Si…Alors…FinSi</code>) et double (<code>Si…Alors…Sinon…FinSi</code>) ; <span class="tpl-covers">Évalué par : q7, algo-c3-e6, algo-c3-e2</span></li>
+  <li><strong>enchaîner</strong> plusieurs seuils avec <code>Sinon Si</code> en prouvant qu’au plus une branche s’exécute ; <span class="tpl-covers">Évalué par : q1, q2, q3, algo-c3-e5, algo-c3-e1</span></li>
+  <li><strong>utiliser</strong> le choix multiple <code>Selon…Faire…FinSelon</code> pour comparer une variable à des valeurs discrètes ; <span class="tpl-covers">Évalué par : q5, q9, algo-c3-e5, algo-c3-e7</span></li>
+  <li><strong>combiner</strong> des conditions avec <code>ET</code>, <code>OU</code>, <code>NON</code> en respectant leur priorité. <span class="tpl-covers">Évalué par : q4, q6, q8, q10, algo-c3-e4, algo-c3-e3, algo-c3-e8</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Le test alternatif simple et double (Si…Alors…Sinon…FinSi)</h2>
+<div class="tpl-explain"><p>Une <strong>condition</strong> compare deux valeurs avec <code>=</code>, <code>≠</code> (ou <code>&lt;&gt;</code>), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> et renvoie <code>VRAI</code> ou <code>FAUX</code>. Le <strong>test alternatif simple</strong> n’exécute son bloc que si la condition est vraie ; le <strong>test alternatif double</strong> ajoute une branche <code>Sinon</code> exécutée quand la condition est fausse.</p><div class="pseudo">Algorithme Parite<br>Variable n : Entier<br>Début<br>&nbsp;&nbsp;Lire n<br>&nbsp;&nbsp;Si n MOD 2 = 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "pair"<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "impair"<br>&nbsp;&nbsp;FinSi<br>Fin</div><p><strong>Écriture sur une ligne.</strong> Quand une branche ne contient qu’une seule instruction, le cours autorise aussi la forme courte en ligne : <code>Si x &gt; 0 Alors Écrire "positif"</code> (sans obligation de saut de ligne, mais dès qu’il y a plusieurs instructions ou des tests imbriqués, la forme en bloc avec <code>FinSi</code> évite toute ambiguïté).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un aiguillage de train : le capteur vérifie une condition (voie libre ou occupée) et dirige le train sur une seule des deux voies, jamais sur les deux à la fois.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — trouver le maximum de trois entiers en gardant la première position</h3>
+  <ol>
+      <li><span class="tpl-step__label">Initialisation</span> <span class="tpl-step__state">Avant : <code>a = 7, b = 7, c = 2</code> · Après : <code>maximum ← 7, position ← 1</code></span></li>
+      <li><span class="tpl-step__label">Test de b (strict &gt;)</span> <span class="tpl-step__state">Avant : <code>7 &gt; 7 est FAUX</code> · Après : <code>maximum reste 7, position reste 1 (première occurrence préservée)</code></span></li>
+      <li><span class="tpl-step__label">Test de c</span> <span class="tpl-step__state">Avant : <code>2 &gt; 7 est FAUX</code> · Après : <code>Résultat : Max : 7 (position 1)</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>=</code> au lieu de <code>←</code> pour modifier une variable, ou utiliser <code>&gt;=</code> au lieu de <code>&gt;</code> quand l’énoncé demande la première position en cas d’égalité.</span></p>
+  <p><strong>Correction :</strong> <span><code>←</code> affecte une valeur ; <code>=</code> compare deux valeurs dans une condition. Une comparaison stricte <code>&gt;</code> ne remplace le maximum que si le nouveau candidat est strictement plus grand.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>←</code> range, <code>=</code> compare ; <code>FinSi</code> ferme toujours un bloc <code>Si</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c3-e6, algo-c3-e2</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Enchaîner plusieurs cas : Sinon Si</h2>
+<div class="tpl-explain"><p>Quand il y a plus de deux issues mutuellement exclusives (par exemple <em>Admis</em>, <em>Rattrapage</em>, <em>Ajourné</em>), on utilise <code>Sinon Si</code> :</p><div class="pseudo">Algorithme Verdict<br>Variable note : Entier<br>Début<br>&nbsp;&nbsp;Lire note<br>&nbsp;&nbsp;Si note &gt;= 10 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Admis"<br>&nbsp;&nbsp;Sinon Si note &gt;= 8 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Rattrapage"<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Ajourné"<br>&nbsp;&nbsp;FinSi<br>Fin</div><p><strong>Règle fondamentale :</strong> dans une chaîne <code>Si … Sinon Si … Sinon</code>, les conditions sont testées dans l’ordre du haut vers le bas et <strong>au maximum une seule branche s’exécute</strong> (la première dont la condition vaut <code>VRAI</code>). S’il n’y a <strong>pas de <code>Sinon</code></strong> et que toutes les conditions sont fausses, <strong>aucune branche ne s’exécute</strong> (zéro branche) et l’exécution continue directement après <code>FinSi</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> des tamis empilés du plus gros (mailles les plus larges en haut) au plus fin (en bas) : les plus gros objets sont retenus en premier, et seuls les autres descendent vers les étages suivants.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer Verdict pour note = 12, note = 9 et note = 4</h3>
+  <ol>
+      <li><span class="tpl-step__label">note = 12</span> <span class="tpl-step__state">Avant : <code>12 &gt;= 10 est VRAI</code> · Après : <code>Écrit &quot;Admis&quot; et saute directement à FinSi.</code></span></li>
+      <li><span class="tpl-step__label">note = 9</span> <span class="tpl-step__state">Avant : <code>9 &gt;= 10 est FAUX ; 9 &gt;= 8 est VRAI</code> · Après : <code>Écrit &quot;Rattrapage&quot; et saute à FinSi.</code></span></li>
+      <li><span class="tpl-step__label">note = 4</span> <span class="tpl-step__state">Avant : <code>4 &gt;= 10 FAUX ; 4 &gt;= 8 FAUX → Sinon</code> · Après : <code>Écrit &quot;Ajourné&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Tester les seuils dans le mauvais ordre : <code>Si note &gt;= 8</code> avant <code>Sinon Si note &gt;= 10</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Pour <code>note = 15</code>, <code>15 &gt;= 8</code> est vrai dès la première ligne : l’étudiant serait envoyé au rattrapage ! Placez toujours le seuil le plus exigeant en premier.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Du plus strict au plus large ; première condition vraie gagnante ; sans <code>Sinon</code>, zéro branche peut s’exécuter. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c3-e1</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Le choix multiple : Selon…Faire…FinSelon</h2>
+<div class="tpl-explain"><p>Lorsque l’on teste l’égalité d’<strong>une seule variable</strong> contre une liste de valeurs fixes (un menu 1..4, un numéro de jour 1..7), la structure <code>Selon</code> est plus lisible qu’une suite de <code>Sinon Si</code> :</p><div class="pseudo">Algorithme Menu<br>Variable choix : Entier<br>Début<br>&nbsp;&nbsp;Lire choix<br>&nbsp;&nbsp;Selon choix Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;1 : Écrire "Ouvrir"<br>&nbsp;&nbsp;&nbsp;&nbsp;2 : Écrire "Enregistrer"<br>&nbsp;&nbsp;&nbsp;&nbsp;Sinon : Écrire "Choix inconnu"<br>&nbsp;&nbsp;FinSelon<br>Fin</div><p>Seul le cas correspondant à la valeur de <code>choix</code> s’exécute ; si aucun cas ne correspond, la branche <code>Sinon :</code> prend le relais (et s’il n’y a pas de <code>Sinon</code>, rien ne s’exécute). En revanche, pour des intervalles comme <code>note &gt;= 10</code> ou des conditions sur plusieurs variables, on garde <code>Si / Sinon Si</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un panneau de boutons d’ascenseur : chaque numéro mène directement à un étage précis, sans poser une question par étage.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre Selon choix Faire pour choix = 2 puis choix = 9</h3>
+  <ol>
+      <li><span class="tpl-step__label">choix = 2</span> <span class="tpl-step__state">Avant : <code>Aiguille directement sur le cas 2</code> · Après : <code>Écrit &quot;Enregistrer&quot; et sort à FinSelon.</code></span></li>
+      <li><span class="tpl-step__label">choix = 9</span> <span class="tpl-step__state">Avant : <code>Aucun cas ne correspond à 9</code> · Après : <code>Exécute Sinon : écrit &quot;Choix inconnu&quot;.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier la branche <code>Sinon :</code> dans un <code>Selon</code>, ou tenter d’y écrire une inégalité sur deux variables.</span></p>
+  <p><strong>Correction :</strong> <span>Prévoyez toujours un cas <code>Sinon :</code> pour gérer une saisie hors plage. Utilisez <code>Si / Sinon Si</code> pour les inégalités et conditions composées.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Valeurs fixes d’une même variable → <code>Selon</code> ; intervalles ou plusieurs variables → <code>Si / Sinon Si</code>. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c3-e5, algo-c3-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Conditions composées : ET, OU, NON</h2>
+<div class="tpl-explain"><p>Les <strong>opérateurs logiques</strong> combinent des conditions booléennes :</p><table><tr><th>A</th><th>B</th><th>A ET B</th><th>A OU B</th><th>NON A</th></tr><tr><td>VRAI</td><td>VRAI</td><td>VRAI</td><td>VRAI</td><td>FAUX</td></tr><tr><td>VRAI</td><td>FAUX</td><td>FAUX</td><td>VRAI</td><td>FAUX</td></tr><tr><td>FAUX</td><td>VRAI</td><td>FAUX</td><td>VRAI</td><td>VRAI</td></tr><tr><td>FAUX</td><td>FAUX</td><td>FAUX</td><td>FAUX</td><td>VRAI</td></tr></table><p><strong>Priorité logique :</strong> <code>NON</code> est prioritaire sur <code>ET</code>, qui est prioritaire sur <code>OU</code>. Dès qu’une expression mélange <code>ET</code> et <code>OU</code> (comme la règle d’une année bissextile : <code>(annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU (annee MOD 400 = 0)</code>), ajoutez des <strong>parenthèses</strong> pour rendre la lecture sans ambiguïté.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> deux serrures sur une porte : <code>ET</code> = deux serrures en série (il faut les deux clés) ; <code>OU</code> = deux portes côte à côte (une seule clé suffit) ; <code>NON</code> = inverser l’état ouvert/fermé.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — vérifier si 1900 puis 2000 sont bissextiles</h3>
+  <ol>
+      <li><span class="tpl-step__label">1900</span> <span class="tpl-step__state">Avant : <code>1900 MOD 4 = 0 (VRAI), 1900 MOD 100 ≠ 0 (FAUX), 1900 MOD 400 = 0 (FAUX)</code> · Après : <code>(VRAI ET FAUX) OU FAUX = FAUX → ordinaire</code></span></li>
+      <li><span class="tpl-step__label">2000</span> <span class="tpl-step__state">Avant : <code>2000 MOD 100 ≠ 0 (FAUX), mais 2000 MOD 400 = 0 (VRAI)</code> · Après : <code>FAUX OU VRAI = VRAI → bissextile</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire <code>8 &lt;= note &lt;= 10</code> ou <code>note = 8 OU 9</code> comme en français courant.</span></p>
+  <p><strong>Correction :</strong> <span>Chaque comparaison doit être complète et reliée par un opérateur logique : écrivez <code>note &gt;= 8 ET note &lt;= 10</code> et <code>note = 8 OU note = 9</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Priorité <code>NON</code> &gt; <code>ET</code> &gt; <code>OU</code> ; en mélangeant <code>ET</code> et <code>OU</code>, parenthésez toujours. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c3-e4</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Si / Sinon</strong> — Exécute un bloc si la condition vaut VRAI, l’autre (Sinon) si elle vaut FAUX. <code>Si n MOD 2 = 0 Alors … FinSi</code></li>
+      <li><strong>Sinon Si</strong> — Chaîne exclusive : au plus 1 branche tourne (0 sans Sinon). Seuils du plus strict au plus large. <code>Si n &gt;= 10 … Sinon Si n &gt;= 8 …</code></li>
+      <li><strong>Selon</strong> — Choix multiple sur les valeurs exactes d’une même variable, avec Sinon par défaut. <code>Selon jour Faire 1 : … FinSelon</code></li>
+      <li><strong>ET / OU / NON</strong> — ET : tout vrai ; OU : au moins un vrai ; NON : inverse. Priorité NON &gt; ET &gt; OU. <code>(a ET b) OU c</code></li>
+      <li><strong>Bissextile</strong> — (annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU (annee MOD 400 = 0). <code>1900 ordinaire, 2000 bissextile</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Ne jamais écrire 8 &lt;= note &lt;= 10 ni note = 8 OU 9 : répétez la variable.</li>
+      <li>Dans Sinon Si, tester &gt;= 8 avant &gt;= 10 capture 15 dans la mauvaise branche.</li>
+      <li>Pour garder la première occurrence d’un maximum en cas d’égalité, utilisez &gt; strict.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Au maximum, combien de branches peuvent s’exécuter dans une structure Si … Sinon Si … Sinon ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Une seule (ou aucune sans Sinon)</button>
+        <button class="opt">Autant de branches qu’il y a de conditions vraies dans toute la chaîne</button>
+        <button class="opt">Toujours deux branches : la première condition vraie puis la branche Sinon</button>
+        <button class="opt">Toutes les branches situées juste après la première condition vraie</button>
+      </div>
+      <div class="q__exp">
+        <div>Les branches sont mutuellement exclusives : seule la première condition vraie s’exécute (et aucune s’il n’y a pas de Sinon et que tout est faux).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Autant de branches qu’il… »</span> Dès qu’une condition est vraie, les Sinon Si suivants ne sont plus évalués.</li>
+        <li><span class="q__refut-label">« Toujours deux branches : la première… »</span> La branche Sinon ne s’exécute que si toutes les conditions précédentes sont fausses.</li>
+        <li><span class="q__refut-label">« Toutes les branches situées juste après… »</span> À la fin de la branche exécutée, l’algorithme saute directement après FinSi.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Avec x ← 0, qu’affiche : Si x &gt; 2 Alors Écrire "A" Sinon Si x &gt; 1 Alors Écrire "B" FinSi ; Écrire "fin" ?</p>
+      <div class="opts">
+        <button class="opt">A puis fin</button>
+        <button class="opt" data-correct="1">fin seulement</button>
+        <button class="opt">B puis fin</button>
+        <button class="opt">Rien du tout</button>
+      </div>
+      <div class="q__exp">
+        <div>0 &gt; 2 est faux et 0 &gt; 1 est faux : sans Sinon, aucune branche ne s’exécute ; seul Écrire "fin" après FinSi affiche fin.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« A puis fin »</span> 0 &gt; 2 est faux, donc "A" ne s’affiche pas.</li>
+        <li><span class="q__refut-label">« B puis fin »</span> 0 &gt; 1 est faux, donc "B" ne s’affiche pas.</li>
+        <li><span class="q__refut-label">« Rien du tout »</span> L’instruction Écrire "fin" est placée après FinSi : elle s’exécute dans tous les cas.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Dans Si note &gt;= 8 Alors Écrire "Rattrapage" Sinon Si note &gt;= 10 Alors Écrire "Admis" FinSi, qu’obtient note = 14 ?</p>
+      <div class="opts">
+        <button class="opt">Admis</button>
+        <button class="opt">Rattrapage puis Admis</button>
+        <button class="opt" data-correct="1">Rattrapage</button>
+        <button class="opt">Une erreur de syntaxe</button>
+      </div>
+      <div class="q__exp">
+        <div>14 &gt;= 8 est testé en premier et vaut VRAI : la branche Rattrapage est prise et note &gt;= 10 n’est jamais testé.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Admis »</span> La condition note &gt;= 10 arrive trop tard : 14 a déjà satisfait note &gt;= 8.</li>
+        <li><span class="q__refut-label">« Rattrapage puis Admis »</span> Une chaîne Si / Sinon Si n’exécute jamais deux branches à la fois.</li>
+        <li><span class="q__refut-label">« Une erreur de syntaxe »</span> La syntaxe est parfaitement valide ; c’est une erreur de logique dans l’ordre des seuils.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Quelle écriture exprime correctement « n est compris entre 10 et 20 inclus » ?</p>
+      <div class="opts">
+        <button class="opt">n &gt;= 10 OU n &lt;= 20</button>
+        <button class="opt">10 &lt;= n ET &lt;= 20</button>
+        <button class="opt">n &gt; 10 ET n &lt; 20</button>
+        <button class="opt" data-correct="1">n &gt;= 10 ET n &lt;= 20</button>
+      </div>
+      <div class="q__exp">
+        <div>Les deux bornes doivent être vérifiées ensemble (ET) et incluses (&gt;= et &lt;=), en répétant la variable n.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« n &gt;= 10 OU… »</span> Avec OU, n’importe quel nombre (comme 5 ou 100) satisferait au moins une des deux inégalités.</li>
+        <li><span class="q__refut-label">« 10 &lt;= n ET &lt;= 20 »</span> La seconde comparaison &lt;= 20 n’a pas de membre gauche : il faut répéter n.</li>
+        <li><span class="q__refut-label">« n &gt; 10… »</span> Les inégalités strictes &gt; et &lt; excluent les bornes 10 et 20.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Dans quel cas la structure Selon…Faire…FinSelon est-elle la plus adaptée ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Comparer une variable à des valeurs fixes</button>
+        <button class="opt">Tester un intervalle de réels comme 0.0 &lt;= x &lt; 1.5 avec deux bornes</button>
+        <button class="opt">Combiner deux variables différentes a et b à l’aide de ET et de OU</button>
+        <button class="opt">Répéter une même série d’instructions dix fois de suite dans l’ordre</button>
+      </div>
+      <div class="q__exp">
+        <div>Selon aiguille directement selon les valeurs discrètes d’une même variable.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Tester un intervalle de réels comme… »</span> Les intervalles de réels s’écrivent avec Si / Sinon Si, pas avec Selon.</li>
+        <li><span class="q__refut-label">« Combiner deux variables différentes… »</span> Selon ne teste qu’une seule expression à la fois contre des constantes.</li>
+        <li><span class="q__refut-label">« Répéter une même série d’instructions… »</span> Selon choisit une branche une seule fois ; la répétition relève des boucles (chapitres 4 et 5).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Que vaut l’expression (FAUX ET VRAI) OU (NON FAUX) ?</p>
+      <div class="opts">
+        <button class="opt">FAUX</button>
+        <button class="opt" data-correct="1">VRAI</button>
+        <button class="opt">0</button>
+        <button class="opt">Une erreur</button>
+      </div>
+      <div class="q__exp">
+        <div>FAUX ET VRAI vaut FAUX ; NON FAUX vaut VRAI ; enfin FAUX OU VRAI vaut VRAI.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« FAUX »</span> OU vaut VRAI dès que l’un de ses deux côtés (ici NON FAUX) vaut VRAI.</li>
+        <li><span class="q__refut-label">« 0 »</span> Un opérateur logique renvoie un Booléen (VRAI ou FAUX), pas un entier.</li>
+        <li><span class="q__refut-label">« Une erreur »</span> Tous les opérandes sont booléens : l’expression est parfaitement valide.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Pour trouver le maximum de a, b, c en gardant la première position lors d’une égalité, quelle comparaison utiliser pour b ?</p>
+      <div class="opts">
+        <button class="opt">Si b &gt;= maximum</button>
+        <button class="opt">Si b = maximum</button>
+        <button class="opt" data-correct="1">Si b &gt; maximum</button>
+        <button class="opt">Si b ≠ maximum</button>
+      </div>
+      <div class="q__exp">
+        <div>Avec &gt; strict, si b est égal au maximum courant, la position initiale est conservée.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Si b &gt;= maximum »</span> Avec &gt;=, une égalité écraserait la première position par 2.</li>
+        <li><span class="q__refut-label">« Si b = maximum »</span> Tester = ne mettrait jamais à jour le maximum quand b est plus grand.</li>
+        <li><span class="q__refut-label">« Si b ≠ maximum »</span> Tester ≠ remplacerait le maximum même lorsque b est plus petit.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Pourquoi l’année 1900 n’est-elle pas bissextile selon la règle du calendrier ?</p>
+      <div class="opts">
+        <button class="opt">Elle n’est pas divisible par 4</button>
+        <button class="opt">Elle est divisible par 400 mais pas par 4</button>
+        <button class="opt">Son reste modulo 2 vaut 1</button>
+        <button class="opt" data-correct="1">Elle est divisible par 100 sans être divisible par 400</button>
+      </div>
+      <div class="q__exp">
+        <div>1900 est divisible par 4 et par 100, mais 1900 MOD 400 = 300 ≠ 0 : les deux côtés du OU valent FAUX.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle n’est pas divisible par 4 »</span> 1900 = 4 × 475 : 1900 est bien divisible par 4.</li>
+        <li><span class="q__refut-label">« Elle est divisible par 400 mais… »</span> 1900 n’est pas divisible par 400 (1900 = 4 × 400 + 300).</li>
+        <li><span class="q__refut-label">« Son reste modulo 2 vaut 1 »</span> 1900 est pair : 1900 MOD 2 = 0.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Dans Selon code Faire (cas 1 et 2 uniquement, sans Sinon), que se passe-t-il si code = 5 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Aucune branche ne s’exécute et l’algorithme continue après FinSelon</button>
+        <button class="opt">Le premier cas (1) s’exécute automatiquement par défaut</button>
+        <button class="opt">Le dernier cas (2) s’exécute automatiquement par défaut</button>
+        <button class="opt">L’algorithme recommence depuis Début</button>
+      </div>
+      <div class="q__exp">
+        <div>Sans branche Sinon, une valeur absente des cas n’exécute aucune instruction du Selon.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le premier cas (1) s’exécute automatiquement… »</span> Un cas ne s’exécute jamais si sa valeur ne correspond pas à code.</li>
+        <li><span class="q__refut-label">« Le dernier cas (2) s’exécute automatiquement… »</span> Le dernier cas n’est pas un cas par défaut : seul Sinon joue ce rôle.</li>
+        <li><span class="q__refut-label">« L’algorithme recommence depuis Début »</span> Selon ne fait jamais revenir au début de l’algorithme.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Quelle est la priorité des trois opérateurs logiques du plus prioritaire au moins prioritaire ?</p>
+      <div class="opts">
+        <button class="opt">OU, puis ET, puis NON</button>
+        <button class="opt" data-correct="1">NON, puis ET, puis OU</button>
+        <button class="opt">ET, puis OU, puis NON</button>
+        <button class="opt">Ils ont tous la même priorité de droite à gauche</button>
+      </div>
+      <div class="q__exp">
+        <div>NON s’applique en premier, puis ET, puis OU ; les parenthèses restent recommandées dès que ET et OU se mélangent.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« OU, puis ET, puis NON »</span> C’est l’ordre inverse : NON est le plus prioritaire et OU le moins prioritaire.</li>
+        <li><span class="q__refut-label">« ET, puis OU, puis NON »</span> NON s’applique avant ET et OU, pas en dernier.</li>
+        <li><span class="q__refut-label">« Ils ont tous la même priorité… »</span> Leurs priorités sont distinctes : sans parenthèses, A OU B ET C signifie A OU (B ET C).</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Un programme qui exécute toujours les mêmes instructions n'a aucune intelligence. La décision — afficher
-    « Admis » ou « Ajourné », appliquer une remise ou non — passe par le <em>test alternatif</em> : la structure
-    qui donne à l'algorithme son pouvoir de choix.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>Écrire un test alternatif simple (Si...Alors) et double (Si...Alors...Sinon) ;</li>
-      <li>enchaîner des tests imbriqués dans le bon ordre ;</li>
-      <li>utiliser Selon (case of) pour un choix multiple ;</li>
-      <li>composer des conditions avec ET, OU, NON.</li>
-    </ol>
-  </div>
-
-  <h2>1. Le test alternatif simple et double</h2>
-  <p><strong>Définition.</strong> Le test alternatif exécute un bloc <em>si</em> une condition est vraie — et,
-  dans sa forme double, un autre bloc <em>sinon</em>.</p>
-
-  <div class="pseudo"><b>Pseudo-code — double</b><br>Si note ≥ 10 Alors<br>&nbsp;&nbsp;Écrire "Admis"<br>Sinon<br>&nbsp;&nbsp;Écrire "Ajourné"<br>FinSi</div>
-  <pre><code><span class="k">if</span> note &gt;= 10 <span class="k">then</span>
-  writeln('Admis')
-<span class="k">else</span>
-  writeln('Ajourné');</code></pre>
-  <pre><code><span class="k">if</span> note &gt;= 10:
-    print("Admis")
-<span class="k">else</span>:
-    print("Ajourné")</code></pre>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège Pascal — le point-virgule avant else</div>
-    <p>En Pascal, <strong>pas de point-virgule avant <code>else</code></strong> :
-    <code>writeln('Admis'); else</code> est une erreur de syntaxe. Le point-virgule sépare les instructions,
-    et <code>if...then...else</code> en forme une seule.</p>
-  </div>
-
-  <h2>2. Les tests imbriqués (Si...Sinon Si)</h2>
-  <p>Lorsqu'il y a plus de deux cas, on enchaîne : la première condition satisfaite prend la main, les suivantes
-  sont ignorées. L'ordre est donc décisif. Sans <code>Sinon</code> final, aucune branche ne s'exécute si toutes
-  les conditions sont fausses ; avec un <code>Sinon</code> final, celui-ci s'exécute dans ce cas.</p>
-
-  <div class="pseudo"><b>Pseudo-code — trois cas</b><br>Si note ≥ 10 Alors<br>&nbsp;&nbsp;Écrire "Admis"<br>Sinon Si note ≥ 8 Alors<br>&nbsp;&nbsp;Écrire "Rattrapage"<br>Sinon<br>&nbsp;&nbsp;Écrire "Ajourné"<br>FinSi</div>
-  <pre><code><span class="k">if</span> note &gt;= 10 <span class="k">then</span> writeln('Admis')
-<span class="k">else if</span> note &gt;= 8 <span class="k">then</span> writeln('Rattrapage')
-<span class="k">else</span> writeln('Ajourné');</code></pre>
-  <pre><code><span class="k">if</span> note &gt;= 10:
-    print("Admis")
-<span class="k">elif</span> note &gt;= 8:
-    print("Rattrapage")
-<span class="k">else</span>:
-    print("Ajourné")</code></pre>
-
-  <div class="box box--intuition">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
-    <p>Imaginez des péages successifs sur une route : on s'arrête au premier barrière qui s'ouvre, jamais aux
-    suivantes. Si les barrières sont dans le mauvais ordre (ici : tester <code>≥ 8</code> avant <code>≥ 10</code>),
-    un 12 s'arrêterait à la barrière du rattrapage.</p>
-  </div>
-
-  <h2>3. Le choix multiple : Selon (case of)</h2>
-  <p><strong>Définition.</strong> Quand on compare une <em>même variable</em> à plusieurs valeurs constantes,
-  Selon (Pascal : <code>case of</code>) remplace une longue cascade.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Selon jour Faire<br>&nbsp;&nbsp;1 : Écrire "Lundi"<br>&nbsp;&nbsp;2 : Écrire "Mardi"<br>&nbsp;&nbsp;6, 7 : Écrire "Week-end"<br>&nbsp;&nbsp;Sinon Écrire "Autre jour"<br>FinSelon</div>
-  <pre><code><span class="k">case</span> jour <span class="k">of</span>
-  1: writeln('Lundi');
-  2: writeln('Mardi');
-  6, 7: writeln('Week-end');
-  <span class="k">else</span> writeln('Autre jour');
-<span class="k">end</span>;</code></pre>
-
-  <h2>4. Conditions composées : ET, OU, NON</h2>
-  <table>
-    <tr><th>Pseudo-code</th><th>Pascal</th><th>Python</th><th>Vrai si…</th></tr>
-    <tr><td>ET</td><td><code>and</code></td><td><code>and</code></td><td>les deux sont vraies</td></tr>
-    <tr><td>OU</td><td><code>or</code></td><td><code>or</code></td><td>au moins une est vraie</td></tr>
-    <tr><td>NON</td><td><code>not</code></td><td><code>not</code></td><td>la condition est fausse</td></tr>
-  </table>
-  <pre><code><span class="c">(* Pascal : entre 0 et 20 exclusif *)</span>
-<span class="k">if</span> (note &gt; 0) <span class="k">and</span> (note &lt; 20) <span class="k">then</span> ...</code></pre>
-  <pre><code><span class="c"># Python : bissextile</span>
-<span class="k">if</span> (annee % 4 == 0 <span class="k">and</span> annee % 100 != 0) <span class="k">or</span> annee % 400 == 0:
-    ...</code></pre>
-  <p>En Pascal, chaque comparaison se met entre parenthèses dans une condition composée.</p>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c3-e4" data-lab
+     data-exercise="algo-c3-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour x = 5, (x &gt; 0 ET x &lt; 10) vaut VRAI.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c3-e4) — Évaluer ET, OU, NON
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — age >= 18 ET badge (age=19, badge=FAUX)]
+# Données : Quelle est la valeur de cette expression ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["VRAI","FAUX"]}
+A_COMPLETER
+
+[Cas 2 — age >= 18 OU badge (age=19, badge=FAUX)]
+# Données : Quelle est la valeur de cette expression ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["VRAI","FAUX"]}
+A_COMPLETER
+
+[Cas 3 — NON badge (badge=FAUX)]
+# Données : Quelle est la valeur de cette expression ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["VRAI","FAUX"]}
+A_COMPLETER
+
+[Cas 4 — age < 18 OU (age >= 18 ET NON badge)]
+# Données : Avec age=19 et badge=FAUX, que vaut l’expression complète ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["VRAI","FAUX"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Évaluer des conditions avec ET, OU et NON</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c3-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, choisissez la valeur booléenne produite (VRAI ou FAUX).</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un portail d’accès combine plusieurs règles sur l’âge et la possession d’un badge. Vous évaluez quatre expressions booléennes avant de les coder.</p>
+<p><strong>Donnée.</strong> Avec age = 19 et badge = FAUX :</p>
+<pre>Cas 1 : age &gt;= 18 ET badge
+Cas 2 : age &gt;= 18 OU badge
+Cas 3 : NON badge
+Cas 4 : age &lt; 18 OU (age &gt;= 18 ET NON badge)</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, choisissez la valeur booléenne produite (VRAI ou FAUX).</p>
+<p><strong>Exemple.</strong> Avec x = 5, l’expression (x &gt; 0 ET x &lt; 10) vaut VRAI car les deux parties sont vraies. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les quatre verdicts VRAI/FAUX exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour x = 5, (x &gt; 0 ET x &lt; 10) vaut VRAI.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>ET vaut VRAI uniquement si les DEUX conditions sont vraies ; OU vaut VRAI dès qu’AU MOINS UNE est vraie.</li>
+        <li>NON inverse la valeur logique : NON FAUX vaut VRAI.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c3-e5" data-lab
+     data-exercise="algo-c3-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour n = 5 et Si n &gt;= 5 Alors Écrire &quot;OK&quot;, la sortie est OK.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c3-e5) — Prédire la branche exécutée
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Chaîne sans Sinon (x = 0)]
+# Données : Qu’affiche l’algorithme du cas 1 ?
+# @widget:text
+A_COMPLETER
+
+[Cas 2 — Ordre des seuils (note = 15)]
+# Données : Qu’affiche l’algorithme du cas 2 ?
+# @widget:text
+A_COMPLETER
+
+[Cas 3 — Branche par défaut de Selon (code = 3)]
+# Données : Qu’affiche l’algorithme du cas 3 ?
+# @widget:text
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Prédire la branche exécutée (Si / Sinon Si / Selon)</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c3-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez exactement le texte affiché à l’écran.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous relisez trois extraits conditionnels avant de les lancer : seul le chemin où la condition est vraie s’exécute.</p>
+<p><strong>Donnée.</strong> Cas 1 : x ← 0 ; Si x &gt; 2 Alors Écrire "A" Sinon Si x &gt; 1 Alors Écrire "B" FinSi ; Écrire "fin" (pas de Sinon).</p>
+<pre>Cas 2 : note ← 15 ; Si note &gt;= 10 Alors Écrire "Pass" Sinon Si note &gt;= 14 Alors Écrire "Bien" Sinon Écrire "Refus" FinSi.
+Cas 3 : code ← 3 ; Selon code Faire 1 : Écrire "Nord" ; 2 : Écrire "Sud" ; Sinon : Écrire "Autre" FinSelon.</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez exactement le texte affiché à l’écran.</p>
+<p><strong>Exemple.</strong> Pour n ← 5 ; Si n &gt;= 5 Alors Écrire "OK" Sinon Écrire "KO" FinSi, l’écran affiche OK. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois sorties exactes (respecter la casse, sans guillemets).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour n = 5 et Si n &gt;= 5 Alors Écrire "OK", la sortie est OK.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Cas 1 : sans Sinon, si aucune condition n’est vraie, aucune branche du Si ne s’exécute ; seule l’instruction qui suit FinSi tourne.</li>
+        <li>Cas 2 : la première condition vraie (15 &gt;= 10) est prise et les Sinon Si suivants ne sont jamais testés.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c3-e6" data-lab
+     data-exercise="algo-c3-e6"
+     data-language="algo"
+     data-height="300"
+     data-stdin="14">
+  <script type="text/plain" data-lab-starter>Algorithme PairOuImpair
+Variable n : Entier
+Début
+  Lire n
+  // À compléter : tester n MOD 2 = 0 et écrire "pair" ou "impair".
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Pair ou impair</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Si n MOD 2 = 0, écrivez « pair » ; sinon écrivez « impair ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un système de distribution sépare les colis numérotés en deux files : numéros pairs à gauche, impairs à droite.</p>
+<p><strong>Donnée.</strong> Un entier n lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Si n MOD 2 = 0, écrivez « pair » ; sinon écrivez « impair ».</p>
+<p><strong>Exemple.</strong> Pour 14, le reste de 14 par 2 vaut 0 : le programme écrit « pair ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le mot exact « pair » ou « impair » pour tout entier (positif, nul ou négatif).</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>14</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>pair</pre></div>
+    </div>
+    <p class="lab__note">14 MOD 2 = 0.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Un entier est pair lorsque le reste de sa division par 2 vaut 0 : n MOD 2 = 0.</li>
+        <li>Utilisez Si n MOD 2 = 0 Alors Écrire "pair" Sinon Écrire "impair" FinSi.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c3-e1" data-lab
      data-exercise="algo-c3-e1"
      data-language="algo"
      data-height="300"
      data-stdin="12">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme DecisionJury
+Variable note : Entier
+Début
   Lire note
-
-  Si note >= 10 Alors
-    Afficher("Admis")
-  Sinon
-    // À compléter : distinguer rattrapage (8 à 9) et ajourné.
-  FinSi
+  // À compléter : Si note >= 10, Sinon Si note >= 8, Sinon pour écrire Admis, Rattrapage ou Ajourné.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Admis, rattrapage, ajourné</h3>
+    <h3 class="lab__title">Exercice 4 — Admis, rattrapage, ajourné</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire un test alternatif double et ordonner les conditions.</p>
-    <div class="lab__brief"><p>Le programme reçoit une note entière. Affichez <code>Admis</code> si elle vaut au moins 10, <code>Rattrapage</code> si elle est comprise entre 8 et 9 inclus, sinon <code>Ajourné</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez « Admis » si la note vaut au moins 10, « Rattrapage » si elle est comprise entre 8 et 9 inclus, sinon « Ajourné ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le jury de fin de semestre attribue une décision automatique à partir de la note entière sur 20.</p>
+<p><strong>Donnée.</strong> Une note entière note lue sur une ligne.</p>
+<p><strong>Attendu.</strong> Écrivez « Admis » si la note vaut au moins 10, « Rattrapage » si elle est comprise entre 8 et 9 inclus, sinon « Ajourné ».</p>
+<p><strong>Exemple.</strong> Pour la note 12, la première condition (note &gt;= 10) est vraie : le programme écrit « Admis ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le verdict exact (Admis, Rattrapage ou Ajourné), y compris sur les bornes 10, 9 et 8.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>12</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>Admis</pre></div>
     </div>
     <p class="lab__note">Douze vaut au moins dix : admis.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Traitez d’abord le cas le plus large (admis), puis subdivisez le cas restant.</li>
-        <li>Dans la branche Sinon, la note est inférieure à dix : il suffit de la comparer à la borne basse du rattrapage.</li>
-        <li>Étapes : Si note ≥ 10 alors Admis ; Sinon Si note ≥ 8 alors Rattrapage ; Sinon Ajourné ; refermer chaque condition.</li>
+        <li>Testez les seuils dans l’ordre décroissant : d’abord note &gt;= 10, puis Sinon Si note &gt;= 8, puis Sinon.</li>
+        <li>La branche Sinon Si note &gt;= 8 n’est atteinte que si note &lt; 10 : inutile de réécrire ET note &lt;= 9.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c3-e7" data-lab
+     data-exercise="algo-c3-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="2">
+  <script type="text/plain" data-lab-starter>Algorithme NomDuJour
+Variable jour : Entier
+Début
+  Lire jour
+  // À compléter : Selon jour Faire (1 à 7 et Sinon "Invalide") ... FinSelon.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Jour de la semaine avec Selon</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Utilisez Selon…Faire…FinSelon pour écrire « Lundi » (1), « Mardi » (2), « Mercredi » (3), « Jeudi » (4), « Vendredi » (5), « Samedi » (6), « Dimanche » (7), ou « Invalide » pour toute autre valeur.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un agenda numérique stocke le jour de la semaine sous forme d’un numéro de 1 (Lundi) à 7 (Dimanche) et doit afficher son nom.</p>
+<p><strong>Donnée.</strong> Un entier jour lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Utilisez Selon…Faire…FinSelon pour écrire « Lundi » (1), « Mardi » (2), « Mercredi » (3), « Jeudi » (4), « Vendredi » (5), « Samedi » (6), « Dimanche » (7), ou « Invalide » pour toute autre valeur.</p>
+<p><strong>Exemple.</strong> Pour 2, le programme écrit « Mardi ». Pour 9, il écrit « Invalide ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nom exact du jour (première lettre en majuscule) pour 1..7 et « Invalide » hors de cet intervalle.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>2</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>Mardi</pre></div>
+    </div>
+    <p class="lab__note">2 correspond au mardi.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Structure : Selon jour Faire, puis 1 : Écrire "Lundi", …, et enfin Sinon : Écrire "Invalide" avant FinSelon.</li>
+        <li>Pensez aux deux-points « : » après chaque numéro et après Sinon.</li>
       </ol>
     </details>
   </div>
@@ -205,23 +622,29 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="4&#10;9&#10;2">
-  <script type="text/plain" data-lab-starter>Début
-  Lire a, b, c
-
-  // À compléter : trouver le maximum et la position de sa première
-  // occurrence, puis afficher au format "Max : v (position p)".
+  <script type="text/plain" data-lab-starter>Algorithme PlusGrandDeTrois
+Variable a, b, c, maximum, position : Entier
+Début
+  Lire a
+  Lire b
+  Lire c
+  // À compléter : trouver maximum et position (première occurrence), puis écrire "Max : v (position p)".
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Le plus grand de trois</h3>
+    <h3 class="lab__title">Exercice 6 — Le plus grand de trois</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Enchaîner des comparaisons pour désigner un maximum.</p>
-    <div class="lab__brief"><p>Le programme reçoit trois entiers, chacun sur une ligne. Affichez le maximum et sa position (1, 2 ou 3) au format de l’exemple : <code>Max : 9 (position 2)</code>. En cas d’égalité, gardez la première position atteinte.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Trouvez le maximum et sa position (1, 2 ou 3) et écrivez exactement au format « Max : 9 (position 2) ». En cas d’égalité, gardez la première position atteinte.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Trois coureurs ont obtenu un score chacun ; vous devez désigner le meilleur score et le numéro du coureur (1, 2 ou 3) arrivé en tête.</p>
+<p><strong>Donnée.</strong> Trois entiers a, b, c, chacun sur une ligne.</p>
+<p><strong>Attendu.</strong> Trouvez le maximum et sa position (1, 2 ou 3) et écrivez exactement au format « Max : 9 (position 2) ». En cas d’égalité, gardez la première position atteinte.</p>
+<p><strong>Exemple.</strong> Pour 4, 9 et 2, le maximum vaut 9 en position 2 : le programme écrit « Max : 9 (position 2) ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La ligne exacte « Max : v (position p) », y compris avec des entiers négatifs et des égalités en tête.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>4
 9
@@ -232,9 +655,9 @@ Fin
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Comparez les valeurs deux à deux en gardant la meilleure : le premier candidat sert de référence.</li>
-        <li>Un maximum provisoire et sa position se mettent à jour ensemble dès qu’une valeur lue fait mieux (strictement).</li>
-        <li>Étapes : maximum = a, position = 1 ; si b dépasse strictement le maximum, les remplacer par b et 2 ; même test pour c ; afficher les résultats avec les mots exacts de l’énoncé.</li>
+        <li>Partez du premier candidat : maximum ← a et position ← 1 (ne partez jamais de 0, sinon des nombres négatifs échouent).</li>
+        <li>Utilisez une inégalité STRICTE (b &gt; maximum, puis c &gt; maximum) pour conserver la première position en cas d’égalité.</li>
+        <li>Écrivez avec Écrire "Max : ", maximum, " (position ", position, ")".</li>
       </ol>
     </details>
   </div>
@@ -245,169 +668,128 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="2024">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme AnneeBissextile
+Variable annee : Entier
+Variable bissextile : Booléen
+Début
   Lire annee
-
-  // À compléter : tester la divisibilité (le reste nul) et combiner
-  // les conditions avec ET et OU, puis afficher le verdict.
+  // À compléter : calculer bissextile avec MOD, ET, OU puis écrire "bissextile" ou "ordinaire".
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Année bissextile</h3>
+    <h3 class="lab__title">Exercice 7 — Année bissextile</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Combiner plusieurs conditions logiques.</p>
-    <div class="lab__brief"><p>Le programme reçoit une année (entier). Affichez <code>bissextile</code> si elle est divisible par 4 mais pas par 100, ou si elle est divisible par 400 ; sinon affichez <code>ordinaire</code>.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez « bissextile » si l’année est divisible par 4 sans l’être par 100, ou si elle est divisible par 400 ; sinon écrivez « ordinaire ».</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un calendrier doit déterminer si une année donnée compte 366 jours (bissextile) ou 365 jours (ordinaire).</p>
+<p><strong>Donnée.</strong> Une année entière annee lue sur une ligne.</p>
+<p><strong>Attendu.</strong> Écrivez « bissextile » si l’année est divisible par 4 sans l’être par 100, ou si elle est divisible par 400 ; sinon écrivez « ordinaire ».</p>
+<p><strong>Exemple.</strong> Pour 2024 (divisible par 4 et pas par 100), le programme écrit « bissextile ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le mot exact « bissextile » ou « ordinaire », y compris pour les siècles (1900 ordinaire, 2000 bissextile).</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>2024</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>bissextile</pre></div>
     </div>
     <p class="lab__note">2024 est divisible par 4 et pas par 100.</p>
     <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Divisible par k se traduit par annee MOD k = 0 ; non divisible par 100 se traduit par annee MOD 100 ≠ 0 (ou &lt;&gt; 0).</li>
+        <li>Combinez avec parenthèses : (annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU (annee MOD 400 = 0).</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c3-e8" data-lab
+     data-exercise="algo-c3-e8"
+     data-language="algo"
+     data-height="300"
+     data-stdin="22&#10;1">
+  <script type="text/plain" data-lab-starter>Algorithme TarifBus
+Variable age, carte : Entier
+Début
+  Lire age
+  Lire carte
+  // À compléter : afficher 0, 200 ou 500 selon les règles de tarif.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Tarif de bus selon l’âge et la carte</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Écrivez le tarif entier : gratuit (0) pour un enfant de moins de 6 ans ; tarif réduit (200) pour tout mineur (moins de 18 ans) ainsi que pour un voyageur de 25 ans ou moins muni d’une carte étudiante ; plein tarif (500) dans tous les autres cas.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une compagnie de bus applique un tarif selon l’âge du voyageur et la possession éventuelle d’une carte étudiante (1 = oui, 0 = non).</p>
+<p><strong>Donnée.</strong> Deux entiers, un par ligne : age (entier positif ou nul) et carte (1 si carte étudiante, 0 sinon).</p>
+<p><strong>Attendu.</strong> Écrivez le tarif entier : gratuit (0) pour un enfant de moins de 6 ans ; tarif réduit (200) pour tout mineur (moins de 18 ans) ainsi que pour un voyageur de 25 ans ou moins muni d’une carte étudiante ; plein tarif (500) dans tous les autres cas.</p>
+<p><strong>Exemple.</strong> Pour 22 ans avec carte (1), le voyageur a au plus 25 ans avec carte : le programme écrit 200. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le tarif exact (0, 200 ou 500) sur toutes les frontières d’âge et avec ou sans carte.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>22
+1</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>200</pre></div>
+    </div>
+    <p class="lab__note">Moins de 26 ans avec carte étudiante : tarif réduit 200.</p>
+    <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Une année est divisible par un nombre quand le reste de la division par ce nombre est nul.</li>
-        <li>La règle complète est une disjonction : le cas général (divisible par 4 et pas par 100) OU le cas exceptionnel des siècles (divisible par 400).</li>
-        <li>Étapes : bissextile = (reste sur 4 nul ET reste sur 100 non nul) OU (reste sur 400 nul) ; Si bissextile Alors afficher bissextile, Sinon afficher ordinaire.</li>
+        <li>Testez d’abord age &lt; 6 (gratuit = 0).</li>
+        <li>Dans le Sinon Si, regroupez avec des parenthèses : age &lt; 18 OU (age &lt;= 25 ET carte = 1).</li>
+        <li>Tous les autres cas tombent dans Sinon (500).</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Différence entre test simple et test double ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le double prévoit un bloc Sinon</button>
-        <button class="opt">Aucune</button>
-        <button class="opt">Le simple teste deux conditions</button>
-      </div>
-      <div class="q__exp">Simple : Si...Alors. Double : Si...Alors...Sinon.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Au maximum, combien de branches s'exécutent dans une cascade Si / Sinon Si ?</p>
-      <div class="opts">
-        <button class="opt">Toutes celles dont la condition est vraie</button>
-        <button class="opt" data-correct="1">Une seule : la première satisfaite ou le Sinon final</button>
-        <button class="opt">Toujours la dernière</button>
-      </div>
-      <div class="q__exp">La première condition vraie suffit : les suivantes, même vraies, ne sont pas exécutées.
-      Sans condition vraie et sans Sinon final, aucune branche ne s'exécute ; avec Sinon, c'est lui qui s'exécute.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que teste-t-on en premier pour des tranches ?</p>
-      <div class="opts">
-        <button class="opt">La tranche du milieu</button>
-        <button class="opt">L'ordre n'a pas d'importance</button>
-        <button class="opt" data-correct="1">La condition la plus exigeante</button>
-      </div>
-      <div class="q__exp">Sinon une valeur forte est capturée par une condition faible.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quand préférer Selon (case of) ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Quand on compare une même variable à des constantes</button>
-        <button class="opt">Quand les conditions sont des inégalités</button>
-        <button class="opt">Quand il n'y a que deux cas</button>
-      </div>
-      <div class="q__exp">Selon s'applique aux valeurs discrètes d'une même variable.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que vaut <code>(5 &gt; 3) and (2 &gt; 7)</code> ?</p>
-      <div class="opts">
-        <button class="opt">Vrai</button>
-        <button class="opt" data-correct="1">Faux</button>
-        <button class="opt">Erreur</button>
-      </div>
-      <div class="q__exp">ET exige que les deux soient vraies ; la seconde est fausse.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel piège syntaxique en Pascal avec else ?</p>
-      <div class="opts">
-        <button class="opt">Un else en majuscules</button>
-        <button class="opt">L'absence de parenthèses</button>
-        <button class="opt" data-correct="1">Un point-virgule juste avant else</button>
-      </div>
-      <div class="q__exp"><code>if...then...else</code> forme une seule instruction.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Ordre des conditions</strong> : tester le cas faible avant le cas fort.</li>
-      <li><strong>Oublier FinSi</strong> (pseudo-code) ou mal fermer les blocs.</li>
-      <li><strong>Point-virgule avant <code>else</code></strong> en Pascal.</li>
-      <li><strong>Confondre ET et OU</strong> : « entre 0 et 20 » s'écrit avec ET.</li>
-      <li><strong>Comparer une plage avec deux Si séparés</strong> au lieu d'un ET.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.si</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.sinonsi</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.selon</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.conditions</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.operateurs-logiques</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Écrire une cascade de tests</div>
-    <ol>
-      <li><strong>Lister tous les cas</strong> de l'énoncé, sans en oublier.</li>
-      <li><strong>Les ordonner</strong> : du plus exigeant au plus général.</li>
-      <li><strong>Écrire la cascade</strong> Si / Sinon Si / Sinon.</li>
-      <li><strong>Tester les bornes exactes</strong> : 10, 8, 0, la valeur limite de chaque tranche.</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Si...Alors (simple) ; Si...Alors...Sinon (double).</li>
-      <li>Cascade : la première condition vraie gagne, l'ordre compte.</li>
-      <li>Selon / <code>case of</code> : même variable, valeurs constantes.</li>
-      <li>ET = les deux vraies ; OU = au moins une ; NON = inversion.</li>
-      <li>Pascal : jamais de point-virgule avant <code>else</code>.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>J'écris un test simple et un test double.</li>
-      <li>J'ordonne mes conditions de la plus exigeante à la plus large.</li>
-      <li>Je choisis Selon quand c'est pertinent.</li>
-      <li>Je compose des conditions avec ET/OU sans erreur.</li>
-      <li>Je teste toujours les bornes exactes.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>Si...Alors</li><li>Sinon</li><li>Si imbriqués</li><li>ordre des conditions</li>
-      <li>Selon / case of</li><li>ET</li><li>OU</li><li>bornes exactes</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 2.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 2-3.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez l'ordre des conditions.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 4.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs 1 et 2 (Si/Sinon et ordre des seuils dans Sinon Si).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez la table de vérité de ET, OU, NON et refaites les exercices guidés.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez la différence entre &gt; et &gt;= et le choix entre Selon et Sinon Si.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 4 « Boucles : Pour ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre2.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 2</a>
-    <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Boucles : Pour <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Boucles : Pour <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

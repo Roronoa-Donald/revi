@@ -9,27 +9,18 @@
  */
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-
-const LEGACY_META = [
-  { n: 2, title: 'Variables, types et affectation', short: 'Variables & DIV/MOD', toc: 'Types Entier, Réel, Chaîne, Booléen, affectation, division entière DIV et reste MOD, permutation.' },
-  { n: 3, title: 'Conditions (test alternatif)', short: 'Conditions', toc: 'Si…Alors…Sinon, Sinon Si, Selon…FinSelon et opérateurs logiques ET, OU, NON.' },
-  { n: 4, title: 'Boucles : Pour', short: 'Boucle Pour', toc: 'Compteur borné Pour…De…À, pas, accumulateurs et boucles imbriquées.' },
-  { n: 5, title: 'Boucles : TantQue et Répéter', short: 'TantQue & Répéter', toc: 'Boucles conditionnelles, terminaison, boucle infinie et conjecture de Syracuse.' },
-  { n: 6, title: 'Tableaux à une dimension', short: 'Tableaux 1D', toc: 'Déclaration Tableau[1..n], parcours, somme, maximum, recherche séquentielle et tri par sélection.' },
-  { n: 7, title: 'Fonctions et procédures', short: 'Fonctions & Procédures', toc: 'Découpage modulaire, Fonction avec Retourner, Procédure, paramètres et portée.' },
-  { n: 8, title: 'Tableaux à deux dimensions et chaînes', short: 'Matrices & Chaînes', toc: 'Matrices 2D, double boucle, diagonales et parcours de chaînes de caractères.' },
-  { n: 9, title: 'Algorithmes classiques : tris, dichotomie, récursivité', short: 'Tris & Récursivité', toc: 'Tri à bulles, recherche dichotomique, récursivité simple, factorielle et PGCD.' },
-  { n: 10, title: 'Synthèse et conception d’algorithmes', short: 'Synthèse', toc: 'Concevoir, tracer, corriger et assembler un algorithme complet à partir d’un cahier des charges.' }
+const chapitres = [
+  require('./b1-algo/chapitre1'),
+  require('./b1-algo/chapitre2'),
+  require('./b1-algo/chapitre3'),
+  require('./b1-algo/chapitre4'),
+  require('./b1-algo/chapitre5'),
+  require('./b1-algo/chapitre6'),
+  require('./b1-algo/chapitre7'),
+  require('./b1-algo/chapitre8'),
+  require('./b1-algo/chapitre9'),
+  require('./b1-algo/chapitre10')
 ];
-
-const chapitres = [require('./b1-algo/chapitre1')];
-for (const meta of LEGACY_META) {
-  const modPath = path.join(__dirname, 'b1-algo', `chapitre${meta.n}.js`);
-  if (fs.existsSync(modPath)) chapitres.push(require(modPath));
-  else chapitres.push(meta);
-}
 
 const pages = require('./b1-algo/pages');
 
@@ -53,6 +44,24 @@ const course = {
     'Avant de coder dans un langage particulier, on apprend à raisonner : décomposer un problème, choisir les bonnes variables, prouver qu’une boucle s’arrête, dérouler une table de trace. Dix chapitres en pseudo-code exécutable dans la page.',
 
   sources: 'le support de cours d’Algorithmique B1 et les sujets d’examen 2024–2025',
+
+  pseudoHighlight: true,
+  extraCss: [
+    '/* Coloration statique (pseudo-highlight.js) : contraste >= 4,5:1 sur --color-bg-subtle, clair et sombre. */',
+    '.pseudo:focus-visible { outline: 2px solid var(--al-deep); outline-offset: 2px; }',
+    '.pseudo .k { color: #1d4ed8; font-weight: 600; }',
+    '.pseudo .t { color: #6d28d9; }',
+    '.pseudo .s { color: #047857; }',
+    '.pseudo .n { color: #92400e; }',
+    '.pseudo .c { color: #6b6560; font-style: italic; }',
+    '.pseudo .o { color: #9d174d; }',
+    '[data-theme="dark"] .pseudo .k { color: #7491ff; }',
+    '[data-theme="dark"] .pseudo .t { color: #d3b8ff; }',
+    '[data-theme="dark"] .pseudo .s { color: #6ee7b7; }',
+    '[data-theme="dark"] .pseudo .n { color: #fbbf24; }',
+    '[data-theme="dark"] .pseudo .c { color: #a8a29e; }',
+    '[data-theme="dark"] .pseudo .o { color: #f9a8d4; }'
+  ].join('\n'),
 
   chapters: chapitres.map(ch => ({ n: ch.n, title: ch.title })),
 

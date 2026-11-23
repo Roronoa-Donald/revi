@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 5 — Boucles : TantQue et Répéter | Algorithmique B1</title>
-<meta name="description" content="Chapitre 5 du cours d'algorithmique B1 : boucle TantQue (while), Répéter...Jusqu'à (repeat...until), condition d'arrêt, boucles infinies. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<title>Chapitre 5 — Boucles : TantQue et Répéter | Algo B1</title>
+<meta name="description" content="Chapitre 5 du cours d’algorithmique B1 : Boucle TantQue, boucle Répéter…Jusqu’à, terminaison et boucle infinie, SortirDeBoucle, conjecture de Syracuse. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b1-algo/chapitres/chapitre5.html">
-<meta property="og:title" content="Chapitre 5 — Boucles : TantQue et Répéter | Algorithmique B1">
-<meta property="og:description" content="Chapitre 5 du cours d'algorithmique B1 : boucle TantQue (while), Répéter...Jusqu'à (repeat...until), condition d'arrêt, boucles infinies. Théorie, exemples, exercices exécutables, QCM corrigés.">
+<meta property="og:title" content="Chapitre 5 — Boucles : TantQue et Répéter | Algo B1">
+<meta property="og:description" content="Chapitre 5 du cours d’algorithmique B1 : Boucle TantQue, boucle Répéter…Jusqu’à, terminaison et boucle infinie, SortirDeBoucle, conjecture de Syracuse. Théorie, exemples en pseudo-code, exercices corrigés, QCM réfutés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -55,167 +55,567 @@
 </div></header>
 
 <main id="content" class="alwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Algo B1</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 5</p>
-  <h1>Chapitre 5 — Boucles : TantQue et Répéter</h1>
-  <div class="chapmeta">
-    <span class="tag">Module 5</span>
-    <span class="tag tag--time">≈ 2 h 30 de travail</span>
-    <span class="tag tag--time">B1 et plus</span>
+
+<h1>Chapitre 5 — Boucles : TantQue et Répéter</h1>
+
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Au chapitre 4, la boucle <code>Pour</code> supposait que l’on connaissait d’avance le nombre exact de tours. Mais comment redemander un mot de passe jusqu’à ce qu’il soit correct, compter les chiffres d’un entier inconnu ou additionner des termes jusqu’à dépasser un seuil ? On utilise alors une <strong>boucle conditionnelle</strong> : <code>TantQue</code> ou <code>Répéter…Jusqu’à</code>.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.3 §1</strong> — Écrire et combiner une condition booléenne (<code>=</code>, <code>≠</code>, <code>&lt;</code>, <code>ET</code>, <code>OU</code>).</li>
+  <li><strong>Ch.4 §2</strong> — Initialiser un accumulateur ou un compteur avant d’entrer dans la boucle.</li>
+</ul>
+</section>
+
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>écrire</strong> une boucle <code>TantQue</code> lorsque le nombre de tours dépend d’une condition et peut être nul ; <span class="tpl-covers">Évalué par : q1, q2, algo-c5-e4, algo-c5-e6, algo-c5-e1, algo-c5-e2, algo-c2-e3</span></li>
+  <li><strong>distinguer</strong> la condition de continuation de <code>TantQue</code> et la condition d’arrêt de <code>Répéter…Jusqu’à</code> ; <span class="tpl-covers">Évalué par : q1, q3, q4, q5, algo-c5-e4, algo-c5-e5, algo-c5-e7</span></li>
+  <li><strong>justifier</strong> qu’une boucle se termine (variant entier décroissant), diagnostiquer une boucle infinie et utiliser <code>SortirDeBoucle</code> ; <span class="tpl-covers">Évalué par : q6, q7, q8, algo-c5-e5</span></li>
+  <li><strong>implémenter</strong> un algorithme à arrêt imprévisible comme la conjecture de Syracuse. <span class="tpl-covers">Évalué par : q9, q10, algo-c5-e8, algo-c5-e3</span></li>
+</ol>
+</section>
+
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. La boucle TantQue : tester avant d’entrer</h2>
+<div class="tpl-explain"><p>La boucle <code>TantQue condition Faire … FinTantQue</code> évalue sa condition <strong>avant</strong> chaque tour. Elle <strong>continue tant que la condition est vraie</strong> et s’arrête dès qu’elle devient fausse. Si la condition est déjà fausse au départ, le corps s’exécute <strong>0 fois</strong>.</p><div class="pseudo">Algorithme Decompte<br>Variable compteur : Entier<br>Début<br>&nbsp;&nbsp;compteur ← 3<br>&nbsp;&nbsp;TantQue compteur &gt; 0 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;compteur ← compteur - 1<br>&nbsp;&nbsp;FinTantQue<br>&nbsp;&nbsp;Écrire compteur<br>Fin</div><div class="out">0</div><p>Pour que la boucle avance, au moins une variable de la condition doit être <strong>initialisée avant <code>TantQue</code></strong> et <strong>modifiée dans le corps</strong>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> passer les articles d’un panier en caisse : tant qu’il reste au moins un article dans le panier (<code>condition = VRAI</code>), on le scanne et on le retire ; si le panier est vide dès le départ, on ne scanne rien (0 tour).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer Decompte à partir de compteur = 3</h3>
+  <ol>
+      <li><span class="tpl-step__label">Départ</span> <span class="tpl-step__state">Avant : <code>compteur = 3</code> · Après : <code>3 &gt; 0 est VRAI → entrée dans le 1er tour.</code></span></li>
+      <li><span class="tpl-step__label">Tours 1, 2, 3</span> <span class="tpl-step__state">Avant : <code>compteur passe 3 → 2 → 1 → 0</code> · Après : <code>À chaque tour, le test reste vrai jusqu’à ce que compteur atteigne 0.</code></span></li>
+      <li><span class="tpl-step__label">Sortie</span> <span class="tpl-step__state">Avant : <code>0 &gt; 0 est FAUX</code> · Après : <code>Sortie de TantQue ; Écrire compteur affiche 0.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Oublier d’initialiser la variable testée avant <code>TantQue</code>, ou oublier de la modifier dans le corps.</span></p>
+  <p><strong>Correction :</strong> <span>Avant d’écrire <code>TantQue</code>, posez l’état initial de la variable testée ; dans le corps, écrivez l’affectation qui la rapproche de la condition de sortie.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>TantQue</code> teste AVANT : 0 tour possible, continue tant que VRAI. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c5-e6, algo-c5-e1, algo-c5-e2, algo-c2-e3</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. La boucle Répéter…Jusqu’à : tester à la sortie</h2>
+<div class="tpl-explain"><p>La boucle <code>Répéter … Jusqu’à condition</code> exécute son corps <strong>d’abord</strong>, puis évalue la condition <strong>à la fin</strong> du tour : elle garantit donc <strong>au moins 1 exécution</strong>. Attention au sens du test (différence fondamentale avec <code>TantQue</code>) : <strong><code>TantQue</code> continue tant que sa condition est vraie, alors que <code>Répéter</code> s’arrête quand sa condition devient vraie</strong>.</p><div class="pseudo">Algorithme MenuValide<br>Variable choix : Entier<br>Début<br>&nbsp;&nbsp;Répéter<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Entrez 1 pour continuer : "<br>&nbsp;&nbsp;&nbsp;&nbsp;Lire choix<br>&nbsp;&nbsp;Jusqu’à choix = 1<br>Fin</div><p>Si l’utilisateur saisit <code>3</code> puis <code>1</code>, la boucle tourne deux fois puis s’arrête dès que <code>choix = 1</code> devient vrai. S’il saisit <code>1</code> dès le début, la boucle tourne une seule fois.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> goûter une soupe puis décider d’arrêter de saler : on goûte au moins une fois (corps exécuté en premier) et on répète l’opération <em>jusqu’à</em> ce que l’assaisonnement soit bon (arrêt quand vrai).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — suivre MenuValide sur les entrées 3 puis 1</h3>
+  <ol>
+      <li><span class="tpl-step__label">Tour 1</span> <span class="tpl-step__state">Avant : <code>Écrit le message, lit choix = 3</code> · Après : <code>Test choix = 1 est FAUX → on continue.</code></span></li>
+      <li><span class="tpl-step__label">Tour 2</span> <span class="tpl-step__state">Avant : <code>Écrit le message, lit choix = 1</code> · Après : <code>Test choix = 1 est VRAI → arrêt immédiat.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire la condition de continuation au lieu de la condition d’arrêt après <code>Jusqu’à</code> (ex. <code>Jusqu’à choix ≠ 1</code>).</span></p>
+  <p><strong>Correction :</strong> <span>Relisez à voix haute : « Répéter … <em>jusqu’à</em> ce que <code>choix = 1</code> soit vrai ». La condition après <code>Jusqu’à</code> est l’exact opposé de celle d’un <code>TantQue</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>TantQue</code> = continue si VRAI (≥ 0 tour) ; <code>Répéter…Jusqu’à</code> = s’arrête si VRAI (≥ 1 tour). »</p>
+<p class="tpl-practice">Pratique guidée : algo-c5-e4, algo-c5-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Terminaison, boucle infinie et SortirDeBoucle</h2>
+<div class="tpl-explain"><p>Un algorithme doit toujours être <strong>fini</strong> (Ch.1). Pour <strong>garantir l’arrêt</strong> d’une boucle <code>TantQue</code>, on vérifie qu’il existe une quantité <strong>entière</strong> (un <em>variant</em>) qui <strong>diminue strictement d’au moins 1</strong> à chaque tour tout en restant bornée inférieurement (par exemple <code>compteur &gt;= 0</code>).</p><p><strong>Contre-exemple :</strong> un réel strictement positif <strong>divisé par deux</strong> à chaque tour (<code>x ← x / 2</code> avec <code>TantQue x &gt; 0</code>) diminue à chaque étape, mais en mathématiques exactes il reste toujours strictement positif sans jamais atteindre zéro ($1, 1/2, 1/4, \dots &gt; 0$). Une diminution réelle non bornée par un pas entier ne garantit donc pas l’arrêt.</p><p><strong>Sortie anticipée :</strong> l’instruction <code>SortirDeBoucle</code> interrompt immédiatement la boucle la plus interne qui la contient (utile par exemple pour arrêter une recherche dès qu’un élément est trouvé, Ch.6). On ne l’emploie que dans une boucle.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> descendre un escalier marche par marche : on part d’un nombre entier de marches et on en descend au moins une à chaque pas, donc on atteint forcément le rez-de-chaussée ; avancer à chaque pas de la moitié de la distance restante vers un mur ne vous ferait jamais le toucher en théorie.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — prouver l’arrêt de la boucle de comptage de chiffres (TantQue nombre &gt;= 10)</h3>
+  <ol>
+      <li><span class="tpl-step__label">Quantité entière</span> <span class="tpl-step__state">Avant : <code>nombre est un entier &gt;= 10 au début du tour</code> · Après : <code>Borne inférieure : 0.</code></span></li>
+      <li><span class="tpl-step__label">Décroissance stricte</span> <span class="tpl-step__state">Avant : <code>nombre ← nombre DIV 10</code> · Après : <code>Comme nombre &gt;= 10, nombre DIV 10 &lt;= nombre - 9 &lt; nombre : il diminue strictement d’au moins 1 à chaque tour.</code></span></li>
+      <li><span class="tpl-step__label">Conclusion</span> <span class="tpl-step__state">Avant : <code>Entier borné en bas qui décroît strictement</code> · Après : <code>La boucle atteint forcément nombre &lt; 10 en un nombre fini d’étapes.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Écrire une boucle dont la variable ne change pas ou part dans le mauvais sens (<code>x ← x + 1</code> dans <code>TantQue x &gt; 0</code>).</span></p>
+  <p><strong>Correction :</strong> <span>Vérifiez sur un petit exemple (2 ou 3 tours) que la distance entière jusqu’à la borne de sortie diminue strictement à chaque itération.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Un entier qui baisse d’au moins 1 vers un plancher finit toujours par toucher le fond. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c5-e5</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Exemple complet : la conjecture de Syracuse</h2>
+<div class="tpl-explain"><p>Partons d’un <strong>entier strictement positif</strong> $n \ge 1$. Tant que $n \neq 1$, si $n$ est pair on le remplace par $n \text{ DIV } 2$, sinon par $3n + 1$. La <strong>conjecture de Syracuse</strong> affirme que l’on finit toujours par atteindre 1, mais cette terminaison n’est <strong>pas démontrée pour tous les entiers positifs</strong> à ce jour : c’est pourquoi l’on doit utiliser <code>TantQue</code> et rejeter toute entrée $\le 0$.</p><div class="pseudo">Algorithme SyracuseComplet<br>Variable n, etapes : Entier<br>Début<br>&nbsp;&nbsp;Lire n<br>&nbsp;&nbsp;Si n &lt;= 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "La valeur doit être strictement positive."<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;etapes ← 0<br>&nbsp;&nbsp;&nbsp;&nbsp;TantQue n ≠ 1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Si n MOD 2 = 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n ← n DIV 2<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n ← 3 * n + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FinSi<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;etapes ← etapes + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;FinTantQue<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire etapes<br>&nbsp;&nbsp;FinSi<br>Fin</div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un vol en montagnes russes (on parle d’ailleurs de « temps de vol ») : l’altitude monte brutalement sur les impairs (<code>3n + 1</code>) puis redescend sur les pairs (<code>n DIV 2</code>), sans qu’aucune formule simple ne prédise la durée du trajet avant de le dérouler.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — tracer SyracuseComplet pour n = 6 et pour n = 0</h3>
+  <ol>
+      <li><span class="tpl-step__label">Entrée invalide n = 0</span> <span class="tpl-step__state">Avant : <code>0 &lt;= 0 est VRAI</code> · Après : <code>Affiche &quot;La valeur doit être strictement positive.&quot; sans entrer dans TantQue.</code></span></li>
+      <li><span class="tpl-step__label">Entrée n = 6</span> <span class="tpl-step__state">Avant : <code>6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code> · Après : <code>8 transitions : etapes = 8.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Lancer la boucle de Syracuse sur <code>n = 0</code> ou un entier négatif (pour 0, 0 MOD 2 = 0 laisse n = 0 indéfiniment : boucle infinie !).</span></p>
+  <p><strong>Correction :</strong> <span>Vérifiez toujours la précondition <code>n &gt;= 1</code> (entier strictement positif) avant d’entrer dans la boucle.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>comportement standard de la suite de Syracuse</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Syracuse : entier strictement positif (<code>n &gt;= 1</code>) ; pair → <code>DIV 2</code>, impair → <code>3n + 1</code> ; terminaison conjecturée, non démontrée. »</p>
+<p class="tpl-practice">Pratique guidée : algo-c5-e8, algo-c5-e3</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>TantQue</strong> — Test AVANT : continue tant que la condition est VRAIE ; 0 tour possible. <code>TantQue n &gt; 0 Faire … FinTantQue</code></li>
+      <li><strong>Répéter…Jusqu’à</strong> — Test APRÈS : s’arrête quand la condition devient VRAIE ; au moins 1 tour. <code>Répéter Lire x Jusqu’à x &gt;= 0</code></li>
+      <li><strong>Terminaison</strong> — Garantie par un entier borné en bas qui diminue strictement d’au moins 1 par tour. <code>n ← n - 1 vers 0 (pas x / 2 réel)</code></li>
+      <li><strong>SortirDeBoucle</strong> — Quitte immédiatement la boucle englobante la plus proche. <code>Si trouve Alors SortirDeBoucle FinSi</code></li>
+      <li><strong>Syracuse</strong> — Entier strictement positif ; pair → DIV 2, impair → 3n + 1 ; conjecture non démontrée. <code>6 → 8 étapes ; 4 → 2 étapes</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Inverser la condition de Jusqu’à : Jusqu’à exprime l’ARRÊT, pas la continuation.</li>
+      <li>Oublier de modifier la variable testée dans TantQue provoque une boucle infinie.</li>
+      <li>Lancer Syracuse avec n = 0 ou n &lt; 0 entre dans une boucle infinie ou un cycle négatif.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Quelle est la différence de comportement entre TantQue et Répéter…Jusqu’à ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">TantQue continue si vrai (≥ 0 tour) ; Répéter s’arrête si vrai (≥ 1 tour)</button>
+        <button class="opt">TantQue tourne toujours au moins une fois tandis que Répéter peut ne faire aucun tour</button>
+        <button class="opt">Les deux structures s’arrêtent exactement lorsque leur condition devient fausse au dernier test</button>
+        <button class="opt">Répéter…Jusqu’à ne s’utilise que lorsque le nombre exact de tours est fixé avant d’entrer</button>
+      </div>
+      <div class="q__exp">
+        <div>TantQue teste en entrée (continuation si vrai) ; Répéter teste en sortie (arrêt si vrai, donc au moins un tour).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« TantQue tourne toujours au moins… »</span> C’est l’inverse : Répéter exécute son corps avant le premier test, pas TantQue.</li>
+        <li><span class="q__refut-label">« Les deux structures s’arrêtent exactement… »</span> Répéter…Jusqu’à s’arrête quand la condition devient VRAIE, pas fausse.</li>
+        <li><span class="q__refut-label">« Répéter…Jusqu’à ne s’utilise que lorsque… »</span> Un nombre de tours fixé d’avance relève de Pour, pas de Répéter.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans TantQue x &lt; 0 Faire x ← x + 1 FinTantQue, combien de tours sont faits si x vaut 5 au départ ?</p>
+      <div class="opts">
+        <button class="opt">5 tours</button>
+        <button class="opt" data-correct="1">0 tour</button>
+        <button class="opt">1 tour</button>
+        <button class="opt">Une boucle infinie</button>
+      </div>
+      <div class="q__exp">
+        <div>5 &lt; 0 est faux dès le premier test avant l’entrée : le corps ne s’exécute aucune fois.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 5 tours »</span> La condition est fausse au départ, la boucle n’entre pas.</li>
+        <li><span class="q__refut-label">« 1 tour »</span> TantQue teste avant le corps : il n’exécute pas de premier tour si la condition est fausse.</li>
+        <li><span class="q__refut-label">« Une boucle infinie »</span> La condition étant fausse immédiatement, la boucle se termine aussitôt.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">On veut relire une note tant qu’elle n’est pas comprise entre 0 et 20. Quelle ligne termine Répéter Lire note … ?</p>
+      <div class="opts">
+        <button class="opt">Jusqu’à note &lt; 0 OU note &gt; 20</button>
+        <button class="opt">Jusqu’à note &lt; 0 ET note &gt; 20</button>
+        <button class="opt" data-correct="1">Jusqu’à note &gt;= 0 ET note &lt;= 20</button>
+        <button class="opt">Jusqu’à note &gt;= 0 OU note &lt;= 20</button>
+      </div>
+      <div class="q__exp">
+        <div>Jusqu’à attend la condition d’arrêt (note valide), soit note &gt;= 0 ET note &lt;= 20.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Jusqu’à note &lt; 0 OU note… »</span> C’est la condition de continuation (note invalide) : la boucle s’arrêterait sur une mauvaise note !</li>
+        <li><span class="q__refut-label">« Jusqu’à note &lt; 0 ET note… »</span> Aucun nombre n’est à la fois &lt; 0 et &gt; 20 : la boucle ne s’arrêterait jamais.</li>
+        <li><span class="q__refut-label">« Jusqu’à note &gt;= 0 OU note… »</span> Tout nombre réel ou entier est soit &gt;= 0 soit &lt;= 20 : la boucle s’arrêterait même sur -5 ou 30.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Combien de fois au minimum le corps d’une boucle Répéter…Jusqu’à s’exécute-t-il ?</p>
+      <div class="opts">
+        <button class="opt">Zéro fois</button>
+        <button class="opt">Deux fois</button>
+        <button class="opt">Autant que la valeur de départ</button>
+        <button class="opt" data-correct="1">Une fois</button>
+      </div>
+      <div class="q__exp">
+        <div>La condition n’est évaluée qu’après la première exécution du corps : au moins 1 tour est garanti.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Zéro fois »</span> Zéro tour est possible avec TantQue ou Pour, jamais avec Répéter…Jusqu’à.</li>
+        <li><span class="q__refut-label">« Deux fois »</span> Si la condition est vraie dès la fin du 1er tour, la boucle s’arrête après un seul tour.</li>
+        <li><span class="q__refut-label">« Autant que la valeur de départ »</span> Répéter ne possède pas de compteur automatique lié à une valeur de départ.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Avec choix = 1 dès la première saisie dans Répéter Écrire "Entrez 1" ; Lire choix Jusqu’à choix = 1, combien de fois le message s’affiche-t-il ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">1 fois</button>
+        <button class="opt">0 fois</button>
+        <button class="opt">2 fois</button>
+        <button class="opt">Indéfiniment</button>
+      </div>
+      <div class="q__exp">
+        <div>Le corps s’exécute une fois, lit 1, puis choix = 1 vaut VRAI et arrête la boucle.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 0 fois »</span> Le test a lieu après le corps, donc le premier affichage a toujours lieu.</li>
+        <li><span class="q__refut-label">« 2 fois »</span> La condition d’arrêt étant vraie dès le 1er tour, il n’y a pas de second tour.</li>
+        <li><span class="q__refut-label">« Indéfiniment »</span> choix = 1 est vrai dès la première lecture, donc la boucle s’arrête tout de suite.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quelle propriété garantit l’arrêt de la boucle TantQue compteur &gt; 0 Faire … FinTantQue ?</p>
+      <div class="opts">
+        <button class="opt">Diviser un réel positif par 2 à chaque tour tant qu’il reste &gt; 0</button>
+        <button class="opt" data-correct="1">Faire diminuer un entier d’au moins 1 à chaque tour vers la borne 0</button>
+        <button class="opt">Afficher compteur à chaque tour avec Écrire</button>
+        <button class="opt">Vérifier que compteur est pair au départ</button>
+      </div>
+      <div class="q__exp">
+        <div>Un entier borné inférieurement par 0 qui diminue strictement d’au moins 1 à chaque tour atteint forcément 0 en un nombre fini d’étapes.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Diviser un réel positif… »</span> En mathématiques exactes, diviser un réel positif par 2 reste toujours &gt; 0 et ne prouve pas la terminaison.</li>
+        <li><span class="q__refut-label">« Afficher compteur à chaque tour avec… »</span> Afficher une variable ne la modifie pas et ne fait pas progresser vers l’arrêt.</li>
+        <li><span class="q__refut-label">« Vérifier que compteur est pair… »</span> La parité initiale ne garantit pas que compteur diminue.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Que produit x ← 1 ; TantQue x &gt; 0 Faire x ← x + 1 FinTantQue ?</p>
+      <div class="opts">
+        <button class="opt">Elle s’arrête quand x atteint 10</button>
+        <button class="opt">Elle ne fait aucun tour</button>
+        <button class="opt" data-correct="1">Une boucle infinie car x reste toujours strictement positif</button>
+        <button class="opt">Une erreur avant le premier tour</button>
+      </div>
+      <div class="q__exp">
+        <div>x part de 1 et augmente à chaque tour (2, 3, 4…) : x &gt; 0 reste toujours vrai.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle s’arrête quand x atteint 10 »</span> La condition ne mentionne aucune limite à 10.</li>
+        <li><span class="q__refut-label">« Elle ne fait aucun tour »</span> Au départ 1 &gt; 0 est vrai, donc la boucle entre bien dans son corps.</li>
+        <li><span class="q__refut-label">« Une erreur avant le premier tour »</span> Toutes les instructions sont syntaxiquement valides ; le défaut est une non-terminaison.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Que fait l’instruction SortirDeBoucle placée dans une boucle TantQue ?</p>
+      <div class="opts">
+        <button class="opt">Elle redémarre la boucle depuis le début</button>
+        <button class="opt">Elle arrête tout l’ordinateur</button>
+        <button class="opt">Elle saute seulement l’instruction suivante</button>
+        <button class="opt" data-correct="1">Elle quitte immédiatement la boucle la plus interne</button>
+      </div>
+      <div class="q__exp">
+        <div>SortirDeBoucle interrompt sur-le-champ la boucle qui la contient et passe à l’instruction après FinTantQue.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle redémarre la boucle depuis… »</span> SortirDeBoucle met fin à la boucle ; elle ne la recommence pas.</li>
+        <li><span class="q__refut-label">« Elle arrête tout l’ordinateur »</span> L’algorithme continue normalement après la fin de la boucle.</li>
+        <li><span class="q__refut-label">« Elle saute seulement l’instruction suivante »</span> Elle sort de toute la boucle, pas seulement d’une seule ligne.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">À propos de la conjecture de Syracuse, quelle affirmation est exacte ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Son arrêt n’est pas démontré pour tous les entiers positifs</button>
+        <button class="opt">Elle fonctionne aussi pour n = 0 et atteint directement 1 en une seule étape</button>
+        <button class="opt">Le nombre total d’étapes pour atteindre 1 vaut toujours exactement n DIV 2</button>
+        <button class="opt">Elle s’écrit systématiquement avec une boucle Pour de 1 à n bornes comprises</button>
+      </div>
+      <div class="q__exp">
+        <div>Malgré les vérifications informatiques jusqu’à de très grands nombres, aucune preuve générale n’existe encore pour tous les entiers positifs.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle fonctionne aussi pour… »</span> Pour n = 0, 0 est pair et 0 DIV 2 = 0 : la boucle tourne à l’infini sans jamais atteindre 1.</li>
+        <li><span class="q__refut-label">« Le nombre total d’étapes pour atteindre… »</span> Pour n = 27, il faut 111 étapes, loin de 27 DIV 2 = 13.</li>
+        <li><span class="q__refut-label">« Elle s’écrit systématiquement avec une boucle… »</span> Le nombre d’étapes n’étant pas connu d’avance, il faut TantQue, pas Pour.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans la suite de Syracuse, partant de n = 6, quelle est la valeur après deux étapes ?</p>
+      <div class="opts">
+        <button class="opt">16</button>
+        <button class="opt" data-correct="1">10</button>
+        <button class="opt">3</button>
+        <button class="opt">5</button>
+      </div>
+      <div class="q__exp">
+        <div>Étape 1 : 6 est pair → 6 DIV 2 = 3. Étape 2 : 3 est impair → 3 × 3 + 1 = 10.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« 16 »</span> 16 arrive à la 4e étape (6 → 3 → 10 → 5 → 16).</li>
+        <li><span class="q__refut-label">« 3 »</span> 3 est la valeur après 1 seule étape, pas après 2.</li>
+        <li><span class="q__refut-label">« 5 »</span> 5 arrive à la 3e étape (10 DIV 2 = 5).</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Demandez un nombre à un utilisateur jusqu'à ce qu'il donne une valeur valide. Combien d'essais faudra-t-il ?
-    On n'en sait rien : c'est le cas de la boucle <em>à condition</em>, TantQue ou Répéter, quand le nombre de
-    tours est inconnu à l'avance.</p>
-  </div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>Écrire une boucle TantQue (<code>while</code>) avec une condition d'arrêt correcte ;</li>
-      <li>distinguer TantQue (test avant) et Répéter...Jusqu'à (test après) ;</li>
-      <li>éviter les boucles infinies ;</li>
-      <li>traduire un algorithme à condition d'arrêt (seuil, Syracuse) en programme.</li>
-    </ol>
-  </div>
-
-  <h2>1. La boucle TantQue</h2>
-  <p><strong>Définition.</strong> La boucle TantQue répète son corps <em>tant que</em> sa condition reste vraie.
-  La condition est testée <strong>avant</strong> chaque tour : si elle est fausse dès le départ, le corps ne
-  s'exécute jamais (zéro tour possible).</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>TantQue somme &lt; seuil Faire<br>&nbsp;&nbsp;terme ← terme + 1<br>&nbsp;&nbsp;somme ← somme + terme<br>FinTantQue</div>
-  <pre><code><span class="k">while</span> somme &lt; seuil <span class="k">do</span>
-<span class="k">begin</span>
-  terme := terme + 1;
-  somme := somme + terme;
-<span class="k">end</span>;</code></pre>
-  <pre><code><span class="k">while</span> somme &lt; seuil:
-    terme += 1
-    somme += terme</code></pre>
-
-  <h2>2. La boucle Répéter...Jusqu'à</h2>
-  <p><strong>Définition.</strong> Répéter exécute son corps <strong>au moins une fois</strong>, puis recommence
-  <em>jusqu'à ce que</em> la condition devienne vraie. Le test est en fin de boucle, et la logique est inversée :
-  on répète jusqu'à ce que la condition d'arrêt soit vraie.</p>
-
-  <div class="pseudo"><b>Pseudo-code</b><br>Répéter<br>&nbsp;&nbsp;Écrire "Entrez 1 pour continuer"<br>&nbsp;&nbsp;Lire choix<br>Jusqu'à choix = 1</div>
-  <pre><code><span class="k">repeat</span>
-  write('Entrez 1 pour continuer : ');
-  readln(choix);
-<span class="k">until</span> choix = 1;</code></pre>
-  <pre><code><span class="k">while</span> True:
-    choix = int(input("Entrez 1 pour continuer : "))
-    <span class="k">if</span> choix == 1:
-        <span class="k">break</span></code></pre>
-  <p>Python n'a pas d'équivalent direct : on combine <code>while</code> et <code>break</code>.</p>
-
-  <table>
-    <tr><th>Boucle</th><th>Test</th><th>Nombre minimum de tours</th><th>Condition</th></tr>
-    <tr><td>Pour</td><td>compteur</td><td>0 (si bornes inversées)</td><td>bornes</td></tr>
-    <tr><td>TantQue</td><td>avant</td><td>0</td><td>continue tant que vraie</td></tr>
-    <tr><td>Répéter...Jusqu'à</td><td>après</td><td>1</td><td>s'arrête quand vraie</td></tr>
-  </table>
-
-  <div class="box box--intuition">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Niveau 1 — Intuition</div>
-    <p>TantQue ressemble à un agent qui regarde avant d'agir : s'il voit un mur dès le départ, il ne bouge pas.
-    Répéter...Jusqu'à ressemble à quelqu'un qui agit d'abord et regarde ensuite : il avance au moins un pas,
-    puis vérifie s'il peut s'arrêter.</p>
-  </div>
-
-  <h2>3. La boucle infinie : l'ennemi n°1</h2>
-  <p>Une boucle TantQue s'arrête seulement si sa condition devient fausse. Trois causes classiques de boucle
-  infinie :</p>
-  <ul>
-    <li><strong>Le compteur n'avance pas</strong> : <code>i ← i + 1</code> oublié dans le corps ;</li>
-    <li><strong>La condition ne peut jamais devenir fausse</strong> : on teste une variable jamais modifiée ;</li>
-    <li><strong>Le sens du test est inversé</strong> : <code>&lt;</code> au lieu de <code>&lt;=</code> près d'une borne.</li>
-  </ul>
-
-  <div class="box box--tech">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-wrench"></use></svg> La règle des trois points</div>
-    <p>Toute boucle TantQue correcte précise : <strong>(1)</strong> l'initialisation des variables testées,
-    <strong>(2)</strong> la condition d'arrêt, <strong>(3)</strong> l'instruction qui fait progresser vers
-    l'arrêt. Si l'un des trois manque, la boucle est suspecte. Mais une impression de progrès ne suffit pas :
-    il faut aussi montrer que l'arrêt sera atteint en un nombre fini de tours.</p>
-  </div>
-
-  <p>Par exemple, si un compteur est un entier positif ou nul, qu'il diminue strictement de 1 à chaque tour
-  et que la boucle continue seulement tant qu'il est supérieur à 0, il atteint 0 après un nombre fini de tours :</p>
-  <pre><code>compteur = 3
-<span class="k">while</span> compteur &gt; 0:
-    compteur -= 1
-print(compteur)</code></pre>
-  <p>À l'inverse, dans le modèle mathématique exact, si x est un réel strictement positif, le diviser par deux
-  à chaque tour le rapproche de zéro sans jamais atteindre zéro : <code>TantQue x &gt; 0</code> ne s'arrête pas.</p>
-
-  <h2>4. Exemple complet : la conjecture de Syracuse</h2>
-  <p>L'entrée attendue est un entier strictement positif : avec 0, la valeur resterait 0. L'exemple refuse donc
-  les valeurs nulles ou négatives. L'atteinte de 1 n'est pas démontrée pour tous les entiers positifs : c'est
-  une conjecture, et la fin du calcul n'est pas garantie pour toute entrée admissible.</p>
-  <div class="pseudo"><b>Pseudo-code</b><br>Lire valeur<br>Si valeur ≤ 0 Alors<br>&nbsp;&nbsp;Écrire "La valeur doit être strictement positive."<br>Sinon<br>&nbsp;&nbsp;étapes ← 0<br>&nbsp;&nbsp;TantQue valeur ≠ 1 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Si valeur mod 2 = 0 Alors valeur ← valeur div 2<br>&nbsp;&nbsp;&nbsp;&nbsp;Sinon valeur ← 3 × valeur + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;étapes ← étapes + 1<br>&nbsp;&nbsp;FinTantQue<br>&nbsp;&nbsp;Écrire étapes<br>FinSi</div>
-  <pre><code>valeur = int(input())
-
-<span class="k">if</span> valeur &lt;= 0:
-    print("La valeur doit être strictement positive.")
-<span class="k">else</span>:
-    etapes = 0
-    <span class="k">while</span> valeur != 1:
-        <span class="k">if</span> valeur % 2 == 0:
-            valeur //= 2
-        <span class="k">else</span>:
-            valeur = 3 * valeur + 1
-        etapes += 1
-
-    print(etapes)</code></pre>
-  <p>On ne sait pas combien d'étapes seront nécessaires : c'est exactement le cas du TantQue. La valeur
-  peut augmenter ou diminuer à chaque tour, et la condition d'arrêt est l'atteinte de 1.</p>
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="algo-c5-e4" data-lab
+     data-exercise="algo-c5-e4"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Afficher 10 fois un titre : Pour.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c5-e4) — Choisir la bonne boucle
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Carrés des entiers de 1 à 20]
+# Données : Quelle boucle choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Pour","TantQue","Répéter…Jusqu’à"]}
+A_COMPLETER
+
+[Cas 2 — Additionner jusqu’au budget (0 tour possible)]
+# Données : Quelle boucle choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Pour","TantQue","Répéter…Jusqu’à"]}
+A_COMPLETER
+
+[Cas 3 — Demander un mot de passe au moins une fois]
+# Données : Quelle boucle choisir ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Pour","TantQue","Répéter…Jusqu’à"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 1 — Choisir entre Pour, TantQue et Répéter…Jusqu’à</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c5-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, choisissez la structure de boucle la plus adaptée dans le menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Trois situations réelles exigent une répétition ; vous choisissez la boucle la plus adaptée avant d’écrire la moindre ligne.</p>
+<p><strong>Donnée.</strong> Cas 1 : afficher les carrés des entiers de 1 à 20.</p>
+<pre>Cas 2 : additionner des achats saisis au clavier jusqu’à ce que le budget soit dépassé (le budget peut être déjà 0 au départ).
+Cas 3 : demander un mot de passe au moins une fois et recommencer jusqu’à ce qu’il soit correct.</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, choisissez la structure de boucle la plus adaptée dans le menu.</p>
+<p><strong>Exemple.</strong> Pour afficher 10 fois un titre, le nombre de tours est fixé d’avance : on choisit Pour. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois choix de boucle exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Afficher 10 fois un titre : Pour.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Un indice, rédigé en mots</summary>
+      <ol>
+        <li>Nombre de tours connu avant la boucle → Pour ; condition pouvant être fausse dès le départ (0 tour possible) → TantQue ; au moins 1 tour garanti → Répéter…Jusqu’à.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c5-e5" data-lab
+     data-exercise="algo-c5-e5"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour n = 2 et n ← n - 1 tant que n &gt; 0, il y a 2 tours.">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c5-e5) — Terminaison et SortirDeBoucle
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Tours de TantQue n > 0 (départ n = 3)]
+# Données : Combien de tours sont effectués ?
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Répéter n ← n + 2 Jusqu’à n >= 5 (départ n = 0)]
+# Données : Quelle est la valeur finale de n ?
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Diagnostic sur x ← 5 ; TantQue x > 0 Faire x ← x + 1]
+# Données : Quel comportement observe-t-on ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["La boucle s’arrête après 5 tours","Boucle infinie : x s’éloigne de la borne 0","La boucle ne fait aucun tour"]}
+A_COMPLETER
+
+[Cas 4 — Valeur de i après SortirDeBoucle quand i = 4]
+# Données : Quelle est la valeur finale de i ?
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 2 — Terminaison, boucle infinie et SortirDeBoucle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c5-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1, 2 et 4 : saisissez l’entier exact. Cas 3 : choisissez le diagnostic correct.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous vérifiez avant exécution si une boucle se termine, quelle valeur finale elle produit et l’effet de SortirDeBoucle.</p>
+<p><strong>Donnée.</strong> Cas 1 : n ← 3 ; TantQue n &gt; 0 Faire n ← n - 1 FinTantQue → combien de tours ?</p>
+<pre>Cas 2 : n ← 0 ; Répéter n ← n + 2 Jusqu’à n &gt;= 5 → valeur finale de n.
+Cas 3 : x ← 5 ; TantQue x &gt; 0 Faire x ← x + 1 FinTantQue → diagnostic.
+Cas 4 : i ← 1 ; TantQue i &lt;= 10 Faire Si i = 4 Alors SortirDeBoucle FinSi ; i ← i + 1 FinTantQue → valeur finale de i.</pre>
+<p><strong>Attendu.</strong> Cas 1, 2 et 4 : saisissez l’entier exact. Cas 3 : choisissez le diagnostic correct.</p>
+<p><strong>Exemple.</strong> Pour n ← 2 ; TantQue n &gt; 0 Faire n ← n - 1 FinTantQue, n passe par 2, 1, 0 : exactement 2 tours. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts et le diagnostic de terminaison.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour n = 2 et n ← n - 1 tant que n &gt; 0, il y a 2 tours.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Cas 2 : Répéter s’arrête dès que la condition après Jusqu’à devient vraie ; listez la valeur de n après chaque addition de 2.</li>
+        <li>Cas 4 : dès que la condition du Si devient vraie, SortirDeBoucle quitte immédiatement la boucle avant d’exécuter l’instruction suivante.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c5-e6" data-lab
+     data-exercise="algo-c5-e6"
+     data-language="algo"
+     data-height="300"
+     data-stdin="3">
+  <script type="text/plain" data-lab-starter>Algorithme CompteARebours
+Variable n : Entier
+Début
+  Lire n
+  // À compléter : boucle TantQue affichant n jusqu'à 0 inclus.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Compte à rebours avec TantQue</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> À l’aide de TantQue n &gt;= 0 Faire, écrivez la valeur de n puis diminuez n de 1 à chaque tour, jusqu’à afficher 0.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un minuteur de lancement affiche le décompte d’un entier n jusqu’à 0 inclus à l’aide d’une boucle TantQue.</p>
+<p><strong>Donnée.</strong> Un entier n ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> À l’aide de TantQue n &gt;= 0 Faire, écrivez la valeur de n puis diminuez n de 1 à chaque tour, jusqu’à afficher 0.</p>
+<p><strong>Exemple.</strong> Pour n = 3, le programme écrit 3, 2, 1 puis 0 (une valeur par ligne). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Exactement n + 1 lignes décroissantes de n jusqu’à 0.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>3</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>3
+2
+1
+0</pre></div>
+    </div>
+    <p class="lab__note">Décompte complet jusqu’à 0.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>TantQue n &gt;= 0 Faire : d’abord Écrire n, puis n ← n - 1.</li>
+        <li>L’entier n diminue strictement de 1 à chaque tour : la boucle termine toujours en n + 1 tours.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c5-e7" data-lab
+     data-exercise="algo-c5-e7"
+     data-language="algo"
+     data-height="300"
+     data-stdin="-2&#10;25&#10;14">
+  <script type="text/plain" data-lab-starter>Algorithme SaisieNote
+Variable note, essais : Entier
+Début
+  // À compléter : répéter la lecture et compter les essais jusqu'à 0 <= note <= 20.
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Saisie contrôlée avec Répéter…Jusqu’à</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> À l’aide de Répéter…Jusqu’à, lisez les valeurs et comptez le nombre de saisies jusqu’à lire une note valide (0 ≤ note ≤ 20), puis écrivez sur une ligne la note retenue et le nombre de tentatives séparés par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un programme de saisie de notes rejette toute valeur hors de l’intervalle [0 ; 20] et recommence jusqu’à obtenir une note valide.</p>
+<p><strong>Donnée.</strong> Une suite d’entiers lus un par ligne ; au moins l’un d’eux est compris entre 0 et 20 inclus.</p>
+<p><strong>Attendu.</strong> À l’aide de Répéter…Jusqu’à, lisez les valeurs et comptez le nombre de saisies jusqu’à lire une note valide (0 ≤ note ≤ 20), puis écrivez sur une ligne la note retenue et le nombre de tentatives séparés par une espace.</p>
+<p><strong>Exemple.</strong> Pour la suite -2, 25, 14, la troisième valeur est valide : le programme écrit « 14 3 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La première note valide suivie du nombre total de tentatives effectuées.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>-2
+25
+14</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>14 3</pre></div>
+    </div>
+    <p class="lab__note">Deux saisies invalides puis 14 au 3e essai.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Initialisez essais ← 0 avant Répéter.</li>
+        <li>Dans la boucle : Lire note puis essais ← essais + 1.</li>
+        <li>La condition d’arrêt après Jusqu’à est note &gt;= 0 ET note &lt;= 20.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <div class="lab" id="algo-c5-e1" data-lab
      data-exercise="algo-c5-e1"
      data-language="algo"
      data-height="300"
      data-stdin="10">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme SommeSeuil
+Variable seuil, somme, terme : Entier
+Début
   Lire seuil
-
-  // À compléter : ajouter 1, 2, 3, ... tant que la somme reste
-  // strictement inférieure au seuil ; afficher la somme finale et
-  // le nombre de termes ajoutés.
+  // À compléter : ajouter 1, 2, 3... tant que somme < seuil, puis écrire somme et terme.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Somme jusqu’au seuil</h3>
+    <h3 class="lab__title">Exercice 5 — Somme jusqu’au seuil</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire une boucle TantQue dont la condition dépend d’un accumulateur.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier seuil. Ajoutez les entiers naturels successifs (1, 2, 3, …) tant que la somme est strictement inférieure au seuil, puis affichez la somme obtenue et le nombre de termes ajoutés, séparés par une espace.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Tant que la somme est strictement inférieure au seuil, ajoutez l’entier suivant (1, 2, 3, …) ; écrivez ensuite la somme finale et le nombre de termes ajoutés, séparés par une espace.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> On ajoute les entiers naturels successifs 1, 2, 3, … jusqu’à atteindre ou dépasser un objectif fixé.</p>
+<p><strong>Donnée.</strong> Un entier seuil ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Tant que la somme est strictement inférieure au seuil, ajoutez l’entier suivant (1, 2, 3, …) ; écrivez ensuite la somme finale et le nombre de termes ajoutés, séparés par une espace.</p>
+<p><strong>Exemple.</strong> Pour seuil = 10, 1 + 2 + 3 + 4 = 10 atteint le seuil en 4 termes : le programme écrit « 10 4 ». Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme finale et le nombre de termes, y compris « 0 0 » si seuil = 0.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>10</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>10 4</pre></div>
     </div>
-    <p class="lab__note">1 + 2 + 3 + 4 = 10 : la somme atteint exactement le seuil et s’arrête.</p>
+    <p class="lab__note">1 + 2 + 3 + 4 = 10 en 4 termes.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>La condition de poursuite porte sur l’état courant de la somme, pas sur un compteur de tours.</li>
-        <li>Suivez deux variables : la somme reconstituée et le dernier terme ajouté ; le nombre de termes se déduit du dernier terme.</li>
-        <li>Étapes : somme = 0, terme = 0 ; TantQue somme &lt; seuil Faire : terme = terme + 1, somme = somme + terme ; à la sortie, afficher somme et terme.</li>
+        <li>Initialisez somme ← 0 et terme ← 0 avant TantQue somme &lt; seuil Faire.</li>
+        <li>À chaque tour : terme ← terme + 1 puis somme ← somme + terme.</li>
+        <li>Écrivez Écrire somme, " ", terme.</li>
       </ol>
     </details>
   </div>
@@ -226,34 +626,133 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="4729">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme CompterChiffres
+Variable nombre, chiffres : Entier
+Début
   Lire nombre
-
-  // À compléter : compter les divisions entières par dix nécessaires
-  // pour atteindre zéro.
+  // À compléter : compter les chiffres par DIV 10 successifs (attention au cas 0).
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Compter les chiffres</h3>
+    <h3 class="lab__title">Exercice 6 — Compter les chiffres</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Comptez le nombre de chiffres de nombre par divisions entières successives par 10 (avec 1 chiffre pour 0) et écrivez ce nombre.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Un module de formatage doit connaître le nombre de chiffres d’un entier positif ou nul sans le convertir en texte.</p>
+<p><strong>Donnée.</strong> Un entier nombre ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Comptez le nombre de chiffres de nombre par divisions entières successives par 10 (avec 1 chiffre pour 0) et écrivez ce nombre.</p>
+<p><strong>Exemple.</strong> Pour 4729 : 4729 → 472 → 47 → 4 (3 divisions à partir de 1 chiffre de base) : le programme écrit 4. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact de chiffres, y compris 1 pour 0 et pour tout entier à un chiffre.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Entrée du programme</b><pre>4729</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>4</pre></div>
+    </div>
+    <p class="lab__note">Quatre chiffres.</p>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Tout entier possède au moins un chiffre : initialisez chiffres ← 1.</li>
+        <li>TantQue nombre &gt;= 10 Faire : nombre ← nombre DIV 10 et chiffres ← chiffres + 1.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c5-e8" data-lab
+     data-exercise="algo-c5-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Pour n = 4 : 4 → 2 → 1 (2 étapes).">
+  <script type="text/plain" data-lab-starter># Grille de saisie (algo-c5-e8) — Trace de Syracuse
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Départ n = 5 : valeur après 1 étape]
+# Données : Quelle valeur obtient-on après la 1re transition ?
+# @widget:number
+A_COMPLETER
+
+[Cas 2 — Départ n = 5 : nombre total d’étapes jusqu’à 1]
+# Données : Combien d’étapes au total ?
+# @widget:number
+A_COMPLETER
+
+[Cas 3 — Départ n = 1 : nombre d’étapes]
+# Données : Combien d’étapes si n vaut déjà 1 ?
+# @widget:number
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Dérouler Syracuse à la main</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="algo-c5-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque cas, saisissez l’entier exact.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant de programmer la suite de Syracuse, vous calculez ses termes successifs à la main à partir de petits entiers strictement positifs.</p>
+<p><strong>Donnée.</strong> Règle : pair → n DIV 2 ; impair → 3 × n + 1.</p>
+<pre>Cas 1 : partant de n = 5, valeur après 1 étape.
+Cas 2 : partant de n = 5, nombre total d’étapes pour atteindre 1.
+Cas 3 : partant de n = 1, nombre d’étapes pour atteindre 1.</pre>
+<p><strong>Attendu.</strong> Pour chaque cas, saisissez l’entier exact.</p>
+<p><strong>Exemple.</strong> Partant de n = 4 : 4 → 2 → 1, soit 2 étapes au total. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois entiers exacts.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour n = 4 : 4 → 2 → 1 (2 étapes).</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Testez d’abord la parité de chaque terme : pair → DIV 2, impair → 3 × n + 1, jusqu’à atteindre 1.</li>
+        <li>Avant le premier tour de TantQue n ≠ 1 Faire, vérifiez si la condition est déjà fausse ou non.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="algo-c2-e3" data-lab
+     data-exercise="algo-c2-e3"
+     data-language="algo"
+     data-height="300"
+     data-stdin="4729">
+  <script type="text/plain" data-lab-starter>Algorithme SommeChiffres
+Variable nombre : Entier
+// À compléter : lire nombre, additionner ses chiffres avec TantQue, MOD 10 et DIV 10, puis écrire la somme.
+Début
+  Lire nombre
+Fin
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 8 — Somme des chiffres</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Répéter une réduction jusqu’à la condition d’arrêt.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier positif. Affichez son nombre de chiffres, obtenu par divisions entières successives (sans convertir en texte).</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Extrayez chaque chiffre à l’aide de MOD 10 et DIV 10 dans une boucle TantQue, puis écrivez la somme de tous ses chiffres.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Une clé de contrôle additionne tous les chiffres d’un identifiant entier positif ou nul, quelle que soit sa longueur.</p>
+<p><strong>Donnée.</strong> Un entier nombre ≥ 0 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Extrayez chaque chiffre à l’aide de MOD 10 et DIV 10 dans une boucle TantQue, puis écrivez la somme de tous ses chiffres.</p>
+<p><strong>Exemple.</strong> Pour 4729, 4 + 7 + 2 + 9 = 22 : le programme écrit 22. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La somme exacte des chiffres pour tout entier positif ou nul (0 donne 0).</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>4729</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>4</pre></div>
+      <div class="lab__sample-part"><b>Sortie attendue</b><pre>22</pre></div>
     </div>
-    <p class="lab__note">Quatre chiffres : 4729 → 472 → 47 → 4 → 0.</p>
+    <p class="lab__note">4 + 7 + 2 + 9 = 22.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Chaque division entière par dix retire un chiffre : compter les divisions revient à compter les chiffres.</li>
-        <li>Le cas particulier de zéro doit donner un chiffre : un compteur initialisé à un et une boucle qui s’exécute seulement au-delà de zéro le gèrent.</li>
-        <li>Étapes : chiffres = 1 ; TantQue nombre &gt;= 10 Faire : nombre = nombre DIV 10, chiffres = chiffres + 1 ; afficher chiffres.</li>
+        <li>TantQue nombre &gt; 0 Faire : ajoutez nombre MOD 10 à somme, puis décalez avec nombre ← nombre DIV 10.</li>
+        <li>nombre diminue strictement à chaque tour et atteint 0 en un nombre fini d’étapes.</li>
       </ol>
     </details>
   </div>
@@ -264,172 +763,83 @@ Fin
      data-language="algo"
      data-height="300"
      data-stdin="6">
-  <script type="text/plain" data-lab-starter>Début
+  <script type="text/plain" data-lab-starter>Algorithme Syracuse
+Variable valeur : Entier
+// À compléter : lire valeur (>= 1), appliquer la règle tant que valeur ≠ 1 et écrire le nombre d'étapes.
+Début
   Lire valeur
-
-  // À compléter : tant que la valeur n'est pas 1, appliquer la règle
-  // (paire : diviser par 2 ; impaire : 3 x valeur + 1) et compter
-  // les étapes.
 Fin
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Conjecture de Syracuse</h3>
+    <h3 class="lab__title">Exercice 9 — Conjecture de Syracuse</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Pseudo-code</span>
-      <span class="badge badge--n4">Niveau 4 — Examen</span>
+      <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Écrire une boucle dont on ne connaît pas le nombre de tours à l’avance.</p>
-    <div class="lab__brief"><p>Le programme reçoit un entier strictement positif. Appliquez la suite de Syracuse : tant que la valeur n’est pas 1, divisez-la par 2 si elle est paire, sinon remplacez-la par 3 × valeur + 1. Comptez et affichez le nombre d’étapes nécessaires.</p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Tant que valeur ≠ 1, si valeur est pair divisez-le par 2 (DIV 2), sinon remplacez-le par 3 × valeur + 1 ; comptez et écrivez le nombre total d’étapes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> La suite de Syracuse part d’un entier strictement positif et transforme chaque terme jusqu’à atteindre 1, sans qu’on connaisse à l’avance le nombre d’étapes.</p>
+<p><strong>Donnée.</strong> Un entier strictement positif valeur ≥ 1 lu sur une ligne.</p>
+<p><strong>Attendu.</strong> Tant que valeur ≠ 1, si valeur est pair divisez-le par 2 (DIV 2), sinon remplacez-le par 3 × valeur + 1 ; comptez et écrivez le nombre total d’étapes.</p>
+<p><strong>Exemple.</strong> Pour 6 : 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 (8 étapes) : le programme écrit 8. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le nombre exact d’étapes pour tout entier valeur ≥ 1, y compris lorsque valeur vaut déjà 1.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>6</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>8</pre></div>
     </div>
     <p class="lab__note">6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 : huit étapes.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>La parité se teste par le reste de la division par deux.</li>
-        <li>La boucle continue tant que la valeur diffère de un : c’est la condition d’arrêt, pas une borne connue d’avance.</li>
-        <li>Étapes : etapes = 0 ; TantQue valeur &lt;&gt; 1 Faire : Si reste nul Alors valeur = valeur / 2 Sinon valeur = 3 × valeur + 1 ; etapes = etapes + 1 ; afficher etapes.</li>
+        <li>Prévoyez un compteur d’étapes initialisé avant la boucle conditionnelle TantQue.</li>
+        <li>À chaque tour, distinguez le cas pair et le cas impair avec MOD 2, mettez à jour valeur, puis incrémentez le compteur d’étapes.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Combien de tours au minimum pour un TantQue dont la condition est fausse dès le début ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">0</button>
-        <button class="opt">1</button>
-        <button class="opt">Infini</button>
-      </div>
-      <div class="q__exp">Le test est avant le corps : zéro tour possible.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle boucle garantit au moins une exécution ?</p>
-      <div class="opts">
-        <button class="opt">Pour</button>
-        <button class="opt" data-correct="1">Répéter...Jusqu'à</button>
-        <button class="opt">TantQue</button>
-      </div>
-      <div class="q__exp">Son test est en fin de boucle.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Cause classique de boucle infinie ?</p>
-      <div class="opts">
-        <button class="opt">Initialiser l'accumulateur avant la boucle</button>
-        <button class="opt">Utiliser une boucle Pour</button>
-        <button class="opt" data-correct="1">Oublier de faire progresser la variable testée</button>
-      </div>
-      <div class="q__exp">Si la condition reste vraie et qu'aucune autre instruction ne quitte la boucle,
-      l'exécution ne s'arrête pas.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Répéter...Jusqu'à : quand s'arrête-t-elle ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Quand la condition devient vraie</button>
-        <button class="opt">Quand la condition devient fausse</button>
-        <button class="opt">Après un nombre fixé de tours</button>
-      </div>
-      <div class="q__exp">« Jusqu'à » exprime la condition d'arrêt, vraie en fin.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pour une « saisie jusqu'à valeur valide », quelle boucle ?</p>
-      <div class="opts">
-        <button class="opt">Pour, avec 10 essais</button>
-        <button class="opt" data-correct="1">TantQue ou Répéter, nombre d'essais inconnu</button>
-        <button class="opt">Aucune boucle</button>
-      </div>
-      <div class="q__exp">Le nombre de tours dépend de l'utilisateur : condition d'arrêt.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pour tout compteur entier ≥ 0, quelle mise à jour garantit l'arrêt de la boucle TantQue compteur &gt; 0, sans autre sortie ?</p>
-      <div class="opts">
-        <button class="opt">Augmenter le compteur de 1 à chaque tour</button>
-        <button class="opt">Ne jamais modifier le compteur</button>
-        <button class="opt" data-correct="1">Diminuer le compteur de 1 à chaque tour</button>
-      </div>
-      <div class="q__exp">Un compteur entier positif diminué de 1 atteint 0. S'il augmente ou reste inchangé,
-      le test reste vrai lorsqu'il est positif au départ.</div>
-    </div>
-  </div>
+<!-- labs-anchor -->
 
-  <h2>7. Erreurs classiques — récapitulatif</h2>
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li><strong>Boucle infinie</strong> : compteur non avancé ou condition figée.</li>
-      <li><strong>Confondre les deux logiques</strong> : TantQue continue si vrai ; Répéter s'arrête si vrai.</li>
-      <li><strong>Initialisation oubliée</strong> : tester une variable jamais renseignée.</li>
-      <li><strong>Test de bord</strong> : <code>&lt;</code> au lieu de <code>&lt;=</code>, un tour de trop ou de moins.</li>
-      <li><strong>Répéter là où un Pour suffit</strong> : un compteur borné appelle un Pour.</li>
-    </ul>
-  </div>
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">kw.tantque</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.repeter</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">kw.sortir</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.terminaison</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.syracuse</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
 
-  <h2>8. Méthodologie de résolution</h2>
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Écrire une boucle à condition</div>
-    <ol>
-      <li><strong>Choisir la structure</strong> : Pour si compteur borné, TantQue sinon.</li>
-      <li><strong>Initialiser</strong> toutes les variables testées.</li>
-      <li><strong>Écrire la condition d'arrêt</strong> dans le bon sens (continue ou stoppe).</li>
-      <li><strong>Faire progresser</strong> explicitement vers l'arrêt dans le corps.</li>
-      <li><strong>Dérouler</strong> un exemple : la boucle s'arrête-t-elle vraiment ?</li>
-    </ol>
-  </div>
-
-  <h2>9. Révision active</h2>
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>TantQue : test avant, 0 tour possible, continue si vrai.</li>
-      <li>Répéter...Jusqu'à : test après, au moins 1 tour, stoppe si vrai.</li>
-      <li>Terminaison = initialisation + condition + progression.</li>
-      <li>Syracuse, seuils, saisies valides : le domaine du TantQue.</li>
-      <li>Pour quand le nombre de tours est connu.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je choisis entre Pour, TantQue et Répéter.</li>
-      <li>Ma condition d'arrêt finit par devenir fausse (ou vraie).</li>
-      <li>Je n'écris jamais de boucle infinie.</li>
-      <li>Je traduis un algorithme à condition d'arrêt en programme.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>TantQue</li><li>Répéter...Jusqu'à</li><li>test avant / après</li>
-      <li>condition d'arrêt</li><li>boucle infinie</li><li>progression vers l'arrêt</li>
-      <li>choix de la boucle</li><li>cas d'usage Syracuse</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-  <h2>10. Test de maîtrise</h2>
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low">&lt; 50 % — Reprenez les sections 1 et 3.</div>
-      <div class="bandrow bandrow--mid">50–69 % — Refaites les exercices des niveaux 3.</div>
-      <div class="bandrow bandrow--good">70–94 % — Bon niveau : ciblez la terminaison des boucles.</div>
-      <div class="bandrow bandrow--top">≥ 95 % — Maîtrise : vous pouvez passer au chapitre 6.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les blocs 1 et 2 : sens opposé de la condition entre TantQue et Répéter…Jusqu’à.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez la preuve de terminaison (entier qui décroît d’au moins 1) et refaites les exercices guidés.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez le cas limite n = 0 sur CompterChiffres et SommeSeuil.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise recherchée — passez au chapitre 6 « Tableaux à une dimension ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
+</section>
 
-  <div class="chnav">
-    <a class="btn" href="chapitre4.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Chapitre 4</a>
-    <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Tableaux à une dimension <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : supports B1 (INF-1002) et sujets d'examen 2024-2025.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre6.html">Chapitre 6 — Tableaux à une dimension <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

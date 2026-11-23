@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.4 (Boucles : Pour)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`371fd889`)
+- **Livré** : `chapitre4.js` (V2, 3 blocs, 10 QCM réfutés, mémo, flashcards), `chapitre4-exercices.js` (8 exercices : `e1..e3` conservés + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 3 P1 (distracteur hors chapitre Q2, fuites de `0` dans `e4`/`e5`) + 6 P2 (borne `3..8` dans `e4`, analogie ×1, `worked` bloc 2, `pas` → `exécutions`, Q6 explicité, `objectives[0]`, `e6.hints[0]`) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 3 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `1/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.4 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

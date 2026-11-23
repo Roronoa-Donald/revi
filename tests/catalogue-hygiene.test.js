@@ -19,10 +19,10 @@ const { normalizeOutput } = require('../server/services/execution');
 
 const norm = (value) => normalizeOutput(String(value == null ? '' : value)).trim();
 
-/** Dette connue (15) : starters qui valident déjà au moins un test caché ; à corriger dans le contenu (Vague 2+). */
+/** Dette connue (9) : starters qui valident déjà au moins un test caché ; à corriger dans le contenu (Vague 2+).
+ *  Vague 2 b1-algo : les 6 starters algo historiques (algo-c3-e1, c7-e1..e3, c10-e1, c10-e3) sont corrigés et retirés de la liste. */
 const KNOWN_STARTER_VALIDATES = new Set([
   'pr-c6-e2', 'vba-c4-e3',
-  'algo-c3-e1', 'algo-c7-e1', 'algo-c7-e2', 'algo-c7-e3', 'algo-c10-e1', 'algo-c10-e3',
   'sq-c1-e3', 'sq-c3-e2', 'sq-c5-e1', 'sq-c6-e3', 'sql2-c3-e3', 'sql3-c1-e2', 'sql3-c5-e2'
 ]);
 

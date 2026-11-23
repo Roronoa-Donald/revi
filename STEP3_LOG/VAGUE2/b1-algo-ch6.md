@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.6 (Tableaux à une dimension)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`499dc475`)
+- **Livré** : `chapitre6.js` (V2, 3 blocs, 10 QCM réfutés, mémo, flashcards), `chapitre6-exercices.js` (8 exercices : `e1 (F112), e2, e3 (F205)` conservés en base 1 + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 3 P1 (fuite `imin = 4` dans `e8.hints[0]`, indices directifs allégés en autonome `e3` et semi-guidés `e6/e7/e1/e2`, test caché doublons ajouté sur `e2`) + 5 P2 (analogie échange de cartes, « quadratique » remplacé, starter autonome `e3` sans déclaration pré-remplie + test `n = 1`, prérequis `Ch.4 §3`, tableau `[6,5,2,1]` dans `e8`, exemple distinct dans `e2`) traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 5 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `1/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.6 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.

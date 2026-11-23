@@ -1,0 +1,11 @@
+# Compte rendu — `b1-algo` Ch.3 (Conditions — test alternatif)
+- **Auteur** : session principale | **Relecteur indépendant** : `code-reviewer` (`b0bc6f0a`)
+- **Livré** : `chapitre3.js` (V2, 4 blocs, 10 QCM réfutés dont F110, mémo, flashcards), `chapitre3-exercices.js` (8 exercices : `e1, e2 (F109), e3` conservés + `e4..e8` nouveaux).
+- **Checklist A.6** : 1..10 cochés ; 4 P1 (fuite `e5.success`, analogie tamis inversée, borne `8` ajoutée sur `e1`, mapping `objectives[].covers`) + 4 P2 traités en **1 cycle** de correction.
+- **Contrôles mécaniques exécutés** :
+  - Contrat V2 (`validateChapterContract`) : OK, 5 notions en matrice.
+  - QCM : 10 questions, répartition `[3,3,2,2]`, biais longueur `3/10` (≤ 4/10), 0 Python/Pascal.
+  - Solutions & starters : 8/8 solutions passent tous les exemples et tests cachés, 8/8 starters passent 0 test.
+  - Linter `b1-algo` Ch.3 : 0 erreur, 0 bloquant.
+- **Non vérifié** : captures visuelles humaines ; preuves de notation globales et `npm test` complet en fin de cours.
+- **Coût** : 1 appel relecteur, 0 appel auteur séparé, 1 cycle de correction ; jetons de sortie : non mesuré.
