@@ -192,6 +192,7 @@ test('F222 : le chapitre 1 n’emploie plus def avant le chapitre 3, et def/retu
   const ch3 = page('chapitre3.html');
   const nodes = descendants(ch3);
   const example = findNode(ch3, node => node.tagName === 'pre' && text(node).includes('def aire_rectangle('), 'Exemple exécutable de fonction absent au Ch.3');
+  assert.match(text(example), /\breturn\b/, 'L’exemple de fonction au Ch.3 doit comporter return');
   const lab = findNode(ch3, node => node.tagName === 'div' && (node.attrs || []).some(attribute => attribute.name === 'id' && attribute.value === 'py-c3-e6'), 'Premier atelier Python du Ch.3 absent');
   assert.ok(nodes.indexOf(example) < nodes.indexOf(lab));
   assert.equal(python(text(example)), '12');

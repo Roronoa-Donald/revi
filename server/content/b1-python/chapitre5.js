@@ -22,7 +22,7 @@ const chapter = {
     why:
       '<p><strong>Situation.</strong> Dès que votre programme Python s’arrête, toutes les variables, listes et dictionnaires en mémoire vive (RAM) disparaissent. ' +
       'Pour conserver des notes, un journal d’événements ou un carnet de contacts d’une exécution à l’autre, il faut les enregistrer dans un <strong>fichier</strong> (texte brut, CSV ou JSON) puis savoir les relire proprement. ' +
-      'Dans les exercices de cette page, l’environnement Python du navigateur (Skulpt) fournit un système de fichiers virtuel isolé en mémoire et le module <code>json</code>, fidèles au comportement de Python 3.</p>',
+      '<strong>Limites du simulateur navigateur (Skulpt) :</strong> ici, <code>open()</code> écrit dans un système de fichiers virtuel en mémoire (remis à zéro à chaque exécution, sans sauvegarde disque réelle) et le module <code>json</code> couvre le sous-ensemble du cours (<code>dump</code>, <code>load</code>, <code>dumps</code>, <code>loads</code>), contrairement à Python 3 complet sur votre ordinateur.</p>',
     prereqs: [
       { ref: 'Ch.4 §1', notion: 'py.list', text: 'Construire et parcourir une liste (<code>append</code>, <code>[-1]</code>, <code>len</code>).' },
       { ref: 'Ch.4 §2', notion: 'py.str-split', text: 'Découper une chaîne avec <code>.split()</code> et nettoyer les bords avec <code>.strip()</code>.' },

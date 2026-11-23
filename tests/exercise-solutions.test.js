@@ -417,9 +417,13 @@ test('corrigés : le code de départ échoue au moins un test', async t => {
       const prepared = prepare(exercise.language, exercise.starter);
       assert.ok(!prepared.compileError, `${exercise.id} : le code de départ ne compile pas — ${prepared.compileError}`);
       const outcomes = [];
+      const stateOnly = exercise.language === 'shell-sim' && exercise.stateOnly === true;
       for (const testCase of exercise.tests) {
         const run = await prepared.run(testCase.stdin, testCase.machine || exercise.machine);
-        outcomes.push(run.ok && matchOutputs(run.stdout, testCase.expected, testCase, exercise));
+        // Aligne le prédicat sur runner.js / L341-353 : pour un exercice shell-sim `stateOnly`, la réussite dépend de checkState (pas de stdout).
+        const outOk = stateOnly || matchOutputs(run.stdout, testCase.expected, testCase, exercise);
+        const stateOk = !(testCase.state || stateOnly) || (Boolean(testCase.state && run.state) && checkState(run.state, testCase.state).ok);
+        outcomes.push(run.ok && outOk && stateOk);
       }
       assert.ok(
         outcomes.some(ok => !ok),

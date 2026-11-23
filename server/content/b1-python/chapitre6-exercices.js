@@ -389,31 +389,31 @@ print(ecartees)
       format: 'Éditeur Python',
       context: 'Vous concevez une fonction mathématique défensive qui refuse explicitement un argument négatif par raise ValueError, puis vous interceptez ce refus côté appelant.',
       given: 'Un entier relatif sur une ligne.',
-      expected: 'Complétez racine(n) pour qu’elle lève ValueError si n < 0 et renvoie math.sqrt(n) sinon. Dans le programme principal, appelez racine(valeur) dans un try / except ValueError : affichez la racine à deux décimales (:.2f), ou « erreur » si ValueError est levée.',
-      example: 'Pour 9, le programme affiche 3.00 ; pour -1, il affiche « erreur ». Ce cas voisin n’est pas celui évalué.',
-      success: 'Racine carrée exacte à deux décimales pour n ≥ 0 et « erreur » pour tout entier négatif.',
+      expected: 'Complétez racine(n) pour qu’elle lève ValueError("nombre négatif") si n < 0 et renvoie math.sqrt(n) sinon. Dans le programme principal, appelez racine(valeur) dans un try / except ValueError as e : affichez la racine à deux décimales (:.2f), ou le message exact de l’exception (print(e)) si ValueError est levée.',
+      example: 'Pour 9, le programme affiche 3.00 ; pour -1, il affiche « nombre négatif ». Ce cas voisin n’est pas celui évalué.',
+      success: 'Racine carrée exacte à deux décimales pour n ≥ 0 et message personnalisé « nombre négatif » (levé par votre raise) pour tout entier négatif.',
       hints: [
-        'Dans la fonction, vérifiez le signe de l’argument et utilisez l’instruction de déclenchement d’exception avant le calcul de la racine.',
-        'Dans le programme principal, appelez la fonction à l’intérieur d’un bloc try et interceptez l’exception de valeur invalide pour afficher le message attendu.'
+        'Dans la fonction, vérifiez le signe de l’argument et levez explicitement ValueError avec le message exact demandé avant d’appeler math.sqrt() (sinon Python afficherait son message anglais par défaut).',
+        'Dans le programme principal, capturez l’exception avec except ValueError as e: puis affichez print(e).'
       ]
     },
     starter: `import math
 
 
 def racine(n):
-    # À compléter : refuser un nombre négatif avec raise ValueError, sinon renvoyer la racine carrée.
+    # À compléter : refuser un nombre négatif avec raise ValueError("nombre négatif"), sinon renvoyer la racine carrée.
     pass
 
 
 valeur = int(input())
-# À compléter : appeler racine(valeur) dans un try / except ValueError et afficher le résultat ou "erreur".
+# À compléter : appeler racine(valeur) dans un try / except ValueError as e et afficher le résultat (:.2f) ou print(e).
 `,
     examples: [
       { stdin: '9', expected: '3.00', note: 'La racine carrée de 9 vaut 3.00.' }
     ],
     tests: [
       { label: 'Carré parfait', stdin: '16', expected: '4.00' },
-      { label: 'Nombre négatif', stdin: '-4', expected: 'erreur' },
+      { label: 'Nombre négatif', stdin: '-4', expected: 'nombre négatif' },
       { label: 'Zéro', stdin: '0', expected: '0.00' }
     ],
     solution: `import math
@@ -428,8 +428,8 @@ def racine(n):
 valeur = int(input())
 try:
     print(f"{racine(valeur):.2f}")
-except ValueError:
-    print("erreur")
+except ValueError as e:
+    print(e)
 `,
     takeaway: 'raise signale une précondition violée dans la fonction ; try / except ciblé décide de la réaction côté appelant.'
   })

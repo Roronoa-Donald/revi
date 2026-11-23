@@ -102,6 +102,7 @@ test('le chapitre algorithmique enseigne Écrire, l’affectation et la trace da
   assert.match(lesson, /l’ancienne valeur est perdue|l'ancienne valeur est perdue/);
   assert.match(lesson, /Piège : une valeur écrasée est perdue/);
   assert.doesNotMatch(lesson, /Pascal|Python|readln|:=/);
+  // Vague 2 : algo-c1-e11 reprend l'atelier de variables (ancien algo-c1-e2 déplacé en Ch.2 comme algo-c2-e8) ; algo-c1-e12 reprend la permutation.
   assert.equal(policy.isGradingSuspended('b1-algo', 'algo-c1-e11'), false);
 });
 

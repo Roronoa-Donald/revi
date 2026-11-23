@@ -53,6 +53,7 @@ test('les quatre corrigés passent le contrôle de méthode sur vingt tirages is
 });
 
 test('un tri par sélection équivalent avec échange conditionnel reste analysable', async () => {
+  // Vague 2 (Décision 2) : variantes adaptées à la notation pseudo-code base 1 / ← / ≠ / Échanger, mêmes invariants de contrôle.
   const original = catalogue.getExercise('algo-c6-e3').solution;
   const alternative = original.replace(
     '    Échanger T[depart] et T[imin]',

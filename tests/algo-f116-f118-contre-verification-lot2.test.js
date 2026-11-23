@@ -259,6 +259,7 @@ pgcd(premier, second)
   });
 
   test('deux variantes incorrectes sont rejetées pour chaque exercice algorithmique ciblé', async context => {
+    // Vague 2 (Décision 2) : chaînes mutées adaptées à la notation pseudo-code du cours (base 1, ←, Écrire), sans retrait d'aucune mutation.
     const cases = [
       {
         id: 'algo-c6-e3',
@@ -270,7 +271,8 @@ pgcd(premier, second)
       {
         id: 'algo-c9-e1',
         mutations: [
-          ['arrêt prématuré', '        a_trier ← VRAI\n      FinSi', '        a_trier ← FAUX\n      FinSi']
+          ['arrêt prématuré', '        a_trier ← VRAI\n      FinSi', '        a_trier ← FAUX\n      FinSi'],
+          ['passage sans échange omis', '    passages ← passages + 1', '    Si a_trier Alors\n      passages ← passages + 1\n    FinSi']
         ]
       },
       {
@@ -294,10 +296,6 @@ pgcd(premier, second)
           ['moyenne faussée', 'Retourner attente_totale(durees) / Longueur(durees)', 'Retourner attente_totale(durees) / (Longueur(durees) + 1)']
         ]
       }
-    ];
-    cases[1].mutations = [
-      ['arrêt prématuré', '        a_trier ← VRAI\n      FinSi', '        a_trier ← FAUX\n      FinSi'],
-      ['passage sans échange omis', '    passages ← passages + 1', '    Si a_trier Alors\n      passages ← passages + 1\n    FinSi']
     ];
     for (const { id, mutations } of cases) {
       const item = exercise(id);

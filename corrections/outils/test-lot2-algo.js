@@ -233,6 +233,7 @@ test('F113 : réaffectation locale et mutation de liste partagée', async () => 
 });
 
 test('F114 : initialisation de la matrice dans le bloc autonome', async () => {
+  // Vague 2 (Décision 2) : vérification exécutée sur le bloc pseudo-code LectureMatrice3x4 du Ch.8.
   const code = pseudoContaining(document('b1-algo/chapitres/chapitre8.html'), 'Algorithme LectureMatrice3x4');
   await expectAlgoOutput(code, '1 2 3 4\n5 6 7 8\n9 10 11 12\n', '7');
 });
@@ -253,15 +254,28 @@ test('F115 : schéma classique à deux boucles et contre-exemple à une boucle',
 
 test('F116 : PGCD non négatif, zéro et entiers négatifs', async () => {
   const chapter = document('b1-algo/chapitres/chapitre9.html');
-  // Vague 2 (Décision 2) : vérification du bloc pseudo-code DemoPgcd du Ch.9 + tous les couples [-6..6] en pseudo-code.
+  // Vague 2 (Décision 2) : vérification du bloc pseudo-code DemoPgcd du Ch.9 + tous les 625 couples [-12..12]² en pseudo-code.
   const code = pseudoContaining(chapter, 'Algorithme DemoPgcd');
   await expectAlgoOutput(code, '', '6\n14\n0');
   const fnDef = code.slice(code.indexOf('Fonction pgcd'), code.indexOf('FinFonction') + 'FinFonction'.length);
   const gcdJs = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y !== 0) { const t = x % y; x = y; y = t; } return x; };
-  const couples = [[-12, -8], [-12, 8], [12, -8], [0, -7], [-7, 0], [0, 0], [48, 36], [17, 13]];
-  const calls = couples.map(([a, b]) => `  Écrire pgcd(${a}, ${b})`).join('\n');
-  const expected = couples.map(([a, b]) => String(gcdJs(a, b))).join('\n');
-  await expectAlgoOutput(`Algorithme TestPgcd\n${fnDef}\nDébut\n${calls}\nFin`, '', expected);
+  const expectedLines = [];
+  for (let a = -12; a <= 12; a++) {
+    for (let b = -12; b <= 12; b++) expectedLines.push(String(gcdJs(a, b)));
+  }
+  const exhaustif = [
+    'Algorithme TestPgcdExhaustif',
+    fnDef,
+    'Variables a, b : Entier',
+    'Début',
+    '  Pour a De -12 À 12 Faire',
+    '    Pour b De -12 À 12 Faire',
+    '      Écrire pgcd(a, b)',
+    '    FinPour',
+    '  FinPour',
+    'Fin'
+  ].join('\n');
+  await expectAlgoOutput(exhaustif, '', expectedLines.join('\n'));
   const question = questionContaining(chapter, 'Que renvoie pgcd(a, 0)');
   assert.match(correctAnswer(question), /(?:Abs\(a\)|\|a\|)/i);
   assert.match(normalized(chapter), /pgcd\(0, 0\)\s*=\s*0/i);
