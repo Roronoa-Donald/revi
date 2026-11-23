@@ -1,21 +1,24 @@
 /**
- * Contenu du cours « Droit B1 ».
+ * Contenu du cours « Droit B1 » (gabarit V2).
  *
- * Les données de ce cours sont mises en page par `scripts/generate-courses.js`
- * (voir `scripts/course-kit.js`) : aucune page n'est écrite à la main ici, et
- * aucune page ne doit être éditée à la main dans le dossier b1-droit/.
+ * Juridiction : Droit togolais — support « Introduction au Droit » (B1 IT, cdp MILILA, 2026),
+ * loi N° 2019-015 du 30 octobre 2019 portant Code de l'organisation judiciaire,
+ * Constitution togolaise de la Ve République promulguée en 2024 (art. 2), article 2 du Code civil
+ * et droit civil classique des contrats (capacité, consentement, objet, cause).
  *
- * Le découpage suit le support « Introduction au Droit » (B1 IT, cdp MILILA,
- * 2026), réorganisé en six chapitres qui s'exercent tous en Bash : chaque
- * mécanisme (qualification d'une règle, hiérarchie des normes, juridictions,
- * personnalité, loi dans le temps, validité des contrats) est simulé par un
- * script qui reproduit le raisonnement exact du juriste.
+ * Toutes les pages de b1-droit/ sont générées par `scripts/generate-courses.js`.
+ * Tous les exercices utilisent exclusivement des études de cas et grilles d'analyse (language: 'analyse'),
+ * sans éditeur de code.
  */
 'use strict';
 
 const chapitres = [
-  ...require('./b1-droit/chapitres-1-3'),
-  ...require('./b1-droit/chapitres-4-6')
+  require('./b1-droit/chapitre1'),
+  require('./b1-droit/chapitre2'),
+  require('./b1-droit/chapitre3'),
+  require('./b1-droit/chapitre4'),
+  require('./b1-droit/chapitre5'),
+  require('./b1-droit/chapitre6')
 ];
 
 const pages = require('./b1-droit/pages');
@@ -36,19 +39,17 @@ const course = {
 
   title: 'Droit B1 — règles, sources, juridictions, contrats',
   description:
-    'Cours complet d\'introduction au droit niveau B1 : droit objectif et droits subjectifs, la règle de ' +
-    'droit et ses sanctions, les branches du droit, les sources (loi, coutume, jurisprudence, doctrine), ' +
-    'la hiérarchie des normes, l\'organisation judiciaire togolaise, la personnalité juridique, ' +
-    'l\'application de la loi dans le temps, les contrats et la responsabilité. Chaque mécanisme est ' +
-    'scripté en Bash et réellement exécuté dans la page.',
+    'Cours complet d’introduction au droit niveau B1 (droit togolais) : droit objectif et droits subjectifs, ' +
+    'règle de droit et sanctions, branches du droit, sources et hiérarchie des normes, organisation judiciaire ' +
+    'togolaise, personnalité juridique, application de la loi dans le temps, contrats et responsabilités. ' +
+    'Chaque chapitre combine théorie structurée, études de cas corrigées et QCM réfutés.',
   lead:
     'Le droit organise la vie en société par des règles générales, obligatoires et coercitives — et par ' +
-    'des prérogatives qu\'il reconnaît à chacun. Six chapitres pour apprendre à qualifier une règle, ' +
-    'hiérarchiser les normes, router un dossier devant la bonne juridiction, dater la personnalité ' +
-    'juridique, statuer dans le temps et valider un contrat. Chaque mécanisme est d\'abord programmé et ' +
-    'vérifié dans l\'atelier, puis rejoué tel quel sur les exemples du support.',
+    'des prérogatives qu’il reconnaît à chacun. Six chapitres pour qualifier une règle, hiérarchiser les ' +
+    'normes, orienter un dossier devant la bonne juridiction togolaise, dater la personnalité juridique, ' +
+    'statuer dans le temps et vérifier la validité d’un contrat à l’aide d’études de cas guidées.',
 
-  sources: 'le support « Introduction au Droit » (B1 IT, cdp MILILA 2026) et les travaux pratiques encadrés du module',
+  sources: 'le support « Introduction au Droit » (B1 IT, cdp MILILA 2026) et les études de cas encadrées du module',
 
   chapters: chapitres.map(chapitre => ({ n: chapitre.n, title: chapitre.title })),
 

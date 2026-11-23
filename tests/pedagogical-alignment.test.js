@@ -72,7 +72,8 @@ test('PED-001 : Les 52 cours non-informatiques utilisent exclusivement le mode �
 
   for (const courseId of NON_PROGRAMMING_COURSES) {
     const courseExercises = allExercises.filter(e => e.course === courseId);
-    const expectedCount = courseId === 'RD-RO' ? 20 : 18;
+    // Vague 2 b1-droit Ch.1..6 : reconstruction V2 avec 6 exercices progressifs analyse par chapitre (36 = 18 historiques + 18 guidés/semi-guidés), 100 % language:'analyse' conservé.
+    const expectedCount = courseId === 'RD-RO' ? 20 : (courseId === 'b1-droit' ? 36 : 18);
     assert.strictEqual(
       courseExercises.length,
       expectedCount,

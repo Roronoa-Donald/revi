@@ -161,23 +161,23 @@ test('Moteur de correction : tolérance disciplinaire (insensibilité à la cass
   const ex = exercises.getExercise('dr-c1-e1');
   assert.ok(ex, 'dr-c1-e1 doit exister');
 
-  // Soumission avec majuscules
+  // Soumission avec majuscules (Vague 2 b1-droit Ch.1 : remplacement de la typo « arrrete » et des notions Ch.2 « decret »/« coutume » par des notions enseignées au Ch.1 ; invariant de tolérance à la casse inchangé).
   const submission = `
-[Cas 1 — Une seule prérogative]
+[Cas 1 — Un droit civique]
 droit de vote : PREROGATIVE
 bilan : 0 regles / 1 prerogatives
 
-[Cas 2 — Deux règles]
-loi : REGLE
-decret : REGLE
+[Cas 2 — Deux branches de règles générales]
+droit civil : REGLE
+droit fiscal : REGLE
 bilan : 2 regles / 0 prerogatives
 
 [Cas 3 — Cinq éléments mixtes]
 code penal : REGLE
 droit a l image : PREROGATIVE
-coutume : REGLE
+code du travail : REGLE
 droit de propriete : PREROGATIVE
-arrrete : REGLE
+droit administratif : REGLE
 bilan : 3 regles / 2 prerogatives
 `;
 

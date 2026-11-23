@@ -155,9 +155,9 @@ function contrast(foreground, background, surface) {
   return (levels[0] + 0.05) / (levels[1] + 0.05);
 }
 
-test('les 929 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
+test('les 947 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
   const exercises = catalogue.listExercises().filter(exercise => exercise.language === 'analyse');
-  assert.equal(exercises.length, 929); // Vague 2 b1-python Ch.1..6 : +11 grilles d’analyse (918 + 11 = 929) ; raison : reconstruction V2 des 6 chapitres de b1-python
+  assert.equal(exercises.length, 947); // Vague 2 b1-droit Ch.1..6 : +18 grilles d’analyse (929 + 18 = 947) ; raison : reconstruction V2 des 6 chapitres de b1-droit
   const chapters = new Map();
   const repeatedLongAnswers = [];
 

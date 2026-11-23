@@ -108,6 +108,8 @@ const PAGES = [
   { name: 'b1-python-ch3', url: '/b1-python/chapitres/chapitre3.html', labs: 8 },
   { name: 'b1-python-ch5', url: '/b1-python/chapitres/chapitre5.html', labs: 8 },
   { name: 'b1-python-ch6', url: '/b1-python/chapitres/chapitre6.html', labs: 8 },
+  { name: 'b1-droit-ch1', url: '/b1-droit/chapitres/chapitre1.html', labs: 6, noMonaco: true },
+  { name: 'b1-droit-ch6', url: '/b1-droit/chapitres/chapitre6.html', labs: 6, noMonaco: true },
   { name: 'b1-linux-ch1', url: '/b1-linux/chapitres/chapitre1.html', labs: 9 },
   { name: 'b1-linux-ch2', url: '/b1-linux/chapitres/chapitre2.html', labs: 11 },
   { name: 'b1-linux-ch3', url: '/b1-linux/chapitres/chapitre3.html', labs: 13 }, // d9fd727e : lx-c2-e3 (liens) déplacé du Ch.6 au Ch.3 (12 -> 13)
@@ -118,6 +120,7 @@ const PAGES = [
   { name: 'b1-algo-ch2-qcm-repondu', url: '/b1-algo/chapitres/chapitre2.html', labs: 9, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-python-ch1-qcm-repondu', url: '/b1-python/chapitres/chapitre1.html', labs: 8, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-python-ch5-qcm-repondu', url: '/b1-python/chapitres/chapitre5.html', labs: 8, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b1-droit-ch1-qcm-repondu', url: '/b1-droit/chapitres/chapitre1.html', labs: 6, noMonaco: true, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch1-qcm-repondu', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch2-qcm-repondu', url: '/b1-linux/chapitres/chapitre2.html', labs: 11, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch3-qcm-repondu', url: '/b1-linux/chapitres/chapitre3.html', labs: 13, action: 'qcm', shot: '.q >> xpath=..' },
@@ -191,7 +194,7 @@ async function main() {
           const nav = await page.goto(base + spec.url, { waitUntil: 'load' });
           if (!nav || !nav.ok()) errors.push('page principale en erreur : ' + (nav ? nav.status() : 'aucune réponse'));
           await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-          if (spec.labs > 0) {
+          if (spec.labs > 0 && !spec.noMonaco) {
             await page.waitForSelector('.monaco-editor', { timeout: 25000 }).catch(() => {});
           }
           await page.waitForTimeout(700);
@@ -210,7 +213,8 @@ async function main() {
           if (errors.length) problems.push('erreurs : ' + errors.slice(0, 3).join(' | '));
           if (vp.width === 390 && metrics.overflow > 0) problems.push('débordement horizontal de ' + metrics.overflow + ' px');
           if (spec.labs > 0 && metrics.labs < spec.labs) problems.push('labs attendus ' + spec.labs + ', trouvés ' + metrics.labs);
-          if (spec.labs > 0 && metrics.monaco === 0) problems.push('Monaco non monté');
+          if (spec.labs > 0 && !spec.noMonaco && metrics.monaco === 0) problems.push('Monaco non monté');
+          if (spec.noMonaco && metrics.monaco > 0) problems.push('éditeur Monaco inattendu sur une page sans éditeur de code (' + metrics.monaco + ')');
           if (problems.length) anomalies++;
           summary.push(Object.assign({ page: spec.name, file, problems }, metrics));
           process.stdout.write((problems.length ? 'ANOMALIE ' : 'OK       ') + file + ' (labs ' + metrics.labs + ', monaco ' + metrics.monaco + ', débord. ' + metrics.overflow + ')' + (problems.length ? ' — ' + problems.join(' ; ') : '') + '\n');

@@ -39,11 +39,19 @@ const has = (findings, exercise, item, source) => findings.some((f) =>
   f.exercise === exercise && f.item === item && (source === undefined || f.source === source));
 
 test('registres réels valides et chaque notion a un chapitre', () => {
-  for (const course of ['b1-linux', 'b1-algo', 'b1-python']) {
+  // Vague 2 : ajout de b1-droit (lang: 'analyse') au contrôle de validité des registres réels.
+  for (const course of ['b1-linux', 'b1-algo', 'b1-python', 'b1-droit']) {
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'content', course, 'notions.json'), 'utf8'));
     const ids = new Set(require('../server/exercises').listExercises().filter((e) => e.course === course).map((e) => e.id));
     assert.deepEqual(notions.validateRegistry(reg, { exerciseIds: ids }), [], course);
   }
+});
+
+test('acceptation Vague 2 : b1-droit (analyse) a 0 constat, 0 erreur et 0 mention Bash/Python sur ses pages', () => {
+  const r = lintCourse('b1-droit');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.findings, [], 'b1-droit migré (Ch.1..6) ne doit comporter aucun constat');
+  assert.equal(r.checked, 36);
 });
 
 test('acceptation 1 : cas connus b1-linux (API, mode strict)', () => {

@@ -16,7 +16,7 @@ test('la notation de code est active pour 100 % du catalogue vérifié (0 suspen
   const code = items.filter(item => item.language !== 'analyse');
   const grids = items.filter(item => item.language === 'analyse');
   assert.equal(code.length, 484); // Vague 2 b1-python Ch.1..6 : +19 exercices Python (465 + 19 = 484) ; raison : reconstruction V2 des 6 chapitres de b1-python
-  assert.equal(grids.length, 929); // Vague 2 b1-python Ch.1..6 : +11 grilles d’analyse (918 + 11 = 929) ; raison : reconstruction V2 des 6 chapitres de b1-python
+  assert.equal(grids.length, 947); // Vague 2 b1-droit Ch.1..6 : +18 grilles d’analyse guidées/semi-guidées (929 + 18 = 947) ; raison : reconstruction V2 des 6 chapitres de b1-droit
   assert.equal(code.filter(item => !policy.isGradingSuspended(item.course, item.id)).length, 484); // Vague 2 b1-python Ch.1..6 : aucun exercice suspendu (484 actifs)
   assert.equal(code.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);
   assert.equal(grids.filter(item => policy.isGradingSuspended(item.course, item.id)).length, 0);

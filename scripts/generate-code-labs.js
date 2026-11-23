@@ -222,8 +222,11 @@ function renderSection(courseId, chapter) {
         ? 'Les exercices du terminal et des grilles donnent le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite. ' +
           'Les ateliers historiques, placés à la fin, sont des scripts Bash à l’énoncé plus court : ils emploient des constructions (lecture d’entrée, tests, boucles) que ce chapitre n’enseigne pas.'
         : 'Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.') + '</p>\n' +
-      '  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. ' +
-      'Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>\n'
+      (allAnalyse
+        ? '  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations. ' +
+          'Les grilles d’analyse sont formatives : la vérification aide à apprendre, elle ne donne pas de note.</p>\n'
+        : '  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. ' +
+          'Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>\n')
     : isGradingSuspended(courseId)
     ? '  <p class="lead">' + escText(suspensionMessage) + ' Les énoncés et les exemples restent disponibles.</p>\n'
     : sectionSuspended
