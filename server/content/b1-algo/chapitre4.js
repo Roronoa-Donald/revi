@@ -38,11 +38,12 @@ const chapter = {
       title: 'La boucle Pour : un compteur borné',
       notions: ['kw.pour'],
       explanation:
-        '<p>La boucle <code>Pour</code> fait varier un <strong>compteur</strong> (une variable entière, souvent <code>i</code>) d’une borne de départ à une borne d’arrivée, <strong>toutes deux incluses</strong> :</p>' +
-        '<div class="pseudo">Algorithme Table3<br>Variable i : Entier<br>Début<br>&nbsp;&nbsp;Pour i De 1 À 4 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "3 x ", i, " = ", 3 * i<br>&nbsp;&nbsp;FinPour<br>Fin</div>' +
+        '<p>La boucle <code>Pour</code> fait varier un <strong>compteur</strong> (une variable entière, souvent <code>i</code>) d’une borne de départ à une borne d’arrivée, <strong>toutes deux incluses</strong>. Dans le support B1, elle s’écrit <code>Pour i ← a à b faire … Fin-Pour</code> :</p>' +
+        '<div class="pseudo">Algorithme Table3<br>Variables i : Entier<br>Début<br>&nbsp;&nbsp;Pour i ← 1 à 4 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("3 x ", i, " = ", 3 * i)<br>&nbsp;&nbsp;Fin-Pour<br>Fin</div>' +
         '<div class="out">3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12</div>' +
+        '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur accepte indifféremment la forme du support (<code>Pour i ← 1 à 4 faire … Fin-Pour</code>, avec <code>&lt;-</code> au clavier) et la variante <code>Pour i De 1 À 4 Faire … FinPour</code> (ou <code>Fin Pour</code>).</p>' +
         '<ul><li><strong>Nombre de tours (pas +1 par défaut) :</strong> de <code>a</code> à <code>b</code> inclus, la boucle fait <code>b - a + 1</code> tours si <code>a &lt;= b</code>, et <strong>0 tour</strong> si <code>a &gt; b</code>.</li>' +
-        '<li><strong>Clause <code>Pas</code> :</strong> <code>Pour i De 10 À 2 Pas -2 Faire</code> parcourt 10, 8, 6, 4, 2 (5 tours).</li>' +
+        '<li><strong>Clause <code>Pas</code> :</strong> <code>Pour i ← 10 à 2 Pas -2 faire</code> (ou <code>Pour i De 10 À 2 Pas -2 Faire</code>) parcourt 10, 8, 6, 4, 2 (5 tours).</li>' +
         '<li><strong>Règle d’or :</strong> ne modifiez jamais le compteur <code>i</code> à la main dans le corps de la boucle : <code>Pour</code> s’en charge automatiquement.</li></ul>',
       analogy:
         'un coureur sur une piste d’athlétisme qui sait dès le départ qu’il doit faire exactement <code>n</code> tours : un compteur sur la ligne d’arrivée avance de 1 à chaque tour et l’arrête exactement après le n-ième.',
@@ -71,7 +72,7 @@ const chapter = {
         '<tr><td>Somme</td><td><code>somme ← 0</code></td><td><code>somme ← somme + terme</code></td></tr>' +
         '<tr><td>Comptage (avec ou sans <code>Si</code>)</td><td><code>compteur ← 0</code></td><td><code>compteur ← compteur + 1</code></td></tr>' +
         '<tr><td>Produit (ex. factorielle $n!$)</td><td><code>produit ← 1</code></td><td><code>produit ← produit * i</code></td></tr></table>' +
-        '<div class="pseudo">Algorithme Factorielle4<br>Variable i, produit : Entier<br>Début<br>&nbsp;&nbsp;produit ← 1<br>&nbsp;&nbsp;Pour i De 1 À 4 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;produit ← produit * i<br>&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;Écrire produit<br>Fin</div>' +
+        '<div class="pseudo">Algorithme Factorielle4<br>Variables i, produit : Entier<br>Début<br>&nbsp;&nbsp;produit ← 1<br>&nbsp;&nbsp;Pour i ← 1 à 4 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;produit ← produit * i<br>&nbsp;&nbsp;Fin-Pour<br>&nbsp;&nbsp;Écrire(produit)<br>Fin</div>' +
         '<div class="out">24</div>',
       analogy:
         'une tirelire (pour une somme, elle commence vide à 0) contre un amplificateur de signal (pour un produit, le gain neutre initial est ×1 ; un gain initial ×0 mettrait définitivement le signal à zéro).',
@@ -96,7 +97,7 @@ const chapter = {
       explanation:
         '<p>On peut placer une boucle <code>Pour</code> (la <strong>boucle interne</strong>, compteur <code>j</code>) dans le corps d’une autre boucle <code>Pour</code> (la <strong>boucle externe</strong>, compteur <code>i</code>). ' +
         'À chaque tour de la boucle externe, la boucle interne s’exécute <strong>en entier</strong> : si l’externe fait $L$ tours et l’interne $C$ tours, le corps interne s’exécute $L \\times C$ fois.</p>' +
-        '<div class="pseudo">Algorithme Grille2x3<br>Variable i, j : Entier<br>Variable ligne : Chaîne<br>Début<br>&nbsp;&nbsp;Pour i De 1 À 2 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ""<br>&nbsp;&nbsp;&nbsp;&nbsp;Pour j De 1 À 3 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ligne + "*"<br>&nbsp;&nbsp;&nbsp;&nbsp;FinPour<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire ligne<br>&nbsp;&nbsp;FinPour<br>Fin</div>' +
+        '<div class="pseudo">Algorithme Grille2x3<br>Variables i, j : Entier<br>Variables ligne : Chaîne<br>Début<br>&nbsp;&nbsp;Pour i ← 1 à 2 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ""<br>&nbsp;&nbsp;&nbsp;&nbsp;Pour j ← 1 à 3 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ligne + "*"<br>&nbsp;&nbsp;&nbsp;&nbsp;Fin-Pour<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire(ligne)<br>&nbsp;&nbsp;Fin-Pour<br>Fin</div>' +
         '<div class="out">***\n***</div>' +
         '<p>Deux règles indispensables : utilisez <strong>deux compteurs différents</strong> (<code>i</code> puis <code>j</code>) et réinitialisez dans la boucle externe toute variable propre à une ligne (ici <code>ligne ← ""</code>).</p>',
       analogy:
@@ -120,7 +121,7 @@ const chapter = {
 
   memo: {
     items: [
-      { term: 'Pour…De…À', line: 'Boucle à compteur quand le nombre de tours est connu d’avance ; bornes incluses.', example: 'Pour i De 1 À n Faire … FinPour' },
+      { term: 'Pour…←…à', line: 'Boucle à compteur quand le nombre de tours est connu d’avance ; bornes incluses (formes équivalentes : Pour i De a À b Faire … FinPour / Fin Pour).', example: 'Pour i ← 1 à n faire … Fin-Pour' },
       { term: 'Nombre de tours', line: 'De a à b (pas +1) : b − a + 1 tours si a ≤ b, sinon 0 tour.', example: '3 à 7 → 5 tours ; 5 à 2 → 0 tour' },
       { term: 'Clause Pas', line: 'Permet de sauter des valeurs ou de compter à rebours (pas négatif).', example: 'Pour i De 10 À 2 Pas -2 Faire' },
       { term: 'Accumulateur', line: 'Initialisé AVANT Pour : 0 pour somme/compteur, 1 pour produit (0! = 1).', example: 'produit ← 1 ; produit ← produit * i' },

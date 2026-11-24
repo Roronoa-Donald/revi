@@ -36,6 +36,7 @@ module.exports = {
     dir: 'b1-algo',
     chapterDir: 'chapitres',
     chapters: 10,
+    complementChapters: [6, 7, 8, 9, 10],
     idPrefix: 'algo',
     title: 'Algorithmique B1'
   },
@@ -106,6 +107,7 @@ module.exports = {
     dir: 'b1-droit',
     chapterDir: 'chapitres',
     chapters: 6,
+    complementChapters: [6],
     idPrefix: 'dr',
     title: 'Droit B1'
   },

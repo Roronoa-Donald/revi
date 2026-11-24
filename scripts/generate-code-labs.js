@@ -152,9 +152,11 @@ function renderLab(exercise, index) {
     hints +
     '  </div>\n';
 
+  const isComplement = exercises.isComplementExercise(exercise);
   return (
     '<div class="lab" id="' + escAttr(exercise.id) + '" data-lab\n' +
     '     data-exercise="' + escAttr(exercise.id) + '"\n' +
+    (isComplement ? '     data-complement="1"\n' : '') +
     (gradingSuspended ? '     data-grading-suspended="1"\n' : '') +
     (exercise.preview ? '     data-preview="' + escAttr(exercise.preview) + '"\n' : '') +
     '     data-language="' + escAttr(exercise.language) + '"\n' +
@@ -241,11 +243,15 @@ function renderSection(courseId, chapter) {
       '  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui\n' +
       '  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>\n';
 
+  const isComplementSection = exercises.isComplementChapter(courseId, chapter);
   return (
     START + '\n' +
-    '  <div id="exercices">\n' +
+    '  <div id="exercices"' + (isComplementSection ? ' data-complement="1"' : '') + '>\n' +
     // Numéro de remplissage : la renumérotation du chapitre le réécrit.
     (allAnalyse ? '  <h2>0. Études de cas &amp; applications pratiques</h2>\n' : '  <h2>0. Exercices de code</h2>\n') +
+    (isComplementSection
+      ? '  <p><strong>Complément hors maîtrise :</strong> ces exercices sont proposés pour s’entraîner librement ; ils ne comptent ni dans la progression ni dans l’évaluation.</p>\n'
+      : '') +
     intro +
     (partialSuspension ? '  <p>La validation est suspendue pour les exercices signalés ci-dessous.</p>\n' : '') +
     list.map((exercise, index) => renderLab(exercise, index)).join('\n') +

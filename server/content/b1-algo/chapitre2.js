@@ -33,10 +33,10 @@ const chapter = {
   },
 
   objectives: [
-    { text: '<strong>choisir</strong> le type adapté (<code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code>) pour représenter une donnée ;', covers: ['q1', 'q2', 'algo-c2-e4'] },
-    { text: '<strong>évaluer</strong> une expression en respectant les priorités et <strong>formater</strong> un réel avec <code>Formater</code> ;', covers: ['q3', 'q4', 'algo-c2-e6', 'algo-c2-e2'] },
-    { text: '<strong>calculer</strong> un quotient entier (<code>DIV</code>) et un reste (<code>MOD</code>) et <strong>distinguer</strong> troncature vers zéro et quotient plancher ;', covers: ['q5', 'q6', 'q7', 'algo-c2-e5', 'algo-c2-e7'] },
-    { text: '<strong>appliquer</strong> <code>DIV</code> et <code>MOD</code> pour calculer une remise arrondie vers le bas, découper une durée ou décomposer un entier ;', covers: ['q8', 'q9', 'algo-c2-e8', 'algo-c2-e9', 'algo-c2-e10'] },
+    { text: '<strong>choisir</strong> le type adapté (<code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code>) et déclarer une constante (<code>Constantes</code>) ;', covers: ['q1', 'q2', 'q4', 'algo-c2-e4'] },
+    { text: '<strong>évaluer</strong> une expression en respectant les priorités (complément hors évaluation : <code>Formater</code>) ;', covers: ['q3', 'q7', 'q8', 'algo-c2-e6', 'algo-c2-e2'] },
+    { text: '<strong>calculer</strong> un reste avec <code>MOD</code> (complément hors évaluation : <code>DIV</code> et conventions sur les négatifs) ;', covers: ['q5', 'q6', 'algo-c2-e5', 'algo-c2-e7'] },
+    { text: '<strong>appliquer</strong> le reste <code>MOD</code> sur des cas concrets (divisibilité, découpage d’une durée) ;', covers: ['q9', 'algo-c2-e8', 'algo-c2-e9', 'algo-c2-e10'] },
     { text: '<strong>permuter</strong> deux variables sans perte de valeur à l’aide d’une variable temporaire.', covers: ['q10', 'algo-c2-e1'] }
   ],
 
@@ -45,12 +45,14 @@ const chapter = {
       title: 'Les quatre types de base : Entier, Réel, Chaîne et Booléen',
       notions: ['concept.types', 'kw.booleen'],
       explanation:
-        '<p>En algorithmique, chaque variable a un <strong>type</strong> déclaré avant <code>Début</code>. Le type fixe les valeurs permises et les opérations autorisées :</p>' +
+        '<p>En algorithmique, chaque variable a un <strong>type</strong> déclaré avant <code>Début</code> dans la section <code>Variables</code> (la forme singulière <code>Variable</code> est aussi acceptée). Le type fixe les valeurs permises et les opérations autorisées :</p>' +
         '<table><tr><th>Type</th><th>Valeurs possibles</th><th>Exemples</th></tr>' +
         '<tr><td><code>Entier</code></td><td>Nombres entiers positifs, négatifs ou nuls</td><td><code>0</code>, <code>42</code>, <code>-7</code></td></tr>' +
         '<tr><td><code>Réel</code></td><td>Nombres décimaux (point décimal dans le code)</td><td><code>3.14</code>, <code>-0.5</code>, <code>12.0</code></td></tr>' +
         '<tr><td><code>Chaîne</code></td><td>Suite de caractères entre guillemets</td><td><code>"Awa"</code>, <code>"42"</code>, <code>""</code></td></tr>' +
         '<tr><td><code>Booléen</code></td><td>Exactement deux valeurs logiques</td><td><code>VRAI</code>, <code>FAUX</code></td></tr></table>' +
+        '<p><strong>Constantes (support B1).</strong> Une valeur fixe durant toute l’exécution se déclare avant <code>Début</code> avec <code>Constantes PI = 3.14</code> (formes équivalentes acceptées : <code>Constante</code> au singulier, bloc multi-lignes ou <code>←</code>). Tenter de modifier une constante après sa déclaration provoque une erreur.</p>' +
+        '<div class="pseudo">Algorithme AireDisque<br>Constantes PI = 3.14<br>Variables r, aire : Réel<br>Début<br>&nbsp;&nbsp;Lire(r)<br>&nbsp;&nbsp;aire ← PI * r * r<br>&nbsp;&nbsp;Écrire(aire)<br>Fin</div>' +
         '<p>Attention : <code>"42"</code> (entre guillemets) est une <code>Chaîne</code> de deux caractères, pas un <code>Entier</code>. ' +
         'Le type <code>Booléen</code> servira dès le chapitre 3 pour décider quelles instructions exécuter.</p>',
       analogy:
@@ -80,9 +82,9 @@ const chapter = {
         '<ol><li>les <strong>parenthèses</strong> <code>( … )</code> d’abord ;</li>' +
         '<li>la multiplication <code>*</code> (ou <code>×</code>), la division réelle <code>/</code>, <code>DIV</code> et <code>MOD</code> (de gauche à droite) ;</li>' +
         '<li>l’addition <code>+</code> et la soustraction <code>-</code> (de gauche à droite).</li></ol>' +
-        '<p>Pour afficher un nombre réel avec un nombre précis de chiffres après le point (par exemple deux décimales sur une note ou un prix), ' +
-        'la notation du cours dispose du prédéfini <code>Formater(valeur, nbDecimales)</code> : <code>Formater(13.8, 2)</code> renvoie le texte <code>"13.80"</code>.</p>' +
-        '<div class="pseudo">Algorithme Bulletin<br>Variable cc, ex : Entier<br>Variable moy : Réel<br>Début<br>&nbsp;&nbsp;cc ← 12<br>&nbsp;&nbsp;ex ← 15<br>&nbsp;&nbsp;moy ← 0.4 * cc + 0.6 * ex<br>&nbsp;&nbsp;Écrire Formater(moy, 2)<br>Fin</div>' +
+        '<p><strong>Complément (hors évaluation du support B1) :</strong> pour afficher un nombre réel avec un nombre précis de chiffres après le point (par exemple deux décimales sur une note ou un prix), ' +
+        'l’interpréteur du cours propose le prédéfini <code>Formater(valeur, nbDecimales)</code> : <code>Formater(13.8, 2)</code> renvoie le texte <code>"13.80"</code>.</p>' +
+        '<div class="pseudo">Algorithme Bulletin<br>Variables cc, ex : Entier<br>Variables moy : Réel<br>Début<br>&nbsp;&nbsp;cc ← 12<br>&nbsp;&nbsp;ex ← 15<br>&nbsp;&nbsp;moy ← 0.4 * cc + 0.6 * ex<br>&nbsp;&nbsp;Écrire(Formater(moy, 2))<br>Fin</div>' +
         '<div class="out">13.80</div>',
       analogy:
         'une calculatrice scientifique puis une imprimante de tickets : l’expression calcule le nombre exact en mémoire, et <code>Formater</code> décide combien de chiffres imprimer sur le ticket.',
@@ -106,7 +108,8 @@ const chapter = {
       title: 'Division entière (DIV) et reste (MOD)',
       notions: ['kw.div-mod', 'concept.division-entiere'],
       explanation:
-        '<p>La division réelle <code>7 / 2</code> vaut <code>3.5</code>. En algorithmique, on a souvent besoin du <strong>quotient entier</strong> et du <strong>reste</strong> :</p>' +
+        '<p>La division réelle <code>7 / 2</code> vaut <code>3.5</code>. Le support B1 utilise l’opérateur <code>MOD</code> pour obtenir le <strong>reste</strong> d’une division entière (ex. <code>n MOD 2 = 0</code> pour tester la parité). ' +
+        '<strong>Complément (hors évaluation du support B1) :</strong> l’interpréteur propose aussi <code>DIV</code> pour le <strong>quotient entier</strong> :</p>' +
         '<ul><li><code>a DIV b</code> donne le quotient entier de <code>a</code> par <code>b</code> (avec $b \\neq 0$) ;</li>' +
         '<li><code>a MOD b</code> donne le reste associé.</li></ul>' +
         '<p>Pour tout dividende $a \\ge 0$ et tout diviseur $b > 0$, ils vérifient l’égalité fondamentale :</p>' +
@@ -233,89 +236,94 @@ const chapter = {
       notions: ['concept.expressions']
     },
     {
-      stem: 'Que produit Écrire Formater(12, 2) ?',
-      opts: ['"12" (sans décimale)', '"12.2"', '"14"', '"12.00"'],
+      stem: 'Dans le support B1, que garantit une déclaration Constantes PI = 3.14 avant Début ?',
+      opts: [
+        'Une nouvelle affectation PI ← 4 reste autorisée',
+        'Son identificateur ne fonctionne que pour des entiers',
+        'La valeur 3.14 est enregistrée comme une Chaîne',
+        'Sa valeur 3.14 reste fixe durant toute l’exécution'
+      ],
       answer: 3,
-      exp: 'Formater(valeur, 2) affiche exactement deux chiffres après le point décimal, soit 12.00.',
+      exp: 'Une constante déclarée dans la section Constantes conserve sa valeur initiale du début à la fin du programme : toute réaffectation est refusée.',
       refutations: {
-        '0': '12 serait affiché par Écrire 12 sans appel à Formater.',
-        '1': 'Le second argument 2 indique le nombre de décimales souhaité, pas le chiffre à coller après le point.',
-        '2': 'Formater ne fait pas d’addition : il met en forme l’affichage d’un nombre réel.'
+        '0': 'À la différence d’une variable, une constante ne peut pas être réaffectée dans le corps de l’algorithme.',
+        '1': 'Une constante peut contenir un Réel (3.14), un Entier, une Chaîne ou un Booléen.',
+        '2': '3.14 est écrit sans guillemets : c’est une valeur numérique de type Réel, pas une Chaîne.'
       },
-      notions: ['kw.formater']
+      notions: ['concept.types']
     },
     {
-      stem: 'On répartit 23 élèves par groupes de 4. Que valent 23 DIV 4 et 23 MOD 4 ?',
+      stem: 'On répartit 23 élèves par équipes de 4. Que vaut le reste 23 MOD 4 ?',
       opts: [
-        '5 groupes complets et 3 élèves restants',
-        '6 groupes complets et 1 élève restant',
-        '4 groupes complets et 7 élèves restants',
-        '5.75 groupes et 0 élève restant'
+        '3 élèves restants',
+        '5 équipes entières',
+        '4 élèves par groupe',
+        '0 élève restant'
       ],
       answer: 0,
-      exp: '23 = 4 × 5 + 3 avec 0 ≤ 3 < 4 : le quotient entier vaut 5 et le reste vaut 3.',
+      exp: '23 = 4 × 5 + 3 avec 0 ≤ 3 < 4 : l’opérateur MOD renvoie le reste de la division entière, soit 3.',
       refutations: {
-        '1': '4 × 6 = 24 dépasse 23 : on ne peut pas former 6 groupes complets.',
-        '2': 'Un reste doit être strictement inférieur au diviseur 4 : 7 contient encore un groupe de 4.',
-        '3': 'DIV renvoie toujours un entier, jamais un nombre décimal comme 5.75.'
+        '1': '5 correspond au nombre d’équipes complètes (le quotient), pas au reste renvoyé par MOD.',
+        '2': '4 est le diviseur (la taille d’une équipe), et un reste est toujours strictement inférieur au diviseur.',
+        '3': 'Le reste vaudrait 0 uniquement si 23 était un multiple exact de 4, ce qui est faux (4 × 5 = 20).'
       },
       notions: ['kw.div-mod', 'concept.division-entiere']
     },
     {
-      stem: 'Selon la convention du quotient plancher (celle de l’interpréteur du cours), que vaut -7 DIV 4 ?',
-      opts: ['-1 (entier)', '-2', '2', '-1.75'],
+      stem: 'Quelle expression vaut 0 si et seulement si l’entier n est un multiple de 5 ?',
+      opts: ['n / 5', 'n MOD 5', '5 MOD n', 'n - 5'],
       answer: 1,
-      exp: '-7 / 4 = -1,75 ; en arrondissant vers moins l’infini (quotient plancher), on obtient -2.',
+      exp: 'Un entier n est multiple de 5 exactement lorsque le reste de sa division par 5 (n MOD 5) est nul.',
       refutations: {
-        '0': '-1 correspond à la troncature vers zéro, pas au quotient plancher.',
-        '2': 'Le quotient d’un négatif par un positif est négatif, jamais +2.',
-        '3': 'DIV produit toujours un Entier ; -1.75 est le résultat de la division réelle /.'
+        '0': 'n / 5 donne le quotient réel (ex. 10 / 5 = 2, jamais 0 pour un multiple non nul).',
+        '2': '5 MOD n inverse dividende et diviseur : pour n = 10, 5 MOD 10 vaut 5 et non 0.',
+        '3': 'n - 5 vaut 0 uniquement pour n = 5, pas pour les autres multiples comme 10 ou 15.'
       },
       notions: ['kw.div-mod', 'concept.division-entiere']
     },
     {
-      stem: 'En troncature vers zéro, que vaut -7 mod 3 (avec -7 div 3 = -2) ?',
-      opts: ['2', '1', '-1', '-2'],
+      stem: 'Que vaut l’expression (4 + 6) * 3 - 2 en respectant les priorités opératoires ?',
+      opts: ['20', '22', '28', '10'],
       answer: 2,
-      exp: 'On garde l’égalité -7 = 3 × (-2) + (-1) : en troncature vers zéro, le reste vaut -1.',
+      exp: 'Les parenthèses s’évaluent d’abord (4 + 6 = 10), puis la multiplication (10 * 3 = 30), puis la soustraction (30 - 2 = 28).',
       refutations: {
-        '0': '2 est le reste en quotient plancher (où -7 DIV 3 = -3, car 3 × (-3) + 2 = -7).',
-        '1': '3 × (-2) + 1 = -5 ≠ -7 : l’égalité fondamentale n’est pas vérifiée.',
-        '3': '-2 est le quotient entier en troncature vers zéro, pas le reste.'
+        '0': '20 serait obtenu en évaluant 4 + 6 * 3 - 2 sans les parenthèses autour de 4 + 6.',
+        '1': '22 résulte de 4 + 6 * 3 sans tenir compte des parenthèses ni du - 2 final.',
+        '3': '10 correspond à (4 + 6) * (3 - 2), comme si la soustraction était entre parenthèses.'
       },
-      notions: ['concept.division-entiere']
+      notions: ['concept.expressions']
     },
     {
-      stem: 'Un article coûte 99 F avec 50 % de remise arrondie vers le bas. Quelle formule donne la bonne remise entière ?',
+      stem: 'Un étudiant écrit moy ← a + b / 2 avec a = 12 et b = 8. Quelle valeur obtient moy ?',
       opts: [
-        '(99 DIV 100) * 50',
-        '99 DIV 50',
-        '(99 MOD 100) * 50',
-        '(99 * 50) DIV 100'
+        '10 (la moyenne exacte)',
+        '20 (la somme sans division)',
+        '4 (uniquement la moitié de b)',
+        '16 (seul b est divisé par 2)'
       ],
       answer: 3,
-      exp: '99 × 50 = 4950, puis 4950 DIV 100 = 49 : multiplier avant de diviser évite de perdre les dizaines et unités.',
+      exp: 'Sans parenthèses, la division / est prioritaire sur + : b / 2 vaut 4, puis 12 + 4 donne 16 au lieu de 10.',
       refutations: {
-        '0': '99 DIV 100 vaut 0 : la remise serait nulle (0 × 50 = 0) au lieu de 49.',
-        '1': '99 DIV 50 vaut 1, ce qui calcule combien de fois 50 entre dans 99, pas 50 % de 99.',
-        '2': '99 MOD 100 vaut 99, puis multiplié par 50 donne 4950 (100 fois trop grand).'
+        '0': 'Pour obtenir 10, il faut ajouter des parenthèses autour de la somme : (a + b) / 2.',
+        '1': '20 ignore complètement la division par 2 pourtant présente dans l’expression.',
+        '2': '4 est uniquement le résultat partiel de b / 2, avant l’addition avec a = 12.'
       },
-      notions: ['kw.div-mod', 'concept.expressions']
+      notions: ['concept.expressions']
     },
     {
-      stem: 'Pour découper 3665 secondes en heures, minutes et secondes, quelle erreur donne 61 minutes au lieu de 1 ?',
+      stem: 'Une course dure 135 secondes. Que vaut 135 MOD 60 pour obtenir les secondes restantes après les minutes complètes ?',
       opts: [
-        'Calculer minutes ← 3665 DIV 60 au lieu de (3665 MOD 3600) DIV 60',
-        'Calculer heures ← 3665 DIV 3600 au lieu de 3665 MOD 3600',
-        'Calculer secondes ← 3665 MOD 60 au lieu de 3665 DIV 60',
-        'Utiliser une variable de type Entier pour les minutes'
+        '15 secondes restantes',
+        '2 minutes complètes',
+        '75 secondes au total',
+        '60 secondes par minute'
       ],
       answer: 0,
-      exp: '3665 DIV 60 compte aussi les 60 minutes déjà extraites dans l’heure : il faut diviser le reste 3665 MOD 3600 par 60.',
+      exp: '135 = 2 × 60 + 15 : après 2 minutes complètes (120 secondes), il reste 15 secondes.',
       refutations: {
-        '1': '3665 DIV 3600 = 1 heure est bien le calcul correct des heures complètes.',
-        '2': '3665 MOD 60 = 5 donne correctement les secondes restantes, jamais 61 minutes.',
-        '3': 'Le nombre de minutes dans une durée découpée est bien un Entier compris entre 0 et 59.'
+        '1': '2 est le nombre de minutes complètes, pas le reste de secondes renvoyé par MOD 60.',
+        '2': '75 ne retire qu’une seule minute (135 - 60) alors que 135 contient deux minutes entières.',
+        '3': 'Le reste modulo 60 est toujours strictement inférieur à 60 (compris entre 0 et 59).'
       },
       notions: ['kw.div-mod', 'concept.division-entiere']
     },

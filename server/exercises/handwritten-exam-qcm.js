@@ -340,14 +340,20 @@ module.exports = {
       "exp": "Le test est en fin de boucle : le corps s'exécute d'abord."
     },
     {
-      "stem": "Que vaut <code>17 div 5</code> ? Et <code>17 mod 5</code> ?",
+      "stem": "Que vaut le reste <code>17 MOD 5</code>, et que teste la condition <code>n MOD 2 = 0</code> ?",
       "opts": [
-        "3 et 2",
-        "3.4 et 2",
-        "2 et 3"
+        "Reste 2, et le test détecte un impair",
+        "Quotient 3, et le test vérifie si n est pair",
+        "Valeur 2, et le test vérifie si n est pair",
+        "Résultat 3, et le test vérifie si n est impair"
       ],
-      "correct": 0,
-      "exp": "17 = 3 × 5 + 2 : quotient 3, reste 2."
+      "correct": 2,
+      "exp": "17 = 3 × 5 + 2 donc 17 MOD 5 = 2 ; un entier est pair si et seulement si son reste modulo 2 vaut 0.",
+      "refutations": {
+        "0": "17 MOD 5 vaut bien 2, mais un reste nul modulo 2 caractérise un entier pair, pas impair.",
+        "1": "3 est le quotient entier (3 × 5 = 15), pas le reste de la division entière par 5.",
+        "3": "3 est le quotient (pas le reste 2) et n MOD 2 = 0 teste la parité, non l'imparité."
+      }
     },
     {
       "stem": "Dans une cascade Si/Sinon Si sans Sinon final, que se passe-t-il si aucune condition n'est vraie ?",
@@ -374,40 +380,64 @@ module.exports = {
       "opts": [
         "En-tête, déclarations, puis corps entre Début et Fin",
         "Corps entre Début et Fin, puis déclarations des variables",
-        "Instructions de lecture avant l'en-tête Algorithme"
+        "Instructions de lecture avant l'en-tête Algorithme",
+        "Déclarations de constantes après le mot-clé Fin final"
       ],
       "correct": 0,
-      "exp": "Un algorithme commence par son en-tête (Algorithme), suivi des déclarations (Variables/Constantes), puis du bloc d'instructions entre Début et Fin."
+      "exp": "Un algorithme commence par son en-tête (Algorithme), suivi des déclarations (Constantes/Variables), puis du bloc d'instructions entre Début et Fin.",
+      "refutations": {
+        "1": "Les variables et constantes doivent être déclarées avant Début pour être connues dans le corps.",
+        "2": "L'en-tête Algorithme ouvre toujours le programme ; les lectures se placent entre Début et Fin.",
+        "3": "Fin clôture l'algorithme : aucune déclaration ne doit être placée après Fin."
+      }
     },
     {
       "stem": "Que vaut l'expression logique <code>(10 &gt;= 5) ET NON (3 &gt; 8)</code> ?",
       "opts": [
-        "FAUX car la seconde comparaison est fausse",
+        "FAUX car la comparaison 3 > 8 est fausse",
         "Erreur de type entre entier et booléen",
-        "VRAI car les deux opérandes du ET valent VRAI"
+        "VRAI car chaque opérande du ET vaut VRAI",
+        "10 car ET renvoie le plus grand nombre"
       ],
       "correct": 2,
-      "exp": "10 >= 5 vaut VRAI ; 3 > 8 vaut FAUX donc NON(3 > 8) vaut VRAI ; VRAI ET VRAI donne VRAI."
+      "exp": "10 >= 5 vaut VRAI ; 3 > 8 vaut FAUX donc NON(3 > 8) vaut VRAI ; VRAI ET VRAI donne VRAI.",
+      "refutations": {
+        "0": "3 > 8 vaut bien FAUX, mais l'opérateur NON inverse ce résultat en VRAI avant le ET.",
+        "1": "Les comparaisons >= et > produisent des booléens : ET et NON reçoivent donc bien des booléens.",
+        "3": "ET est un opérateur logique qui renvoie toujours VRAI ou FAUX, jamais une valeur entière."
+      }
     },
     {
-      "stem": "Que se passe-t-il si la condition d'un <code>TantQue</code> est fausse dès le départ ?",
+      "stem": "Que se passe-t-il si la condition d'un <code>Tant-que</code> (ou <code>TantQue</code>) est fausse dès le départ ?",
       "opts": [
-        "Le corps s'exécute exactement une fois",
-        "Le corps n'est jamais exécuté (0 tour)",
-        "L'algorithme entre en boucle infinie"
+        "Une première itération s'exécute avant le contrôle",
+        "Zéro tour : le corps de la boucle est ignoré",
+        "Des tours sans fin bloquent l'algorithme",
+        "Un arrêt brutal survient dès le premier test"
       ],
       "correct": 1,
-      "exp": "TantQue teste la condition avant d'entrer dans la boucle : si elle est fausse au départ, zéro itération est effectuée."
+      "exp": "Tant-que (ou TantQue) teste la condition avant d'entrer dans la boucle : si elle est fausse au départ, zéro itération est effectuée.",
+      "refutations": {
+        "0": "Exécuter un premier tour avant de tester correspond à Répéter…Jusqu'à, pas à Tant-que.",
+        "2": "Une condition fausse met immédiatement fin à Tant-que : il n'y a aucune boucle infinie.",
+        "3": "Une boucle Tant-que qui fait 0 tour est parfaitement valide et ne déclenche aucune erreur."
+      }
     },
     {
-      "stem": "Quelle erreur provoque une boucle infinie dans un <code>TantQue i &lt;= 10 Faire</code> ?",
+      "stem": "Quelle erreur provoque une boucle infinie dans un <code>Tant-que i &lt;= 10 faire</code> ?",
       "opts": [
-        "Oublier de faire évoluer la variable i dans le corps",
-        "Initialiser i à 1 juste avant le TantQue",
-        "Afficher la valeur de i à chaque passage"
+        "Initialiser le compteur i à 1 juste avant d'entrer",
+        "Écrire la valeur courante de i à chaque passage",
+        "Comparer le compteur i à une constante entière positive",
+        "Oublier de faire évoluer la variable i dans le corps"
       ],
-      "correct": 0,
-      "exp": "Si aucune instruction du corps ne rapproche i de la borne 10, la condition i <= 10 reste toujours vraie."
+      "correct": 3,
+      "exp": "Si aucune instruction du corps ne rapproche i de la borne 10, la condition i <= 10 reste toujours vraie.",
+      "refutations": {
+        "0": "Initialiser i avant la boucle est au contraire obligatoire pour que la condition i <= 10 soit définie.",
+        "1": "Écrire i à chaque tour ne bloque pas la progression tant que i est bien incrémenté par ailleurs.",
+        "2": "Comparer i à une constante entière comme 10 est l'écriture normale d'une borne de boucle."
+      }
     }
   ]
 };

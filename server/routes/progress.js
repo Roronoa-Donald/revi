@@ -84,6 +84,9 @@ async function progressRoutes(fastify) {
     if (!isValidChapter(courseId, chapterNum)) {
       return reply.code(400).send({ error: 'Numéro de chapitre (chapterNum) invalide pour ce cours.' });
     }
+    if (exerciseCatalogue.isComplementChapter(courseId, chapterNum)) {
+      return reply.send({ ok: true, ignored: true, reason: 'complement', chapter: null });
+    }
 
     const chapter = await db.upsertChapterProgress(userId, courseId, chapterNum, masteryChecked);
     return reply.send({ ok: true, chapter });
@@ -143,7 +146,7 @@ async function progressRoutes(fastify) {
         const masteryChecked = item.masteryChecked !== undefined
           ? Boolean(item.masteryChecked)
           : Boolean(item.done !== undefined ? item.done : true);
-        if (isValidChapter(courseId, chapterNum)) {
+        if (isValidChapter(courseId, chapterNum) && !exerciseCatalogue.isComplementChapter(courseId, chapterNum)) {
           await db.upsertChapterProgress(userId, courseId, chapterNum, masteryChecked);
           syncedChapters += 1;
         }
@@ -155,7 +158,7 @@ async function progressRoutes(fastify) {
           const numMatch = String(chKey).match(/(\d+)/);
           const chapterNum = numMatch ? parseInt(numMatch[1], 10) : NaN;
           const done = typeof chVal === 'object' && chVal !== null ? Boolean(chVal.done) : Boolean(chVal);
-          if (isValidChapter(courseId, chapterNum) && done) {
+          if (isValidChapter(courseId, chapterNum) && !exerciseCatalogue.isComplementChapter(courseId, chapterNum) && done) {
             await db.upsertChapterProgress(userId, courseId, chapterNum, true);
             syncedChapters += 1;
           }
@@ -166,12 +169,14 @@ async function progressRoutes(fastify) {
     // B) Essais d'exercices : seul le brouillon lastCode peut provenir du client.
     //    solved, bestPassed, attemptsCount et solutionRevealed sont strictement contrôlés
     //    par le serveur (/api/exercise/submit et /api/exercise/reveal).
+    //    Les exercices des chapitres compléments hors programme sont exclus de la maîtrise.
     const rawExercises = body.exercises || body.attempts;
     if (Array.isArray(rawExercises)) {
       for (const item of rawExercises.slice(0, MAX_SYNC_ITEMS)) {
         if (!item || typeof item !== 'object') continue;
         const exerciseId = String(item.exerciseId || item.id || '').trim();
-        if (!exerciseId || !exerciseCatalogue.getExercise(exerciseId)) continue;
+        const exObj = exerciseId ? exerciseCatalogue.getExercise(exerciseId) : null;
+        if (!exObj || exerciseCatalogue.isComplementExercise(exObj)) continue;
         const draftCode = item.lastCode !== undefined ? item.lastCode : item.last_code;
         await db.upsertExerciseAttempt(userId, exerciseId, {
           incrementAttempts: false,
@@ -186,7 +191,8 @@ async function progressRoutes(fastify) {
       }
     } else if (rawExercises && typeof rawExercises === 'object') {
       for (const [exerciseId, item] of Object.entries(rawExercises).slice(0, MAX_SYNC_ITEMS)) {
-        if (!exerciseId || !item || typeof item !== 'object' || !exerciseCatalogue.getExercise(exerciseId)) continue;
+        const exObj = exerciseId ? exerciseCatalogue.getExercise(exerciseId) : null;
+        if (!exObj || !item || typeof item !== 'object' || exerciseCatalogue.isComplementExercise(exObj)) continue;
         const draftCode = item.lastCode !== undefined ? item.lastCode : item.last_code;
         await db.upsertExerciseAttempt(userId, exerciseId, {
           incrementAttempts: false,

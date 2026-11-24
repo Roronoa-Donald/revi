@@ -90,7 +90,7 @@
   };
 
   var KEYWORDS = new Set([
-    'ALGORITHME', 'ALGO', 'VARIABLES', 'VARIABLE', 'VAR', 'DEBUT', 'FIN',
+    'ALGORITHME', 'ALGO', 'CONSTANTE', 'CONSTANTES', 'VARIABLES', 'VARIABLE', 'VAR', 'DEBUT', 'FIN',
     'SI', 'ALORS', 'SINON', 'FINSI',
     'POUR', 'FAIRE', 'FINPOUR',
     'TANT', 'QUE', 'TANTQUE', 'FINTANTQUE',
@@ -356,6 +356,23 @@
         }
 
         var normalized = normalizeKeyword(idStr);
+        var restAfterWord = this.source.slice(this.pos, this.pos + 48);
+        // Formes composées à trait d'union du support : Tant-que, Fin-Si, Fin-Pour, Fin-Tantque, Fin-Tant-que…
+        if (normalized === 'TANT' && this.currentChar() === '-') {
+          var tantQueMatch = /^-que(?![\p{L}\p{M}\p{N}_])/iu.exec(restAfterWord);
+          if (tantQueMatch) {
+            for (var tq = 0; tq < tantQueMatch[0].length; tq++) this.advance();
+            idStr += tantQueMatch[0];
+            normalized = 'TANTQUE';
+          }
+        } else if (normalized === 'FIN' && this.currentChar() === '-') {
+          var finMatch = /^-(si|pour|tantque|tant-que|fonction|selon|proc[eé]dure)(?![\p{L}\p{M}\p{N}_])/iu.exec(restAfterWord);
+          if (finMatch) {
+            for (var fm = 0; fm < finMatch[0].length; fm++) this.advance();
+            idStr += finMatch[0];
+            normalized = 'FIN' + normalizeKeyword(finMatch[1]).replace(/-/g, '');
+          }
+        }
         var lastTok = tokens.length ? tokens[tokens.length - 1] : null;
         // Un « ; » vaut un saut de ligne (dialecte historique : « Début Écrire 1 ; Fin » sur une ligne).
         var atLineStart = !lastTok || lastTok.type === TOKEN_TYPES.NEWLINE ||
@@ -539,8 +556,36 @@
     var declarations = [];
     var functions = [];
 
-    // Sections optionnelles dans n'importe quel ordre : VARIABLES ... et Fonction ...
+    // Sections optionnelles dans n'importe quel ordre : CONSTANTES ..., VARIABLES ... et Fonction ...
     while (true) {
+      if (this.match(TOKEN_TYPES.KEYWORD, 'CONSTANTES') || this.match(TOKEN_TYPES.KEYWORD, 'CONSTANTE')) {
+        var constOnSameLine = this.peek().type === TOKEN_TYPES.IDENTIFIER;
+        if (!constOnSameLine) this.skipNewlines();
+        while (this.peek().type === TOKEN_TYPES.IDENTIFIER) {
+          var next1 = this.peek(1);
+          var isConstAssign = (next1.type === TOKEN_TYPES.OPERATOR && next1.value === '=') ||
+                              next1.type === TOKEN_TYPES.ASSIGN ||
+                              (next1.type === TOKEN_TYPES.PUNCTUATION && next1.value === ':');
+          if (!isConstAssign) break;
+          var constNameTok = this.expect(TOKEN_TYPES.IDENTIFIER);
+          this.skipOptionalType();
+          if (!this.match(TOKEN_TYPES.OPERATOR, '=') && !this.match(TOKEN_TYPES.ASSIGN)) {
+            var curC = this.peek();
+            throw new Error('Erreur de syntaxe à la ligne ' + curC.line + ', colonne ' + curC.col + ' : « = » ou « ← » attendu après la constante ' + constNameTok.value + '.');
+          }
+          var constExpr = this.parseExpression();
+          declarations.push({ type: 'ConstantDeclaration', name: constNameTok.value, value: constExpr, line: constNameTok.line });
+          if (this.match(TOKEN_TYPES.PUNCTUATION, ',')) {
+            continue;
+          }
+          this.skipNewlines();
+          // En forme courte sans Début (`Constantes PI = 3.14` puis `r ← 5`), arrêter sur une affectation `←`.
+          if (constOnSameLine && this.peek().type === TOKEN_TYPES.IDENTIFIER && this.peek(1).type === TOKEN_TYPES.ASSIGN) {
+            break;
+          }
+        }
+        continue;
+      }
       if (this.match(TOKEN_TYPES.KEYWORD, 'VARIABLES') || this.match(TOKEN_TYPES.KEYWORD, 'VARIABLE') || this.match(TOKEN_TYPES.KEYWORD, 'VAR')) {
         this.skipNewlines();
         while (this.peek().type === TOKEN_TYPES.IDENTIFIER || (this.peek().type === TOKEN_TYPES.KEYWORD && this.peek().value === 'TABLEAU')) {
@@ -638,10 +683,10 @@
       if (tok.type === TOKEN_TYPES.KEYWORD && ['FIN', 'FINSI', 'SINON', 'SINONSI', 'FINPOUR', 'FINTANTQUE', 'JUSQU', 'JUSQUA', 'FINFONCTION', 'FINSELON', 'FINPROCEDURE'].indexOf(tok.value) !== -1) {
         break;
       }
-      // Deux mots : "FIN SI", "FIN POUR", "FIN TANT QUE", "FIN FONCTION"
+      // Deux mots : "FIN SI", "FIN POUR", "FIN TANT QUE", "FIN TANT-QUE", "FIN FONCTION"
       if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'FIN') {
         var next = this.peek(1);
-        if (next && next.type === TOKEN_TYPES.KEYWORD && ['SI', 'POUR', 'TANT', 'FONCTION', 'SELON', 'PROCEDURE'].indexOf(next.value) !== -1) {
+        if (next && next.type === TOKEN_TYPES.KEYWORD && ['SI', 'POUR', 'TANT', 'TANTQUE', 'FONCTION', 'SELON', 'PROCEDURE'].indexOf(next.value) !== -1) {
           break;
         }
       }
@@ -712,11 +757,14 @@
       return this.parseIfAfterSi(false, tok.line);
     }
 
-    // Pour <var> De <start> A <end> [Pas <step>] Faire ... FinPour
+    // Pour <var> (De | ← | <- | :=) <start> A <end> [Pas <step>] Faire ... FinPour
     if (tok.type === TOKEN_TYPES.KEYWORD && tok.value === 'POUR') {
       this.pos++;
       var loopVar = this.expect(TOKEN_TYPES.IDENTIFIER).value;
-      this.expectWord('DE');
+      if (!this.matchWord('DE') && !this.match(TOKEN_TYPES.ASSIGN)) {
+        var curPour = this.peek();
+        throw new Error('Erreur de syntaxe à la ligne ' + curPour.line + ', colonne ' + curPour.col + ' : attendu "De" ou "←" après Pour ' + loopVar + ', obtenu "' + curPour.value + '".');
+      }
       var startExpr = this.parseExpression();
       this.expectWord('A');
       var endExpr = this.parseExpression();
@@ -1179,6 +1227,7 @@
 
   function Interpreter(stdin) {
     this.scopes = [Object.create(null)];
+    this.constants = Object.create(null);
     this.functions = Object.create(null);
     this.stdinTokens = parseStdinTokens(stdin);
     this.stdinIdx = 0;
@@ -1200,6 +1249,10 @@
       const declaration = ast.declarations[d];
       if (declaration.type === 'TableauDeclaration') {
         this.execStatement(declaration);
+      } else if (declaration.type === 'ConstantDeclaration') {
+        const constKey = declaration.name.toLowerCase();
+        this.scopes[0][constKey] = this.evalExpression(declaration.value);
+        this.constants[constKey] = declaration.name;
       } else if (declaration.names) {
         // Déclaration scalaire : la variable existe dès le départ (0 ou chaîne vide).
         for (var v = 0; v < declaration.names.length; v++) {
@@ -1241,9 +1294,14 @@
   };
 
   /** Écrit dans la portée qui connaît déjà la variable, sinon dans la portée courante. */
-  Interpreter.prototype.setVariable = function (name, value) {
+  Interpreter.prototype.setVariable = function (name, value, node) {
+    var key = name.toLowerCase();
     var scope = this.lookupScope(name) || this.scopes[this.scopes.length - 1];
-    scope[name.toLowerCase()] = value;
+    if (scope === this.scopes[0] && Object.prototype.hasOwnProperty.call(this.constants, key)) {
+      var lineMsg = node && node.line ? ' (ligne ' + node.line + ')' : '';
+      throw new Error('Impossible de modifier la constante « ' + this.constants[key] + ' »' + lineMsg + '.');
+    }
+    scope[key] = value;
   };
 
   // ---------- Tableaux ----------
@@ -1350,7 +1408,7 @@
 
   Interpreter.prototype.writeTarget = function (target, value, node) {
     if (target.indices) this.writeIndex(target.name, target.indices, value, node);
-    else this.setVariable(target.name, value);
+    else this.setVariable(target.name, value, node);
   };
 
   // ---------- Instructions ----------
@@ -1407,13 +1465,13 @@
           if (target.indices) {
             this.writeIndex(target.name, target.indices, parsed, stmt);
           } else {
-            this.setVariable(target.name, parsed);
+            this.setVariable(target.name, parsed, stmt);
           }
         }
         break;
 
       case 'AssignmentStatement':
-        this.setVariable(stmt.variable, this.evalExpression(stmt.value));
+        this.setVariable(stmt.variable, this.evalExpression(stmt.value), stmt);
         break;
 
       case 'IndexedAssignmentStatement':

@@ -25,7 +25,7 @@
 
   /* Mots-clés : chaque mot dans ses deux graphies (avec et sans accent), en minuscules. */
   var KEYWORDS = [
-    'algorithme', 'algo', 'variable', 'variables', 'var',
+    'algorithme', 'algo', 'constante', 'constantes', 'variable', 'variables', 'var',
     'début', 'debut', 'fin',
     'tableau', 'fonction', 'finfonction',
     'procédure', 'procedure', 'finprocédure', 'finprocedure',
@@ -63,7 +63,8 @@
   var RE_NUMBER = /[0-9]+(?:\.[0-9]+)?/y;
   var RE_WORD = /[\p{L}_][\p{L}\p{M}\p{N}_]*/uy;
   var RE_JUSQU = /jusqu['’][aà](?![\p{L}\p{M}\p{N}_])/iuy;
-  var RE_TANT_QUE = /tant[ \t]+que(?![\p{L}\p{M}\p{N}_])/iuy;
+  var RE_TANT_QUE = /tant(?:[ \t]+|-)que(?![\p{L}\p{M}\p{N}_])/iuy;
+  var RE_FIN_HYPHEN = /fin-(?:si|pour|tantque|tant-que|fonction|selon|proc[eé]dure)(?![\p{L}\p{M}\p{N}_])/iuy;
   var RE_STRING_DQ = /"(?:[^"\\]|\\.)*"?/y;
   var RE_STRING_SQ = /'(?:[^'\\]|\\.)*'?/y;
   var RE_OPERATOR = new RegExp(OPERATOR_RE_SOURCE, 'uy');
@@ -181,10 +182,14 @@
         emit('string', m[0]); pos += m[0].length; continue;
       }
 
-      if ((m = matchAt(RE_OPERATOR))) { emit('operator', m[0]); pos += m[0].length; continue; }
+      if ((m = matchAt(RE_OPERATOR))) {
+        if (sawPour && (m[0] === '←' || m[0] === '<-' || m[0] === ':=')) sawDe = true;
+        emit('operator', m[0]); pos += m[0].length; continue;
+      }
 
       if ((m = matchAt(RE_JUSQU))) { emit('keyword', m[0]); pos += m[0].length; continue; }
       if ((m = matchAt(RE_TANT_QUE))) { emit('keyword', m[0]); pos += m[0].length; continue; }
+      if ((m = matchAt(RE_FIN_HYPHEN))) { emit('keyword', m[0]); pos += m[0].length; continue; }
 
       if ((m = matchAt(RE_WORD))) {
         var word = m[0];

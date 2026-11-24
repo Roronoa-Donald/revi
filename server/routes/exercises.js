@@ -440,7 +440,8 @@ async function exerciseRoutes(fastify) {
 
     const feedback = await publicFeedback(exercise, report, code);
     const providerStopped = feedback.stop && PROVIDER_STOP_REASONS.has(feedback.stop.reason);
-    const resolvedUserId = resolveDbUserId(user);
+    const isComplement = exercises.isComplementExercise(exercise);
+    const resolvedUserId = isComplement ? null : resolveDbUserId(user);
     if (!providerStopped) {
       const solved = report.total > 0 && report.passed === report.total;
       await recordAttempt(key, exercise.id, solved, {
@@ -496,7 +497,7 @@ async function exerciseRoutes(fastify) {
 
     attempt.solutionRevealed = true;
     attemptStore.set(attemptKey(key, exercise.id), attempt);
-    if (resolvedUserId != null) {
+    if (resolvedUserId != null && !exercises.isComplementExercise(exercise)) {
       await db.upsertExerciseAttempt(resolvedUserId, exercise.id, {
         solved: Boolean(attempt.solved),
         incrementAttempts: false,

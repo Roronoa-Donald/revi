@@ -168,16 +168,20 @@ function extractBashSpan(text) {
 const PKG_CONTEXT = new Set(['paquet', 'paquets', 'package', 'install', 'installe', 'installer', 'update', 'upgrade', 'full-upgrade']);
 
 function extractBashProse(text) {
-  const words = String(text || '').split(/[\s,;:.!?()«»"'’`]+/).filter(Boolean);
   const out = [];
-  words.forEach((w, i) => {
-    if (!KNOWN_COMMANDS.has(w) || PROSE_AMBIGUOUS.has(w)) return;
-    const prev = i > 0 ? words[i - 1].toLowerCase() : '';
-    if (PKG_CONTEXT.has(prev)) return;
-    out.push({ kind: 'command', item: w });
-    const next = words[i + 1];
-    if (next && FLAG_RE.test(next)) out.push({ kind: 'option', item: w + ' ' + next, cmd: w, flag: next });
-  });
+  // Découpage par proposition/ponctuation : PKG_CONTEXT ne s'applique qu'à un mot directement contigu
+  // sans ponctuation intermédiaire (« apt full-upgrade tree » OK ; « les paquets. chmod 755 » détecte chmod).
+  for (const clause of String(text || '').split(/[,;:.!?()«»"'’`\n]+/)) {
+    const words = clause.split(/\s+/).filter(Boolean);
+    words.forEach((w, i) => {
+      if (!KNOWN_COMMANDS.has(w) || PROSE_AMBIGUOUS.has(w)) return;
+      const prev = i > 0 ? words[i - 1].toLowerCase() : '';
+      if (PKG_CONTEXT.has(prev)) return;
+      out.push({ kind: 'command', item: w });
+      const next = words[i + 1];
+      if (next && FLAG_RE.test(next)) out.push({ kind: 'option', item: w + ' ' + next, cmd: w, flag: next });
+    });
+  }
   return out;
 }
 

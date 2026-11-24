@@ -174,6 +174,143 @@ describe('2. Interpréteur pédagogique de pseudo-code (pseudo-code-engine.js)',
     assert.equal(res.status, 'compile_error');
     assert.match(res.compileError, /Erreur de syntaxe/);
   });
+
+  test('Syntaxe du support : Fin-Si, Fin-Pour, Pour i ← a à b faire', async () => {
+    const code = `
+    Algorithme SommePairs
+    Variables
+      i, s : Entier
+    Début
+      s ← 0
+      Pour i ← 1 à 6 faire
+        Si i mod 2 = 0 Alors
+          s ← s + i
+        Fin-Si
+      Fin-Pour
+      Écrire(s)
+    Fin
+    `;
+    const res = await pseudoCode.execute(code, '');
+    assert.equal(res.status, 'success', res.compileError || res.stderr);
+    assert.equal(res.stdout.trim(), '12');
+
+    // Vérifie aussi <- et := avec Pas dans Pour
+    const codePas = `
+    Début
+      s ← 0
+      Pour i <- 10 à 2 Pas -2 faire
+        s ← s + i
+      Fin-pour
+      Afficher(s)
+    Fin
+    `;
+    const resPas = await pseudoCode.execute(codePas, '');
+    assert.equal(resPas.status, 'success', resPas.compileError || resPas.stderr);
+    assert.equal(resPas.stdout.trim(), '30');
+  });
+
+  test('Syntaxe du support : Tant-que, Fin-Tantque, Fin Tant-que, Fin-Tant-que', async () => {
+    const code1 = `
+    Début
+      j ← 1
+      Tant-que j <= 4 faire
+        Écrire(j)
+        j ← j + 1
+      Fin-Tantque
+    Fin
+    `;
+    const res1 = await pseudoCode.execute(code1, '');
+    assert.equal(res1.status, 'success', res1.compileError || res1.stderr);
+    assert.equal(res1.stdout.trim(), '1\n2\n3\n4');
+
+    const code2 = `
+    Début
+      j ← 3
+      Tant-que j > 0 Faire
+        Afficher("k=", j)
+        j ← j - 1
+      Fin Tant-que
+    Fin
+    `;
+    const res2 = await pseudoCode.execute(code2, '');
+    assert.equal(res2.status, 'success', res2.compileError || res2.stderr);
+    assert.equal(res2.stdout.trim(), 'k= 3\nk= 2\nk= 1');
+
+    const code3 = `
+    Début
+      j ← 2
+      Tantque j > 0 Faire
+        j ← j - 1
+      Fin-Tant-que
+      Écrire(j)
+    Fin
+    `;
+    const res3 = await pseudoCode.execute(code3, '');
+    assert.equal(res3.status, 'success', res3.compileError || res3.stderr);
+    assert.equal(res3.stdout.trim(), '0');
+  });
+
+  test('Syntaxe du support : Constantes X=… (une ligne, bloc, lecture seule)', async () => {
+    const codeInline = `
+    Algorithme Aire
+    Constantes PI=3.14
+    Variables
+      r : Réel
+    Début
+      Lire(r)
+      Écrire(PI * r * r)
+    Fin
+    `;
+    const resInline = await pseudoCode.execute(codeInline, '10');
+    assert.equal(resInline.status, 'success', resInline.compileError || resInline.stderr);
+    assert.equal(resInline.stdout.trim(), '314');
+
+    const codeBlock = `
+    Constantes
+      TVA = 0.2
+      SEUIL = 100
+    Début
+      Afficher(SEUIL * (1 + TVA))
+    Fin
+    `;
+    const resBlock = await pseudoCode.execute(codeBlock, '');
+    assert.equal(resBlock.status, 'success', resBlock.compileError || resBlock.stderr);
+    assert.equal(resBlock.stdout.trim(), '120');
+
+    // Sans Début : Constantes sur une ligne suivi d'une affectation ←
+    const codeShort = `
+    Constantes PI = 3.14
+    r ← 2
+    Écrire(PI * r)
+    `;
+    const resShort = await pseudoCode.execute(codeShort, '');
+    assert.equal(resShort.status, 'success', resShort.compileError || resShort.stderr);
+    assert.equal(resShort.stdout.trim(), '6.28');
+
+    // Tentative de modification d'une constante -> erreur d'exécution explicite
+    const codeMutate = `
+    Constantes PI = 3.14
+    Début
+      PI ← 4
+    Fin
+    `;
+    const resMutate = await pseudoCode.execute(codeMutate, '');
+    assert.equal(resMutate.status, 'runtime_error');
+    assert.match(resMutate.stderr, /constante/i);
+  });
+
+  test('Non-régression : variable nommée fin dans une soustraction (fin - 1) et Afficher', async () => {
+    const code = `
+    Début
+      fin ← 10
+      x ← fin - 1
+      Afficher("Résultat :", x)
+    Fin
+    `;
+    const res = await pseudoCode.execute(code, '');
+    assert.equal(res.status, 'success', res.compileError || res.stderr);
+    assert.equal(res.stdout.trim(), 'Résultat : 9');
+  });
 });
 
 describe('3. Routeur d’exécution et provenance (execution-router.js)', () => {

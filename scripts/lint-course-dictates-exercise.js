@@ -174,7 +174,8 @@ function unitsOf(ex, exLang, primaryLang) {
 function escapeTermRe(term) {
   const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]");
   const allCaps = term === term.toUpperCase() && /[A-ZÀ-ÖØ-Þ]/.test(term);
-  return new RegExp('(?<![\\p{L}\\p{N}/._-])' + esc + '(?![\\p{L}\\p{N}/._-])', allCaps ? 'gu' : 'giu');
+  // Autorise un point final de phrase (ex. « /etc/sudoers. », « visudo. ») tout en bloquant les extensions (.py, .conf).
+  return new RegExp('(?<![\\p{L}\\p{N}/._-])' + esc + '(?![\\p{L}\\p{N}/_-]|\\.[A-Za-z0-9_])', allCaps ? 'gu' : 'giu');
 }
 
 function extractAnalyseConcepts(text, reg) {
@@ -207,7 +208,8 @@ function extractMixedAnalyseConcepts(text, reg, index, chapter) {
     for (const term of n.match || []) {
       if (!term || term.includes(':')) continue;
       const low = term.toLowerCase();
-      if (term.length < 3 || MIXED_PROSE_GENERIC.has(low)) continue;
+      const allCaps = term === term.toUpperCase() && /[A-ZÀ-ÖØ-Þ]/.test(term);
+      if (term.length < 2 || (term.length === 2 && !allCaps) || MIXED_PROSE_GENERIC.has(low)) continue;
       const entry = index.lookup(term);
       const effChapter = entry ? Math.min(entry.chapter, n.chapter) : n.chapter;
       terms.push({ term, kind: 'concept', chapter: effChapter });
@@ -232,7 +234,14 @@ function extractMixedAnalyseConcepts(text, reg, index, chapter) {
 
 function looksLikePseudoCode(span) {
   const s = String(span || '');
-  return /←|\b(?:Algorithme|Variables?|Début|Fin(?:Si|Pour|TantQue|Selon|Fonction|Procédure)?|Écrire|Lire|Alors|Sinon|Pour\b.*\bFaire|TantQue|Répéter|Jusqu['’]à|Selon|Fonction|Procédure|Retourner|Tableau|Échanger|SortirDeBoucle|Formater|DIV|MOD)\b/.test(s);
+  return /←|\b(?:Algorithme|Constantes?|Variables?|Début|Fin(?:[-\s]?(?:Si|Pour|Tant-?[Qq]ue|Selon|Fonction|Procédure))?|Écrire|Lire|Alors|Sinon|Pour\b.*\b(?:De|←|<-|:=)\b|Tant-?[Qq]ue|Tant\s+que|Répéter|Jusqu['’]à|Selon|Fonction|Procédure|Retourner|Tableau|Échanger|SortirDeBoucle|Formater|Longueur|Abs|Afficher|Booléen|VRAI|FAUX|DIV|MOD)\b/.test(s);
+}
+
+/** Ligne autonome de pseudo-code (hors prose française comme « Pour chaque cas… » ou étiquette `[Cas 1]`). */
+function isPseudoCodeLine(line) {
+  const s = String(line || '').trim();
+  if (!s || /^\[/.test(s)) return false;
+  return /^(?:Algorithme\s+\w|Constantes?\b|Variables?\b|Début\b|Fin(?:[-\s]?(?:Si|Pour|Tant-?[Qq]ue|Selon|Fonction|Procédure))?\b|Si\b.*\bAlors\b|Sinon(?:\s+Si)?\b|Pour\s+[A-Za-z_]\w*\s+(?:[Dd]e|←|<-|:=)|Tant-?[Qq]ue\b|Tant\s+que\b|Répéter\b|Jusqu['’]à\b|Selon\b.*\bFaire\b|Fonction\s+\w|Procédure\s+\w|Retourner\b|Tableau\s+\w+\s*\[|Écrire(?:\s*\(|\s+["A-Za-z_])|Lire(?:\s*\(|\s+[A-Za-z_])|Échanger\b|SortirDeBoucle\b|[A-Za-z_]\w*(?:\[[^\]]+\])?\s*(?:←|<-|:=))/.test(s);
 }
 
 function extractPythonSpanTerms(span, reg) {
@@ -276,10 +285,21 @@ function elementsOf(unit, primaryLang, index, pyResults, reg) {
       else if (primaryLang === 'pseudo' && looksLikePseudoCode(unit.text)) {
         elements.push(...pseudo.extractPseudo(unit.text, { isPhrase: (p) => index.lookup(p) !== null }));
       } else if (primaryLang === 'python') {
+        const pyRes = pyResults.get(unit.uid);
+        if (pyRes && pyRes.ok && pyRes.elements.length) {
+          elements.push(...pyRes.elements);
+        }
         elements.push(...extractPythonSpanTerms(unit.text, reg));
       }
     } else if (primaryLang === 'bash') {
       elements.push(...bash.extractBashProse(unit.text));
+    } else if (primaryLang === 'pseudo') {
+      // Lignes de pseudo-code en texte brut (ex. starter/solution/énoncé sans <code>) : passer par extractPseudo.
+      for (const line of String(unit.text || '').split('\n')) {
+        if (isPseudoCodeLine(line)) {
+          elements.push(...pseudo.extractPseudo(line, { isPhrase: (p) => index.lookup(p) !== null }));
+        }
+      }
     }
     elements.push(...extractMixedAnalyseConcepts(unit.text, reg, index, ch));
     return { elements };
@@ -360,8 +380,9 @@ function lintCourse(course, opts = {}) {
   }
   result.langs = [...courseLangs];
 
-  const index = notions.buildIndex(reg, { ci: lang === 'pseudo' || lang === 'analyse' });
+  const csIndex = notions.buildIndex(reg, { ci: false });
   const ciIndex = notions.buildIndex(reg, { ci: true });
+  const indexForLang = (l) => (l === 'pseudo' || l === 'analyse' ? ciIndex : csIndex);
   const linted = exercises.filter((e) => courseLangs.has(LANG_OF[e.language]));
   result.uncovered = uncoveredOf(exercises.filter((e) => !courseLangs.has(LANG_OF[e.language])));
   result.checked = linted.length;
@@ -374,7 +395,7 @@ function lintCourse(course, opts = {}) {
   }
 
   let pyResults = new Map();
-  const pyUnits = units.filter((u) => u.lang === 'python');
+  const pyUnits = units.filter((u) => u.lang === 'python' || (u.lang === 'analyse' && lang === 'python' && u.kind === 'span'));
   if (pyUnits.length) {
     const batch = pyUnits.map((u) => ({ id: u.uid, code: u.text }));
     const run = python.extractPython(batch, { python: opts.python });
@@ -408,15 +429,17 @@ function lintCourse(course, opts = {}) {
   for (const unit of units) {
     const ex = unit.ex;
     const migrated = isMigrated(reg, ex.chapter) && !legacy.has(ex.id);
-    const lookupIndex = unit.lang === 'analyse' ? ciIndex : index;
-    const { elements, parseError } = elementsOf(unit, lang, lookupIndex, pyResults, reg);
+    const unitIndex = indexForLang(unit.lang);
+    const { elements, parseError } = elementsOf(unit, lang, unitIndex, pyResults, reg);
     if (parseError) {
       const message = ex.id + ' (' + unit.source + ') : ' + parseError;
       if (migrated && unit.kind === 'code') errors.push(course + ' : non analysable, ' + message);
       else result.unparsed.push({ exercise: ex.id, source: unit.source, message: parseError });
     }
     for (const el of elements) {
-      const elIndex = el.kind === 'concept' ? ciIndex : index;
+      const elIndex = el.kind === 'concept'
+        ? ciIndex
+        : (unit.lang === 'analyse' ? indexForLang(lang) : unitIndex);
       for (const cand of candidatesOf(el, elIndex)) {
         if (cand.entry && cand.entry.chapter <= ex.chapter) continue;
         const exc = exceptions.find((e) => e && e.exercise === ex.id && e.item === cand.item);

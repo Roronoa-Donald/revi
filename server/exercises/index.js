@@ -6,6 +6,8 @@
  * systématiquement `tests` et `solution`.
  */
 
+const courseConfig = require('./course-config');
+
 const RAW_EXERCISES = {
   'b1-python': require('./b1-python'),
   'b1-c-cpp': require('./b1-c-cpp'),
@@ -290,4 +292,14 @@ function buildTakeaway(exercise) {
   return `Objectif clé : ${goal}. Réflexe à retenir : ${pitfall}${hint}`;
 }
 
-module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue, machineProblems };
+function isComplementChapter(courseId, chapter) {
+  const cfg = Object.prototype.hasOwnProperty.call(courseConfig, courseId) ? courseConfig[courseId] : null;
+  return Boolean(cfg && Array.isArray(cfg.complementChapters) && cfg.complementChapters.includes(Number(chapter)));
+}
+
+function isComplementExercise(exercise) {
+  if (!exercise || typeof exercise !== 'object') return false;
+  return isComplementChapter(exercise.course, exercise.chapter);
+}
+
+module.exports = { getExercise, listExercises, toClient, buildTakeaway, validateCatalogue, machineProblems, isComplementChapter, isComplementExercise };

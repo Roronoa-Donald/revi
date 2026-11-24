@@ -86,14 +86,16 @@ const chapter = {
       notions: ['kw.algorithme', 'kw.ecrire'],
       explanation:
         '<p>Un algorithme commence par son <strong>en-tête</strong> (le mot <code>Algorithme</code> suivi de son nom), puis son corps, placé entre ' +
-        '<code>Début</code> et <code>Fin</code>. L’instruction <code>Écrire</code> affiche quelque chose à l’écran.</p>' +
-        '<div class="pseudo">Algorithme Bonjour<br>Début<br>&nbsp;&nbsp;Écrire "Bonjour"<br>Fin</div>' +
+        '<code>Début</code> et <code>Fin</code>. Dans le support B1, l’instruction <code>Écrire(…)</code> affiche quelque chose à l’écran.</p>' +
+        '<div class="pseudo">Algorithme Bonjour<br>Début<br>&nbsp;&nbsp;Écrire("Bonjour")<br>Fin</div>' +
         '<div class="out">Bonjour</div>' +
         '<p>Ce qui est entre guillemets est un <strong>texte</strong> : il s’affiche tel quel, espaces comprises. Plusieurs éléments séparés par une virgule ' +
         's’affichent les uns à la suite des autres sur la même ligne ; chaque nouvelle instruction <code>Écrire</code> commence une nouvelle ligne. ' +
         'Sans guillemets, une expression comme <code>4 + 1</code> est un <strong>calcul</strong> : c’est son résultat qui s’affiche.</p>' +
-        '<div class="pseudo">Algorithme Essai<br>Début<br>&nbsp;&nbsp;Écrire "Salut ", "Tom"<br>&nbsp;&nbsp;Écrire "4 + 1"<br>&nbsp;&nbsp;Écrire 4 + 1<br>Fin</div>' +
-        '<div class="out">Salut Tom\n4 + 1\n5</div>',
+        '<div class="pseudo">Algorithme Essai<br>Début<br>&nbsp;&nbsp;Écrire("Salut ", "Tom")<br>&nbsp;&nbsp;Écrire("4 + 1")<br>&nbsp;&nbsp;Écrire(4 + 1)<br>Fin</div>' +
+        '<div class="out">Salut Tom\n4 + 1\n5</div>' +
+        '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur du cours accepte aussi <code>Écrire "Bonjour"</code> sans parenthèses, ' +
+        'ainsi que le synonyme <code>Afficher(…)</code> rencontré dans les diapos d’introduction (note : <code>Écrire</code> concatène directement ses arguments, tandis qu’<code>Afficher</code> les sépare par une espace).</p>',
       analogy:
         'une lettre officielle : le titre en haut (<code>Algorithme</code>), la formule d’ouverture (<code>Début</code>), le message prononcé à voix haute (<code>Écrire</code>), puis la signature de clôture (<code>Fin</code>).',
       worked: {
@@ -120,13 +122,14 @@ const chapter = {
         '<ul>' +
         '<li><strong>Identificateur :</strong> le nom d’une variable ou de l’algorithme. Il est formé de lettres, de chiffres et du tiret bas <code>_</code> uniquement, sans espace ni tiret <code>-</code>, et ne commence jamais par un chiffre : <code>longueur_1</code> est valide, <code>1longueur</code>, <code>ma longueur</code> et <code>longueur-1</code> ne le sont pas.</li>' +
         '<li><strong>Type :</strong> la nature de ce que la boîte contient : <code>Entier</code> (nombre sans virgule : <code>5</code>, <code>-12</code>), <code>Réel</code> (<code>3.14</code>) et <code>Chaîne</code> (du texte).</li>' +
-        '<li><strong>Déclaration :</strong> avant <code>Début</code>, la ligne <code>Variable nom1, nom2 : Type</code> crée les boîtes.</li>' +
+        '<li><strong>Déclaration :</strong> avant <code>Début</code>, la section <code>Variables nom1, nom2 : Type</code> crée les boîtes (et <code>Constantes PI = 3.14</code> déclare une constante immuable).</li>' +
         '</ul>' +
         '<p>La flèche <code>←</code> (<strong>affectation</strong>) calcule d’abord ce qui est à sa <em>droite</em>, puis range le résultat dans la variable à sa <em>gauche</em>. ' +
         'Ce qui était dans la boîte est remplacé : l’ancienne valeur est perdue.</p>' +
-        '<div class="pseudo">Algorithme Boites<br>Variable a, b : Entier<br>Début<br>&nbsp;&nbsp;a ← 2<br>&nbsp;&nbsp;b ← a + 6<br>&nbsp;&nbsp;a ← b × 3<br>&nbsp;&nbsp;Écrire a<br>&nbsp;&nbsp;Écrire b<br>Fin</div>' +
+        '<div class="pseudo">Algorithme Boites<br>Variables a, b : Entier<br>Début<br>&nbsp;&nbsp;a ← 2<br>&nbsp;&nbsp;b ← a + 6<br>&nbsp;&nbsp;a ← b × 3<br>&nbsp;&nbsp;Écrire(a)<br>&nbsp;&nbsp;Écrire(b)<br>Fin</div>' +
         '<div class="out">24\n8</div>' +
-        '<p><strong>Au clavier.</strong> Dans l’éditeur, <code>←</code> peut aussi se taper <code>&lt;-</code> et <code>×</code> se tape <code>*</code>. Les parenthèses fixent l’ordre des calculs : <code>2 × (3 + 4)</code> donne 14. Une ligne qui commence par <code>//</code> est un commentaire ignoré à l’exécution.</p>',
+        '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur accepte indifféremment <code>Variables</code> ou <code>Variable</code>, <code>Constantes</code> ou <code>Constante</code>, ' +
+        'et au clavier <code>←</code> peut s’écrire <code>&lt;-</code> (et <code>×</code> s’écrit <code>*</code>). Les parenthèses fixent l’ordre des calculs : <code>2 × (3 + 4)</code> donne 14. Une ligne qui commence par <code>//</code> est un commentaire ignoré à l’exécution.</p>',
       analogy:
         'une boîte étiquetée qui ne contient qu’un seul papier à la fois : l’étiquette est l’identificateur, le papier est la valeur. Glisser un nouveau papier dans la boîte jette l’ancien.',
       worked: {
@@ -149,10 +152,10 @@ const chapter = {
       title: 'Lire une donnée : l’algorithme complet',
       notions: ['kw.lire'],
       explanation:
-        '<p><code>Lire x</code> attend que l’utilisateur saisisse une valeur au clavier et la range dans la variable <code>x</code>, qui doit avoir été déclarée. ' +
+        '<p><code>Lire(x)</code> (forme du support B1 ; la forme sans parenthèses <code>Lire x</code> est également acceptée) attend que l’utilisateur saisisse une valeur au clavier et la range dans la variable <code>x</code>, qui doit avoir été déclarée. ' +
         'Avec <code>Lire</code>, <code>←</code> et <code>Écrire</code>, un algorithme suit toujours le même fil : <strong>entrée</strong> (ce qu’on lit), ' +
         '<strong>traitement</strong> (ce qu’on calcule), <strong>sortie</strong> (ce qu’on écrit).</p>' +
-        '<div class="pseudo">Algorithme AireRectangle<br>Variable longueur, largeur, aire : Entier<br>Début<br>&nbsp;&nbsp;Écrire "Longueur ?"<br>&nbsp;&nbsp;Lire longueur<br>&nbsp;&nbsp;Écrire "Largeur ?"<br>&nbsp;&nbsp;Lire largeur<br>&nbsp;&nbsp;aire ← longueur × largeur<br>&nbsp;&nbsp;Écrire "Aire = ", aire<br>Fin</div>' +
+        '<div class="pseudo">Algorithme AireRectangle<br>Variables longueur, largeur, aire : Entier<br>Début<br>&nbsp;&nbsp;Écrire("Longueur ?")<br>&nbsp;&nbsp;Lire(longueur)<br>&nbsp;&nbsp;Écrire("Largeur ?")<br>&nbsp;&nbsp;Lire(largeur)<br>&nbsp;&nbsp;aire ← longueur × largeur<br>&nbsp;&nbsp;Écrire("Aire = ", aire)<br>Fin</div>' +
         '<p>Si l’utilisateur saisit 5 puis 3, l’écran affiche :</p>' +
         '<div class="out">Longueur ?\nLargeur ?\nAire = 15</div>',
       analogy:
@@ -175,7 +178,7 @@ const chapter = {
     },
     {
       title: 'La table de trace : dérouler un algorithme à la main',
-      notions: ['concept.trace'],
+      notions: ['concept.trace', 'concept.permutation'],
       explanation:
         '<p><strong>Définition.</strong> Dérouler un algorithme instruction par instruction en notant, dans une colonne par variable, la valeur après chaque ligne s’appelle construire sa ' +
         '<strong>table de trace</strong>. Une variable qui n’a pas encore reçu de valeur se note <code>?</code>.</p>' +
@@ -212,9 +215,9 @@ const chapter = {
     items: [
       { term: 'Algorithme', line: 'Suite finie, ordonnée et non ambiguë d’instructions ; 4 propriétés : fini, non ambigu, effectif, général.', example: 'Recette mesurée' },
       { term: 'Structure', line: 'En-tête, déclarations avant Début, instructions entre Début et Fin.', example: 'Algorithme Nom … Début … Fin' },
-      { term: 'Écrire', line: 'Affiche un texte entre guillemets tel quel, ou le résultat d’un calcul sans guillemets.', example: 'Écrire "Aire = ", a' },
-      { term: 'Variable & ←', line: 'Boîte typée (Entier, Réel, Chaîne) ; ← range la droite dans la gauche et écrase l’ancienne valeur.', example: 'Variable x : Entier ; x ← 5' },
-      { term: 'Lire', line: 'Attend une saisie clavier et la range dans la variable déclarée.', example: 'Lire longueur' },
+      { term: 'Écrire', line: 'Affiche un texte entre guillemets tel quel, ou le résultat d’un calcul sans guillemets (Écrire(…) ou Écrire …, Afficher accepté).', example: 'Écrire("Aire = ", a)' },
+      { term: 'Variables & ←', line: 'Boîte typée (Entier, Réel, Chaîne) ou constante (Constantes PI = 3.14) ; ← (ou <-) écrase l’ancienne valeur.', example: 'Variables x : Entier ; x ← 5' },
+      { term: 'Lire', line: 'Attend une saisie clavier et la range dans la variable déclarée (Lire(x) ou Lire x).', example: 'Lire(longueur)' },
       { term: 'Table de trace', line: 'Une colonne par variable, une ligne par instruction, ? avant première valeur.', example: 'Permuter avec une 3e variable' }
     ],
     pitfalls: [

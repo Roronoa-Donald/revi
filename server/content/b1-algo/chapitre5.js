@@ -30,23 +30,24 @@ const chapter = {
   },
 
   objectives: [
-    { text: '<strong>écrire</strong> une boucle <code>TantQue</code> lorsque le nombre de tours dépend d’une condition et peut être nul ;', covers: ['q1', 'q2', 'algo-c5-e4', 'algo-c5-e6', 'algo-c5-e1', 'algo-c5-e2', 'algo-c2-e3'] },
-    { text: '<strong>distinguer</strong> la condition de continuation de <code>TantQue</code> et la condition d’arrêt de <code>Répéter…Jusqu’à</code> ;', covers: ['q1', 'q3', 'q4', 'q5', 'algo-c5-e4', 'algo-c5-e5', 'algo-c5-e7'] },
-    { text: '<strong>justifier</strong> qu’une boucle se termine (variant entier décroissant), diagnostiquer une boucle infinie et utiliser <code>SortirDeBoucle</code> ;', covers: ['q6', 'q7', 'q8', 'algo-c5-e5'] },
+    { text: '<strong>écrire</strong> une boucle <code>Tant-que</code> lorsque le nombre de tours dépend d’une condition et peut être nul ;', covers: ['q1', 'q2', 'q8', 'algo-c5-e4', 'algo-c5-e6', 'algo-c5-e1', 'algo-c5-e2', 'algo-c2-e3'] },
+    { text: '<strong>distinguer</strong> la condition de continuation de <code>Tant-que</code> et la condition d’arrêt de <code>Répéter…Jusqu’à</code> ;', covers: ['q1', 'q3', 'q4', 'q5', 'algo-c5-e4', 'algo-c5-e5', 'algo-c5-e7'] },
+    { text: '<strong>justifier</strong> qu’une boucle se termine (variant entier décroissant) et diagnostiquer une boucle infinie (complément hors évaluation : <code>SortirDeBoucle</code>) ;', covers: ['q6', 'q7', 'algo-c5-e5'] },
     { text: '<strong>implémenter</strong> un algorithme à arrêt imprévisible comme la conjecture de Syracuse.', covers: ['q9', 'q10', 'algo-c5-e8', 'algo-c5-e3'] }
   ],
 
   blocks: [
     {
-      title: 'La boucle TantQue : tester avant d’entrer',
+      title: 'La boucle Tant-que : tester avant d’entrer',
       notions: ['kw.tantque'],
       explanation:
-        '<p>La boucle <code>TantQue condition Faire … FinTantQue</code> évalue sa condition <strong>avant</strong> chaque tour. ' +
+        '<p>La boucle du support B1 <code>Tant-que condition faire … Fin-Tantque</code> (ou <code>Fin Tant-que</code>) évalue sa condition <strong>avant</strong> chaque tour. ' +
         'Elle <strong>continue tant que la condition est vraie</strong> et s’arrête dès qu’elle devient fausse. ' +
         'Si la condition est déjà fausse au départ, le corps s’exécute <strong>0 fois</strong>.</p>' +
-        '<div class="pseudo">Algorithme Decompte<br>Variable compteur : Entier<br>Début<br>&nbsp;&nbsp;compteur ← 3<br>&nbsp;&nbsp;TantQue compteur &gt; 0 Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;compteur ← compteur - 1<br>&nbsp;&nbsp;FinTantQue<br>&nbsp;&nbsp;Écrire compteur<br>Fin</div>' +
+        '<div class="pseudo">Algorithme Decompte<br>Variables compteur : Entier<br>Début<br>&nbsp;&nbsp;compteur ← 3<br>&nbsp;&nbsp;Tant-que compteur &gt; 0 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;compteur ← compteur - 1<br>&nbsp;&nbsp;Fin-Tantque<br>&nbsp;&nbsp;Écrire(compteur)<br>Fin</div>' +
         '<div class="out">0</div>' +
-        '<p>Pour que la boucle avance, au moins une variable de la condition doit être <strong>initialisée avant <code>TantQue</code></strong> et <strong>modifiée dans le corps</strong>.</p>',
+        '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur accepte toutes les variantes : <code>Tant-que … faire … Fin-Tantque</code>, <code>Fin Tant-que</code>, <code>Fin-Tant-que</code>, <code>TantQue … Faire … FinTantQue</code> et <code>Tant que … Faire … Fin Tant que</code>.</p>' +
+        '<p>Pour que la boucle avance, au moins une variable de la condition doit être <strong>initialisée avant <code>Tant-que</code></strong> et <strong>modifiée dans le corps</strong>.</p>',
       analogy:
         'passer les articles d’un panier en caisse : tant qu’il reste au moins un article dans le panier (<code>condition = VRAI</code>), on le scanne et on le retire ; si le panier est vide dès le départ, on ne scanne rien (0 tour).',
       worked: {
@@ -72,7 +73,7 @@ const chapter = {
         '<p>La boucle <code>Répéter … Jusqu’à condition</code> exécute son corps <strong>d’abord</strong>, puis évalue la condition <strong>à la fin</strong> du tour : ' +
         'elle garantit donc <strong>au moins 1 exécution</strong>. Attention au sens du test (différence fondamentale avec <code>TantQue</code>) : ' +
         '<strong><code>TantQue</code> continue tant que sa condition est vraie, alors que <code>Répéter</code> s’arrête quand sa condition devient vraie</strong>.</p>' +
-        '<div class="pseudo">Algorithme MenuValide<br>Variable choix : Entier<br>Début<br>&nbsp;&nbsp;Répéter<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Entrez 1 pour continuer : "<br>&nbsp;&nbsp;&nbsp;&nbsp;Lire choix<br>&nbsp;&nbsp;Jusqu’à choix = 1<br>Fin</div>' +
+        '<div class="pseudo">Algorithme MenuValide<br>Variables choix : Entier<br>Début<br>&nbsp;&nbsp;Répéter<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("Entrez 1 pour continuer : ")<br>&nbsp;&nbsp;&nbsp;&nbsp;Lire(choix)<br>&nbsp;&nbsp;Jusqu’à choix = 1<br>Fin</div>' +
         '<p>Si l’utilisateur saisit <code>3</code> puis <code>1</code>, la boucle tourne deux fois puis s’arrête dès que <code>choix = 1</code> devient vrai. S’il saisit <code>1</code> dès le début, la boucle tourne une seule fois.</p>',
       analogy:
         'goûter une soupe puis décider d’arrêter de saler : on goûte au moins une fois (corps exécuté en premier) et on répète l’opération <em>jusqu’à</em> ce que l’assaisonnement soit bon (arrêt quand vrai).',
@@ -99,7 +100,7 @@ const chapter = {
         'qui <strong>diminue strictement d’au moins 1</strong> à chaque tour tout en restant bornée inférieurement (par exemple <code>compteur &gt;= 0</code>).</p>' +
         '<p><strong>Contre-exemple :</strong> un réel strictement positif <strong>divisé par deux</strong> à chaque tour (<code>x ← x / 2</code> avec <code>TantQue x &gt; 0</code>) diminue à chaque étape, mais en mathématiques exactes il reste toujours strictement positif sans jamais atteindre zéro ($1, 1/2, 1/4, \\dots &gt; 0$). ' +
         'Une diminution réelle non bornée par un pas entier ne garantit donc pas l’arrêt.</p>' +
-        '<p><strong>Sortie anticipée :</strong> l’instruction <code>SortirDeBoucle</code> interrompt immédiatement la boucle la plus interne qui la contient (utile par exemple pour arrêter une recherche dès qu’un élément est trouvé, Ch.6). On ne l’emploie que dans une boucle.</p>',
+        '<p><strong>Complément (hors évaluation du support B1) — sortie anticipée :</strong> l’instruction <code>SortirDeBoucle</code> interrompt immédiatement la boucle la plus interne qui la contient (utile par exemple pour arrêter une recherche dès qu’un élément est trouvé, Ch.6). On ne l’emploie que dans une boucle.</p>',
       analogy:
         'descendre un escalier marche par marche : on part d’un nombre entier de marches et on en descend au moins une à chaque pas, donc on atteint forcément le rez-de-chaussée ; avancer à chaque pas de la moitié de la distance restante vers un mur ne vous ferait jamais le toucher en théorie.',
       worked: {
@@ -147,7 +148,7 @@ const chapter = {
 
   memo: {
     items: [
-      { term: 'TantQue', line: 'Test AVANT : continue tant que la condition est VRAIE ; 0 tour possible.', example: 'TantQue n > 0 Faire … FinTantQue' },
+      { term: 'Tant-que', line: 'Test AVANT : continue tant que la condition est VRAIE ; 0 tour possible (équivalents : TantQue…FinTantQue, Fin Tant-que).', example: 'Tant-que n > 0 faire … Fin-Tantque' },
       { term: 'Répéter…Jusqu’à', line: 'Test APRÈS : s’arrête quand la condition devient VRAIE ; au moins 1 tour.', example: 'Répéter Lire x Jusqu’à x >= 0' },
       { term: 'Terminaison', line: 'Garantie par un entier borné en bas qui diminue strictement d’au moins 1 par tour.', example: 'n ← n - 1 vers 0 (pas x / 2 réel)' },
       { term: 'SortirDeBoucle', line: 'Quitte immédiatement la boucle englobante la plus proche.', example: 'Si trouve Alors SortirDeBoucle FinSi' },
@@ -266,36 +267,36 @@ const chapter = {
       notions: ['concept.terminaison', 'kw.tantque']
     },
     {
-      stem: 'Que fait l’instruction SortirDeBoucle placée dans une boucle TantQue ?',
+      stem: 'Quand choisit-on une boucle Tant-que plutôt qu’une boucle Pour ?',
       opts: [
-        'Elle redémarre la boucle depuis le début',
-        'Elle arrête tout l’ordinateur',
-        'Elle saute seulement l’instruction suivante',
-        'Elle quitte immédiatement la boucle la plus interne'
+        'Lorsqu’on connaît exactement le nombre de tours avant d’entrer',
+        'Uniquement pour calculer la somme des n premiers entiers',
+        'Pour garantir au moins une exécution même si la condition est fausse',
+        'Quand l’arrêt dépend d’une condition et que zéro tour reste possible'
       ],
       answer: 3,
-      exp: 'SortirDeBoucle interrompt sur-le-champ la boucle qui la contient et passe à l’instruction après FinTantQue.',
+      exp: 'Tant-que s’emploie quand le nombre d’itérations n’est pas fixé d’avance mais piloté par une condition testée avant chaque tour (0 tour possible).',
       refutations: {
-        '0': 'SortirDeBoucle met fin à la boucle ; elle ne la recommence pas.',
-        '1': 'L’algorithme continue normalement après la fin de la boucle.',
-        '2': 'Elle sort de toute la boucle, pas seulement d’une seule ligne.'
+        '0': 'Lorsque le nombre de tours est connu avant d’entrer dans la boucle, la boucle Pour est la structure adaptée.',
+        '1': 'La somme des n premiers entiers a un nombre de tours connu (n) : on la calcule naturellement avec Pour.',
+        '2': 'Garantir au moins une exécution relève de Répéter…Jusqu’à, pas de Tant-que qui teste avant le corps.'
       },
-      notions: ['kw.sortir']
+      notions: ['kw.tantque']
     },
     {
       stem: 'À propos de la conjecture de Syracuse, quelle affirmation est exacte ?',
       opts: [
         'Son arrêt n’est pas démontré pour tous les entiers positifs',
         'Elle fonctionne aussi pour n = 0 et atteint directement 1 en une seule étape',
-        'Le nombre total d’étapes pour atteindre 1 vaut toujours exactement n DIV 2',
+        'Le nombre total d’étapes pour atteindre 1 vaut toujours la moitié de n',
         'Elle s’écrit systématiquement avec une boucle Pour de 1 à n bornes comprises'
       ],
       answer: 0,
       exp: 'Malgré les vérifications informatiques jusqu’à de très grands nombres, aucune preuve générale n’existe encore pour tous les entiers positifs.',
       refutations: {
-        '1': 'Pour n = 0, 0 est pair et 0 DIV 2 = 0 : la boucle tourne à l’infini sans jamais atteindre 1.',
-        '2': 'Pour n = 27, il faut 111 étapes, loin de 27 DIV 2 = 13.',
-        '3': 'Le nombre d’étapes n’étant pas connu d’avance, il faut TantQue, pas Pour.'
+        '1': 'Pour n = 0, 0 est pair et sa moitié reste 0 : la boucle tourne à l’infini sans jamais atteindre 1.',
+        '2': 'Pour n = 27, il faut 111 étapes, bien au-delà de la moitié de 27.',
+        '3': 'Le nombre d’étapes n’étant pas connu d’avance, il faut Tant-que, pas Pour.'
       },
       notions: ['concept.syracuse']
     },
@@ -303,11 +304,11 @@ const chapter = {
       stem: 'Dans la suite de Syracuse, partant de n = 6, quelle est la valeur après deux étapes ?',
       opts: ['16', '10', '3', '5'],
       answer: 1,
-      exp: 'Étape 1 : 6 est pair → 6 DIV 2 = 3. Étape 2 : 3 est impair → 3 × 3 + 1 = 10.',
+      exp: 'Étape 1 : 6 est pair → 6 / 2 = 3. Étape 2 : 3 est impair → 3 × 3 + 1 = 10.',
       refutations: {
         '0': '16 arrive à la 4e étape (6 → 3 → 10 → 5 → 16).',
         '2': '3 est la valeur après 1 seule étape, pas après 2.',
-        '3': '5 arrive à la 3e étape (10 DIV 2 = 5).'
+        '3': '5 arrive à la 3e étape (la moitié de 10 vaut 5).'
       },
       notions: ['concept.syracuse']
     }

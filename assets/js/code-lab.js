@@ -552,6 +552,11 @@
     this.previewMode = root.getAttribute('data-preview') || '';
     this.language = root.getAttribute('data-language') || 'python';
     this.isAnalyse = this.language === 'analyse';
+    this.isComplement = Boolean(
+      root.getAttribute('data-complement') === '1'
+      || (typeof root.closest === 'function' && root.closest('[data-complement="1"]'))
+      || (typeof document !== 'undefined' && typeof document.querySelector === 'function' && document.querySelector('.tpl-complement'))
+    );
     // Machine du terminal simulé propre à l'exercice (JSON dans data-machine) ; absente = machine par défaut du moteur.
     this.machine = null;
     try {
@@ -1973,7 +1978,8 @@
           }
           self.saveAttemptState();
           // progress-sync.js écoute rd:exercise-attempt (miroir local ; le serveur reste la source de vérité).
-          if (!self.isAnalyse) self.emitAttempt(report, allPassed);
+          // Les chapitres compléments hors programme (data-complement="1") sont exclus de la maîtrise.
+          if (!self.isAnalyse && !self.isComplement) self.emitAttempt(report, allPassed);
         }
         self.refreshRevealState();
 
@@ -1994,7 +2000,7 @@
 
   /** Notifie la plateforme d'une tentative corrigée par le serveur (bulle jusqu'à document et window). */
   Lab.prototype.emitAttempt = function (report, solved) {
-    if (!this.exerciseId || typeof CustomEvent !== 'function') return;
+    if (this.isComplement || !this.exerciseId || typeof CustomEvent !== 'function') return;
     try {
       this.root.dispatchEvent(new CustomEvent('rd:exercise-attempt', {
         bubbles: true,

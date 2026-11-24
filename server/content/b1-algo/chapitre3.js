@@ -28,23 +28,24 @@ const chapter = {
   },
 
   objectives: [
-    { text: '<strong>écrire</strong> un test alternatif simple (<code>Si…Alors…FinSi</code>) et double (<code>Si…Alors…Sinon…FinSi</code>) ;', covers: ['q7', 'algo-c3-e6', 'algo-c3-e2'] },
+    { text: '<strong>écrire</strong> un test alternatif simple (<code>Si…Alors…Fin-Si</code>) et double (<code>Si…Alors…Sinon…Fin-Si</code>) ;', covers: ['q5', 'q7', 'q9', 'algo-c3-e6', 'algo-c3-e2'] },
     { text: '<strong>enchaîner</strong> plusieurs seuils avec <code>Sinon Si</code> en prouvant qu’au plus une branche s’exécute ;', covers: ['q1', 'q2', 'q3', 'algo-c3-e5', 'algo-c3-e1'] },
-    { text: '<strong>utiliser</strong> le choix multiple <code>Selon…Faire…FinSelon</code> pour comparer une variable à des valeurs discrètes ;', covers: ['q5', 'q9', 'algo-c3-e5', 'algo-c3-e7'] },
+    { text: '<strong>reconnaître</strong> le complément hors évaluation <code>Selon…Faire…FinSelon</code> pour des valeurs discrètes ;', covers: ['algo-c3-e5', 'algo-c3-e7'] },
     { text: '<strong>combiner</strong> des conditions avec <code>ET</code>, <code>OU</code>, <code>NON</code> en respectant leur priorité.', covers: ['q4', 'q6', 'q8', 'q10', 'algo-c3-e4', 'algo-c3-e3', 'algo-c3-e8'] }
   ],
 
   blocks: [
     {
-      title: 'Le test alternatif simple et double (Si…Alors…Sinon…FinSi)',
+      title: 'Le test alternatif simple et double (Si…Alors…Sinon…Fin-Si)',
       notions: ['kw.si', 'concept.conditions'],
       explanation:
         '<p>Une <strong>condition</strong> compare deux valeurs avec <code>=</code>, <code>≠</code> (ou <code>&lt;&gt;</code>), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> ' +
         'et renvoie <code>VRAI</code> ou <code>FAUX</code>. Le <strong>test alternatif simple</strong> n’exécute son bloc que si la condition est vraie ; ' +
-        'le <strong>test alternatif double</strong> ajoute une branche <code>Sinon</code> exécutée quand la condition est fausse.</p>' +
-        '<div class="pseudo">Algorithme Parite<br>Variable n : Entier<br>Début<br>&nbsp;&nbsp;Lire n<br>&nbsp;&nbsp;Si n MOD 2 = 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "pair"<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "impair"<br>&nbsp;&nbsp;FinSi<br>Fin</div>' +
-        '<p><strong>Écriture sur une ligne.</strong> Quand une branche ne contient qu’une seule instruction, le cours autorise aussi la forme courte en ligne : ' +
-        '<code>Si x &gt; 0 Alors Écrire "positif"</code> (sans obligation de saut de ligne, mais dès qu’il y a plusieurs instructions ou des tests imbriqués, la forme en bloc avec <code>FinSi</code> évite toute ambiguïté).</p>',
+        'le <strong>test alternatif double</strong> ajoute une branche <code>Sinon</code> exécutée quand la condition est fausse. Dans le support B1, le bloc se ferme par <code>Fin-Si</code> (ou <code>Fin si</code>).</p>' +
+        '<div class="pseudo">Algorithme Parite<br>Variables n : Entier<br>Début<br>&nbsp;&nbsp;Lire(n)<br>&nbsp;&nbsp;Si n MOD 2 = 0 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("pair")<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("impair")<br>&nbsp;&nbsp;Fin-Si<br>Fin</div>' +
+        '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur accepte indifféremment <code>Fin-Si</code>, <code>FinSi</code> et <code>Fin Si</code>. ' +
+        'Quand une branche ne contient qu’une seule instruction, la forme courte en ligne est aussi acceptée : ' +
+        '<code>Si x &gt; 0 Alors Écrire("positif")</code> (dès qu’il y a plusieurs instructions ou des tests imbriqués, la forme en bloc avec <code>Fin-Si</code> évite toute ambiguïté).</p>',
       analogy:
         'un aiguillage de train : le capteur vérifie une condition (voie libre ou occupée) et dirige le train sur une seule des deux voies, jamais sur les deux à la fois.',
       worked: {
@@ -68,7 +69,7 @@ const chapter = {
       notions: ['kw.sinonsi'],
       explanation:
         '<p>Quand il y a plus de deux issues mutuellement exclusives (par exemple <em>Admis</em>, <em>Rattrapage</em>, <em>Ajourné</em>), on utilise <code>Sinon Si</code> :</p>' +
-        '<div class="pseudo">Algorithme Verdict<br>Variable note : Entier<br>Début<br>&nbsp;&nbsp;Lire note<br>&nbsp;&nbsp;Si note &gt;= 10 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Admis"<br>&nbsp;&nbsp;Sinon Si note &gt;= 8 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Rattrapage"<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire "Ajourné"<br>&nbsp;&nbsp;FinSi<br>Fin</div>' +
+        '<div class="pseudo">Algorithme Verdict<br>Variables note : Entier<br>Début<br>&nbsp;&nbsp;Lire(note)<br>&nbsp;&nbsp;Si note &gt;= 10 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("Admis")<br>&nbsp;&nbsp;Sinon Si note &gt;= 8 Alors<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("Rattrapage")<br>&nbsp;&nbsp;Sinon<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire("Ajourné")<br>&nbsp;&nbsp;Fin-Si<br>Fin</div>' +
         '<p><strong>Règle fondamentale :</strong> dans une chaîne <code>Si … Sinon Si … Sinon</code>, les conditions sont testées dans l’ordre du haut vers le bas et <strong>au maximum une seule branche s’exécute</strong> (la première dont la condition vaut <code>VRAI</code>). ' +
         'S’il n’y a <strong>pas de <code>Sinon</code></strong> et que toutes les conditions sont fausses, <strong>aucune branche ne s’exécute</strong> (zéro branche) et l’exécution continue directement après <code>FinSi</code>.</p>',
       analogy:
@@ -90,10 +91,10 @@ const chapter = {
       practice: ['algo-c3-e1']
     },
     {
-      title: 'Le choix multiple : Selon…Faire…FinSelon',
+      title: 'Complément (hors évaluation) : le choix multiple Selon…Faire…FinSelon',
       notions: ['kw.selon'],
       explanation:
-        '<p>Lorsque l’on teste l’égalité d’<strong>une seule variable</strong> contre une liste de valeurs fixes (un menu 1..4, un numéro de jour 1..7), la structure <code>Selon</code> est plus lisible qu’une suite de <code>Sinon Si</code> :</p>' +
+        '<p><strong>Complément (hors évaluation du support B1).</strong> Lorsque l’on teste l’égalité d’<strong>une seule variable</strong> contre une liste de valeurs fixes (un menu 1..4, un numéro de jour 1..7), la structure <code>Selon</code> est plus lisible qu’une suite de <code>Sinon Si</code> :</p>' +
         '<div class="pseudo">Algorithme Menu<br>Variable choix : Entier<br>Début<br>&nbsp;&nbsp;Lire choix<br>&nbsp;&nbsp;Selon choix Faire<br>&nbsp;&nbsp;&nbsp;&nbsp;1 : Écrire "Ouvrir"<br>&nbsp;&nbsp;&nbsp;&nbsp;2 : Écrire "Enregistrer"<br>&nbsp;&nbsp;&nbsp;&nbsp;Sinon : Écrire "Choix inconnu"<br>&nbsp;&nbsp;FinSelon<br>Fin</div>' +
         '<p>Seul le cas correspondant à la valeur de <code>choix</code> s’exécute ; si aucun cas ne correspond, la branche <code>Sinon :</code> prend le relais (et s’il n’y a pas de <code>Sinon</code>, rien ne s’exécute). ' +
         'En revanche, pour des intervalles comme <code>note &gt;= 10</code> ou des conditions sur plusieurs variables, on garde <code>Si / Sinon Si</code>.</p>',
@@ -221,21 +222,21 @@ const chapter = {
       notions: ['concept.conditions', 'concept.operateurs-logiques']
     },
     {
-      stem: 'Dans quel cas la structure Selon…Faire…FinSelon est-elle la plus adaptée ?',
+      stem: 'Quelle différence sépare un test alternatif simple d’un test alternatif double ?',
       opts: [
-        'Comparer une variable à des valeurs fixes',
-        'Tester un intervalle de réels comme 0.0 <= x < 1.5 avec deux bornes',
-        'Combiner deux variables différentes a et b à l’aide de ET et de OU',
-        'Répéter une même série d’instructions dix fois de suite dans l’ordre'
+        'Le test double ajoute une branche Sinon pour le cas faux',
+        'Un test simple exige obligatoirement deux blocs Fin-Si',
+        'La forme simple s’écrit uniquement avec des entiers pairs',
+        'Chaque test double exécute toujours ses deux blocs à la suite'
       ],
       answer: 0,
-      exp: 'Selon aiguille directement selon les valeurs discrètes d’une même variable.',
+      exp: 'Un test simple n’a qu’une branche Alors (ignorée si la condition est fausse), alors qu’un test double ajoute une branche Sinon exécutée lorsque la condition vaut FAUX.',
       refutations: {
-        '1': 'Les intervalles de réels s’écrivent avec Si / Sinon Si, pas avec Selon.',
-        '2': 'Selon ne teste qu’une seule expression à la fois contre des constantes.',
-        '3': 'Selon choisit une branche une seule fois ; la répétition relève des boucles (chapitres 4 et 5).'
+        '1': 'Un test simple comme un test double se ferme par un seul Fin-Si (ou FinSi).',
+        '2': 'Un test alternatif simple accepte n’importe quelle condition booléenne, pas seulement des entiers pairs.',
+        '3': 'Dans un test double, une seule des deux branches (Alors ou Sinon) s’exécute, jamais les deux.'
       },
-      notions: ['kw.selon']
+      notions: ['kw.si', 'concept.conditions']
     },
     {
       stem: 'Que vaut l’expression (FAUX ET VRAI) OU (NON FAUX) ?',
@@ -262,7 +263,7 @@ const chapter = {
       notions: ['kw.si', 'concept.conditions']
     },
     {
-      stem: 'Pourquoi l’année 1900 n’est-elle pas bissextile selon la règle du calendrier ?',
+      stem: 'Pourquoi l’année 1900 n’est-elle pas bissextile d’après la règle du calendrier ?',
       opts: [
         'Elle n’est pas divisible par 4',
         'Elle est divisible par 400 mais pas par 4',
@@ -279,21 +280,21 @@ const chapter = {
       notions: ['concept.operateurs-logiques']
     },
     {
-      stem: 'Dans Selon code Faire (cas 1 et 2 uniquement, sans Sinon), que se passe-t-il si code = 5 ?',
+      stem: 'Dans un test alternatif, quelle est la différence entre = et ← ?',
       opts: [
-        'Aucune branche ne s’exécute et l’algorithme continue après FinSelon',
-        'Le premier cas (1) s’exécute automatiquement par défaut',
-        'Le dernier cas (2) s’exécute automatiquement par défaut',
-        'L’algorithme recommence depuis Début'
+        'Le signe = compare deux valeurs ; la flèche ← affecte',
+        'Une flèche ← teste une égalité dans une condition Si',
+        'Ces deux symboles sont strictement interchangeables partout',
+        'Seule la flèche ← s’utilise à l’intérieur d’un bloc Fin-Si'
       ],
       answer: 0,
-      exp: 'Sans branche Sinon, une valeur absente des cas n’exécute aucune instruction du Selon.',
+      exp: 'En pseudo-code, = sert à comparer deux valeurs dans une condition (renvoie VRAI ou FAUX), tandis que ← range une nouvelle valeur dans une variable.',
       refutations: {
-        '1': 'Un cas ne s’exécute jamais si sa valeur ne correspond pas à code.',
-        '2': 'Le dernier cas n’est pas un cas par défaut : seul Sinon joue ce rôle.',
-        '3': 'Selon ne fait jamais revenir au début de l’algorithme.'
+        '1': 'La flèche ← est réservée à l’affectation ; dans une condition Si, l’égalité se teste avec =.',
+        '2': 'Les confondre inverse test logique et modification de variable : chaque symbole a un rôle distinct.',
+        '3': 'On peut parfaitement écrire d’autres tests Si (avec =) à l’intérieur d’un bloc Si…Fin-Si.'
       },
-      notions: ['kw.selon']
+      notions: ['kw.si', 'concept.conditions']
     },
     {
       stem: 'Quelle est la priorité des trois opérateurs logiques du plus prioritaire au moins prioritaire ?',

@@ -242,4 +242,96 @@ describe('Tâche 2.2 : Intégrité DB progression, exams locaux et validation st
     assert.throws(() => db.toDbUserId(-3), /userId/i);
     assert.throws(() => db.toDbUserId('12abc'), /userId/i);
   });
+
+  test('Chapitres et exercices compléments (b1-algo Ch.6-10, b1-droit Ch.6) exclus de la maîtrise (API + DOM)', async (t) => {
+    const app = buildApp({ logger: false });
+    const origIsConnected = db.isConnected;
+    const origGetSession = db.getSessionByJti;
+    const origGetUser = db.getUserById;
+    const origUpsertCh = db.upsertChapterProgress;
+    const origUpsertEx = db.upsertExerciseAttempt;
+    const origSummary = db.getUserProgressSummary;
+
+    const writtenChapters = [];
+    const writtenExercises = [];
+
+    db.isConnected = () => true;
+    db.getSessionByJti = async (jti) => ({
+      jti, user_id: 606, is_valid: true,
+      expires_at: new Date(Date.now() + 3600 * 1000).toISOString()
+    });
+    db.getUserById = async (id) => ({
+      id, email: 'student606@example.com', display_name: 'Élève 606',
+      level: 'b2', is_active: true, subscription_status: 'active',
+      subscription_expires_at: new Date(Date.now() + 3600 * 1000).toISOString()
+    });
+    db.upsertChapterProgress = async (uid, courseId, chapterNum, checked) => {
+      writtenChapters.push({ uid, courseId, chapterNum, checked });
+      return { courseId, chapterNum, masteryChecked: checked };
+    };
+    db.upsertExerciseAttempt = async (uid, exerciseId, payload) => {
+      writtenExercises.push({ uid, exerciseId, payload });
+      return { exerciseId };
+    };
+    db.getUserProgressSummary = async () => ({ chapters: [], exercises: [], flashcards: [], exams: [] });
+
+    t.after(async () => {
+      db.isConnected = origIsConnected;
+      db.getSessionByJti = origGetSession;
+      db.getUserById = origGetUser;
+      db.upsertChapterProgress = origUpsertCh;
+      db.upsertExerciseAttempt = origUpsertEx;
+      db.getUserProgressSummary = origSummary;
+      await app.close();
+    });
+
+    const cookie = makeUserCookie(606, { jti: 'jti-606' });
+
+    // 1. /api/progress/chapter ignore un chapitre complément
+    const chRes = await app.inject({
+      method: 'POST',
+      url: '/api/progress/chapter',
+      cookies: cookie,
+      payload: { courseId: 'b1-algo', chapterNum: 6, masteryChecked: true }
+    });
+    assert.equal(chRes.statusCode, 200);
+    assert.equal(chRes.json().ignored, true);
+    assert.equal(chRes.json().reason, 'complement');
+    assert.equal(writtenChapters.length, 0);
+
+    // 2. /api/progress/sync ignore chapitres & exercices compléments mais synchronise le programme sourcé
+    const syncRes = await app.inject({
+      method: 'POST',
+      url: '/api/progress/sync',
+      cookies: cookie,
+      payload: {
+        chapters: [
+          { courseId: 'b1-algo', chapterNum: 1, masteryChecked: true },
+          { courseId: 'b1-algo', chapterNum: 6, masteryChecked: true },
+          { courseId: 'b1-droit', chapterNum: 6, masteryChecked: true }
+        ],
+        exercises: [
+          { exerciseId: 'algo-c1-e4', lastCode: 'Écrire("ok")' },
+          { exerciseId: 'algo-c6-e1', lastCode: 'Écrire("comp")' },
+          { exerciseId: 'dr-c6-e1', lastCode: 'analyse' }
+        ]
+      }
+    });
+    assert.equal(syncRes.statusCode, 200);
+    assert.equal(syncRes.json().synced.chapters, 1);
+    assert.equal(syncRes.json().synced.exercises, 1);
+    assert.deepEqual(writtenChapters.map(c => `${c.courseId}:${c.chapterNum}`), ['b1-algo:1']);
+    assert.deepEqual(writtenExercises.map(e => e.exerciseId), ['algo-c1-e4']);
+
+    // 3. DOM généré : tous les labs des chapitres compléments portent data-complement="1" et aucun data-mark-done
+    for (const [course, chapters] of [['b1-algo', [6, 7, 8, 9, 10]], ['b1-droit', [6]]]) {
+      for (const n of chapters) {
+        const html = fs.readFileSync(path.join(__dirname, '..', course, 'chapitres', `chapitre${n}.html`), 'utf8');
+        assert.equal((html.match(/data-mark-done/g) || []).length, 0, `${course} Ch.${n} ne doit pas avoir de case de maîtrise`);
+        const totalLabs = (html.match(/class="lab"/g) || []).length;
+        const compLabs = (html.match(/class="lab"[^>]*data-complement="1"/g) || []).length;
+        assert.ok(totalLabs > 0 && compLabs === totalLabs, `${course} Ch.${n} : ${compLabs}/${totalLabs} labs marqués data-complement="1"`);
+      }
+    }
+  });
 });

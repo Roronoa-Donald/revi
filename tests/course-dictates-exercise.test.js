@@ -503,8 +503,9 @@ test('cours mixtes : une notion ou commande ultérieure dans un exercice analyse
     assert.deepEqual(rBash.uncovered, []);
     assert.ok(rBash.findings.some((f) => f.item === 'chage' && f.blocking === true && f.taughtAt === 2), 'chage bloquant');
     assert.ok(rBash.findings.some((f) => f.item === 'visudo' && f.blocking === true && f.taughtAt === 3), 'visudo bloquant');
+    assert.ok(rBash.findings.some((f) => f.item === '/etc/sudoers' && f.blocking === true && f.taughtAt === 3), '/etc/sudoers. en fin de phrase bloquant');
 
-    // 2. Cours mixte python + analyse : `json` (Ch.5) cité dans un <code> d'un exercice analyse du Ch.1
+    // 2. Cours mixte python + analyse : `json` (Ch.5) + module `sqlite3` (absent du registre) dans <code> d'un exercice analyse du Ch.1
     fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-py'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-py/notions.json'), JSON.stringify({
       course: 'fx-mix-py', lang: 'python', version: 1,
@@ -518,35 +519,71 @@ test('cours mixtes : une notion ou commande ultérieure dans un exercice analyse
       root: tmp,
       exercises: [{
         id: 'fmp-c1-e1', course: 'fx-mix-py', chapter: 1, language: 'analyse',
-        brief: '<p>Indiquez le rôle de <code>json.load(f)</code>.</p>',
+        brief: '<p>Indiquez le rôle de <code>json.load(f)</code> et de <code>import sqlite3</code>.</p>',
         goal: '', hints: [], takeaway: '', starter: '[Cas 1]\nA_COMPLETER', solution: '[Cas 1]\ndict'
       }]
     });
     assert.deepEqual(rPy.errors, []);
     assert.equal(rPy.checked, 1);
     assert.ok(rPy.findings.some((f) => f.item === 'json' && f.blocking === true && f.taughtAt === 5), 'json bloquant');
+    assert.ok(rPy.findings.some((f) => f.item === 'sqlite3' && f.blocking === true && f.taughtAt === null), 'module Python jamais enseigné détecté');
 
-    // 3. Cours mixte pseudo + analyse : `TantQue` (Ch.5) dans un <pre> pseudo-code d'un exercice analyse du Ch.1
+    // 3. Cours mixte pseudo + analyse : `TantQue` (Ch.5) en <pre>, `Tableau` (Ch.6) dans starter brut et `ET` (Ch.3) en prose
     fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-pseudo'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-pseudo/notions.json'), JSON.stringify({
       course: 'fx-mix-pseudo', lang: 'pseudo', version: 1,
       migrated: { '1': true },
       notions: [
         { id: 'kw.ecrire', kind: 'construct', match: ['Écrire'], chapter: 1 },
-        { id: 'kw.tantque', kind: 'construct', match: ['TantQue', 'FinTantQue'], chapter: 5 }
+        { id: 'concept.log', kind: 'concept', match: ['ET', 'OU'], chapter: 3 },
+        { id: 'kw.tantque', kind: 'construct', match: ['TantQue', 'FinTantQue'], chapter: 5 },
+        { id: 'kw.tableau', kind: 'construct', match: ['Tableau'], chapter: 6 }
       ]
     }));
     const rPseudo = lintCourse('fx-mix-pseudo', {
       root: tmp,
       exercises: [{
         id: 'fmps-c1-e1', course: 'fx-mix-pseudo', chapter: 1, language: 'analyse',
-        brief: '<p>Tracez :</p><pre>TantQue n &gt; 0 Faire\n  Écrire n\nFinTantQue</pre>',
-        goal: '', hints: [], takeaway: '', starter: '[Cas 1]\nA_COMPLETER', solution: '[Cas 1]\n0'
+        brief: '<p>Tracez avec ET :</p><pre>TantQue n &gt; 0 Faire\n  Écrire n\nFinTantQue</pre>',
+        goal: '', hints: [], takeaway: '',
+        starter: '[Cas 1]\nTableau T[1..5] : Entiers\nA_COMPLETER',
+        solution: '[Cas 1]\n0'
       }]
     });
     assert.deepEqual(rPseudo.errors, []);
     assert.equal(rPseudo.checked, 1);
     assert.ok(rPseudo.findings.some((f) => f.item === 'TantQue' && f.blocking === true && f.taughtAt === 5), 'TantQue bloquant');
+    assert.ok(rPseudo.findings.some((f) => f.item === 'Tableau' && f.blocking === true && f.taughtAt === 6), 'Tableau dans starter brut bloquant');
+    assert.ok(rPseudo.findings.some((f) => f.item === 'ET' && f.blocking === true && f.taughtAt === 3), 'concept ET (2 lettres majuscules) bloquant');
+
+    // 4. Revue indépendante : PKG_CONTEXT ne masque JAMAIS une commande après ponctuation
+    const { extractBashProse } = require('../scripts/lib/lint/bash');
+    assert.deepEqual(extractBashProse('Exécutez apt full-upgrade tree'), []);
+    const afterPunct = extractBashProse('Installez les paquets. chmod 755 fichier ; après apt update, grep motif');
+    assert.ok(afterPunct.some((e) => e.kind === 'command' && e.item === 'chmod'), 'chmod après point détecté');
+    assert.ok(afterPunct.some((e) => e.kind === 'command' && e.item === 'grep'), 'grep après virgule détecté');
+
+    // 5. Revue indépendante : reg.langs multi-langages respecte la casse de chaque unit.lang
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-case'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-case/notions.json'), JSON.stringify({
+      course: 'fx-mix-case', lang: 'pseudo', langs: ['pseudo', 'bash'], version: 1,
+      migrated: { '1': true },
+      notions: [
+        { id: 'cmd.chmod', kind: 'command', match: ['chmod'], chapter: 1 },
+        { id: 'opt.chmod-r', kind: 'option', match: ['chmod -r'], chapter: 1 },
+        { id: 'opt.chmod-R', kind: 'option', match: ['chmod -R'], chapter: 2 }
+      ]
+    }));
+    const rCase = lintCourse('fx-mix-case', {
+      root: tmp,
+      exercises: [{
+        id: 'fmc-c1-e1', course: 'fx-mix-case', chapter: 1, language: 'shell',
+        brief: '<p>Modifiez récursivement.</p>',
+        goal: '', hints: [], takeaway: '',
+        starter: 'chmod -R 755 dossier\n', solution: 'chmod -R 755 dossier\n'
+      }]
+    });
+    assert.ok(rCase.findings.some((f) => f.item === 'chmod -R' && f.blocking === true && f.taughtAt === 2), 'chmod -R reste sensible à la casse en bash');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
