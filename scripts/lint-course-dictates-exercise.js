@@ -403,23 +403,10 @@ function lintCourse(course, opts = {}) {
     if (run.fatal) errors.push(course + ' : ' + run.fatal);
   }
 
-  // Ateliers historiques (registre `legacy`) : scripts Bash conservés tels quels pour la progression des élèves (identifiants figés), hors
-  // programme du chapitre reconstruit. Leurs constats restent RAPPORTÉS (marqués `legacy`) mais ne bloquent pas. Garde-fous : la liste est
-  // explicite, motivée, ne désigne que des exercices existants du cours écrits en `shell` (jamais un exercice V2 : terminal simulé ou grille).
-  const legacy = new Set();
+  // L'exemption « legacy » a été retirée (décision du propriétaire, 2026-11-24) :
+  // aucun registre ne peut plus exempter des exercices hors programme (ils doivent être archivés).
   if (reg.legacy !== undefined) {
-    const list = reg.legacy && Array.isArray(reg.legacy.exercises) ? reg.legacy.exercises : null;
-    if (!list || typeof reg.legacy.reason !== 'string' || !reg.legacy.reason.trim()) {
-      errors.push(course + ' : « legacy » doit porter une raison et une liste d\'exercices');
-    } else {
-      for (const id of list) {
-        const target = exercises.find((e) => e.id === id);
-        if (!target) errors.push(course + ' : atelier historique inconnu « ' + id + ' »');
-        else if (target.language !== 'shell') errors.push(course + ' : « ' + id + ' » n\'est pas un atelier Bash (langage ' + target.language + ') : exemption refusée');
-        else if (Number.isInteger(target.position) || target.contract) errors.push(course + ' : « ' + id + ' » est un exercice V2 (position ou contrat) : exemption refusée');
-        else legacy.add(id);
-      }
-    }
+    errors.push(course + ' : le champ « legacy » a été retiré : archiver les exercices hors programme au lieu de les exempter');
   }
   const exceptions = Array.isArray(reg.exceptions) ? reg.exceptions : [];
   const usedExceptions = new Set();
@@ -428,7 +415,7 @@ function lintCourse(course, opts = {}) {
 
   for (const unit of units) {
     const ex = unit.ex;
-    const migrated = isMigrated(reg, ex.chapter) && !legacy.has(ex.id);
+    const migrated = isMigrated(reg, ex.chapter);
     const unitIndex = indexForLang(unit.lang);
     const { elements, parseError } = elementsOf(unit, lang, unitIndex, pyResults, reg);
     if (parseError) {
@@ -459,8 +446,7 @@ function lintCourse(course, opts = {}) {
           item: cand.item,
           // Chapitre sentinelle déclaré (review.sentinelChapter) = notion absente des leçons réelles : « jamais enseigné ».
           taughtAt: cand.entry && cand.entry.chapter !== (reg.review && reg.review.sentinelChapter) ? cand.entry.chapter : null,
-          blocking: migrated,
-          ...(legacy.has(ex.id) ? { legacy: true } : {})
+          blocking: migrated
         });
       }
     }

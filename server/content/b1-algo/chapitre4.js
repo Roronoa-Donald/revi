@@ -12,7 +12,7 @@ const chapter = {
   n: 4,
   title: 'Boucles : Pour',
   short: 'Boucle Pour',
-  toc: 'Compteur borné Pour…De…À, pas positif ou négatif, accumulateurs (somme, produit, compteur) et boucles imbriquées.',
+  toc: 'Compteur borné Pour i ← a à b faire … Fin-Pour (équivalent Pour…De…À…FinPour), pas positif ou négatif, accumulateurs et boucles imbriquées.',
   time: '≈ 2 h 30 de travail',
 
   before: {
@@ -22,7 +22,8 @@ const chapter = {
       'Lorsque l’on <strong>connaît le nombre de tours avant d’entrer dans la boucle</strong>, la boucle <code>Pour</code> automatise la répétition.</p>',
     prereqs: [
       { ref: 'Ch.1 §3', notion: 'kw.variables', text: 'Mettre à jour une variable à partir d’elle-même : <code>somme ← somme + i</code>.' },
-      { ref: 'Ch.3 §1', notion: 'kw.si', text: 'Filtrer certains tours à l’aide d’un test <code>Si…Alors…FinSi</code>.' }
+      { ref: 'Ch.2 §3', notion: 'kw.div-mod', text: 'Tester une divisibilité avec le reste <code>MOD</code> (ex. <code>i MOD 3 = 0</code>).' },
+      { ref: 'Ch.3 §1', notion: 'kw.si', text: 'Filtrer certains tours à l’aide d’un test <code>Si…Alors…Fin-Si</code>.' }
     ]
   },
 
@@ -48,14 +49,14 @@ const chapter = {
       analogy:
         'un coureur sur une piste d’athlétisme qui sait dès le départ qu’il doit faire exactement <code>n</code> tours : un compteur sur la ligne d’arrivée avance de 1 à chaque tour et l’arrête exactement après le n-ième.',
       worked: {
-        title: 'compter les tours de Pour i De 3 À 6 Faire et de Pour i De 8 À 2 Pas -3 Faire',
+        title: 'compter les tours de Pour i ← 3 à 6 faire et de Pour i ← 8 à 2 Pas -3 faire',
         steps: [
           { label: 'De 3 à 6 (pas +1)', before: 'a = 3, b = 6', after: 'Valeurs prises : 3, 4, 5, 6 → 6 - 3 + 1 = 4 tours.' },
           { label: 'De 8 à 2 (Pas -3)', before: 'i commence à 8 et diminue de 3', after: 'Valeurs prises : 8, 5, 2 (le suivant serait -1 < 2, arrêt) → 3 tours.' }
         ]
       },
       pitfall: {
-        symptom: 'Oublier le « + 1 » en comptant les tours (croire que <code>Pour i De 3 À 7</code> fait 7 − 3 = 4 tours), ou modifier <code>i ← i + 1</code> dans le corps de <code>Pour</code>.',
+        symptom: 'Oublier le « + 1 » en comptant les tours (croire que <code>Pour i ← 3 à 7 faire</code> fait 7 − 3 = 4 tours), ou modifier <code>i ← i + 1</code> dans le corps de <code>Pour</code>.',
         correction: 'Les deux bornes sont incluses : de 3 à 7, les valeurs 3, 4, 5, 6, 7 font 5 tours. Ne modifiez pas le compteur manuellement dans une boucle <code>Pour</code>.',
         source: 'hypothèse du rédacteur, à confronter à des copies d’élèves'
       },
@@ -96,7 +97,8 @@ const chapter = {
       notions: ['concept.boucles-imbriquees'],
       explanation:
         '<p>On peut placer une boucle <code>Pour</code> (la <strong>boucle interne</strong>, compteur <code>j</code>) dans le corps d’une autre boucle <code>Pour</code> (la <strong>boucle externe</strong>, compteur <code>i</code>). ' +
-        'À chaque tour de la boucle externe, la boucle interne s’exécute <strong>en entier</strong> : si l’externe fait $L$ tours et l’interne $C$ tours, le corps interne s’exécute $L \\times C$ fois.</p>' +
+        'À chaque tour de la boucle externe, la boucle interne s’exécute <strong>en entier</strong> : si l’externe fait $L$ tours et l’interne $C$ tours, le corps interne s’exécute $L \\times C$ fois. ' +
+        'Pour construire une ligne de texte morceau par morceau, l’opérateur <code>+</code> entre deux <code>Chaîne</code> réalise leur <strong>concaténation</strong> : <code>ligne ← ligne + "*"</code> ajoute une étoile à la fin de <code>ligne</code> (initialisée à la chaîne vide <code>""</code>).</p>' +
         '<div class="pseudo">Algorithme Grille2x3<br>Variables i, j : Entier<br>Variables ligne : Chaîne<br>Début<br>&nbsp;&nbsp;Pour i ← 1 à 2 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ""<br>&nbsp;&nbsp;&nbsp;&nbsp;Pour j ← 1 à 3 faire<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ligne ← ligne + "*"<br>&nbsp;&nbsp;&nbsp;&nbsp;Fin-Pour<br>&nbsp;&nbsp;&nbsp;&nbsp;Écrire(ligne)<br>&nbsp;&nbsp;Fin-Pour<br>Fin</div>' +
         '<div class="out">***\n***</div>' +
         '<p>Deux règles indispensables : utilisez <strong>deux compteurs différents</strong> (<code>i</code> puis <code>j</code>) et réinitialisez dans la boucle externe toute variable propre à une ligne (ici <code>ligne ← ""</code>).</p>',
@@ -160,8 +162,8 @@ const chapter = {
       notions: ['kw.pour']
     },
     {
-      stem: 'Quelles valeurs successives prend i dans Pour i De 9 À 3 Pas -3 Faire ?',
-      opts: ['Seulement 9 et 6', '9, 8, 7, 6, 5, 4, 3', '9, 6, 3', '9, 6, 3 et 0'],
+      stem: 'Quelles valeurs successives prend i dans Pour i ← 9 à 3 Pas -3 faire ?',
+      opts: ['Uniquement 9 et 6', 'Tous les entiers de 9 à 3', 'Trois valeurs : 9, 6 et 3', 'Quatre valeurs : 9, 6, 3 et 0'],
       answer: 2,
       exp: 'On part de 9 et on retranche 3 tant qu’on reste >= 3 : 9, puis 6, puis 3.',
       refutations: {
@@ -172,10 +174,10 @@ const chapter = {
       notions: ['kw.pour']
     },
     {
-      stem: 'Que faut-il éviter dans le corps d’une boucle Pour i De 1 À n Faire ?',
+      stem: 'Que faut-il éviter dans le corps d’une boucle Pour i ← 1 à n faire ?',
       opts: [
         'Lire la valeur de i dans un calcul comme i * 2',
-        'Afficher la valeur de i avec Écrire i',
+        'Écrire la valeur de i avec Écrire(i)',
         'Utiliser un test Si qui dépend de i',
         'Modifier i manuellement par i ← i + 1'
       ],
@@ -183,14 +185,14 @@ const chapter = {
       exp: 'La boucle Pour gère elle-même son compteur : le modifier dans le corps fausse le nombre de tours prévu.',
       refutations: {
         '0': 'Utiliser i en lecture dans une expression est l’usage normal d’un compteur.',
-        '1': 'Afficher i ne modifie pas sa valeur et est parfaitement légitime.',
+        '1': 'Écrire i ne modifie pas sa valeur et est parfaitement légitime.',
         '2': 'Tester i (par exemple i MOD 3 = 0) ne change pas i et sert à filtrer les tours.'
       },
       notions: ['kw.pour']
     },
     {
-      stem: 'On veut calculer le produit 1 × 2 × … × n dans produit. Quelle initialisation choisir avant Pour ?',
-      opts: ['produit ← 1', 'produit ← 0', 'produit ← n', 'Aucune initialisation'],
+      stem: 'On veut calculer le produit 1 × 2 × … × n dans la variable produit. Quelle valeur initiale lui donner avant Pour ?',
+      opts: ['L’élément neutre 1', 'Le zéro (0)', 'La borne finale n', 'Aucune initialisation'],
       answer: 0,
       exp: '1 est l’élément neutre de la multiplication et donne directement 0! = 1 lorsque n = 0.',
       refutations: {
@@ -201,12 +203,12 @@ const chapter = {
       notions: ['concept.accumulateur']
     },
     {
-      stem: 'Que vaut somme après : Pour i De 1 À 5 Faire somme ← 0 ; somme ← somme + i FinPour ?',
+      stem: 'Que vaut somme après : Pour i ← 1 à 5 faire somme ← 0 ; somme ← somme + i Fin-Pour ?',
       opts: [
-        'somme vaut 15 comme attendu',
-        'somme vaut 5 (seul le dernier tour est conservé)',
-        'somme vaut 0 à la fin',
-        'somme vaut 1 (seul le premier tour est conservé)'
+        '15 comme pour un cumul normal',
+        '5 (seul le dernier tour est conservé)',
+        '0 à la sortie de la boucle',
+        '1 (seul le premier tour est conservé)'
       ],
       answer: 1,
       exp: 'À chaque tour, somme est remise à 0 juste avant d’ajouter i : au dernier tour (i = 5), somme devient 0 + 5 = 5.',
@@ -244,9 +246,9 @@ const chapter = {
     {
       stem: 'Dans Grille2x3, que se passe-t-il si on place ligne ← "" AVANT la boucle externe au lieu de dedans ?',
       opts: [
-        'La deuxième ligne affiche six étoiles au lieu de trois',
+        'Six étoiles s’affichent sur la deuxième ligne au lieu de trois',
         'Les deux lignes affichent trois étoiles comme prévu',
-        'La deuxième ligne reste complètement vide',
+        'Aucune étoile n’apparaît sur la deuxième ligne',
         'La boucle interne ne s’exécute plus au second tour'
       ],
       answer: 0,
@@ -261,10 +263,10 @@ const chapter = {
     {
       stem: 'Pourquoi doit-on utiliser deux compteurs différents (i et j) dans deux boucles Pour imbriquées ?',
       opts: [
-        'Parce que le nom i ne peut apparaître qu’une fois dans tout un algorithme',
-        'Parce que la boucle interne écraserait le compteur de la boucle externe',
-        'Parce que j est réservé exclusivement aux chaînes de caractères',
-        'Parce que la boucle externe compte toujours en décroissant'
+        'Un identificateur comme i ne peut apparaître qu’une fois dans tout un algorithme',
+        'La boucle interne écraserait le compteur de la boucle externe',
+        'La lettre j est réservée exclusivement aux chaînes de caractères',
+        'Deux boucles imbriquées comptent toujours en sens opposés'
       ],
       answer: 1,
       exp: 'Si les deux boucles partageaient i, la boucle interne modifierait la valeur de i suivie par la boucle externe.',

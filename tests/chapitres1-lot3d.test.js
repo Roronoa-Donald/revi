@@ -91,7 +91,10 @@ test('SQL annonce les requêtes dans les objectifs et Linux signale sa conventio
   assert.ok(sql.objectives.some(objective => /SELECT.*DISTINCT.*ORDER BY/.test(objective)));
   assert.match(sql.sections[0].html, /Un tableur peut aussi organiser, filtrer et partager/);
   assert.match(linux.sections.map(section => section.html).join(' '), /Ce n’est pas une normalisation/);
-  assert.equal(policy.isGradingSuspended('b1-linux', 'lx-c1-e1'), false);
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques (dont lx-c1-e1) sont archivés hors catalogue ;
+  // on vérifie que lx-c1-e1 est retiré et que les exercices V2 actifs de b1-linux (ex. lx-c1-e6) ne sont pas suspendus.
+  assert.equal(catalogue.getExercise('lx-c1-e1'), null);
+  assert.equal(policy.isGradingSuspended('b1-linux', 'lx-c1-e6'), false);
 });
 
 test('le chapitre algorithmique enseigne Écrire, l’affectation et la trace dans la notation du cours', () => {

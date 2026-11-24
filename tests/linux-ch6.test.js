@@ -41,23 +41,26 @@ test('le chapitre 6 de chapitres-4-6.js est le chapitre V2 (plus son annexe), et
   assert.equal(chapter.n, Math.max(...chapters46.map((item) => item.n)), 'dernier chapitre du cours');
 });
 
-test('identifiants : lx-c6-e4 à e13 ; lx-c6-e1..e3 et les quinze autres ateliers historiques restent au catalogue (chapitre 6, shell)', () => {
+test('identifiants : lx-c6-e4 à e13 actifs ; les 18 ateliers Bash historiques lx-c1..c6-e1..e3 sont archivés hors catalogue', () => {
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques (lx-c1-e1..lx-c6-e3) sont archivés dans
+  // server/content/b1-linux/archive-non-sources/ et inscrits sans report dans server/exercises/aliases.js.
+  const aliases = require('../server/exercises/aliases');
+  const archived = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques');
+  assert.equal(archived.length, 18);
   const ids = exerciseSources.map((exercise) => exercise.id).sort((a, b) => num(a) - num(b));
   assert.deepEqual(ids, Array.from({ length: 10 }, (_, i) => 'lx-c6-e' + (i + 4)));
   for (let c = 1; c <= 6; c += 1) {
     for (let e = 1; e <= 3; e += 1) {
       const id = `lx-c${c}-e${e}`;
-      const legacy = catalogue.find((exercise) => exercise.id === id);
-      assert.ok(legacy, `${id} conservé`);
-      // Décision propriétaire 2026-11-22 : lx-c2-e3 (liens symboliques) déplacé au chapitre 3 avec idChapter: 2 ; les 17 autres restent au chapitre 6.
-      assert.equal(legacy.chapter, id === 'lx-c2-e3' ? 3 : 6);
-      assert.equal(legacy.language, 'shell');
+      assert.equal(catalogue.find((exercise) => exercise.id === id), undefined, `${id} retiré du catalogue actif`);
+      const retired = aliases.getRetired(id);
+      assert.ok(retired && retired.carriesProgress === false, `${id} inscrit sans report dans aliases.js`);
     }
   }
   for (const exercise of catalogue.filter((item) => /^lx-c6-e(?:[4-9]|1[0-3])$/.test(item.id))) {
     assert.equal(exercise.chapter, 6, exercise.id);
     assert.equal(exercise.contract, undefined, exercise.id + ' : le contrat ne part pas au catalogue');
-    assert.ok(Number.isInteger(exercise.position), exercise.id + ' : affiché avant les ateliers historiques');
+    assert.ok(Number.isInteger(exercise.position), exercise.id);
   }
 });
 
@@ -183,7 +186,7 @@ test('annexe : les leçons des ateliers historiques restent, les trois anciennes
   assert.doesNotMatch(html, /ls -Rl/, 'ls -R n\'est ni simulé ni enseigné');
 });
 
-test('registre : migrated.6, notions du chapitre 6, notions jamais enseignées au chapitre sentinelle 7, mécanisme legacy', () => {
+test('registre : migrated.6, notions du chapitre 6, notions jamais enseignées au chapitre sentinelle 7, aucune exemption legacy', () => {
   assert.equal(registry.migrated['6'], true);
   const at = (id) => registry.notions.find((notion) => notion.id === id);
   for (const id of ['cmd.chmod', 'cmd.chown', 'cmd.chgrp', 'opt.chmod-R', 'opt.chown-R', 'opt.chgrp-R', 'opt.ls-l', 'opt.ls-d', 'cmd.bash', 'concept.droits-rwx', 'concept.classes-ugo', 'concept.droits-octal',
@@ -192,8 +195,8 @@ test('registre : migrated.6, notions du chapitre 6, notions jamais enseignées a
   const explained = new Set(chapter6.blocks.flatMap((block) => block.notions));
   for (const notion of registry.notions.filter((item) => item.chapter === 6)) assert.ok(explained.has(notion.id), notion.id + ' expliquée dans un bloc');
   assert.match(registry.review.note, /chapitre 6/);
-  assert.match(registry.legacy.reason, /Ateliers Bash historiques/);
-  assert.equal(registry.legacy.exercises.length, 18);
+  // Décision propriétaire 2026-11-24 : l'exemption legacy est retirée après archivage des 18 ateliers Bash.
+  assert.equal(registry.legacy, undefined);
 });
 
 test('page générée : annexe rendue après la matrice, avant le test de maîtrise ; le terminal simulé annonce ses limites', () => {

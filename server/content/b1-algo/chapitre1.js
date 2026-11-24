@@ -95,7 +95,7 @@ const chapter = {
         '<div class="pseudo">Algorithme Essai<br>Début<br>&nbsp;&nbsp;Écrire("Salut ", "Tom")<br>&nbsp;&nbsp;Écrire("4 + 1")<br>&nbsp;&nbsp;Écrire(4 + 1)<br>Fin</div>' +
         '<div class="out">Salut Tom\n4 + 1\n5</div>' +
         '<p><strong>Formes équivalentes acceptées.</strong> L’interpréteur du cours accepte aussi <code>Écrire "Bonjour"</code> sans parenthèses, ' +
-        'ainsi que le synonyme <code>Afficher(…)</code> rencontré dans les diapos d’introduction (note : <code>Écrire</code> concatène directement ses arguments, tandis qu’<code>Afficher</code> les sépare par une espace).</p>',
+        'ainsi que le synonyme historique <code>Afficher(…)</code> parfois vu dans les diapos d’introduction (la notation retenue dans tout ce cours reste <code>Écrire</code> ; note : <code>Écrire</code> concatène directement ses arguments, tandis qu’<code>Afficher</code> les sépare par une espace).</p>',
       analogy:
         'une lettre officielle : le titre en haut (<code>Algorithme</code>), la formule d’ouverture (<code>Début</code>), le message prononcé à voix haute (<code>Écrire</code>), puis la signature de clôture (<code>Fin</code>).',
       worked: {
@@ -161,20 +161,20 @@ const chapter = {
       analogy:
         'un distributeur de billets : vous entrez votre montant (<code>Lire</code>), la machine vérifie et calcule (<code>←</code>), puis elle affiche et distribue le résultat (<code>Écrire</code>).',
       worked: {
-        title: 'structurer un algorithme qui calcule le double d’un entier',
+        title: 'structurer un algorithme qui calcule le triple d’un entier',
         steps: [
-          { label: 'Entrée', before: 'Il faut recevoir un entier inconnu à l’avance', after: 'Variable n, resultat : Entier ; Lire n' },
-          { label: 'Traitement', before: 'Calculer le double de n', after: 'resultat ← n × 2' },
-          { label: 'Sortie', before: 'Afficher le résultat calculé', after: 'Écrire resultat' }
+          { label: 'Entrée', before: 'Il faut recevoir un entier inconnu à l’avance', after: 'Variables n, resultat : Entier ; Lire(n)' },
+          { label: 'Traitement', before: 'Calculer le triple de n', after: 'resultat ← n × 3' },
+          { label: 'Sortie', before: 'Afficher le résultat calculé', after: 'Écrire(resultat)' }
         ]
       },
       pitfall: {
-        symptom: 'Écrire <code>Lire "n"</code> avec des guillemets, ou oublier de déclarer la variable avant <code>Début</code>.',
-        correction: '<code>Lire</code> attend le nom d’une variable déclarée, sans guillemets : <code>Lire n</code>.',
+        symptom: 'Écrire <code>Lire("n")</code> avec des guillemets, ou oublier de déclarer la variable avant <code>Début</code>.',
+        correction: '<code>Lire</code> attend le nom d’une variable déclarée, sans guillemets : <code>Lire(n)</code> (ou <code>Lire n</code>).',
         source: 'hypothèse du rédacteur, à confronter à des copies d’élèves'
       },
-      mnemonic: 'Le rythme <strong>E-T-S</strong> : <strong>E</strong>ntrée (<code>Lire</code>) → <strong>T</strong>raitement (<code>←</code>) → <strong>S</strong>ortie (<code>Écrire</code>).',
-      practice: ['algo-c1-e8', 'algo-c1-e10', 'algo-c1-e11', 'algo-c1-e12']
+      mnemonic: '« Toujours dans l’ordre du flux : recevoir (<code>Lire</code>), transformer (<code>←</code>), montrer (<code>Écrire</code>). »',
+      practice: ['algo-c1-e8', 'algo-c1-e10', 'algo-c1-e11']
     },
     {
       title: 'La table de trace : dérouler un algorithme à la main',
@@ -207,7 +207,7 @@ const chapter = {
         source: 'hypothèse du rédacteur, à confronter à des copies d’élèves'
       },
       mnemonic: '« Pour échanger deux verres pleins, il faut un troisième verre vide. »',
-      practice: ['algo-c1-e7']
+      practice: ['algo-c1-e7', 'algo-c1-e12']
     }
   ],
 

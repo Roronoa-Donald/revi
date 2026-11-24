@@ -13,18 +13,20 @@ const exercises = require('./chapitre5-exercices');
 const chapter = {
   template: 2,
   n: 5,
-  title: 'Boucles : TantQue et Répéter',
-  short: 'TantQue & Répéter',
-  toc: 'Boucle TantQue, boucle Répéter…Jusqu’à, terminaison et boucle infinie, SortirDeBoucle, conjecture de Syracuse.',
+  title: 'Boucles : Tant-que et Répéter',
+  short: 'Tant-que & Répéter',
+  toc: 'Boucle Tant-que (équivalent TantQue), boucle Répéter…Jusqu’à, terminaison et boucle infinie, conjecture de Syracuse (complément : SortirDeBoucle).',
   time: '≈ 2 h 30 de travail',
 
   before: {
     why:
       '<p><strong>Situation.</strong> Au chapitre 4, la boucle <code>Pour</code> supposait que l’on connaissait d’avance le nombre exact de tours. ' +
       'Mais comment redemander un mot de passe jusqu’à ce qu’il soit correct, compter les chiffres d’un entier inconnu ou additionner des termes jusqu’à dépasser un seuil ? ' +
-      'On utilise alors une <strong>boucle conditionnelle</strong> : <code>TantQue</code> ou <code>Répéter…Jusqu’à</code>.</p>',
+      'On utilise alors une <strong>boucle conditionnelle</strong> : <code>Tant-que</code> (aussi écrite <code>TantQue</code>) ou <code>Répéter…Jusqu’à</code>.</p>',
     prereqs: [
+      { ref: 'Ch.2 §3', notion: 'kw.div-mod', text: 'Tester une divisibilité avec <code>MOD</code> (ex. <code>n MOD 2 = 0</code>).' },
       { ref: 'Ch.3 §1', notion: 'concept.conditions', text: 'Écrire et combiner une condition booléenne (<code>=</code>, <code>≠</code>, <code>&lt;</code>, <code>ET</code>, <code>OU</code>).' },
+      { ref: 'Ch.4 §1', notion: 'kw.pour', text: 'Reconnaître quand le nombre de tours est fixé d’avance (<code>Pour</code>) par opposition à une condition.' },
       { ref: 'Ch.4 §2', notion: 'concept.accumulateur', text: 'Initialiser un accumulateur ou un compteur avant d’entrer dans la boucle.' }
     ]
   },
@@ -104,11 +106,11 @@ const chapter = {
       analogy:
         'descendre un escalier marche par marche : on part d’un nombre entier de marches et on en descend au moins une à chaque pas, donc on atteint forcément le rez-de-chaussée ; avancer à chaque pas de la moitié de la distance restante vers un mur ne vous ferait jamais le toucher en théorie.',
       worked: {
-        title: 'prouver l’arrêt de la boucle de comptage de chiffres (TantQue nombre >= 10)',
+        title: 'prouver l’arrêt d’une boucle de déstockage (Tant-que stock > 0 faire)',
         steps: [
-          { label: 'Quantité entière', before: 'nombre est un entier >= 10 au début du tour', after: 'Borne inférieure : 0.' },
-          { label: 'Décroissance stricte', before: 'nombre ← nombre DIV 10', after: 'Comme nombre >= 10, nombre DIV 10 <= nombre - 9 < nombre : il diminue strictement d’au moins 1 à chaque tour.' },
-          { label: 'Conclusion', before: 'Entier borné en bas qui décroît strictement', after: 'La boucle atteint forcément nombre < 10 en un nombre fini d’étapes.' }
+          { label: 'Quantité entière', before: 'stock = 8 au début (entier strictement positif)', after: 'Borne inférieure : 0.' },
+          { label: 'Décroissance stricte', before: 'stock ← stock - 3 à chaque tour', after: 'Valeurs successives : 8 → 5 → 2 → -1 : stock diminue strictement de 3 (donc d’au moins 1) à chaque tour.' },
+          { label: 'Conclusion', before: 'Entier borné en bas qui décroît strictement', after: 'La boucle atteint forcément stock <= 0 en un nombre fini d’étapes (3 tours).' }
         ]
       },
       pitfall: {
@@ -130,10 +132,10 @@ const chapter = {
       analogy:
         'un vol en montagnes russes (on parle d’ailleurs de « temps de vol ») : l’altitude monte brutalement sur les impairs (<code>3n + 1</code>) puis redescend sur les pairs (<code>n DIV 2</code>), sans qu’aucune formule simple ne prédise la durée du trajet avant de le dérouler.',
       worked: {
-        title: 'tracer SyracuseComplet pour n = 6 et pour n = 0',
+        title: 'tracer SyracuseComplet pour n = 8 et pour n = 0',
         steps: [
-          { label: 'Entrée invalide n = 0', before: '0 <= 0 est VRAI', after: 'Affiche "La valeur doit être strictement positive." sans entrer dans TantQue.' },
-          { label: 'Entrée n = 6', before: '6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1', after: '8 transitions : etapes = 8.' }
+          { label: 'Entrée invalide n = 0', before: '0 <= 0 est VRAI', after: 'Affiche "La valeur doit être strictement positive." sans entrer dans Tant-que.' },
+          { label: 'Entrée n = 8', before: '8 → 4 → 2 → 1', after: '3 transitions : etapes = 3.' }
         ]
       },
       pitfall: {
@@ -151,7 +153,7 @@ const chapter = {
       { term: 'Tant-que', line: 'Test AVANT : continue tant que la condition est VRAIE ; 0 tour possible (équivalents : TantQue…FinTantQue, Fin Tant-que).', example: 'Tant-que n > 0 faire … Fin-Tantque' },
       { term: 'Répéter…Jusqu’à', line: 'Test APRÈS : s’arrête quand la condition devient VRAIE ; au moins 1 tour.', example: 'Répéter Lire x Jusqu’à x >= 0' },
       { term: 'Terminaison', line: 'Garantie par un entier borné en bas qui diminue strictement d’au moins 1 par tour.', example: 'n ← n - 1 vers 0 (pas x / 2 réel)' },
-      { term: 'SortirDeBoucle', line: 'Quitte immédiatement la boucle englobante la plus proche.', example: 'Si trouve Alors SortirDeBoucle FinSi' },
+      { term: 'SortirDeBoucle (complément)', line: 'Complément hors évaluation : quitte immédiatement la boucle englobante la plus proche.', example: 'Si trouve Alors SortirDeBoucle Fin-Si' },
       { term: 'Syracuse', line: 'Entier strictement positif ; pair → DIV 2, impair → 3n + 1 ; conjecture non démontrée.', example: '6 → 8 étapes ; 4 → 2 étapes' }
     ],
     pitfalls: [
@@ -192,12 +194,12 @@ const chapter = {
       notions: ['kw.tantque']
     },
     {
-      stem: 'On veut relire une note tant qu’elle n’est pas comprise entre 0 et 20. Quelle ligne termine Répéter Lire note … ?',
+      stem: 'On veut relire une note tant qu’elle n’est pas comprise entre 0 et 20. Quelle condition d’arrêt placer après Jusqu’à dans Répéter Lire(note) Jusqu’à … ?',
       opts: [
-        'Jusqu’à note < 0 OU note > 20',
-        'Jusqu’à note < 0 ET note > 20',
-        'Jusqu’à note >= 0 ET note <= 20',
-        'Jusqu’à note >= 0 OU note <= 20'
+        'Hors plage par OU : note < 0 OU note > 20',
+        'Condition impossible : note < 0 ET note > 20',
+        'Plage valide incluse : note >= 0 ET note <= 20',
+        'Disjonction toujours vraie : note >= 0 OU note <= 20'
       ],
       answer: 2,
       exp: 'Jusqu’à attend la condition d’arrêt (note valide), soit note >= 0 ET note <= 20.',
@@ -237,14 +239,14 @@ const chapter = {
       opts: [
         'Diviser un réel positif par 2 à chaque tour tant qu’il reste > 0',
         'Faire diminuer un entier d’au moins 1 à chaque tour vers la borne 0',
-        'Afficher compteur à chaque tour avec Écrire',
+        'Écrire compteur à chaque tour avec Écrire(compteur)',
         'Vérifier que compteur est pair au départ'
       ],
       answer: 1,
       exp: 'Un entier borné inférieurement par 0 qui diminue strictement d’au moins 1 à chaque tour atteint forcément 0 en un nombre fini d’étapes.',
       refutations: {
         '0': 'En mathématiques exactes, diviser un réel positif par 2 reste toujours > 0 et ne prouve pas la terminaison.',
-        '2': 'Afficher une variable ne la modifie pas et ne fait pas progresser vers l’arrêt.',
+        '2': 'Écrire une variable ne la modifie pas et ne fait pas progresser vers l’arrêt.',
         '3': 'La parité initiale ne garantit pas que compteur diminue.'
       },
       notions: ['concept.terminaison']

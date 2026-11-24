@@ -29,9 +29,10 @@ test('F109 : format explicite et égalités du maximum', async () => {
   assert.ok(exercise.brief.includes('Max : 9 (position 2)'));
   assert.equal((await checked(exercise, exercise.solution)).passed, exercise.tests.length);
   const equalities = exercise.solution.replaceAll('> maximum', '>= maximum');
+  // Alignement 2026-11-24 sur la syntaxe du support B1 : Écrire(...) avec parenthèses.
   const missingFormat = exercise.solution.replace(
-    'Écrire "Max : ", maximum, " (position ", position, ")"',
-    'Écrire maximum, " : ", position'
+    'Écrire("Max : ", maximum, " (position ", position, ")")',
+    'Écrire(maximum, " : ", position)'
   );
   for (const variant of [equalities, missingFormat]) {
     assert.notEqual(variant, exercise.solution);

@@ -31,7 +31,12 @@ test('l’oracle indépendant suit le contrat des champs shadow, y compris les z
 });
 
 test('les deux mutations du banc correspondent au corrigé actuel et aux deux nouveaux témoins', () => {
-  const exercise = getExercise('lx-c5-e3');
+  // Décision propriétaire 2026-11-24 : lx-c5-e3 (atelier Bash historique) est archivé hors catalogue ;
+  // on vérifie son retrait du catalogue actif et l'intégrité du corrigé archivé contre l'oracle.
+  assert.equal(getExercise('lx-c5-e3'), null);
+  const archived = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques');
+  const exercise = archived.find(item => item.id === 'lx-c5-e3');
+  assert.ok(exercise, 'lx-c5-e3 présent dans archive-non-sources');
   const definition = definitions.find(item => item.id === exercise.id);
   const known = new Set([...exercise.examples, ...exercise.tests].map(item => item.stdin));
   assert.equal(definition.cas.length, 2);

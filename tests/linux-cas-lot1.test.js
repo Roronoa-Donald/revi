@@ -61,7 +61,16 @@ function expectOutput(code, stdin, expected, direct = false) {
   assert.equal(result.stdout, `${expected}\n`);
 }
 
+const archivedBash = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques');
+
 function getExercise(id) {
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques de b1-linux sont archivés hors catalogue ;
+  // le banc de contre-vérification continue de les exécuter depuis archive-non-sources tout en vérifiant leur retrait actif.
+  const archived = archivedBash.find(item => item.id === id);
+  if (archived) {
+    assert.equal(exercises.getExercise(id), null, `${id} doit être retiré du catalogue actif`);
+    return archived;
+  }
   const exercise = exercises.getExercise(id);
   assert.ok(exercise, id);
   return exercise;

@@ -100,9 +100,9 @@ const exercises = [
       ]
     },
     starter: `Algorithme PairOuImpair
-Variable n : Entier
+Variables n : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : tester n MOD 2 = 0 et écrire "pair" ou "impair".
 Fin
 `,
@@ -116,14 +116,14 @@ Fin
       { label: 'Impair négatif', stdin: '-3', expected: 'impair' }
     ],
     solution: `Algorithme PairOuImpair
-Variable n : Entier
+Variables n : Entier
 Début
-  Lire n
+  Lire(n)
   Si n MOD 2 = 0 Alors
-    Écrire "pair"
+    Écrire("pair")
   Sinon
-    Écrire "impair"
-  FinSi
+    Écrire("impair")
+  Fin-Si
 Fin
 `,
     takeaway: 'Le test alternatif double Si…Alors…Sinon…FinSi exécute exactement une des deux branches.'
@@ -149,9 +149,9 @@ Fin
       ]
     },
     starter: `Algorithme DecisionJury
-Variable note : Entier
+Variables note : Entier
 Début
-  Lire note
+  Lire(note)
   // À compléter : Si note >= 10, Sinon Si note >= 8, Sinon pour écrire Admis, Rattrapage ou Ajourné.
 Fin
 `,
@@ -166,16 +166,16 @@ Fin
       { label: 'En dessous de tout', stdin: '3', expected: 'Ajourné' }
     ],
     solution: `Algorithme DecisionJury
-Variable note : Entier
+Variables note : Entier
 Début
-  Lire note
+  Lire(note)
   Si note >= 10 Alors
-    Écrire "Admis"
+    Écrire("Admis")
   Sinon Si note >= 8 Alors
-    Écrire "Rattrapage"
+    Écrire("Rattrapage")
   Sinon
-    Écrire "Ajourné"
-  FinSi
+    Écrire("Ajourné")
+  Fin-Si
 Fin
 `,
     takeaway: 'Tester les seuils dans l’ordre décroissant avec Sinon Si garantit qu’une seule décision s’applique.'
@@ -200,9 +200,9 @@ Fin
       ]
     },
     starter: `Algorithme NomDuJour
-Variable jour : Entier
+Variables jour : Entier
 Début
-  Lire jour
+  Lire(jour)
   // À compléter : Selon jour Faire (1 à 7 et Sinon "Invalide") ... FinSelon.
 Fin
 `,
@@ -216,9 +216,9 @@ Fin
       { label: 'Hors bornes (0)', stdin: '0', expected: 'Invalide' }
     ],
     solution: `Algorithme NomDuJour
-Variable jour : Entier
+Variables jour : Entier
 Début
-  Lire jour
+  Lire(jour)
   Selon jour Faire
     1 : Écrire "Lundi"
     2 : Écrire "Mardi"
@@ -254,11 +254,11 @@ Fin
       ]
     },
     starter: `Algorithme PlusGrandDeTrois
-Variable a, b, c, maximum, position : Entier
+Variables a, b, c, maximum, position : Entier
 Début
-  Lire a
-  Lire b
-  Lire c
+  Lire(a)
+  Lire(b)
+  Lire(c)
   // À compléter : trouver maximum et position (première occurrence), puis écrire "Max : v (position p)".
 Fin
 `,
@@ -273,22 +273,22 @@ Fin
       { label: 'Entiers négatifs égaux', stdin: '-5\n-5\n-8', expected: 'Max : -5 (position 1)' }
     ],
     solution: `Algorithme PlusGrandDeTrois
-Variable a, b, c, maximum, position : Entier
+Variables a, b, c, maximum, position : Entier
 Début
-  Lire a
-  Lire b
-  Lire c
+  Lire(a)
+  Lire(b)
+  Lire(c)
   maximum ← a
   position ← 1
   Si b > maximum Alors
     maximum ← b
     position ← 2
-  FinSi
+  Fin-Si
   Si c > maximum Alors
     maximum ← c
     position ← 3
-  FinSi
-  Écrire "Max : ", maximum, " (position ", position, ")"
+  Fin-Si
+  Écrire("Max : ", maximum, " (position ", position, ")")
 Fin
 `,
     takeaway: 'Initialiser le maximum au premier élément et tester avec > strict gère les négatifs et conserve la première égalité.'
@@ -314,10 +314,10 @@ Fin
       ]
     },
     starter: `Algorithme AnneeBissextile
-Variable annee : Entier
-Variable bissextile : Booléen
+Variables annee : Entier
+Variables bissextile : Booléen
 Début
-  Lire annee
+  Lire(annee)
   // À compléter : calculer bissextile avec MOD, ET, OU puis écrire "bissextile" ou "ordinaire".
 Fin
 `,
@@ -331,16 +331,16 @@ Fin
       { label: 'Année bissextile ordinaire', stdin: '2028', expected: 'bissextile' }
     ],
     solution: `Algorithme AnneeBissextile
-Variable annee : Entier
-Variable bissextile : Booléen
+Variables annee : Entier
+Variables bissextile : Booléen
 Début
-  Lire annee
+  Lire(annee)
   bissextile ← (annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU (annee MOD 400 = 0)
   Si bissextile Alors
-    Écrire "bissextile"
+    Écrire("bissextile")
   Sinon
-    Écrire "ordinaire"
-  FinSi
+    Écrire("ordinaire")
+  Fin-Si
 Fin
 `,
     takeaway: 'Pour combiner ET et OU dans une règle métier, les parenthèses rendent la priorité explicite et sûre.'
@@ -366,10 +366,10 @@ Fin
       ]
     },
     starter: `Algorithme TarifBus
-Variable age, carte : Entier
+Variables age, carte : Entier
 Début
-  Lire age
-  Lire carte
+  Lire(age)
+  Lire(carte)
   // À compléter : afficher 0, 200 ou 500 selon les règles de tarif.
 Fin
 `,
@@ -384,17 +384,17 @@ Fin
       { label: '26 ans avec carte (plein tarif)', stdin: '26\n1', expected: '500' }
     ],
     solution: `Algorithme TarifBus
-Variable age, carte : Entier
+Variables age, carte : Entier
 Début
-  Lire age
-  Lire carte
+  Lire(age)
+  Lire(carte)
   Si age < 6 Alors
-    Écrire 0
+    Écrire(0)
   Sinon Si age < 18 OU (age <= 25 ET carte = 1) Alors
-    Écrire 200
+    Écrire(200)
   Sinon
-    Écrire 500
-  FinSi
+    Écrire(500)
+  Fin-Si
 Fin
 `,
     takeaway: 'En combinant Sinon Si et opérateurs logiques parenthésés, chaque cas de tarif est couvert sans chevauchement.'

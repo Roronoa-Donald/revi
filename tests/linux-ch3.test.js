@@ -28,26 +28,21 @@ test('le chapitre 3 de chapitres-1-3.js est le chapitre V2, et le test de maîtr
   assert.equal(chapter4.title, 'Installer Debian 12');
 });
 
-test('identifiants : lx-c3-e4 à e15 ; les anciens lx-c3-e1..e3 restent au catalogue, classés au chapitre 6 avec idChapter 3', () => {
+test('identifiants : lx-c3-e4 à e15 ; les anciens lx-c3-e1..e3 et lx-c2-e3 sont archivés sans report dans aliases.js', () => {
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques (lx-c1-e1..lx-c6-e3) sont archivés hors catalogue.
+  const aliases = require('../server/exercises/aliases');
   const ids = exerciseSources.map((exercise) => exercise.id).sort((a, b) => Number(a.split('-e')[1]) - Number(b.split('-e')[1]));
   assert.deepEqual(ids, Array.from({ length: 12 }, (_, i) => 'lx-c3-e' + (i + 4)));
-  for (const id of ['lx-c3-e1', 'lx-c3-e2', 'lx-c3-e3']) {
-    const legacy = catalogue.find((exercise) => exercise.id === id);
-    assert.ok(legacy, id + ' conservé');
-    assert.equal(legacy.chapter, 6);
-    assert.equal(legacy.idChapter, 3);
-    assert.equal(legacy.language, 'shell');
+  for (const id of ['lx-c3-e1', 'lx-c3-e2', 'lx-c3-e3', 'lx-c2-e3']) {
+    assert.equal(catalogue.find((exercise) => exercise.id === id), undefined, id + ' retiré du catalogue actif');
+    const retired = aliases.getRetired(id);
+    assert.ok(retired && retired.carriesProgress === false, id + ' déclaré retiré sans report dans aliases.js');
   }
   for (const exercise of catalogue.filter((item) => /^lx-c3-e(?:[4-9]|1[0-5])$/.test(item.id))) {
     assert.equal(exercise.chapter, 3, exercise.id);
     assert.equal(exercise.contract, undefined, exercise.id + ' : le contrat ne part pas au catalogue');
-    assert.ok(Number.isInteger(exercise.position), exercise.id + ' : affiché avant l\'atelier historique lx-c2-e3');
+    assert.ok(Number.isInteger(exercise.position), exercise.id);
   }
-  const c2e3 = catalogue.find((exercise) => exercise.id === 'lx-c2-e3');
-  assert.ok(c2e3, 'lx-c2-e3 conservé');
-  assert.equal(c2e3.chapter, 3, 'lx-c2-e3 déplacé au chapitre 3 (décision propriétaire 2026-11-22)');
-  assert.equal(c2e3.idChapter, 2, 'identifiant d\'origine conservé pour la progression');
-  assert.equal(c2e3.position, undefined, 'lx-c2-e3 affiché après les exercices V2');
 });
 
 test('niveaux guidé, semi-guidé puis autonome ; au moins huit exercices, trois terminaux simulés avec machine, liste blanche et état', () => {

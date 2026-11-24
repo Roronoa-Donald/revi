@@ -51,9 +51,9 @@ const chapter = {
       worked: {
         title: 'trouver le maximum de trois entiers en gardant la première position',
         steps: [
-          { label: 'Initialisation', before: 'a = 7, b = 7, c = 2', after: 'maximum ← 7, position ← 1' },
-          { label: 'Test de b (strict >)', before: '7 > 7 est FAUX', after: 'maximum reste 7, position reste 1 (première occurrence préservée)' },
-          { label: 'Test de c', before: '2 > 7 est FAUX', after: 'Résultat : Max : 7 (position 1)' }
+          { label: 'Initialisation', before: 'a = 5, b = 5, c = 1', after: 'maximum ← 5, position ← 1' },
+          { label: 'Test de b (strict >)', before: '5 > 5 est FAUX', after: 'maximum reste 5, position reste 1 (première occurrence préservée)' },
+          { label: 'Test de c', before: '1 > 5 est FAUX', after: 'Résultat : Max : 5 (position 1)' }
         ]
       },
       pitfall: {
@@ -75,11 +75,11 @@ const chapter = {
       analogy:
         'des tamis empilés du plus gros (mailles les plus larges en haut) au plus fin (en bas) : les plus gros objets sont retenus en premier, et seuls les autres descendent vers les étages suivants.',
       worked: {
-        title: 'tracer Verdict pour note = 12, note = 9 et note = 4',
+        title: 'classer une température (seuils 30 °C puis 20 °C) pour 32, 24 et 13',
         steps: [
-          { label: 'note = 12', before: '12 >= 10 est VRAI', after: 'Écrit "Admis" et saute directement à FinSi.' },
-          { label: 'note = 9', before: '9 >= 10 est FAUX ; 9 >= 8 est VRAI', after: 'Écrit "Rattrapage" et saute à FinSi.' },
-          { label: 'note = 4', before: '4 >= 10 FAUX ; 4 >= 8 FAUX → Sinon', after: 'Écrit "Ajourné".' }
+          { label: 'temp = 32', before: '32 >= 30 est VRAI', after: 'Écrit "Canicule" et saute directement après Fin-Si.' },
+          { label: 'temp = 24', before: '24 >= 30 est FAUX ; 24 >= 20 est VRAI', after: 'Écrit "Doux" et saute après Fin-Si.' },
+          { label: 'temp = 13', before: '13 >= 30 FAUX ; 13 >= 20 FAUX → Sinon', after: 'Écrit "Frais".' }
         ]
       },
       pitfall: {
@@ -101,7 +101,7 @@ const chapter = {
       analogy:
         'un panneau de boutons d’ascenseur : chaque numéro mène directement à un étage précis, sans poser une question par étage.',
       worked: {
-        title: 'suivre Selon choix Faire pour choix = 2 puis choix = 9',
+        title: 'suivre un aiguillage Selon sur choix = 2 puis choix = 9',
         steps: [
           { label: 'choix = 2', before: 'Aiguille directement sur le cas 2', after: 'Écrit "Enregistrer" et sort à FinSelon.' },
           { label: 'choix = 9', before: 'Aucun cas ne correspond à 9', after: 'Exécute Sinon : écrit "Choix inconnu".' }
@@ -131,10 +131,10 @@ const chapter = {
       analogy:
         'deux serrures sur une porte : <code>ET</code> = deux serrures en série (il faut les deux clés) ; <code>OU</code> = deux portes côte à côte (une seule clé suffit) ; <code>NON</code> = inverser l’état ouvert/fermé.',
       worked: {
-        title: 'vérifier si 1900 puis 2000 sont bissextiles',
+        title: 'évaluer (badge = VRAI ET NON bloque) OU invite = VRAI',
         steps: [
-          { label: '1900', before: '1900 MOD 4 = 0 (VRAI), 1900 MOD 100 ≠ 0 (FAUX), 1900 MOD 400 = 0 (FAUX)', after: '(VRAI ET FAUX) OU FAUX = FAUX → ordinaire' },
-          { label: '2000', before: '2000 MOD 100 ≠ 0 (FAUX), mais 2000 MOD 400 = 0 (VRAI)', after: 'FAUX OU VRAI = VRAI → bissextile' }
+          { label: 'badge = VRAI, bloque = VRAI, invite = FAUX', before: 'NON bloque vaut FAUX, donc VRAI ET FAUX vaut FAUX', after: 'FAUX OU FAUX = FAUX → accès refusé.' },
+          { label: 'badge = FAUX, bloque = VRAI, invite = VRAI', before: 'Le premier terme vaut FAUX, mais invite vaut VRAI', after: 'FAUX OU VRAI = VRAI → accès autorisé.' }
         ]
       },
       pitfall: {
@@ -149,9 +149,9 @@ const chapter = {
 
   memo: {
     items: [
-      { term: 'Si / Sinon', line: 'Exécute un bloc si la condition vaut VRAI, l’autre (Sinon) si elle vaut FAUX.', example: 'Si n MOD 2 = 0 Alors … FinSi' },
+      { term: 'Si / Sinon', line: 'Exécute un bloc si la condition vaut VRAI, l’autre (Sinon) si elle vaut FAUX (Fin-Si ou FinSi / Fin Si).', example: 'Si n MOD 2 = 0 Alors … Fin-Si' },
       { term: 'Sinon Si', line: 'Chaîne exclusive : au plus 1 branche tourne (0 sans Sinon). Seuils du plus strict au plus large.', example: 'Si n >= 10 … Sinon Si n >= 8 …' },
-      { term: 'Selon', line: 'Choix multiple sur les valeurs exactes d’une même variable, avec Sinon par défaut.', example: 'Selon jour Faire 1 : … FinSelon' },
+      { term: 'Selon (complément)', line: 'Complément hors évaluation : choix multiple sur les valeurs exactes d’une même variable.', example: 'Selon jour Faire 1 : … FinSelon' },
       { term: 'ET / OU / NON', line: 'ET : tout vrai ; OU : au moins un vrai ; NON : inverse. Priorité NON > ET > OU.', example: '(a ET b) OU c' },
       { term: 'Bissextile', line: '(annee MOD 4 = 0 ET annee MOD 100 ≠ 0) OU (annee MOD 400 = 0).', example: '1900 ordinaire, 2000 bissextile' }
     ],
@@ -207,10 +207,10 @@ const chapter = {
     {
       stem: 'Quelle écriture exprime correctement « n est compris entre 10 et 20 inclus » ?',
       opts: [
-        'n >= 10 OU n <= 20',
-        '10 <= n ET <= 20',
-        'n > 10 ET n < 20',
-        'n >= 10 ET n <= 20'
+        'Disjonction large : n >= 10 OU n <= 20',
+        'Chaîne incomplète : 10 <= n ET <= 20',
+        'Bornes strictes : n > 10 ET n < 20',
+        'Conjonction inclusive : n >= 10 ET n <= 20'
       ],
       answer: 3,
       exp: 'Les deux bornes doivent être vérifiées ensemble (ET) et incluses (>= et <=), en répétant la variable n.',
@@ -251,8 +251,8 @@ const chapter = {
       notions: ['concept.operateurs-logiques']
     },
     {
-      stem: 'Pour trouver le maximum de a, b, c en gardant la première position lors d’une égalité, quelle comparaison utiliser pour b ?',
-      opts: ['Si b >= maximum', 'Si b = maximum', 'Si b > maximum', 'Si b ≠ maximum'],
+      stem: 'Afin de trouver le maximum de a, b, c en gardant la première position lors d’une égalité, quel opérateur de comparaison utiliser entre b et maximum ?',
+      opts: ['Supérieur ou égal (>=)', 'Égalité (=)', 'Supérieur strict (>)', 'Différent (≠)'],
       answer: 2,
       exp: 'Avec > strict, si b est égal au maximum courant, la position initiale est conservée.',
       refutations: {
@@ -265,9 +265,9 @@ const chapter = {
     {
       stem: 'Pourquoi l’année 1900 n’est-elle pas bissextile d’après la règle du calendrier ?',
       opts: [
-        'Elle n’est pas divisible par 4',
-        'Elle est divisible par 400 mais pas par 4',
-        'Son reste modulo 2 vaut 1',
+        'Aucun multiple de 4 ne vaut 1900',
+        'Son reste modulo 400 vaut 0 mais pas modulo 4',
+        'Sa division par 2 laisse un reste égal à 1',
         'Elle est divisible par 100 sans être divisible par 400'
       ],
       answer: 3,

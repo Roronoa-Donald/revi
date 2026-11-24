@@ -6,6 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 const parse5 = require('parse5');
 const { getExercise } = require('../server/exercises');
+const aliases = require('../server/exercises/aliases');
 const courseConfig = require('../server/exercises/course-config');
 
 const exerciseIds = require('../corrections/fixtures/indices-code-lot1.json');
@@ -26,9 +27,12 @@ function textOf(node) {
 }
 
 test('Les indices de code conservent leur texte et leurs dollars restent hors du rendu mathématique', () => {
+  // Décision propriétaire 2026-11-24 : lx-c1-e1, lx-c2-e1 et lx-c4-e1 (ateliers Bash historiques b1-linux) sont
+  // archivés hors catalogue (aliases.RETIRED_EXERCISES). On contrôle tous les exercices actifs du jeu Lot 1.
+  const activeIds = exerciseIds.filter(id => !aliases.getRetired(id));
   const documents = new Map();
   let checked = 0;
-  for (const id of exerciseIds) {
+  for (const id of activeIds) {
     const exercise = getExercise(id);
     assert.ok(exercise, id);
     const config = courseConfig[exercise.course];
@@ -58,9 +62,7 @@ test('Les indices de code conservent leur texte et leurs dollars restent hors du
       checked++;
     }
   }
-  // 21 avant le pilote Vague 1 : lx-c1-e1..e3 ont rejoint la page du chapitre 2 de b1-linux (un document de moins).
-  // 19 en Vague 2 : lx-c1-e1, lx-c2-e1 et lx-c4-e1 (anciens ateliers Bash) sont tous sur la page du chapitre 6 de b1-linux (identifiants conservés) :
-  // les trois ids de b1-linux de ce jeu ne forment plus qu'un document au lieu de deux ; le nombre d'indices contrôlés reste exerciseIds.length * 3.
-  assert.equal(documents.size, 19);
-  assert.equal(checked, exerciseIds.length * 3);
+  // 18 documents actifs après archivage des 3 ateliers historiques b1-linux (qui partageaient b1-linux Ch.6).
+  assert.equal(documents.size, 18);
+  assert.equal(checked, activeIds.length * 3);
 });

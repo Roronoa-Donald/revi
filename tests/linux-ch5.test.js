@@ -29,15 +29,15 @@ test('le chapitre 5 de chapitres-4-6.js est le chapitre V2, et le test de maîtr
   assert.ok(top.text.includes('« ' + chapter6.title + ' »'), 'le renvoi cite le titre exact du chapitre 6 : ' + top.text);
 });
 
-test('identifiants : lx-c5-e4 à e13 ; les anciens lx-c5-e1..e3 restent au catalogue, classés au chapitre 6 avec idChapter 5', () => {
+test('identifiants : lx-c5-e4 à e13 ; les anciens lx-c5-e1..e3 sont archivés sans report dans aliases.js', () => {
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques (lx-c1-e1..lx-c6-e3) sont archivés hors catalogue.
+  const aliases = require('../server/exercises/aliases');
   const ids = exerciseSources.map((exercise) => exercise.id).sort((a, b) => num(a) - num(b));
   assert.deepEqual(ids, Array.from({ length: 10 }, (_, i) => 'lx-c5-e' + (i + 4)));
   for (const id of ['lx-c5-e1', 'lx-c5-e2', 'lx-c5-e3']) {
-    const legacy = catalogue.find((exercise) => exercise.id === id);
-    assert.ok(legacy, id + ' conservé');
-    assert.equal(legacy.chapter, 6);
-    assert.equal(legacy.idChapter, 5);
-    assert.equal(legacy.language, 'shell');
+    assert.equal(catalogue.find((exercise) => exercise.id === id), undefined, id + ' retiré du catalogue actif');
+    const retired = aliases.getRetired(id);
+    assert.ok(retired && retired.carriesProgress === false, id + ' déclaré retiré sans report dans aliases.js');
   }
   for (const exercise of catalogue.filter((item) => /^lx-c5-e(?:[4-9]|1[0-3])$/.test(item.id))) {
     assert.equal(exercise.chapter, 5, exercise.id);

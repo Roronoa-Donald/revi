@@ -157,9 +157,9 @@ const exercises = [
       ]
     },
     starter: `Algorithme ConvertirMinutes
-Variable totalMinutes, heures, minutes : Entier
+Variables totalMinutes, heures, minutes : Entier
 Début
-  Lire totalMinutes
+  Lire(totalMinutes)
   // À compléter : calculer heures et minutes avec DIV et MOD, puis écrire "H h M min".
 Fin
 `,
@@ -173,12 +173,12 @@ Fin
       { label: 'Plusieurs heures', stdin: '250', expected: '4 h 10 min' }
     ],
     solution: `Algorithme ConvertirMinutes
-Variable totalMinutes, heures, minutes : Entier
+Variables totalMinutes, heures, minutes : Entier
 Début
-  Lire totalMinutes
+  Lire(totalMinutes)
   heures ← totalMinutes DIV 60
   minutes ← totalMinutes MOD 60
-  Écrire heures, " h ", minutes, " min"
+  Écrire(heures, " h ", minutes, " min")
 Fin
 `,
     takeaway: 'DIV 60 extrait les heures complètes et MOD 60 conserve le reste compris entre 0 et 59.'
@@ -205,10 +205,10 @@ Fin
       ]
     },
     starter: `Algorithme Permutation
-Variable a, b, temp : Entier
+Variables a, b, temp : Entier
 Début
-  Lire a
-  Lire b
+  Lire(a)
+  Lire(b)
   // À compléter : échanger les contenus de a et b, puis les écrire séparés par une espace.
 Fin
 `,
@@ -221,14 +221,14 @@ Fin
       { label: 'Zéro', stdin: '0\n9', expected: '9 0' }
     ],
     solution: `Algorithme Permutation
-Variable a, b, temp : Entier
+Variables a, b, temp : Entier
 Début
-  Lire a
-  Lire b
+  Lire(a)
+  Lire(b)
   temp ← a
   a ← b
   b ← temp
-  Écrire a, " ", b
+  Écrire(a, " ", b)
 Fin
 `,
     takeaway: 'Permuter deux variables sans perte exige une troisième variable temporaire afin de ne pas écraser une valeur avant de la copier.'
@@ -254,11 +254,11 @@ Fin
       ]
     },
     starter: `Algorithme MoyennePonderee
-Variable controle, examen : Entier
-Variable moyenne : Réel
+Variables controle, examen : Entier
+Variables moyenne : Réel
 Début
-  Lire controle
-  Lire examen
+  Lire(controle)
+  Lire(examen)
   // À compléter : calculer moyenne et l'écrire avec deux décimales grâce à Formater.
 Fin
 `,
@@ -272,13 +272,13 @@ Fin
       { label: 'Moyenne décimale', stdin: '11\n14', expected: '12.80' }
     ],
     solution: `Algorithme MoyennePonderee
-Variable controle, examen : Entier
-Variable moyenne : Réel
+Variables controle, examen : Entier
+Variables moyenne : Réel
 Début
-  Lire controle
-  Lire examen
+  Lire(controle)
+  Lire(examen)
   moyenne ← 0.4 * controle + 0.6 * examen
-  Écrire Formater(moyenne, 2)
+  Écrire(Formater(moyenne, 2))
 Fin
 `,
     takeaway: 'Une moyenne pondérée s’exprime en Réel et se met en forme à l’affichage avec Formater(moyenne, 2).'
@@ -304,11 +304,11 @@ Fin
       ]
     },
     starter: `Algorithme CommandeRemise
-Variable prix, quantite, taux, totalPlein, remise, net : Entier
+Variables prix, quantite, taux, totalPlein, remise, net : Entier
 Début
-  Lire prix
-  Lire quantite
-  Lire taux
+  Lire(prix)
+  Lire(quantite)
+  Lire(taux)
   // À compléter : totalPlein, remise arrondie vers le bas avec DIV 100, puis net.
 Fin
 `,
@@ -322,15 +322,15 @@ Fin
       { label: 'Commande complète', stdin: '1200\n4\n25', expected: '3600' }
     ],
     solution: `Algorithme CommandeRemise
-Variable prix, quantite, taux, totalPlein, remise, net : Entier
+Variables prix, quantite, taux, totalPlein, remise, net : Entier
 Début
-  Lire prix
-  Lire quantite
-  Lire taux
+  Lire(prix)
+  Lire(quantite)
+  Lire(taux)
   totalPlein ← prix * quantite
   remise ← (totalPlein * taux) DIV 100
   net ← totalPlein - remise
-  Écrire net
+  Écrire(net)
 Fin
 `,
     takeaway: 'Pour un pourcentage entier arrondi vers le bas, on multiplie d’abord puis on applique DIV 100 avant de soustraire la remise.'
@@ -357,10 +357,10 @@ Fin
       ]
     },
     starter: `Algorithme DecouperDuree
-Variable totalSecondes : Entier
+Variables totalSecondes : Entier
 // À compléter : déclarer les variables utiles, lire totalSecondes, calculer et écrire "H h M min S s".
 Début
-  Lire totalSecondes
+  Lire(totalSecondes)
 Fin
 `,
     examples: [
@@ -373,14 +373,14 @@ Fin
       { label: 'Durée complète', stdin: '7384', expected: '2 h 3 min 4 s' }
     ],
     solution: `Algorithme DecouperDuree
-Variable totalSecondes, heures, reste, minutes, secondes : Entier
+Variables totalSecondes, heures, reste, minutes, secondes : Entier
 Début
-  Lire totalSecondes
+  Lire(totalSecondes)
   heures ← totalSecondes DIV 3600
   reste ← totalSecondes MOD 3600
   minutes ← reste DIV 60
   secondes ← reste MOD 60
-  Écrire heures, " h ", minutes, " min ", secondes, " s"
+  Écrire(heures, " h ", minutes, " min ", secondes, " s")
 Fin
 `,
     takeaway: 'Pour découper en unités emboîtées, on extrait la plus grande unité par DIV et on garde le reste par MOD pour l’étape suivante.'
@@ -406,9 +406,9 @@ Fin
       ]
     },
     starter: `Algorithme TroisChiffres
-Variable n, centaines, dizaines, unites, somme : Entier
+Variables n, centaines, dizaines, unites, somme : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : extraire centaines, dizaines, unites, puis écrire les chiffres et leur somme.
 Fin
 `,
@@ -421,15 +421,15 @@ Fin
       { label: 'Zéro au milieu', stdin: '508', expected: '5 0 8\n13' }
     ],
     solution: `Algorithme TroisChiffres
-Variable n, centaines, dizaines, unites, somme : Entier
+Variables n, centaines, dizaines, unites, somme : Entier
 Début
-  Lire n
+  Lire(n)
   centaines ← n DIV 100
   dizaines ← (n DIV 10) MOD 10
   unites ← n MOD 10
   somme ← centaines + dizaines + unites
-  Écrire centaines, " ", dizaines, " ", unites
-  Écrire somme
+  Écrire(centaines, " ", dizaines, " ", unites)
+  Écrire(somme)
 Fin
 `,
     takeaway: 'DIV 100, (n DIV 10) MOD 10 et MOD 10 décomposent un nombre à trois chiffres en base 10 sans boucle.'

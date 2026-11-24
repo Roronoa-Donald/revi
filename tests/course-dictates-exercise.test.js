@@ -64,8 +64,18 @@ test('acceptation Vague 2 : b1-droit (analyse) a 0 constat, 0 erreur et 0 mentio
   assert.equal(r.checked, 36);
 });
 
-test('acceptation 1 : cas connus b1-linux (API, mode strict)', () => {
-  const r = lintCourse('b1-linux');
+test('acceptation 1 : b1-linux a 0 constat en --strict et les 18 ateliers archivés déclenchent bien les constats attendus', () => {
+  // Décision propriétaire 2026-11-24 : les 18 ateliers Bash historiques (lx-c1-e1..lx-c6-e3) ont été archivés hors catalogue
+  // et l'exemption legacy retirée. b1-linux actif passe désormais à 0 constat en --strict ; la détection des cas historiques
+  // (declare -A, printf, for-in, pattern-removal, sentinelChapter) reste prouvée en rejouant le linter sur l'archive.
+  const active = lintCourse('b1-linux');
+  assert.deepEqual(active.errors, []);
+  assert.deepEqual(active.findings, []);
+  assert.equal(exitCodeOf(active, { strict: true }), 0);
+
+  const archived = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques')
+    .map((e) => ({ ...e, course: 'b1-linux' }));
+  const r = lintCourse('b1-linux', { exercises: archived });
   assert.deepEqual(r.errors, []);
   assert.ok(has(r.findings, 'lx-c2-e3', 'declare'), 'declare dans lx-c2-e3');
   assert.ok(has(r.findings, 'lx-c2-e3', 'feature:declare-A'), 'declare -A dans lx-c2-e3');
@@ -73,22 +83,12 @@ test('acceptation 1 : cas connus b1-linux (API, mode strict)', () => {
   assert.ok(has(r.findings, 'lx-c5-e2', 'feature:declare-A'), 'declare -A dans lx-c5-e2');
   assert.ok(r.findings.some((f) => f.item === 'printf' && f.exercise === 'lx-c3-e2'), 'printf dans lx-c3-e2');
   assert.ok(has(r.findings, 'lx-c1-e3', 'feature:for-in', 'solution'), 'for-in Ch.7 dans lx-c1-e3');
-  // Vague 2 : `ln -s` était signalé dans le texte de lx-c2-e3 (liens), placé au chapitre 2 alors que `ln` est enseigné au chapitre 3.
-  // Cet atelier est maintenant au chapitre 6 : la violation est corrigée, et le contrôle devient son contraire. Le repérage dans le
-  // texte reste prouvé par `printf` et `feature:pattern-removal`, jamais enseignés mais cités dans les indices d'ateliers.
-  // Vague 2 (chapitre 4) : `ls -l` et `chmod` (enseignés au chapitre 6) étaient cités dans les ateliers lx-c4-e1..e3 (scripts chmod), alors classés
-  // au chapitre 4 ; ces ateliers sont désormais au chapitre 6 : la violation est corrigée, le contrôle devient son contraire (raison : le contenu a
-  // changé de chapitre, la détection dans le texte reste prouvée).
   for (const item of ['printf', 'feature:pattern-removal']) {
     assert.ok(r.findings.some((f) => f.item === item && TEXT.has(f.source)), item + ' signalé dans le texte');
   }
-  for (const item of ['ls -l', 'chmod']) {
-    assert.ok(!r.findings.some((f) => f.item === item && ['lx-c4-e1', 'lx-c4-e2', 'lx-c4-e3'].includes(f.exercise) && TEXT.has(f.source)), item + ' n’est plus cité avant le chapitre 6 par lx-c4-e1..e3');
-  }
-  assert.ok(!r.findings.some((f) => f.item === 'ln -s' && f.exercise === 'lx-c2-e3'), 'lx-c2-e3 (liens) n’est plus avant le chapitre où ln est enseigné');
   const f = r.findings.find((x) => x.item === 'feature:for-in');
   assert.equal(f.taughtAt, null); // chapitre sentinelle 7 (absent des 6 chapitres réels) = jamais enseigné
-  assert.equal(f.blocking, false);
+  assert.equal(f.blocking, true); // sans exemption legacy, tout constat sur chapitre migré est bloquant
 });
 
 test('acceptation 2 : b1-python a 0 constat (json enseigné au Ch.5) et le linter signale un module non enseigné sur fixture synthétique', () => {
@@ -294,11 +294,19 @@ test('Python : interpréteur absent = erreur explicite, aucun contournement', ()
 });
 
 test('lintCourse : constats dédoublonnés par (exercice, source, item), exit code selon --strict', () => {
-  const r = lintCourse('b1-linux');
-  const keys = r.findings.map((f) => f.exercise + '|' + f.source + '|' + f.item);
-  assert.equal(new Set(keys).size, keys.length);
-  assert.equal(exitCodeOf(r), 0);
-  assert.equal(exitCodeOf(r, { strict: true }), 1);
+  // Décision propriétaire 2026-11-24 : b1-linux actif n'a plus de constat ; on vérifie le dédoublonnage et
+  // la distinction --report / --strict sur une fixture non migrée avec constats (chapitre2).
+  const dir = tempFixture('chapitre2', (reg) => { reg.migrated = {}; });
+  try {
+    const r = lintCourse('fx-bash', { root: dir, exercises: JSON.parse(fs.readFileSync(path.join(dir, 'exercises.json'), 'utf8')) });
+    assert.ok(r.findings.length >= 1);
+    const keys = r.findings.map((f) => f.exercise + '|' + f.source + '|' + f.item);
+    assert.equal(new Set(keys).size, keys.length);
+    assert.equal(exitCodeOf(r), 0);
+    assert.equal(exitCodeOf(r, { strict: true }), 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // --- Corrections de revue W0.5 (R-01 à R-04) ---
@@ -385,95 +393,37 @@ test('linter bash : les options de sudo et un sudo imbriqué ne masquent plus la
   assert.ok(items('sudo useradd -m x').includes('useradd -m'));
 });
 
-// Vague 2 (b1-linux Ch.6, chapitre migré) : registre « legacy ». Les 18 ateliers Bash historiques (classés au chapitre 6) citent read, if, for…
-// (chapitre sentinelle 7) : leurs constats restent RAPPORTÉS mais ne bloquent pas. Garde-fous testés : exemption explicite et motivée,
-// limitée aux exercices Bash existants du cours ; aucun exercice V2 (terminal simulé, grille) n'en bénéficie.
-test('legacy : les ateliers historiques sont rapportés sans bloquer ; un chapitre 6 migré bloque pour tout autre exercice', () => {
-  const dir = tempFixture('chapitre2', (reg) => { reg.migrated = { 1: true, 2: true }; });
+// Décision propriétaire 2026-11-24 : après archivage des 18 ateliers Bash historiques de b1-linux, l'exemption « legacy »
+// est définitivement retirée du linter : tout registre qui déclarerait un champ « legacy » échoue avec une erreur bloquante.
+test('legacy retiré : tout registre déclarant « legacy » échoue (erreur bloquante, exit 1)', () => {
+  const dir = tempFixture('chapitre2', (reg) => {
+    reg.migrated = { 1: true, 2: true };
+    reg.legacy = { reason: 'Tentative d’exemption obsolète.', exercises: ['fx-c1-e2'] };
+  });
   try {
-    const blocked = runCli(['--report', '--fixture', dir]);
-    assert.equal(blocked.status, 1, 'sans exemption, le constat sur fx-c1-e2 (chapitre 2 migré) bloque');
+    const r = lintCourse('fx-bash', { root: dir, exercises: JSON.parse(fs.readFileSync(path.join(dir, 'exercises.json'), 'utf8')) });
+    assert.ok(r.errors.some((e) => /legacy.*retiré/i.test(e)), JSON.stringify(r.errors));
+    assert.equal(exitCodeOf({ errors: r.errors, findings: r.findings }), 1);
+    const cli = runCli(['--report', '--fixture', dir]);
+    assert.equal(cli.status, 1, cli.stdout + cli.stderr);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-  const exempted = tempFixture('chapitre2', (reg) => {
-    reg.migrated = { 1: true, 2: true };
-    reg.legacy = { reason: 'Atelier historique de test, conservé tel quel (identifiant figé).', exercises: ['fx-c1-e2'] };
-  });
-  try {
-    const r = lintCourse('fx-bash', { root: exempted, exercises: JSON.parse(fs.readFileSync(path.join(exempted, 'exercises.json'), 'utf8')) });
-    assert.deepEqual(r.errors, []);
-    const own = r.findings.filter((f) => f.exercise === 'fx-c1-e2');
-    assert.ok(own.length >= 1, 'les constats restent rapportés');
-    assert.ok(own.every((f) => f.legacy === true && f.blocking === false), 'marqués legacy, non bloquants');
-    assert.ok(r.findings.filter((f) => f.exercise !== 'fx-c1-e2').every((f) => !f.legacy), 'les autres exercices ne sont pas exemptés');
-    const cli = runCli(['--report', '--fixture', exempted]);
-    assert.equal(cli.status, 0, cli.stdout + cli.stderr);
-    assert.match(cli.stdout, /\[ATELIER HISTORIQUE\]/);
-  } finally {
-    fs.rmSync(exempted, { recursive: true, force: true });
-  }
 });
 
-test('legacy : exemption refusée (erreur, exit 1) sans raison, pour un exercice inconnu ou qui n\'est pas un atelier Bash', () => {
-  const exercises = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'chapitre2', 'exercises.json'), 'utf8'));
-  const bad = [
-    ['sans raison', { exercises: ['fx-c1-e2'] }, /raison/],
-    ['liste absente', { reason: 'x' }, /raison/],
-    ['exercice inconnu', { reason: 'Test', exercises: ['fx-c9-e9'] }, /inconnu/],
-    ['langage autre que Bash', { reason: 'Test', exercises: ['fx-c1-e2'] }, /n'est pas un atelier Bash/]
-  ];
-  for (const [label, legacy, expected] of bad) {
-    const dir = tempFixture('chapitre2', (reg) => { reg.legacy = legacy; });
-    try {
-      const list = label === 'langage autre que Bash' ? exercises.map((e) => (e.id === 'fx-c1-e2' ? { ...e, language: 'analyse' } : e)) : exercises;
-      const r = lintCourse('fx-bash', { root: dir, exercises: list });
-      assert.ok(r.errors.some((e) => expected.test(e)), label + ' : ' + JSON.stringify(r.errors));
-      assert.equal(exitCodeOf({ errors: r.errors, findings: r.findings }), 1, label);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  }
-});
-
-test('legacy : sur b1-linux, aucun exercice V2 n\'est exempté et le chapitre 6 migré ne bloque que par ses exercices V2', () => {
-  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'content', 'b1-linux', 'notions.json'), 'utf8'));
-  assert.equal(reg.migrated['6'], true);
-  assert.equal(reg.legacy.exercises.length, 18);
-  assert.ok(reg.legacy.exercises.every((id) => /^lx-c[1-6]-e[1-3]$/.test(id)), 'uniquement les 18 ateliers historiques');
-  const r = lintCourse('b1-linux');
-  assert.deepEqual(r.errors, []);
-  assert.ok(r.findings.length >= 1 && r.findings.every((f) => f.legacy === true && f.blocking === false), 'tous les constats sont des ateliers historiques');
-  const v2 = require('../server/exercises').listExercises().filter((e) => e.course === 'b1-linux' && /^lx-c6-e(4|5|6|7|8|9|1[0-3])$/.test(e.id));
-  assert.equal(v2.length, 10);
-  assert.ok(v2.every((e) => !reg.legacy.exercises.includes(e.id) && e.language !== 'shell'));
-});
-
-test('lint : l\'exemption « legacy » refuse un exercice V2 (position ou contrat), même écrit en Bash (revue indépendante Ch.6, constat 2)', () => {
-  const exercises = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'chapitre2', 'exercises.json'), 'utf8'));
-  for (const marker of [{ position: 1 }, { contract: { level: 'guidé' } }]) {
-    const dir = tempFixture('chapitre2', (reg) => { reg.legacy = { reason: 'Test', exercises: ['fx-c1-e2'] }; });
-    try {
-      const list = exercises.map((e) => (e.id === 'fx-c1-e2' ? { ...e, ...marker } : e));
-      const r = lintCourse('fx-bash', { root: dir, exercises: list });
-      assert.ok(r.errors.some((e) => /exercice V2/.test(e)), JSON.stringify(marker) + ' : ' + JSON.stringify(r.errors));
-      assert.equal(exitCodeOf({ errors: r.errors, findings: r.findings }), 1);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  }
-});
-
-test('cours mixtes : tous les exercices analyse des 5 cours dotés d\'un registre sont contrôlés (0 ignoré)', () => {
-  const expected = { 'b1-algo': 83, 'b1-droit': 36, 'b1-linux': 80, 'b1-python': 48, 'b3-linux': 20 };
+test('cours mixtes : les 5 cours dotés d\'un registre passent en --strict avec 0 constat et 0 exercice ignoré', () => {
+  // Décision propriétaire 2026-11-24 : b1-linux passe de 80 à 62 exercices après archivage des 18 ateliers Bash historiques.
+  const expected = { 'b1-algo': 83, 'b1-droit': 36, 'b1-linux': 62, 'b1-python': 48, 'b3-linux': 20 };
   for (const [course, count] of Object.entries(expected)) {
     const r = lintCourse(course);
     assert.deepEqual(r.errors, [], course);
     assert.equal(r.checked, count, course + ' checked');
     assert.deepEqual(r.uncovered, [], course + ' uncovered doit être vide');
-    const blocking = r.findings.filter((f) => f.blocking);
-    assert.deepEqual(blocking, [], course + ' ne doit avoir aucun constat bloquant');
+    assert.deepEqual(r.findings, [], course + ' ne doit avoir aucun constat (même non bloquant)');
+    assert.equal(exitCodeOf(r, { strict: true }), 0, course + ' doit passer --strict');
   }
+  const cli = runCli(['--strict']);
+  assert.equal(cli.status, 0, cli.stdout + cli.stderr);
 });
 
 test('cours mixtes : une notion ou commande ultérieure dans un exercice analyse est détectée et bloquante (bash, pseudo, python + reg.langs)', () => {

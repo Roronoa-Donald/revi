@@ -262,7 +262,11 @@ test('F100 : seuil UID 1000 documenté comme convention configurable', () => {
     assert.match(lesson, /UID_MIN/i);
     assert.match(lesson, /1000.{0,140}(?:convention|configur|exemple)/is);
   }
-  assert.match(exercise(exercisesB1, 'lx-c3-e3').brief, /(?:convention|simulation).{0,100}1000/is);
+  // Décision propriétaire 2026-11-24 : lx-c3-e3 (atelier Bash historique) est archivé hors catalogue ;
+  // on vérifie la convention sur l'archive et son retrait du catalogue actif.
+  const archivedB1 = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques');
+  assert.equal(exercisesB1.find(item => item.id === 'lx-c3-e3'), undefined);
+  assert.match(exercise(archivedB1, 'lx-c3-e3').brief, /(?:convention|simulation).{0,100}1000/is);
   // Vague 2 (Ch.5, gabarit V2) : les objectifs sont des objets {text, covers}, pas des chaînes ; l'exigence sur le texte est inchangée.
   assert.match(secondB1[1].objectives.map(o => o.text || o).join(' '), /plages UID.{0,30}configurables/i);
   assert.match(page('b1-linux/chapitres/formules.html'), /UID_MIN/);

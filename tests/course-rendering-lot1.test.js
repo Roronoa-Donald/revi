@@ -139,10 +139,11 @@ test('les pourcentages et la comparaison RSA restent des formules KaTeX valides'
 });
 
 test('les indices Bash et PHP qui contiennent des dollars sont des blocs de code', () => {
-  // Atelier sur les chemins : lx-c1-e1 est au chapitre 6 depuis la Vague 2 (chapitre 2 au pilote ; identifiant conservé).
-  const bash = parse5.parseFragment(labs.renderSection('b1-linux', 6));
+  // Décision propriétaire 2026-11-24 : lx-c1-e1..lx-c6-e3 (b1-linux) ont été archivés hors catalogue ;
+  // on vérifie le même contrat sur un atelier Bash actif contenant des dollars (linux Ch.3, lx2-c3-e3).
+  const bash = parse5.parseFragment(labs.renderSection('linux', 3));
   const php = parse5.parseFragment(labs.renderSection('php', 1));
-  assert.ok(elements(bash, 'code').some(node => text(node) === '"$cwd/$chemin"'));
+  assert.ok(elements(bash, 'code').some(node => text(node) === '[ "$groupe" = "$attendu" ]'));
   assert.ok(elements(php, 'code').some(node => text(node) === '$this'));
 });
 

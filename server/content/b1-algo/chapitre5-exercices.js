@@ -100,10 +100,10 @@ const exercises = [
       ]
     },
     starter: `Algorithme CompteARebours
-Variable n : Entier
+Variables n : Entier
 Début
-  Lire n
-  // À compléter : boucle TantQue affichant n jusqu'à 0 inclus.
+  Lire(n)
+  // À compléter : boucle Tant-que affichant n jusqu'à 0 inclus.
 Fin
 `,
     examples: [
@@ -115,13 +115,13 @@ Fin
       { label: 'Départ à cinq', stdin: '5', expected: '5\n4\n3\n2\n1\n0' }
     ],
     solution: `Algorithme CompteARebours
-Variable n : Entier
+Variables n : Entier
 Début
-  Lire n
-  TantQue n >= 0 Faire
-    Écrire n
+  Lire(n)
+  Tant-que n >= 0 Faire
+    Écrire(n)
     n ← n - 1
-  FinTantQue
+  Fin-Tantque
 Fin
 `,
     takeaway: 'Dans un TantQue, n’oubliez jamais l’instruction qui fait progresser la variable testée vers la sortie.'
@@ -148,7 +148,7 @@ Fin
       ]
     },
     starter: `Algorithme SaisieNote
-Variable note, essais : Entier
+Variables note, essais : Entier
 Début
   // À compléter : répéter la lecture et compter les essais jusqu'à 0 <= note <= 20.
 Fin
@@ -162,14 +162,14 @@ Fin
       { label: 'Borne vingt', stdin: '21\n30\n-1\n20', expected: '20 4' }
     ],
     solution: `Algorithme SaisieNote
-Variable note, essais : Entier
+Variables note, essais : Entier
 Début
   essais ← 0
   Répéter
-    Lire note
+    Lire(note)
     essais ← essais + 1
   Jusqu'à note >= 0 ET note <= 20
-  Écrire note, " ", essais
+  Écrire(note, " ", essais)
 Fin
 `,
     takeaway: 'Répéter…Jusqu’à garantit au moins une saisie et s’arrête dès que la condition de validité devient vraie.'
@@ -195,9 +195,9 @@ Fin
       ]
     },
     starter: `Algorithme SommeSeuil
-Variable seuil, somme, terme : Entier
+Variables seuil, somme, terme : Entier
 Début
-  Lire seuil
+  Lire(seuil)
   // À compléter : ajouter 1, 2, 3... tant que somme < seuil, puis écrire somme et terme.
 Fin
 `,
@@ -210,16 +210,16 @@ Fin
       { label: 'Dépassement', stdin: '12', expected: '15 5' }
     ],
     solution: `Algorithme SommeSeuil
-Variable seuil, somme, terme : Entier
+Variables seuil, somme, terme : Entier
 Début
-  Lire seuil
+  Lire(seuil)
   somme ← 0
   terme ← 0
-  TantQue somme < seuil Faire
+  Tant-que somme < seuil Faire
     terme ← terme + 1
     somme ← somme + terme
-  FinTantQue
-  Écrire somme, " ", terme
+  Fin-Tantque
+  Écrire(somme, " ", terme)
 Fin
 `,
     takeaway: 'Quand le critère d’arrêt dépend d’un seuil dynamique (et que 0 tour est possible), TantQue s’impose.'
@@ -244,9 +244,9 @@ Fin
       ]
     },
     starter: `Algorithme CompterChiffres
-Variable nombre, chiffres : Entier
+Variables nombre, chiffres : Entier
 Début
-  Lire nombre
+  Lire(nombre)
   // À compléter : compter les chiffres par DIV 10 successifs (attention au cas 0).
 Fin
 `,
@@ -259,15 +259,15 @@ Fin
       { label: 'Six chiffres', stdin: '123456', expected: '6' }
     ],
     solution: `Algorithme CompterChiffres
-Variable nombre, chiffres : Entier
+Variables nombre, chiffres : Entier
 Début
-  Lire nombre
+  Lire(nombre)
   chiffres ← 1
-  TantQue nombre >= 10 Faire
+  Tant-que nombre >= 10 Faire
     nombre ← nombre DIV 10
     chiffres ← chiffres + 1
-  FinTantQue
-  Écrire chiffres
+  Fin-Tantque
+  Écrire(chiffres)
 Fin
 `,
     takeaway: 'Initialiser chiffres ← 1 et boucler TantQue nombre >= 10 (ou utiliser Répéter…Jusqu’à nombre = 0) traite 0 proprement.'
@@ -327,10 +327,10 @@ Fin
       ]
     },
     starter: `Algorithme SommeChiffres
-Variable nombre : Entier
-// À compléter : lire nombre, additionner ses chiffres avec TantQue, MOD 10 et DIV 10, puis écrire la somme.
+Variables nombre : Entier
+// À compléter : lire nombre, additionner ses chiffres avec Tant-que, MOD 10 et DIV 10, puis écrire la somme.
 Début
-  Lire nombre
+  Lire(nombre)
 Fin
 `,
     examples: [
@@ -342,15 +342,15 @@ Fin
       { label: 'Nombre plus long', stdin: '123456', expected: '21' }
     ],
     solution: `Algorithme SommeChiffres
-Variable nombre, somme : Entier
+Variables nombre, somme : Entier
 Début
-  Lire nombre
+  Lire(nombre)
   somme ← 0
-  TantQue nombre > 0 Faire
+  Tant-que nombre > 0 Faire
     somme ← somme + nombre MOD 10
     nombre ← nombre DIV 10
-  FinTantQue
-  Écrire somme
+  Fin-Tantque
+  Écrire(somme)
 Fin
 `,
     takeaway: 'nombre MOD 10 isole le dernier chiffre et nombre DIV 10 le supprime jusqu’à atteindre 0.'
@@ -375,10 +375,10 @@ Fin
       ]
     },
     starter: `Algorithme Syracuse
-Variable valeur : Entier
+Variables valeur : Entier
 // À compléter : lire valeur (>= 1), appliquer la règle tant que valeur ≠ 1 et écrire le nombre d'étapes.
 Début
-  Lire valeur
+  Lire(valeur)
 Fin
 `,
     examples: [
@@ -390,19 +390,19 @@ Fin
       { label: 'Vingt-sept', stdin: '27', expected: '111' }
     ],
     solution: `Algorithme Syracuse
-Variable valeur, etapes : Entier
+Variables valeur, etapes : Entier
 Début
-  Lire valeur
+  Lire(valeur)
   etapes ← 0
-  TantQue valeur ≠ 1 Faire
+  Tant-que valeur ≠ 1 Faire
     Si valeur MOD 2 = 0 Alors
       valeur ← valeur DIV 2
     Sinon
       valeur ← 3 * valeur + 1
-    FinSi
+    Fin-Si
     etapes ← etapes + 1
-  FinTantQue
-  Écrire etapes
+  Fin-Tantque
+  Écrire(etapes)
 Fin
 `,
     takeaway: 'Syracuse illustre une boucle TantQue dont le nombre de tours est imprévisible avant exécution.'

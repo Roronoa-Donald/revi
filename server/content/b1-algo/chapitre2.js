@@ -36,7 +36,7 @@ const chapter = {
     { text: '<strong>choisir</strong> le type adapté (<code>Entier</code>, <code>Réel</code>, <code>Chaîne</code>, <code>Booléen</code>) et déclarer une constante (<code>Constantes</code>) ;', covers: ['q1', 'q2', 'q4', 'algo-c2-e4'] },
     { text: '<strong>évaluer</strong> une expression en respectant les priorités (complément hors évaluation : <code>Formater</code>) ;', covers: ['q3', 'q7', 'q8', 'algo-c2-e6', 'algo-c2-e2'] },
     { text: '<strong>calculer</strong> un reste avec <code>MOD</code> (complément hors évaluation : <code>DIV</code> et conventions sur les négatifs) ;', covers: ['q5', 'q6', 'algo-c2-e5', 'algo-c2-e7'] },
-    { text: '<strong>appliquer</strong> le reste <code>MOD</code> sur des cas concrets (divisibilité, découpage d’une durée) ;', covers: ['q9', 'algo-c2-e8', 'algo-c2-e9', 'algo-c2-e10'] },
+    { text: '<strong>appliquer</strong> le reste <code>MOD</code> (et le complément <code>DIV</code>) pour décomposer une durée ou un nombre ;', covers: ['q9', 'algo-c2-e8', 'algo-c2-e9', 'algo-c2-e10'] },
     { text: '<strong>permuter</strong> deux variables sans perte de valeur à l’aide d’une variable temporaire.', covers: ['q10', 'algo-c2-e1'] }
   ],
 
@@ -89,11 +89,11 @@ const chapter = {
       analogy:
         'une calculatrice scientifique puis une imprimante de tickets : l’expression calcule le nombre exact en mémoire, et <code>Formater</code> décide combien de chiffres imprimer sur le ticket.',
       worked: {
-        title: 'calculer (10 + 14) / 2 contre 10 + 14 / 2',
+        title: 'calculer (8 + 16) / 2 contre 8 + 16 / 2',
         steps: [
-          { label: 'Sans parenthèses : 10 + 14 / 2', before: 'La division est prioritaire sur +', after: '14 / 2 = 7, puis 10 + 7 = 17 (faux pour une moyenne !)' },
-          { label: 'Avec parenthèses : (10 + 14) / 2', before: 'Les parenthèses imposent la somme d’abord', after: '24 / 2 = 12' },
-          { label: 'Mise en forme à 2 décimales', before: 'Formater(12, 2)', after: '"12.00"' }
+          { label: 'Sans parenthèses : 8 + 16 / 2', before: 'La division est prioritaire sur +', after: '16 / 2 = 8, puis 8 + 8 = 16 (faux pour une moyenne !)' },
+          { label: 'Avec parenthèses : (8 + 16) / 2', before: 'Les parenthèses imposent la somme d’abord', after: '24 / 2 = 12 (moyenne exacte)' },
+          { label: 'Priorité du produit : 3 + 5 * 2', before: 'La multiplication passe avant +', after: '5 * 2 = 10, puis 3 + 10 = 13' }
         ]
       },
       pitfall: {
@@ -128,11 +128,11 @@ const chapter = {
       analogy:
         'pour des entiers positifs, ranger des œufs dans des boîtes de 6 : avec 17 œufs, <code>17 DIV 6 = 2</code> donne les boîtes complètes et <code>17 MOD 6 = 5</code> les œufs restants (pour les négatifs en quotient plancher, pensez plutôt à une droite graduée où l’on recule jusqu’à l’entier immédiatement à gauche).',
       worked: {
-        title: 'calculer une remise de 15 % sur 999 F et vérifier -7 DIV 4',
+        title: 'répartir 37 billes par sachets de 8 et vérifier -9 DIV 4',
         steps: [
-          { label: 'Remise entière', before: 'totalPlein = 999, taux = 15', after: 'remise ← (999 * 15) DIV 100 = 14985 DIV 100 = 149 (arrondi vers le bas)' },
-          { label: 'Net à payer', before: 'net ← totalPlein - remise', after: 'net = 999 - 149 = 850' },
-          { label: 'Quotient plancher négatif', before: '-7 / 4 = -1.75', after: 'Vers moins l’infini : -7 DIV 4 = -2 et -7 MOD 4 = 1 (car 4 × (-2) + 1 = -7)' }
+          { label: 'Sachets complets (DIV)', before: '37 billes par paquets de 8', after: '37 DIV 8 = 4 sachets complets (4 × 8 = 32)' },
+          { label: 'Billes restantes (MOD)', before: '37 - 32 = 5', after: '37 MOD 8 = 5 (vérification : 8 × 4 + 5 = 37 et 0 <= 5 < 8)' },
+          { label: 'Quotient plancher négatif', before: '-9 / 4 = -2.25', after: 'Vers moins l’infini : -9 DIV 4 = -3 et -9 MOD 4 = 3 (car 4 × (-3) + 3 = -9)' }
         ]
       },
       pitfall: {
@@ -159,11 +159,11 @@ const chapter = {
         'rendre la monnaie avec des billets de 100, puis de 10, puis des pièces de 1 (<code>DIV</code> prend les gros billets, <code>MOD</code> garde le reste) ; ' +
         'et pour permuter deux variables, échanger le contenu de deux verres pleins (eau et jus) en utilisant un troisième verre vide (<code>temp</code>).',
       worked: {
-        title: 'découper 3665 secondes en heures, minutes et secondes',
+        title: 'emballer 75 œufs en plateaux de 12 puis boîtes de 4',
         steps: [
-          { label: 'Heures', before: 'total = 3665', after: 'heures ← 3665 DIV 3600 = 1 ; reste ← 3665 MOD 3600 = 65' },
-          { label: 'Minutes', before: 'reste = 65', after: 'minutes ← 65 DIV 60 = 1' },
-          { label: 'Secondes', before: 'reste = 65', after: 'secondes ← 65 MOD 60 = 5 → affichage : 1 h 1 min 5 s' }
+          { label: 'Plateaux de 12', before: 'total = 75', after: 'plateaux ← 75 DIV 12 = 6 ; reste ← 75 MOD 12 = 3' },
+          { label: 'Boîtes de 4 sur le reste', before: 'reste = 3', after: 'boites ← 3 DIV 4 = 0' },
+          { label: 'Œufs isolés', before: 'reste = 3', after: 'isoles ← 3 MOD 4 = 3 → 6 plateaux, 0 boîte, 3 œufs' }
         ]
       },
       pitfall: {
@@ -178,10 +178,10 @@ const chapter = {
 
   memo: {
     items: [
-      { term: '4 types', line: 'Entier (sans virgule), Réel (décimal), Chaîne (texte entre guillemets), Booléen (VRAI / FAUX).', example: 'Variable ok : Booléen' },
-      { term: 'Priorités', line: 'Parenthèses > *, /, DIV, MOD > +, -. Mettre des parenthèses en cas de doute.', example: '(a + b) / 2' },
-      { term: 'Formater', line: 'Formater(x, k) met un réel en forme avec k chiffres après le point.', example: 'Formater(13.8, 2) → 13.80' },
-      { term: 'DIV et MOD', line: 'Quotient entier et reste : a = b × (a DIV b) + (a MOD b), 0 ≤ r < b pour a ≥ 0, b > 0.', example: '17 DIV 5 = 3 ; 17 MOD 5 = 2' },
+      { term: '4 types & Constantes', line: 'Entier, Réel, Chaîne, Booléen (VRAI / FAUX) ; Constantes PI = 3.14 déclare une valeur immuable.', example: 'Constantes PI = 3.14 ; Variables ok : Booléen' },
+      { term: 'Priorités', line: 'Parenthèses > *, /, MOD (et complément DIV) > +, -. Mettre des parenthèses en cas de doute.', example: '(a + b) / 2' },
+      { term: 'Formater (complément)', line: 'Complément hors évaluation : Formater(x, k) met un réel en forme avec k chiffres après le point.', example: 'Formater(13.8, 2) → 13.80' },
+      { term: 'MOD (et complément DIV)', line: 'Reste MOD (support B1) et quotient entier DIV (complément) : a = b × (a DIV b) + (a MOD b), 0 ≤ r < b.', example: '17 MOD 5 = 2 ; 17 DIV 5 = 3' },
       { term: 'Négatifs', line: 'Troncature vers zéro (-7 div 3 = -2, mod = -1) vs quotient plancher vers -∞ (-7 DIV 4 = -2, MOD = 1).', example: 'Interpréteur : quotient plancher' },
       { term: 'Remise & durée', line: 'Remise : (total * taux) DIV 100 (arrondi bas). Durée : DIV 3600, MOD 3600, DIV 60, MOD 60.', example: '3665 s → 1 h 1 min 5 s' },
       { term: 'Permutation', line: 'Troisième variable temporaire indispensable pour ne pas écraser une valeur.', example: 'temp ← a ; a ← b ; b ← temp' }
@@ -210,9 +210,9 @@ const chapter = {
       stem: 'Quelle est la différence entre la valeur VRAI et la valeur "VRAI" ?',
       opts: [
         'Aucune : les guillemets sont toujours facultatifs en pseudo-code',
-        'VRAI est un Booléen tandis que "VRAI" est une Chaîne de quatre caractères',
-        'VRAI est une variable non déclarée alors que "VRAI" est un Entier',
-        'Les deux sont invalides car le pseudo-code n’accepte que des nombres'
+        'Sans guillemets, VRAI est un Booléen ; "VRAI" est une Chaîne de quatre caractères',
+        'VRAI désigne une variable non déclarée alors que "VRAI" est un Entier',
+        'Les deux écritures sont invalides car le pseudo-code n’accepte que des nombres'
       ],
       answer: 1,
       exp: 'Sans guillemets, VRAI est une constante booléenne ; entre guillemets, "VRAI" est un simple texte.',
@@ -330,10 +330,10 @@ const chapter = {
     {
       stem: 'Avec a = 4 et b = 9, quelle suite d’instructions échange correctement a et b ?',
       opts: [
-        'a ← b ; b ← a',
-        'temp ← a ; a ← b ; b ← temp',
-        'temp ← a ; b ← a ; a ← temp',
-        'a ← temp ; temp ← b ; b ← a'
+        'Écrasement direct : a ← b ; b ← a',
+        'Sauvegarde puis échange : temp ← a ; a ← b ; b ← temp',
+        'Double copie de a : temp ← a ; b ← a ; a ← temp',
+        'Lecture avant initialisation : a ← temp ; temp ← b ; b ← a'
       ],
       answer: 1,
       exp: 'On sauvegarde d’abord a dans temp (4), on écrase a par b (9), puis on recopie temp (4) dans b.',

@@ -100,9 +100,9 @@ const exercises = [
       ]
     },
     starter: `Algorithme Compter
-Variable n, i : Entier
+Variables n, i : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : boucle Pour de 1 à n qui écrit i à chaque tour.
 Fin
 `,
@@ -115,12 +115,12 @@ Fin
       { label: 'Sept entiers', stdin: '7', expected: '1\n2\n3\n4\n5\n6\n7' }
     ],
     solution: `Algorithme Compter
-Variable n, i : Entier
+Variables n, i : Entier
 Début
-  Lire n
-  Pour i De 1 À n Faire
-    Écrire i
-  FinPour
+  Lire(n)
+  Pour i ← 1 à n faire
+    Écrire(i)
+  Fin-Pour
 Fin
 `,
     takeaway: 'Pour i De 1 À n Faire parcourt exactement les entiers 1, 2, …, n en incrémentant i automatiquement.'
@@ -146,9 +146,9 @@ Fin
       ]
     },
     starter: `Algorithme TableMultiplication
-Variable n, i : Entier
+Variables n, i : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : afficher les dix produits de 1 à 10 au format "n x i = r".
 Fin
 `,
@@ -161,12 +161,12 @@ Fin
       { label: 'Cas nul', stdin: '0', expected: '0 x 1 = 0\n0 x 2 = 0\n0 x 3 = 0\n0 x 4 = 0\n0 x 5 = 0\n0 x 6 = 0\n0 x 7 = 0\n0 x 8 = 0\n0 x 9 = 0\n0 x 10 = 0' }
     ],
     solution: `Algorithme TableMultiplication
-Variable n, i : Entier
+Variables n, i : Entier
 Début
-  Lire n
-  Pour i De 1 À 10 Faire
-    Écrire n, " x ", i, " = ", n * i
-  FinPour
+  Lire(n)
+  Pour i ← 1 à 10 faire
+    Écrire(n, " x ", i, " = ", n * i)
+  Fin-Pour
 Fin
 `,
     takeaway: 'La boucle Pour borne clairement les itérations quand le nombre de répétitions (ici 10) est connu d’avance.'
@@ -192,9 +192,9 @@ Fin
       ]
     },
     starter: `Algorithme SommeEntiers
-Variable n, i, somme : Entier
+Variables n, i, somme : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : initialiser somme, accumuler de 1 à n, puis écrire somme.
 Fin
 `,
@@ -207,14 +207,14 @@ Fin
       { label: 'Grande valeur', stdin: '100', expected: '5050' }
     ],
     solution: `Algorithme SommeEntiers
-Variable n, i, somme : Entier
+Variables n, i, somme : Entier
 Début
-  Lire n
+  Lire(n)
   somme ← 0
-  Pour i De 1 À n Faire
+  Pour i ← 1 à n faire
     somme ← somme + i
-  FinPour
-  Écrire somme
+  Fin-Pour
+  Écrire(somme)
 Fin
 `,
     takeaway: 'Toute boucle de sommation s’initialise à 0 avant Pour afin de conserver un résultat correct même si n = 0.'
@@ -239,9 +239,9 @@ Fin
       ]
     },
     starter: `Algorithme CompterMultiples3
-Variable n, i, compteur : Entier
+Variables n, i, compteur : Entier
 Début
-  Lire n
+  Lire(n)
   // À compléter : compter combien d'entiers entre 1 et n sont multiples de 3.
 Fin
 `,
@@ -255,16 +255,16 @@ Fin
       { label: 'Vingt', stdin: '20', expected: '6' }
     ],
     solution: `Algorithme CompterMultiples3
-Variable n, i, compteur : Entier
+Variables n, i, compteur : Entier
 Début
-  Lire n
+  Lire(n)
   compteur ← 0
-  Pour i De 1 À n Faire
+  Pour i ← 1 à n faire
     Si i MOD 3 = 0 Alors
       compteur ← compteur + 1
-    FinSi
-  FinPour
-  Écrire compteur
+    Fin-Si
+  Fin-Pour
+  Écrire(compteur)
 Fin
 `,
     takeaway: 'Un compteur filtré combine une boucle Pour, un test Si et un accumulateur incrémenté de 1.'
@@ -290,10 +290,10 @@ Fin
       ]
     },
     starter: `Algorithme Factorielle
-Variable n : Entier
+Variables n : Entier
 // À compléter : déclarer les variables utiles, lire n, calculer n! avec Pour, écrire le résultat.
 Début
-  Lire n
+  Lire(n)
 Fin
 `,
     examples: [
@@ -306,14 +306,14 @@ Fin
       { label: 'Borne maximale', stdin: '18', expected: '6402373705728000' }
     ],
     solution: `Algorithme Factorielle
-Variable n, i, produit : Entier
+Variables n, i, produit : Entier
 Début
-  Lire n
+  Lire(n)
   produit ← 1
-  Pour i De 1 À n Faire
+  Pour i ← 1 à n faire
     produit ← produit * i
-  FinPour
-  Écrire produit
+  Fin-Pour
+  Écrire(produit)
 Fin
 `,
     takeaway: 'Un accumulateur multiplicatif s’initialise impérativement à 1, ce qui gère aussi naturellement le cas 0! = 1.'
@@ -339,11 +339,11 @@ Fin
       ]
     },
     starter: `Algorithme RectangleEtoiles
-Variable L, C : Entier
+Variables L, C : Entier
 // À compléter : lire L et C puis afficher L lignes de C étoiles avec deux boucles Pour imbriquées.
 Début
-  Lire L
-  Lire C
+  Lire(L)
+  Lire(C)
 Fin
 `,
     examples: [
@@ -355,18 +355,18 @@ Fin
       { label: 'Rectangle vertical 4×2', stdin: '4\n2', expected: '**\n**\n**\n**' }
     ],
     solution: `Algorithme RectangleEtoiles
-Variable L, C, i, j : Entier
-Variable ligne : Chaîne
+Variables L, C, i, j : Entier
+Variables ligne : Chaîne
 Début
-  Lire L
-  Lire C
-  Pour i De 1 À L Faire
+  Lire(L)
+  Lire(C)
+  Pour i ← 1 à L faire
     ligne ← ""
-    Pour j De 1 À C Faire
+    Pour j ← 1 à C faire
       ligne ← ligne + "*"
-    FinPour
-    Écrire ligne
-  FinPour
+    Fin-Pour
+    Écrire(ligne)
+  Fin-Pour
 Fin
 `,
     takeaway: 'Dans des boucles imbriquées, toute variable propre à une ligne (ici ligne ← "") doit être réinitialisée dans la boucle externe.'

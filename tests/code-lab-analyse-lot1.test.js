@@ -38,7 +38,7 @@ const controlPage = `<!doctype html><html lang="fr"><meta charset="utf-8"><body>
   <div id="executable-actif" data-lab data-exercise="pf3-c2-e1" data-language="python">
     <script type="text/plain" data-lab-starter>print(1)</script>
   </div>
-  <div id="executable-reel" data-lab data-exercise="lx-c1-e2" data-language="shell">
+  <div id="executable-reel" data-lab data-exercise="lx2-c1-e2" data-language="shell">
     <script type="text/plain" data-lab-starter>echo 1</script>
   </div>
   <script src="/assets/js/code-lab.js"></script>

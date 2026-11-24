@@ -17,7 +17,8 @@ test('le libellé non noté est visible sur mobile et ordinateur dès qu’une f
     const page = await browser.newPage();
     await page.route('**/*', route => route.abort());
     const css = fs.readFileSync(path.join(root, 'assets/css/code-lab.css'), 'utf8');
-    const mutatedIds = ['py-c1-e1', 'lx-c1-e1', 'sql2-c1-e1'];
+    // Décision propriétaire 2026-11-24 : lx-c1-e1/e2 (b1-linux) archivés hors catalogue ; on teste sur lx2-c1-e1/e2 (linux B2, Bash actif).
+    const mutatedIds = ['py-c1-e1', 'lx2-c1-e1', 'sql2-c1-e1'];
     const originals = new Map();
     let content = '';
     try {
@@ -26,8 +27,7 @@ test('le libellé non noté est visible sur mobile et ordinateur dès qu’une f
         originals.set(id, ex.solution);
         ex.solution = `${ex.solution}\n/* mutation */`;
       }
-      // b1-linux : lx-c1-e1..e3 sont au chapitre 6 depuis la Vague 2 (chapitre 2 au pilote ; identifiants conservés, règle R6).
-      content = [['b1-python', 1], ['b1-linux', 6], ['sql', 1]].map(([course, chapter]) => labs.renderSection(course, chapter)).join('\n');
+      content = [['b1-python', 1], ['linux', 1], ['sql', 1]].map(([course, chapter]) => labs.renderSection(course, chapter)).join('\n');
     } finally {
       for (const [id, sol] of originals.entries()) {
         catalogue.getExercise(id).solution = sol;
@@ -43,7 +43,7 @@ test('le libellé non noté est visible sur mobile et ordinateur dès qu’une f
         assert.equal(await badge.isVisible(), true, id);
         assert.equal(await badge.innerText(), 'Entraînement, non noté', id);
       }
-      assert.equal(await page.locator('[data-exercise="lx-c1-e2"] .lab__training').count(), 0);
+      assert.equal(await page.locator('[data-exercise="lx2-c1-e2"] .lab__training').count(), 0);
     }
   } finally {
     await browser.close();

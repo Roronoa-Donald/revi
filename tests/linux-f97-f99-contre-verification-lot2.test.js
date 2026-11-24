@@ -53,10 +53,14 @@ if (process.env.REVI_LOT1_ISOLATED !== '1') {
   require('./lot1-sandbox').runInsideIsolatedOrRegister(__filename);
 
   const catalogue = require('../server/exercises/b1-linux');
+  const archivedBash = require('../server/content/b1-linux/archive-non-sources/ateliers-bash-historiques');
   const { runTests, MAX_TESTS } = require('../server/exercises/runner');
 
   function getExercise(id) {
-    const exercise = catalogue.find(item => item.id === id);
+    // Décision propriétaire 2026-11-24 : lx-c1-e1..lx-c6-e3 sont archivés hors catalogue ; on vérifie leur retrait actif
+    // et on maintient la contre-vérification F97/F99/F104 sur les scripts archivés.
+    assert.equal(catalogue.find(item => item.id === id), undefined, `${id} doit être retiré du catalogue actif`);
+    const exercise = archivedBash.find(item => item.id === id);
     assert.ok(exercise, id);
     return exercise;
   }

@@ -148,14 +148,14 @@ const exercises = [
         'Après le calcul, une seule instruction Écrire suffit.'
       ]
     },
-    starter: 'Algorithme Double\nVariable n, d : Entier\nDébut\n  Lire n\n  // À compléter : ranger le double de n dans d, puis écrire d.\nFin\n',
+    starter: 'Algorithme Double\nVariables n, d : Entier\nDébut\n  Lire(n)\n  // À compléter : ranger le double de n dans d, puis écrire d.\nFin\n',
     examples: [{ stdin: '5', expected: '10' }],
     tests: [
       { label: 'Nombre positif', stdin: '7', expected: '14' },
       { label: 'Zéro', stdin: '0', expected: '0' },
       { label: 'Nombre négatif', stdin: '-4', expected: '-8' }
     ],
-    solution: 'Algorithme Double\nVariable n, d : Entier\nDébut\n  Lire n\n  d ← n × 2\n  Écrire d\nFin\n',
+    solution: 'Algorithme Double\nVariables n, d : Entier\nDébut\n  Lire(n)\n  d ← n × 2\n  Écrire(d)\nFin\n',
     takeaway: 'Entrée, traitement, sortie : Lire donne la valeur, ← la calcule, Écrire la montre.'
   }),
 
@@ -179,14 +179,14 @@ const exercises = [
         'Chaque résultat se range dans sa variable avec ←, puis s’écrit sur sa propre ligne.'
       ]
     },
-    starter: 'Algorithme Rectangle\nVariable longueur, largeur, aire, perimetre : Entier\nDébut\n  Lire longueur\n  Lire largeur\n  // À compléter : ranger l\'aire dans aire, le périmètre dans perimetre, puis écrire aire et perimetre.\nFin\n',
+    starter: 'Algorithme Rectangle\nVariables longueur, largeur, aire, perimetre : Entier\nDébut\n  Lire(longueur)\n  Lire(largeur)\n  // À compléter : ranger l\'aire dans aire, le périmètre dans perimetre, puis écrire aire et perimetre.\nFin\n',
     examples: [{ stdin: '5\n3', expected: '15\n16' }],
     tests: [
       { label: 'Carré', stdin: '4\n4', expected: '16\n16' },
       { label: 'Pièce allongée', stdin: '10\n2', expected: '20\n24' },
       { label: 'Une seule rangée', stdin: '1\n7', expected: '7\n16' }
     ],
-    solution: 'Algorithme Rectangle\nVariable longueur, largeur, aire, perimetre : Entier\nDébut\n  Lire longueur\n  Lire largeur\n  aire ← longueur × largeur\n  perimetre ← 2 × (longueur + largeur)\n  Écrire aire\n  Écrire perimetre\nFin\n',
+    solution: 'Algorithme Rectangle\nVariables longueur, largeur, aire, perimetre : Entier\nDébut\n  Lire(longueur)\n  Lire(largeur)\n  aire ← longueur × largeur\n  perimetre ← 2 × (longueur + largeur)\n  Écrire(aire)\n  Écrire(perimetre)\nFin\n',
     takeaway: 'Un algorithme linéaire enchaîne l’entrée (Lire), le traitement (←) et la sortie (Écrire).'
   }),
 
@@ -206,17 +206,17 @@ const exercises = [
       success: 'Une seule ligne : le total, pour toute commande entière.',
       hints: [
         'Les quatre variables sont déjà déclarées dans le départ : lisez les trois données avec Lire, rangez le calcul dans total avec ←.',
-        'Le total se calcule en une affectation : prix × quantité + frais.'
+        'Le total se calcule en une affectation : (prix × quantité) + frais.'
       ]
     },
-    starter: 'Algorithme Commande\nVariable prix, quantite, frais, total : Entier\nDébut\n  // À compléter : lire les trois valeurs, calculer le total, l\'écrire.\nFin\n',
+    starter: 'Algorithme Commande\nVariables prix, quantite, frais, total : Entier\nDébut\n  // À compléter : lire les trois valeurs, calculer le total, l\'écrire.\nFin\n',
     examples: [{ stdin: '2500\n3\n300', expected: '7800' }],
     tests: [
       { label: 'Sans frais', stdin: '1000\n2\n0', expected: '2000' },
       { label: 'Une seule unité', stdin: '500\n1\n150', expected: '650' },
       { label: 'Grosse commande', stdin: '300\n5\n200', expected: '1700' }
     ],
-    solution: 'Algorithme Commande\nVariable prix, quantite, frais, total : Entier\nDébut\n  Lire prix\n  Lire quantite\n  Lire frais\n  total ← prix × quantite + frais\n  Écrire total\nFin\n',
+    solution: 'Algorithme Commande\nVariables prix, quantite, frais, total : Entier\nDébut\n  Lire(prix)\n  Lire(quantite)\n  Lire(frais)\n  total ← (prix × quantite) + frais\n  Écrire(total)\nFin\n',
     takeaway: 'Multipliez chaque prix par sa quantité avant d’ajouter les frais fixes : l’ordre des calculs fait le résultat.'
   }),
 
@@ -226,7 +226,7 @@ const exercises = [
     language: 'analyse',
     contract: {
       level: 'semi-guidé',
-      notions: ['concept.trace', 'kw.variables', 'kw.lire'],
+      notions: ['concept.trace', 'concept.permutation', 'kw.variables', 'kw.lire'],
       format: 'Saisie de trace',
       context: 'Pour permuter le contenu de deux boîtes, il faut en garder une copie : sans cela, une valeur est perdue. La table de trace le montre.',
       given: 'Trois suites d’instructions :\nCas 1 : a ← 4 ; b ← 9 ; a ← b ; b ← a\nCas 2 : a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp\nCas 3 : Lire a (l’utilisateur saisit 4) ; Lire b (il saisit 7) ; somme ← a + b ; double ← somme × 2',
@@ -261,7 +261,7 @@ const exercises = [
     language: 'algo',
     contract: {
       level: 'semi-guidé',
-      notions: ['kw.algorithme', 'kw.variables', 'kw.lire', 'kw.ecrire'],
+      notions: ['kw.algorithme', 'kw.variables', 'kw.lire', 'kw.ecrire', 'concept.permutation'],
       format: 'Éditeur pseudo-code',
       context: 'Un classement a mis deux scores dans le mauvais ordre : il faut permuter leur contenu avant de les afficher.',
       given: 'Le programme reçoit deux entiers, un par ligne : a puis b.',
@@ -280,7 +280,7 @@ const exercises = [
       { label: 'Valeurs égales', stdin: '0\n0', expected: '0\n0' },
       { label: 'Valeur négative', stdin: '-3\n8', expected: '8\n-3' }
     ],
-    solution: 'Algorithme Permutation\nVariable a, b, tmp : Entier\nDébut\n  Lire a\n  Lire b\n  tmp ← a\n  a ← b\n  b ← tmp\n  Écrire a\n  Écrire b\nFin\n',
+    solution: 'Algorithme Permutation\nVariables a, b, tmp : Entier\nDébut\n  Lire(a)\n  Lire(b)\n  tmp ← a\n  a ← b\n  b ← tmp\n  Écrire(a)\n  Écrire(b)\nFin\n',
     takeaway: 'Pour permuter deux boîtes, une troisième garde la valeur qui serait sinon écrasée.'
   }),
 
