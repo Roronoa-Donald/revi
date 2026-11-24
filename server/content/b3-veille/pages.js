@@ -1,5 +1,5 @@
 /**
- * Assemblage des pages du cours « Veille Technologique & Innovation B3 ».
+ * Assemblage des pages du cours « Veille Technologique B3 ».
  */
 'use strict';
 
@@ -15,7 +15,7 @@ function render(kit, course, chapterList) {
     return Object.assign({}, chapitre, {
       next: next
         ? { href: 'chapitre' + next.n + '.html', label: 'Chapitre ' + next.n + ' — ' + next.title }
-        : { href: '../atelier.html', label: 'Atelier de code' }
+        : { href: '../atelier.html', label: 'Atelier de veille' }
     });
   });
 
@@ -23,8 +23,8 @@ function render(kit, course, chapterList) {
     const body = kit.chapter(course, chapitre);
     pages['chapitres/chapitre' + chapitre.n + '.html'] = {
       title: 'Chapitre ' + chapitre.n + ' — ' + chapitre.title + ' | ' + course.brand,
-      description: 'Chapitre ' + chapitre.n + ' du cours Veille Technologique B3 : ' + chapitre.toc +
-        ' Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.',
+      description: 'Chapitre ' + chapitre.n + ' du cours ' + course.brand + ' : ' + chapitre.toc +
+        ' Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.',
       active: 'ch' + chapitre.n,
       dataChapter: chapitre.n,
       body

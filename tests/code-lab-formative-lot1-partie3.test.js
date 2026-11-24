@@ -84,7 +84,9 @@ async function browserHarness(testContext, options = {}) {
   const state = { responses: [], requests: [], errors: [] };
   page.on('pageerror', error => state.errors.push(error.message));
   const analysis = renderSection('b3-pfsense', 2);
-  const code = renderSection('b1-linux', 6); // lx-c1-e1..e3 : chapitre 2 (pilote Vague 1), puis chapitre 6 (Vague 2) ; identifiants conservés
+  // Raison de la mise à jour (2026-11-24, A_FAIRE #2) : `lx-c1-e2` faisait partie des 18 ateliers Bash
+  // non sourcés de `b1-linux` archivés sans report ; on vérifie le même comportement de code lab sur `linux` Ch.1 (`lx2-c1-e1`).
+  const code = renderSection('linux', 1);
   const suspended = '<div class="lab" data-lab data-exercise="suspendu" data-language="analyse" data-grading-suspended="1">' +
     '<script type="text/plain" data-lab-starter>[Cas 1 — Exemple]\nA_COMPLETER</script>' +
     '<p id="suspendu-grading-notice">Correction temporairement suspendue.</p></div>';
@@ -203,7 +205,7 @@ test('les 957 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 307); // Vague 2 b3-linux Ch.1..3 : +3 chapitres à grilles d’analyse (304 + 3 = 307) ; raison : chaque chapitre V2 de b3-linux contient des grilles d’analyse
+  assert.equal(chapters.size, 304); // Vague 2 b3-veille : reconstruit en 3 chapitres sourcés au lieu de 6 (307 - 3 = 304), 957 grilles conservées
   assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 51); // 50 + b3-linux (grilles d’analyse Vague 2, visudo/PAM/setgid/awk)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
@@ -366,7 +368,7 @@ test('retours formatifs accessibles, incomplets ou modifiés, sans changer les e
   assert.doesNotMatch(await report.innerText(), /undefined|exercice réussi|test\(s\) validé/i);
 
   await page.goto(origin + '/code.html');
-  const codeLab = page.locator('[data-exercise="lx-c1-e2"]');
+  const codeLab = page.locator('[data-exercise="lx2-c1-e1"]'); // Raison (2026-11-24, A_FAIRE #2) : remplace `lx-c1-e2` archivé sans report
   await codeLab.locator('.lab__fallback').waitFor();
   assert.equal(await codeLab.locator('.lab__formative').count(), 0);
   assert.match(await codeLab.locator('.lab__sample').innerText(), /Sortie attendue/);

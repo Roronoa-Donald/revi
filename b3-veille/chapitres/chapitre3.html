@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 3 — Outils &amp;amp; Protocoles d’Acquisition : Mécanismes Push/Pull, RSS &amp;amp; Déduplication | Veille Technologique &amp; Innovation B3</title>
-<meta name="description" content="Chapitre 3 du cours Veille Technologique B3 : Protocoles de collecte automatisée, analyse comparative Push vs Pull, formats de syndication standardisés (RSS 2.0, Atom XML), newsletters d’ingénierie et webhooks, normalisation des URLs de tracking (UTM), algorithmes de déduplication par similarité lexicale (Jaccard), et régulation de débit (Rate Limiting). Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<title>Chapitre 3 — Outils de collecte et mise en place d’un dispositif de veille | Veille Technologique B3</title>
+<meta name="description" content="Chapitre 3 du cours Veille Technologique B3 : Panorama des outils et techniques Pull / Push (p. 20–22), flux RSS et agrégateurs (p. 23), newsletters, alertes Google et réseaux sociaux (p. 20, 24–25), mise en place d’un dispositif collectif sur projet (p. 27). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-veille/chapitres/chapitre3.html">
-<meta property="og:title" content="Chapitre 3 — Outils &amp;amp; Protocoles d’Acquisition : Mécanismes Push/Pull, RSS &amp;amp; Déduplication | Veille Technologique &amp; Innovation B3">
-<meta property="og:description" content="Chapitre 3 du cours Veille Technologique B3 : Protocoles de collecte automatisée, analyse comparative Push vs Pull, formats de syndication standardisés (RSS 2.0, Atom XML), newsletters d’ingénierie et webhooks, normalisation des URLs de tracking (UTM), algorithmes de déduplication par similarité lexicale (Jaccard), et régulation de débit (Rate Limiting). Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<meta property="og:title" content="Chapitre 3 — Outils de collecte et mise en place d’un dispositif de veille | Veille Technologique B3">
+<meta property="og:description" content="Chapitre 3 du cours Veille Technologique B3 : Panorama des outils et techniques Pull / Push (p. 20–22), flux RSS et agrégateurs (p. 23), newsletters, alertes Google et réseaux sociaux (p. 20, 24–25), mise en place d’un dispositif collectif sur projet (p. 27). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -27,15 +27,12 @@
     <span class="b3-veillenav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-search"></use></svg></span>
     <span class="b3-veillenav__word">cours.interactifs</span>
   </a>
-  <div class="b3-veillenav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-veillenav__chip" href="../index.html">Veille Technologique &amp; Innovation B3</a></div>
+  <div class="b3-veillenav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-veillenav__chip" href="../index.html">Veille Technologique B3</a></div>
   <nav class="b3-veillenav__links" aria-label="Navigation du cours">
       <a href="../sommaire.html">Sommaire</a>
       <a href="../chapitres/chapitre1.html">Ch. 1</a>
       <a href="../chapitres/chapitre2.html">Ch. 2</a>
       <a href="../chapitres/chapitre3.html" class="is-active">Ch. 3</a>
-      <a href="../chapitres/chapitre4.html">Ch. 4</a>
-      <a href="../chapitres/chapitre5.html">Ch. 5</a>
-      <a href="../chapitres/chapitre6.html">Ch. 6</a>
       <a href="../chapitres/cartes.html">Cartes</a>
       <a href="../chapitres/formules.html">Mémo</a>
       <a href="../chapitres/exercices.html">Exercices</a>
@@ -51,151 +48,394 @@
 </div></header>
 
 <main id="content" class="b3-veillewrap">
-<p class="crumb"><a href="../index.html">Veille Technologique &amp; Innovation B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 3</span>
-    <span class="tag tag--time">≈ 2 h 45 de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Veille Technologique B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
 
-<h1>Chapitre 3 — Outils &amp; Protocoles d’Acquisition : Mécanismes Push/Pull, RSS &amp; Déduplication</h1>
+<h1>Chapitre 3 — Outils de collecte et mise en place d’un dispositif de veille</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Automatiser la collecte de données sur le web est une compétence clé de l’ingénieur système et data. Cependant, agréger des dizaines de flux d’actualités expose à deux écueils majeurs : l’aspiration de contenus redondants sous des URLs de tracking différentes et le blocage d’adresses IP par les serveurs distants pour abus de requêtes (HTTP 429 Too Many Requests). L’ingénieur de niveau B3 doit comprendre les protocoles de transport et de syndication (RSS, Atom, Webhooks), concevoir des parseurs XML robustes capables d’extraire les métadonnées normées, appliquer des algorithmes de nettoyage d’URL et de déduplication lexicale par similarité de Jaccard, et orchestrer la charge de requêtes via des ordonnanceurs respectant les quotas d’appels API.</p>
-  </div></div>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Une fois les objectifs écrits et les sources sélectionnées (chapitre 2), la survie d’une veille dépend des outils qui alimentent la collecte au quotidien : sans automatisation adaptée, l’équipe s’épuise et abandonne au bout de quelques semaines. Ce dernier chapitre reprend les outils du support (<em>VEILLE TECHNOLOGIQUE.pdf</em>, p. 20–25) — techniques Pull et Push, flux RSS, newsletters, alertes Google et réseaux sociaux — puis les assemble dans la mise en place d’un dispositif collectif (p. 27).</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §3</strong> — Distinguer veille passive et veille active ainsi que les fréquences ponctuelle, périodique et permanente (p. 8–11).</li>
+  <li><strong>Ch.2 §1</strong> — Appliquer le cycle méthodologique en cinq étapes, de la définition écrite des objectifs à la restitution (p. 14–19).</li>
+  <li><strong>Ch.2 §4</strong> — Choisir des modalités de restitution adaptées et capitaliser avec un outil de gestion des connaissances (p. 19).</li>
+</ul>
+</section>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>comprendre les mécanismes d’échange et protocoles de syndication Push et Pull ;</li>
-      <li>analyser la structure XML d’un flux RSS 2.0 (channel, item, title, link, guid, pubDate) et Atom ;</li>
-      <li>configurer des agrégateurs et des collecteurs automatisés d’ingénierie ;</li>
-      <li>nettoyer les paramètres de pistage d’URL (UTM analytics, balises ref et tracking) ;</li>
-      <li>implémenter l’algorithme de similarité de Jaccard pour éliminer les quasi-doublons de titres ;</li>
-      <li>analyser et résoudre méthodologiquement des parseurs de flux RSS/Atom, des déduplicateurs de flux et des ordonnanceurs avec Rate Limiter.</li>
-    </ol>
-  </div>
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>opposer</strong> et <strong>combiner</strong> les méthodes Pull et Push selon leurs moyens, avantages, limites et complémentarité (p. 20–22) ; <span class="tpl-covers">Évalué par : q1, q2, q3, vt3-c3-e4, vt3-c3-e7, vt3-c3-e8</span></li>
+  <li><strong>expliquer</strong> le fonctionnement d’un flux RSS (<em>Really Simple Syndication</em>) et les bénéfices d’un agrégateur centralisé (p. 20, 23) ; <span class="tpl-covers">Évalué par : q4, q5, q6, vt3-c3-e5, vt3-c3-e7, vt3-c3-e8</span></li>
+  <li><strong>distinguer</strong> le rôle des newsletters (et leurs sept types), du système d’alerte Google et des abonnements sur les réseaux sociaux (p. 20, 24–25) ; <span class="tpl-covers">Évalué par : q7, q8, q9, vt3-c3-e6, vt3-c3-e7, vt3-c3-e8</span></li>
+  <li><strong>structurer</strong> un dispositif complet de veille en équipe pour un événement et sa reconduction à deux ans (p. 27). <span class="tpl-covers">Évalué par : q10, q11, q12, vt3-c3-e8, vt3-c3-e9</span></li>
+</ol>
+</section>
 
-<section class="sec">
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Panorama des outils et techniques Pull et Push (p. 20–22)</h2>
+<div class="tpl-explain"><p><strong>Panorama des cinq briques d’outils (p. 20).</strong> Pour concrétiser l’étape d’acquisition via le web, le support présente cinq familles d’outils et méthodes : les techniques <strong>Pull et Push</strong>, les <strong>lettres d’information (newsletters)</strong>, les <strong>flux RSS</strong>, les <strong>abonnements sur les réseaux sociaux</strong> et le <strong>système d’alerte Google</strong>.</p><p><strong>Techniques Pull et Push (p. 21–22).</strong> Provenant à l’origine du marketing, la distinction Pull/Push s’est étendue à la veille selon le sens de circulation de l’information :</p><table><tr><th>Critère (p. 21–22)</th><th>Méthode Pull (« tirer »)</th><th>Méthode Push (« pousser »)</th></tr><tr><td><strong>Principe</strong></td><td>Le veilleur est acteur de sa collecte : il va lui-même chercher l’information sur le web et les sites identifiés, sans alerte.</td><td>L’information est poussée jusqu’au veilleur de façon automatisée et systématisée selon des critères préétablis (système d’alerte).</td></tr><tr><td><strong>Moyens typiques (p. 22)</strong></td><td>Requêtes manuelles sur (méta) moteurs de recherche et bases de données, <strong>navigation par rebonds</strong> et <strong>sérendipité</strong>.</td><td>Abonnements e-mail, alertes et lettres d’information, listes de discussion, abonnements aux flux RSS.</td></tr><tr><td><strong>Atout majeur</strong></td><td>Le résultat répond précisément à la demande ponctuelle du chercheur.</td><td>Économie de temps grâce à des processus automatisés de signalement rapide.</td></tr><tr><td><strong>Limite et rythme</strong></td><td>Chronophage, lourde et vite lassante (il faut initier et relancer soi-même) : <strong>veille irrégulière</strong>.</td><td>Exige de bien paramétrer ses critères préétablis pour recevoir des signalements pertinents : <strong>veille régulière</strong>.</td></tr></table><p><strong>Complémentarité indispensable (p. 22).</strong> Le schéma de la page 22 conclut par une règle centrale : <strong>les deux méthodes ne sont pas exclusives l’une de l’autre</strong>. On s’appuie sur le Push pour entretenir un flux régulier automatisé, et sur le Pull dès qu’il faut approfondir un sujet précis.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> comparer un déplacement en bibliothèque (mode pull : on va chercher soi-même l’ouvrage exact dont on a besoin) et un abonnement livré dans sa boîte aux lettres (mode push : chaque nouveau numéro arrive automatiquement dès sa sortie). Les deux pratiques se complètent.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — articuler recherche manuelle et signalement automatisé dans un atelier de lutherie</h3>
+  <ol>
+      <li><span class="tpl-step__label">Besoin ponctuel (mode pull)</span> <span class="tpl-step__state">Avant : <code>Un luthier veut vérifier un brevet précis de capteur acoustique pour guitare hybride.</code> · Après : <code>Il lance une requête manuelle sur une base de données et suit des liens par rebonds : résultat précis sur sa demande.</code></span></li>
+      <li><span class="tpl-step__label">Suivi continu (mode push)</span> <span class="tpl-step__state">Avant : <code>Il manque de temps pour visiter chaque semaine les sites de ses fournisseurs de micros.</code> · Après : <code>Il met en place des flux syndiqués et des alertes automatisées qui lui poussent les nouveautés : veille régulière.</code></span></li>
+      <li><span class="tpl-step__label">Complémentarité</span> <span class="tpl-step__state">Avant : <code>Faut-il choisir un seul mode ?</code> · Après : <code>Non : les deux méthodes ne sont pas exclusives et se renforcent mutuellement.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Opposer Pull et Push comme deux choix incompatibles, ou croire que le Pull suffit pour une veille régulière dans la durée.</span></p>
+  <p><strong>Correction :</strong> <span>La page 22 montre que le Pull seul mène à une veille irrégulière (chronophage et lassante) et rappelle explicitement que les deux méthodes ne sont pas exclusives l’une de l’autre.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>support VEILLE TECHNOLOGIQUE.pdf, p. 21–22</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Pull = je vais chercher (précis mais irrégulier) ; Push = on me pousse (automatisé et régulier) ; les deux se complètent. »</p>
+<p class="tpl-practice">Pratique guidée : vt3-c3-e4</p>
+</section>
 
-<h2>1. Mécanismes Push vs Pull &amp; Formats de Syndication (RSS 2.0 / Atom)</h2>
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Flux RSS et agrégateurs de contenus (p. 20, 23)</h2>
+<div class="tpl-explain"><p><strong>Définition du flux RSS (p. 23).</strong> L’acronyme <strong>RSS</strong> signifie <strong><em>Really Simple Syndication</em></strong>. C’est un <strong>format de données standardisé</strong> qui favorise la diffusion et l’échange de contenus : les sites l’envoient pour signaler rapidement la mise en ligne de leurs nouveautés.</p><p><strong>Structure d’un élément de flux (p. 23).</strong> Le support souligne la simplicité de ce format, qui se présente sous la forme de trois éléments essentiels :</p><ul><li>un <strong>titre</strong> ;</li><li>le <strong>nom de l’auteur</strong> ;</li><li>un <strong>lien URL</strong> permettant d’aller vers le site ou d’accéder à un podcast.</li></ul><p><strong>Centralisation par un agrégateur (p. 23).</strong> Grâce à un <strong>agrégateur</strong>, l’utilisateur constitue sa page personnelle regroupant les flux RSS de tous les sites dont il souhaite suivre l’actualité. En <strong>un seul clic</strong>, il dispose d’une vue d’ensemble : il récupère les mises à jour <strong>sans avoir à se connecter sur les sites eux-mêmes</strong> et les centralise au même endroit.</p><p><strong>Deux avantages décisifs (p. 23) :</strong></p><ul><li>les <strong>abonnements sont anonymes</strong> (aucune inscription personnelle à laisser sur chaque site suivi) ;</li><li>on <strong>ne reçoit pas de spam</strong> : uniquement les mises à jour publiées par les sources choisies.</li></ul></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un tableau d’affichage unique placé à l’entrée de son bureau où chaque revue spécialisée viendrait coller automatiquement une petite fiche (titre, auteur, lien) dès qu’un nouvel article paraît, sans demander votre adresse personnelle.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — centraliser la veille d’un artisan horloger grâce à un agrégateur de flux</h3>
+  <ol>
+      <li><span class="tpl-step__label">Sources choisies</span> <span class="tpl-step__state">Avant : <code>Plusieurs revues de micro-mécanique et un podcast sur les alliages publient irrégulièrement.</code> · Après : <code>L’horloger ajoute leurs flux de syndication dans son agrégateur personnel.</code></span></li>
+      <li><span class="tpl-step__label">Lecture en un clic</span> <span class="tpl-step__state">Avant : <code>Auparavant, il ouvrait chaque site un par un chaque matin.</code> · Après : <code>Il consulte désormais titre, nom d’auteur et adresse vers l’article ou le podcast sans se connecter aux sites.</code></span></li>
+      <li><span class="tpl-step__label">Protection contre le bruit</span> <span class="tpl-step__state">Avant : <code>Il craignait de saturer sa boîte de réception.</code> · Après : <code>Ses abonnements restent anonymes et exempts de spam : seules les mises à jour apparaissent.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Confondre un flux RSS avec un abonnement e-mail nominatif nécessitant un compte sur chaque site suivi.</span></p>
+  <p><strong>Correction :</strong> <span>La page 23 précise au contraire que les flux RSS s’agrègent sans se connecter aux sites eux-mêmes, avec des abonnements anonymes et sans spam.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>support VEILLE TECHNOLOGIQUE.pdf, p. 23</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « RSS = Really Simple Syndication : Titre + Auteur + URL, centralisés dans un agrégateur, anonymes et sans spam. »</p>
+<p class="tpl-practice">Pratique guidée : vt3-c3-e5</p>
+</section>
 
-<p>L’acquisition automatisée de données repose sur deux paradigmes de communication client-serveur aux propriétés complémentaires :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Comparatif Push vs Pull en Veille</h4>
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Newsletters, système d’alerte Google et réseaux sociaux (p. 20, 24–25)</h2>
+<div class="tpl-explain"><p><strong>Les lettres d’information ou newsletters (p. 20, 24).</strong> Une <strong>newsletter</strong> est un <strong>e-mail envoyé par les entreprises</strong> pour diffuser largement des informations relatives à leurs activités. Elle s’adresse à une liste de destinataires ayant <strong>souscrit volontairement</strong> à l’envoi d’e-mails et qui reçoivent ensuite régulièrement ces messages. Le support (p. 24) distingue <strong>sept catégories de newsletters</strong> :</p><table><tr><th>Type de newsletter (p. 24)</th><th>Orientation éditoriale</th></tr><tr><td><strong>Informatives</strong></td><td>Transmettre des actualités, annonces ou nouveautés sectorielles.</td></tr><tr><td><strong>Éducatives</strong></td><td>Apporter des guides pratiques, tutoriels ou explications de fond.</td></tr><tr><td><strong>Promotionnelles</strong></td><td>Mettre en avant des offres, produits ou événements commerciaux.</td></tr><tr><td><strong>Récapitulatives</strong></td><td>Résumer périodiquement les faits marquants d’une semaine ou d’un mois.</td></tr><tr><td><strong>Internes</strong></td><td>Informer les collaborateurs au sein d’une même organisation.</td></tr><tr><td><strong>Communautaires</strong></td><td>Animer un groupe de membres partageant un intérêt ou un métier.</td></tr><tr><td><strong>Ludiques</strong></td><td>Engager les lecteurs par un ton divertissant, des jeux ou quiz.</td></tr></table><p><strong>Système d’alerte Google et abonnements sur les réseaux sociaux (p. 20, 25).</strong> En complément des newsletters et des flux RSS, le panorama de la page 20 et la planche de diffusion de la page 25 incluent deux autres leviers Push :</p><ul><li>le <strong>système d’alerte Google</strong> (p. 20), qui signale automatiquement par e-mail ou flux les nouvelles pages web correspondant à des mots-clés préétablis ;</li><li>les <strong>abonnements sur les réseaux sociaux</strong> (p. 20, 25 : plateformes de diffusion telles que LinkedIn, X/Twitter, YouTube, Facebook, Instagram, Pinterest ou WhatsApp), qui permettent de suivre directement les annonces d’entreprises, d’experts ou d’événements technologiques.</li></ul></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> choisir sa presse matinale : la newsletter est la lettre éditoriale reçue dans sa boîte aux lettres après abonnement volontaire ; l’alerte web est un veilleur qui vous prévient dès qu’un mot précis paraît dans la presse ; les réseaux sociaux sont la place publique où les experts annoncent leurs actualités en direct.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — compléter la veille d’une jardinerie urbaine par lettres d’information, alertes et réseaux sociaux</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lettres choisies</span> <span class="tpl-step__state">Avant : <code>La jardinerie veut progresser techniquement sans recevoir de publicités inutiles.</code> · Après : <code>Souscription volontaire à une lettre éducative (guides de culture) et une lettre récapitulative mensuelle.</code></span></li>
+      <li><span class="tpl-step__label">Système d’alerte web</span> <span class="tpl-step__state">Avant : <code>Suivre les apparitions d’une nouvelle technique d’hydroponie sur Internet.</code> · Après : <code>Création d’une alerte sur mots-clés précis qui signale automatiquement chaque nouvelle publication.</code></span></li>
+      <li><span class="tpl-step__label">Canaux sociaux</span> <span class="tpl-step__state">Avant : <code>Capter rapidement les démonstrations de fournisseurs et d’agronomes.</code> · Après : <code>Abonnements ciblés aux chaînes vidéo et profils professionnels des spécialistes du maraîchage.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>S’abonner sans discernement à des dizaines de newsletters promotionnelles en pensant faire de la veille technologique.</span></p>
+  <p><strong>Correction :</strong> <span>La page 24 distingue sept types de newsletters : pour la veille, on privilégie les formats informatifs, éducatifs ou récapitulatifs issus de souscriptions volontaires maîtrisées, complétés par les flux RSS et alertes Google.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>support VEILLE TECHNOLOGIQUE.pdf, p. 20 et p. 24–25</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « 7 newsletters = 3 savoirs (informative, éducative, récapitulative) + 2 collectifs (interne, communautaire) + 2 engagements (promotionnelle, ludique). »</p>
+<p class="tpl-practice">Pratique guidée : vt3-c3-e6, vt3-c3-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Mettre en place un dispositif de veille en équipe sur projet (p. 27)</h2>
+<div class="tpl-explain"><p><strong>De la méthode individuelle au dispositif collectif (p. 27).</strong> Le support se conclut par une étude de mise en place réelle : une <strong>équipe de 6 personnes</strong> est sollicitée par un établissement (dans le support : le Collège de Paris) pour répondre à un double horizon — <strong>court terme</strong> (assister à un forum sur les dernières innovations technologiques en IA, présenter l’établissement et les innovations récentes à des lycéens en filière informatique) et <strong>long terme</strong> (préparer le prochain séminaire prévu <strong>dans 2 ans</strong> sur la même thématique).</p><p><strong>Assembler toute la méthodologie (Ch. 1 à 3) dans un dispositif collectif :</strong></p><ol><li><strong>Clarifier les objectifs et répartir les rôles en équipe (p. 15, 27)</strong> : formaliser les objectifs dans un document partagé (présentation de l’établissement, sélection d’innovations récentes adaptées aux lycéens, préparation continue à 2 ans) et répartir les axes de surveillance entre les 6 membres ;</li><li><strong>Combiner fréquences et postures (p. 8–11)</strong> : une veille <em>ponctuelle active</em> pour sélectionner et approfondir l’innovation présentée au forum, doublée d’une veille <em>permanente / périodique</em> sur 2 ans pour préparer l’édition suivante ;</li><li><strong>Baliser les sources et combiner Pull + Push (p. 16, 20–25)</strong> : cibler revues spécialisées, blogs d’experts, publications scientifiques, brevets (Espacenet) et salons ; utiliser le <em>Pull</em> pour vérifier en profondeur l’innovation choisie et le <em>Push</em> (flux RSS dans un agrégateur, alertes Google, newsletters éducatives/récapitulatives, réseaux sociaux) pour maintenir une veille régulière sans lassitude sur 2 ans ;</li><li><strong>Capitaliser et restituer selon chaque public (p. 18–19)</strong> : trier, stocker et organiser la veille sur une plateforme collaborative ou un outil de <em>knowledge management</em> pour assurer la continuité de l’équipe sur 2 ans, puis adapter la restitution (présentation claire et accessible aux lycéens, synthèse aux décideurs de l’établissement).</li></ol></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> organiser une course de relais sur deux saisons : chacun court sur son secteur (répartition d’équipe), un dispositif automatisé garde le rythme régulier sans essoufflement, et le témoin (plateforme collaborative / knowledge management) transmet intact le travail accumulé jusqu’à la ligne d’arrivée.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — structurer le dispositif d’une association préparant un salon biennal de la voile solaire</h3>
+  <ol>
+      <li><span class="tpl-step__label">Objectifs et rôles</span> <span class="tpl-step__state">Avant : <code>Des bénévoles doivent présenter un prototype cette saison et préparer la prochaine rencontre biennale.</code> · Après : <code>Document d’objectifs partagé : deux axes (matériaux photovoltaïques, réglementation maritime) répartis clairement entre les membres.</code></span></li>
+      <li><span class="tpl-step__label">Architecture mixte</span> <span class="tpl-step__state">Avant : <code>Éviter que la veille s’essouffle entre les deux éditions.</code> · Après : <code>Recherches manuelles ciblées pour documenter le prototype présenté cette année ; alertes automatisées, agrégateur et lettres d’information pour tenir la régularité jusqu’au salon suivant.</code></span></li>
+      <li><span class="tpl-step__label">Capitalisation et restitution</span> <span class="tpl-step__state">Avant : <code>Préserver la mémoire collective malgré les renouvellements de bénévoles.</code> · Après : <code>Stockage et tri sur un espace collaboratif de gestion des connaissances ; restitution adaptée au public visiteur et au comité d’organisation.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Traiter un projet à double horizon (événement proche + édition dans 2 ans) avec une seule recherche Pull la veille du forum.</span></p>
+  <p><strong>Correction :</strong> <span>La page 27 attend un dispositif durable : répartition claire des rôles en équipe, outils Push pour la continuité sur 2 ans et capitalisation collaborative pour préparer la prochaine édition.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>support VEILLE TECHNOLOGIQUE.pdf, p. 14–27</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Projet en équipe = Objectifs écrits + Rôles répartis + Pull (précis) + Push (durée) + Capitalisation KM + Restitution adaptée. »</p>
+<p class="tpl-practice">Pratique guidée : vt3-c3-e8, vt3-c3-e9</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
     <ul>
-      <li><strong>Mécanisme Pull (Tirage) :</strong> Le client interroge périodiquement le serveur distant (polling). Utilisé pour le moissonnage web (scraping) ou la lecture d’API REST. Risque de requêtes inutiles et de décalage temporel si la période est trop longue.</li>
-      <li><strong>Mécanisme Push (Poussée) :</strong> Le serveur émetteur notifie immédiatement le client dès qu’un nouvel événement survient (Webhooks, alertes e-mail, WebSockets). Latence quasi-nulle, zéro requête polling côté client.</li>
+      <li><strong>5 briques d’outils (p. 20)</strong> — Techniques Pull et Push, lettres d’information (newsletters), flux RSS, abonnements réseaux sociaux, système d’alerte Google. <code>Outils web choisis après cadrage des sources</code></li>
+      <li><strong>Pull vs Push (p. 21–22)</strong> — Pull : recherche manuelle précise mais chronophage et irrégulière (rebonds, sérendipité). Push : info poussée, veille régulière. <code>Les deux méthodes ne sont pas exclusives</code></li>
+      <li><strong>Flux RSS (p. 23)</strong> — Really Simple Syndication : titre, nom de l’auteur, lien URL (site ou podcast), centralisé en un clic via un agrégateur. <code>Sans connexion aux sites, anonyme et sans spam</code></li>
+      <li><strong>Newsletters (p. 24)</strong> — E-mail d’entreprise envoyé régulièrement sur souscription volontaire ; 7 types dont informatives, éducatives et récapitulatives. <code>Éviter la saturation par les offres promotionnelles</code></li>
+      <li><strong>Dispositif collectif (p. 27)</strong> — Équipe de 6 personnes, double horizon (forum immédiat + séminaire dans 2 ans), rôles répartis, Pull + Push et capitalisation KM. <code>Restitution adaptée aux lycéens et aux décideurs</code></li>
     </ul>
-  </div>
-  <div class="card">
-    <h4>Anatomie d’un Flux RSS 2.0</h4>
-    <p>Le format <strong>RSS</strong> (<em>Really Simple Syndication</em>) est un document XML standardisé permettant la diffusion rapide de nouveautés :</p>
-    <pre><code>&lt;rss version="2.0"&gt;
-  &lt;channel&gt;
-    &lt;title&gt;ANSSI Alertes de Sécurité&lt;/title&gt;
-    &lt;item&gt;
-      &lt;guid&gt;cve-2025-1044&lt;/guid&gt;
-      &lt;title&gt;Vulnérabilité critique OpenSSH&lt;/title&gt;
-      &lt;link&gt;https://cert.ssi.gouv.fr/avis/1044/&lt;/link&gt;
-      &lt;pubDate&gt;2025-10-15&lt;/pubDate&gt;
-    &lt;/item&gt;
-  &lt;/channel&gt;
-&lt;/rss&gt;</code></pre>
-  </div>
-</div>
-
-</section>
-
-<section class="sec">
-
-<h2>2. Nettoyage des URLs &amp; Déduplication par Similarité de Jaccard</h2>
-
-<p>Lorsqu’un robot de veille agrège de multiples sources, une même information est souvent relayée sous des URLs différentes ou avec des titres légèrement reformulés :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>1. Normalisation et Nettoyage d’URLs (UTM Strip)</h4>
-    <p>Les liens promotionnels et newsletters contiennent des paramètres de tracking analytics :</p>
-    <pre><code>https://site.com/post?utm_source=twitter&amp;utm_medium=social&amp;ref=rss</code></pre>
-    <p>Un collecteur rigoureux extrait l’URL canonique en supprimant tous les arguments <code>utm_*</code>, <code>ref</code> et <code>source</code>. Si l’URL nettoyée est déjà enregistrée en base, l’article est rejeté comme <code>DOUBLON_URL</code>.</p>
-  </div>
-  <div class="card">
-    <h4>2. Détection de Quasi-Doublons (Indice de Jaccard)</h4>
-    <p>Deux communiqués de presse distincts traitent souvent du même fait avec des titres voisins :</p>
-    <pre><code>Titre A : "Sortie officielle de Linux 6.12"
-Titre B : "Sortie officielle et annonce de Linux 6.12"</code></pre>
-    <p>L’indice de Jaccard compare les ensembles de mots des deux titres :</p>
-    <pre><code>J(A, B) = |A ∩ B| / |A ∪ B|</code></pre>
-    <p>Pour un seuil critique $J \ge 0.60$, l’article est automatiquement identifié comme <code>DOUBLON_TITRE</code>.</p>
-  </div>
-</div>
-
-</section>
-
-<section class="sec">
-
-<h2>3. Ordonnancement de Collecte &amp; Régulation de Débit (Rate Limiting)</h2>
-
-<p>Interroger des centaines de sites web sans régulation expose le robot à des bannissements IP immédiats :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Le Défi du Rate Limiting (HTTP 429)</h4>
-    <p>Les serveurs web modernes et plateformes de partage de code (GitHub, GitLab, ArXiv) imposent des quotas stricts d’appels (ex: 60 requêtes par heure pour les accès non authentifiés). Dépasser ce quota entraîne une réponse <code>HTTP 429 Too Many Requests</code> et un blocage temporaire ou définitif de l’adresse IP de veille.</p>
-  </div>
-  <div class="card">
-    <h4>Algorithme de Régulation par Token Bucket</h4>
-    <p>L’ordonnanceur de collecte associe à chaque source un réservoir de jetons (Token Bucket) caractérisé par :</p>
+    <h3>Pièges à éviter</h3>
     <ul>
-      <li>La fréquence d’interrogation minimale autorisée (<code>periode_sec</code>).</li>
-      <li>Le plafond de requêtes par minute (<code>rpm</code>).</li>
-      <li>Si la demande dépasse le quota disponible sur la fenêtre de temps, l’appel est retardé ou le statut est marqué <code>THROTTLED</code> pour protéger le dispositif.</li>
+      <li>Pull et Push ne s’excluent pas (p. 22) : le Pull pur s’essouffle vite et produit une veille irrégulière.</li>
+      <li>Ne pas confondre flux RSS (anonyme, sans spam, sans inscription par site, p. 23) et newsletter (e-mail sur souscription volontaire, p. 24).</li>
+      <li>Sur un projet à deux ans (p. 27), un outil collaboratif de capitalisation est indispensable pour ne rien perdre entre les deux éditions.</li>
     </ul>
-  </div>
 </div>
-  <div class="box box--tip">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> <strong>Éthique et Déontologie du Web Scraping :</strong> Avant de concevoir un robot de collecte par scraping HTML, l’ingénieur doit impérativement consulter le fichier <code>robots.txt</code> du domaine cible, respecter la directive <code>Crawl-delay</code> et renseigner un en-tête <code>User-Agent</code> explicite mentionnant l’organisme de recherche.</div>
-
-  </div>
-
 </section>
 
-  <section class="sec">
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">D’où proviennent à l’origine les techniques Pull et Push évoquées en page 21 ?</p>
+      <div class="opts">
+        <button class="opt">Comptabilité analytique des banques centrales et marchés financiers</button>
+        <button class="opt" data-correct="1">Domaine du marketing, avant leur extension à la veille technologique</button>
+        <button class="opt">Règles d’urbanisme et de gestion des collectivités locales</button>
+        <button class="opt">Normes juridiques encadrant les dépôts de brevets industriels</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 21 ouvre sur : « Technique provenant du marketing, le Pull et le Push s’étend à d’autres types de domaines. »</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Comptabilité analytique des banques centrales… »</span> Le support ne rattache pas l’origine du Pull/Push à la comptabilité bancaire.</li>
+        <li><span class="q__refut-label">« Règles d’urbanisme et de gestion… »</span> Les collectivités peuvent pratiquer la veille (p. 7), mais le couple Pull/Push provient du marketing.</li>
+        <li><span class="q__refut-label">« Normes juridiques encadrant les dépôts… »</span> La propriété industrielle relève des bases de brevets (p. 16), pas de l’origine des notions Pull/Push.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Selon les pages 21 et 22, quelle est la principale limite de la méthode Pull utilisée seule ?</p>
+      <div class="opts">
+        <button class="opt">L’impossibilité d’obtenir un résultat qui réponde précisément à la demande</button>
+        <button class="opt">L’obligation de payer un abonnement sur chaque réseau social avant la recherche</button>
+        <button class="opt">La réception automatique de centaines de courriers indésirables chaque matin</button>
+        <button class="opt" data-correct="1">Une collecte chronophage, lourde et lassante qui crée une veille irrégulière</button>
+      </div>
+      <div class="q__exp">
+        <div>Les pages 21–22 expliquent que le Pull demande d’initier et relancer ses recherches soi-même : c’est chronophage, lourd et vite lassant, donc source de veille irrégulière.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’impossibilité d’obtenir un résultat… »</span> Au contraire, la page 21 indique que le résultat d’une recherche Pull répond précisément à la demande.</li>
+        <li><span class="q__refut-label">« L’obligation de payer un abonnement… »</span> La méthode Pull passe par des requêtes manuelles sur moteurs ou bases de données, sans imposer d’abonnement payant aux réseaux sociaux.</li>
+        <li><span class="q__refut-label">« La réception automatique de centaines… »</span> En Pull, le chercheur ne recourt à aucune alerte poussée ; le problème n’est pas le spam mais le temps et la lassitude.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Quelle conclusion essentielle figure au bas du schéma comparatif Pull / Push en page 22 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Les deux méthodes Pull et Push ne sont pas exclusives l’une de l’autre</button>
+        <button class="opt">Il faut abandonner définitivement la méthode Pull dès qu’on crée une alerte</button>
+        <button class="opt">Seules les grandes entreprises peuvent combiner plusieurs outils de collecte</button>
+        <button class="opt">La méthode Push interdit toute recherche manuelle dans une base de données</button>
+      </div>
+      <div class="q__exp">
+        <div>Le bandeau final du schéma de la page 22 affirme explicitement : « LES 2 MÉTHODES NE SONT PAS EXCLUSIVES L’UNE DE L’AUTRE ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il faut abandonner définitivement la méthode… »</span> Le Pull reste précieux dès qu’il faut mener une recherche précise ou explorer par rebonds.</li>
+        <li><span class="q__refut-label">« Seules les grandes entreprises peuvent combiner… »</span> La complémentarité Pull/Push s’applique à tout veilleur, quelle que soit la taille de son organisation.</li>
+        <li><span class="q__refut-label">« La méthode Push interdit toute recherche… »</span> Push et Pull se combinent : l’automatisation Push n’exclut jamais les requêtes manuelles ciblées.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Que signifie exactement l’acronyme RSS défini en page 23 ?</p>
+      <div class="opts">
+        <button class="opt">Rapid Search System (moteur rapide)</button>
+        <button class="opt">Real-time Social Stream (flux social)</button>
+        <button class="opt" data-correct="1">Really Simple Syndication (standard)</button>
+        <button class="opt">Remote Server Storage (stockage distant)</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 23 définit l’acronyme RSS par « Really Simple Syndication — format de données standardisé qui favorise la diffusion et l’échange de contenus ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Rapid Search System (moteur rapide) »</span> Ce sigle inventé ne correspond pas à la définition standardisée donnée en page 23.</li>
+        <li><span class="q__refut-label">« Real-time Social Stream (flux social) »</span> Un flux RSS est un format de syndication de contenus, distinct des flux propriétaires des réseaux sociaux.</li>
+        <li><span class="q__refut-label">« Remote Server Storage (stockage distant) »</span> Le RSS concerne la diffusion de mises à jour, pas le stockage sur serveur distant.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Quels trois éléments composent le format d’un flux RSS selon la page 23 ?</p>
+      <div class="opts">
+        <button class="opt">Un mot de passe personnel, un numéro de téléphone et une facture</button>
+        <button class="opt">Une vidéo complète, une bannière publicitaire et un formulaire d’inscription</button>
+        <button class="opt">Exclusivement une adresse e-mail et une liste de destinataires inscrits</button>
+        <button class="opt" data-correct="1">Un titre, le nom de l’auteur et un lien URL vers le site ou un podcast</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 23 indique que le flux RSS « prend la forme d’un titre, du nom de l’auteur, et d’un lien url pour aller vers le site ou avoir accès à un podcast ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un mot de passe personnel… »</span> Un flux RSS ne transporte aucune donnée personnelle ou commerciale de ce type ; les abonnements sont anonymes.</li>
+        <li><span class="q__refut-label">« Une vidéo complète, une bannière publicitaire… »</span> Le RSS est un format léger et standardisé, jamais un formulaire d’inscription ou un encart publicitaire.</li>
+        <li><span class="q__refut-label">« Exclusivement une adresse e-mail… »</span> Une liste de destinataires e-mail caractérise la newsletter (p. 24), pas le flux RSS.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quels avantages clés offre l’utilisation d’un agrégateur de flux RSS d’après la page 23 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Centraliser en un clic sans connexion aux sites, de façon anonyme et sans spam</button>
+        <button class="opt">Recevoir davantage de messages promotionnels tout en créant un compte par site</button>
+        <button class="opt">Remplacer entièrement l’analyse stratégique et la restitution aux décideurs</button>
+        <button class="opt">Empêcher les autres internautes d’accéder aux sites web surveillés</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 23 liste la vue d’ensemble en un clic sans se connecter aux sites, la centralisation sur une page personnelle, l’anonymat des abonnements et l’absence de spam.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Recevoir davantage de messages promotionnels… »</span> C’est exactement l’inverse : le RSS évite le spam et ne demande pas d’inscription nominative sur chaque site.</li>
+        <li><span class="q__refut-label">« Remplacer entièrement l’analyse stratégique… »</span> L’agrégateur est un outil d’acquisition Push (étape 3), il ne remplace ni l’analyse (étape 4) ni la restitution (étape 5).</li>
+        <li><span class="q__refut-label">« Empêcher les autres internautes d’accéder… »</span> Suivre un flux RSS consulte une diffusion publique sans restreindre l’accès des autres lecteurs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Selon la page 24, quelle condition caractérise les destinataires d’une newsletter ?</p>
+      <div class="opts">
+        <button class="opt">Ils n’ont jamais communiqué leur adresse e-mail et restent entièrement anonymes</button>
+        <button class="opt" data-correct="1">Ils ont souscrit volontairement pour recevoir régulièrement ces e-mails</button>
+        <button class="opt">Chacun doit visiter manuellement le site de l’entreprise chaque matin sans alerte</button>
+        <button class="opt">Leur messagerie reçoit exclusivement des brevets européens issus d’Espacenet</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 24 définit la newsletter comme un e-mail adressé à une liste de destinataires ayant souscrit volontairement et qui reçoivent régulièrement ces mails.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Ils n’ont jamais communiqué leur adresse… »</span> L’abonnement anonyme sans e-mail caractérise le flux RSS (p. 23), pas la newsletter.</li>
+        <li><span class="q__refut-label">« Chacun doit visiter manuellement le site… »</span> Aller chercher soi-même l’information sur le site correspond à la méthode Pull, pas à une newsletter Push.</li>
+        <li><span class="q__refut-label">« Leur messagerie reçoit exclusivement des brevets… »</span> Une entreprise diffuse dans sa newsletter des informations relatives à ses activités, pas exclusivement des brevets.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Laquelle de ces séries contient uniquement des types de newsletters explicitement cités en page 24 ?</p>
+      <div class="opts">
+        <button class="opt">Confidentielles, fiscales, bancaires, diplomatiques et parlementaires</button>
+        <button class="opt">Technologiques, juridiques, concurrentielles, commerciales et sociétales</button>
+        <button class="opt" data-correct="1">Informatives, éducatives, promotionnelles, récapitulatives, internes, communautaires, ludiques</button>
+        <button class="opt">Ponctuelles, périodiques, permanentes, passives, actives et conjoncturelles</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 24 énumère précisément ces sept types de newsletters.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Confidentielles, fiscales, bancaires… »</span> Aucun de ces adjectifs ne figure dans la typologie des newsletters de la page 24.</li>
+        <li><span class="q__refut-label">« Technologiques, juridiques, concurrentielles… »</span> Ces termes désignent des types de veille sectorielle (p. 12–13), non la typologie des newsletters.</li>
+        <li><span class="q__refut-label">« Ponctuelles, périodiques, permanentes, passives… »</span> Ces mots renvoient aux fréquences et postures de veille (p. 8–10), non aux catégories de newsletters.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Quels deux autres outils de diffusion ou d’alerte complètent les flux RSS et les newsletters dans le panorama des pages 20 et 25 ?</p>
+      <div class="opts">
+        <button class="opt">Uniquement le télécopieur papier et les envois postaux recommandés</button>
+        <button class="opt">Les feuilles de présence papier et les relevés comptables mensuels</button>
+        <button class="opt">Les appels téléphoniques aléatoires et les petites annonces locales</button>
+        <button class="opt" data-correct="1">Le système d’alerte Google et les abonnements sur réseaux sociaux</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 20 liste cinq blocs d’outils : Pull et Push, Newsletters, Flux RSS, Abonnement sur les Réseaux sociaux (illustrés p. 25) et Système d’alerte Google.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Uniquement le télécopieur papier… »</span> La page 17 rappelle que la veille technologique s’appuie en majeure partie sur les outils du web.</li>
+        <li><span class="q__refut-label">« Les feuilles de présence papier… »</span> Ces documents administratifs internes ne constituent pas des outils de collecte web.</li>
+        <li><span class="q__refut-label">« Les appels téléphoniques aléatoires… »</span> Ces pratiques manuelles ne figurent pas dans le panorama d’outils de la page 20.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans la mise en place d’un dispositif collectif pour un forum et sa prochaine édition dans deux ans (p. 27), pourquoi combiner Pull et Push ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le Pull approfondit l’innovation cible et le Push tient le rythme sur deux ans</button>
+        <button class="opt">Parce qu’il est interdit d’utiliser des flux RSS durant la première année du projet</button>
+        <button class="opt">Le Push sert uniquement la veille du forum et le Pull remplace le stockage commun</button>
+        <button class="opt">Afin d’éviter de répartir les rôles entre les six membres de l’équipe projet</button>
+      </div>
+      <div class="q__exp">
+        <div>Le Pull répond avec précision à une recherche ciblée (innovation à présenter), et le Push entretient une veille régulière économisant du temps sur les deux années de préparation.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Parce qu’il est interdit d’utiliser… »</span> Les flux RSS peuvent et doivent être mis en place dès le lancement du dispositif.</li>
+        <li><span class="q__refut-label">« Le Push sert uniquement la veille… »</span> C’est l’inverse : le Push s’inscrit dans la régularité de longue durée, et ni Pull ni Push ne remplacent le stockage collaboratif.</li>
+        <li><span class="q__refut-label">« Afin d’éviter de répartir les rôles… »</span> La page 27 demande au contraire explicitement de montrer comment l’équipe de six personnes s’organise.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Pour préparer efficacement le prochain séminaire prévu dans deux ans (p. 27), quel rôle joue un outil collaboratif ou de knowledge management (p. 19) ?</p>
+      <div class="opts">
+        <button class="opt">Il dispense l’équipe de définir des objectifs écrits au démarrage du projet</button>
+        <button class="opt" data-correct="1">Il centralise collecte, stockage et synthèses pour tenir durablement deux ans</button>
+        <button class="opt">Son rôle consiste à bloquer l’accès des lycéens aux supports pendant le forum</button>
+        <button class="opt">Cet outil remplace intégralement la sélection manuelle des sources pertinentes</button>
+      </div>
+      <div class="q__exp">
+        <div>Un outil collaboratif / knowledge management assure la continuité de la collecte, du stockage et de la transmission (p. 19) indispensable sur un horizon de deux ans (p. 27).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Il dispense l’équipe de définir… »</span> Les objectifs écrits restent l’étape 1 obligatoire (p. 15) avant tout outillage.</li>
+        <li><span class="q__refut-label">« Son rôle consiste à bloquer l’accès… »</span> L’outil interne sert à capitaliser le travail de l’équipe, pas à bloquer la présentation destinée au public.</li>
+        <li><span class="q__refut-label">« Cet outil remplace intégralement la sélection… »</span> La sélection des sources et le balisage du périmètre (p. 16) restent une décision méthodologique de l’équipe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Quelle caractéristique de la restitution doit être soignée lorsque l’équipe présente les dernières innovations IA à des lycéens en filière informatique (p. 19 et p. 27) ?</p>
+      <div class="opts">
+        <button class="opt">Distribuer uniquement des dépôts de brevets bruts sans aucune synthèse préalable</button>
+        <button class="opt">Ne partager aucune information avant la fin des deux années de préparation complète</button>
+        <button class="opt" data-correct="1">Adapter la modalité et le niveau de synthèse au public lycéen visé</button>
+        <button class="opt">Utiliser exclusivement des jargons financiers destinés à la direction comptable</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 19 insiste sur l’adaptation des modalités de restitution au public visé, ici des jeunes lycéens en filière informatique (p. 27).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Distribuer uniquement des dépôts de brevets… »</span> Une restitution brute sans synthèse ni vulgarisation adaptée ne répond pas aux besoins du public lycéen.</li>
+        <li><span class="q__refut-label">« Ne partager aucune information avant… »</span> Le projet comporte un premier objectif immédiat lors du forum actuel avant de préparer le séminaire dans deux ans.</li>
+        <li><span class="q__refut-label">« Utiliser exclusivement des jargons financiers… »</span> Le discours doit être ajusté à des lycéens en filière informatique, non à une direction financière.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>4. Études de cas &amp; applications pratiques</h2>
-  <p class="lead">Ces trois études de cas se réalisent directement dans la page. Complétez chaque grille d’analyse à partir des données du cas, puis lancez la validation pour vérifier vos réponses critère par critère.</p>
-  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations.</p>
-  <p>En cas d’hésitation, le bouton <strong>Obtenir une aide formative générale</strong> fournit un conseil identique pour toutes les grilles, sans transmettre de réponse attendue ni utiliser le tuteur IA.</p>
-<div class="lab" id="vt3-c3-e1" data-lab
-     data-exercise="vt3-c3-e1"
+  <h2>9. Études de cas &amp; applications pratiques</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations. Les grilles d’analyse sont formatives : la vérification aide à apprendre, elle ne donne pas de note.</p>
+<div class="lab" id="vt3-c3-e4" data-lab
+     data-exercise="vt3-c3-e4"
      data-language="analyse"
      data-height="300"
-     data-stdin="L'éditeur de logiciels Néoware publie un flux RSS :&#10;&lt;item&gt;&lt;guid&gt;sw-11&lt;/guid&gt;&lt;title&gt;Néoware publie la version 4.0 de sa suite&lt;/title&gt;&lt;pubDate&gt;2026-01-05&lt;/pubDate&gt;&lt;/item&gt;&#10;&lt;item&gt;&lt;guid&gt;sw-12&lt;/guid&gt;&lt;title&gt;Correctif de sécurité critique sur la suite 4.0&lt;/title&gt;&lt;pubDate&gt;2026-01-12&lt;/pubDate&gt;&lt;/item&gt;&#10;&#10;Résolution :&#10;1) Le flux compte 2 items.&#10;2) Le plus récent est sw-12 (publié le 2026-01-12, après le 2026-01-05).&#10;3) La date de sw-11 est le 2026-01-05.&#10;4) L'abonnement au flux est une collecte PUSH.&#10;5) Le correctif de sécurité relève de la veille TECHNOLOGIQUE.">
-  <script type="text/plain" data-lab-starter># Exercice — Le flux RSS de la compagnie aérienne TransAéro
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
+     data-stdin="Signalement automatique d’une publication → Push.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e4) — Techniques Pull et Push
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Nombre d'items du flux]
+[Cas 1 — Associer chaque pratique à sa méthode et à sa logique (p. 21–22)]
+# Données : Reliez chaque pratique de gauche à la caractéristique exacte de la page 22 à droite.
+# @widget:assoc {"left":["Lancer une requête manuelle sur un méta-moteur de recherche","S’abonner à un flux RSS et à une liste de discussion","Explorer de lien en lien par rebonds et sérendipité","Recevoir un signalement automatique dès qu’un portail publie un article"],"right":["Push — processus automatisé de signalement rapide","Pull — recherche manuelle initiée par le chercheur","Push — abonnements permettant une veille régulière","Pull — découverte par navigation par rebonds"]}
 A_COMPLETER
 
-[Question 2 — Guid de l'item le plus récent]
+[Cas 2 — Limite du Pull seul (p. 21–22)]
+# Données : Pourquoi une veille reposant exclusivement sur la méthode Pull peine-t-elle à rester régulière dans le temps ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Parce qu’elle exige d’initier et de relancer soi-même les recherches, ce qui est chronophage, lourd et vite lassant","Parce qu’elle ne permet pas d’obtenir de réponse précise à une demande ciblée","Parce qu’elle interdit de consulter des bases de données spécialisées"]}
 A_COMPLETER
 
-[Question 3 — Date de publication de l'item ta-103]
-A_COMPLETER
-
-[Question 4 — Mode de collecte PUSH ou PULL]
-A_COMPLETER
-
-[Question 5 — Domaine sectoriel concerné]
+[Cas 3 — Relation entre Pull et Push (p. 22)]
+# Données : Comment doit-on articuler les méthodes Pull et Push dans un dispositif complet ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["En choisissant définitivement l’une des deux car elles s’annulent mutuellement","En les combinant selon le besoin, car les deux méthodes ne sont pas exclusives l’une de l’autre","En réservant le Push aux particuliers et le Pull aux ministères"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Le flux RSS de la compagnie aérienne TransAéro</h3>
+    <h3 class="lab__title">Exercice 1 — Distinguer et combiner les méthodes Pull et Push</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -203,60 +443,109 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="vt3-c3-e1-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Lire un flux de syndication RSS, repérer l'item le plus récent et distinguer collecte Push et Pull.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> L'agence de voyages Escapade, 12 salariés, revend les billets de la compagnie régionale TransAéro. L'assistante de l'agence s'est abonnée au flux RSS des communiqués de TransAéro. Ce matin, le flux contenait exactement :</p><p><code>&lt;item&gt;&lt;guid&gt;ta-101&lt;/guid&gt;&lt;title&gt;TransAéro ouvre une liaison directe vers Funchal&lt;/title&gt;&lt;link&gt;https://transaero.example/communiques/101&lt;/link&gt;&lt;pubDate&gt;2025-11-03&lt;/pubDate&gt;&lt;/item&gt;</code><br><code>&lt;item&gt;&lt;guid&gt;ta-102&lt;/guid&gt;&lt;title&gt;TransAéro baisse ses tarifs dernière minute de 12 %&lt;/title&gt;&lt;link&gt;https://transaero.example/communiques/102&lt;/link&gt;&lt;pubDate&gt;2025-11-18&lt;/pubDate&gt;&lt;/item&gt;</code><br><code>&lt;item&gt;&lt;guid&gt;ta-103&lt;/guid&gt;&lt;title&gt;TransAéro remplace ses Boeing par des Airbus A320neo&lt;/title&gt;&lt;link&gt;https://transaero.example/communiques/103&lt;/link&gt;&lt;pubDate&gt;2025-11-10&lt;/pubDate&gt;&lt;/item&gt;</code></p><p>Consignes : les dates s'écrivent au format AAAA-MM-JJ ; les questions 4 et 5 se répondent par un seul mot.</p><ol><li>Combien d'items compte le flux ?</li><li>Quel est le guid de l'item le plus récent ?</li><li>Quelle est la date de publication de l'item ta-103 ?</li><li>S'abonner à ce flux plutôt que de consulter le site chaque matin relève-t-il d'une collecte PUSH ou PULL ?</li><li>La surveillance des tarifs du partenaire aérien relève de quel domaine sectoriel de veille ?</li></ol></div>
+    <p class="lab__formative-notice" id="vt3-c3-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque pratique à sa caractéristique exacte. Cas 2 et Cas 3 : choisissez la proposition conforme au support.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous classez des pratiques de collecte selon la distinction Pull / Push présentée aux pages 21 et 22 du support.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre pratiques concrètes de collecte à relier à leur méthode (Pull ou Push) et à son effet (p. 22).</p>
+<pre>Cas 2 : principale limite de la méthode Pull lorsqu’elle est utilisée seule.
+Cas 3 : règle de relation entre Pull et Push énoncée en bas de la page 22.</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque pratique à sa caractéristique exacte. Cas 2 et Cas 3 : choisissez la proposition conforme au support.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : recevoir un avis automatique dès qu’un brevet est publié relève de la méthode Push.</p>
+<p><strong>Réussite.</strong> Quatre associations justes au cas 1 et deux choix exacts aux cas 2 et 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>L'éditeur de logiciels Néoware publie un flux RSS :
-&lt;item&gt;&lt;guid&gt;sw-11&lt;/guid&gt;&lt;title&gt;Néoware publie la version 4.0 de sa suite&lt;/title&gt;&lt;pubDate&gt;2026-01-05&lt;/pubDate&gt;&lt;/item&gt;
-&lt;item&gt;&lt;guid&gt;sw-12&lt;/guid&gt;&lt;title&gt;Correctif de sécurité critique sur la suite 4.0&lt;/title&gt;&lt;pubDate&gt;2026-01-12&lt;/pubDate&gt;&lt;/item&gt;
-
-Résolution :
-1) Le flux compte 2 items.
-2) Le plus récent est sw-12 (publié le 2026-01-12, après le 2026-01-05).
-3) La date de sw-11 est le 2026-01-05.
-4) L'abonnement au flux est une collecte PUSH.
-5) Le correctif de sécurité relève de la veille TECHNOLOGIQUE.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Signalement automatique d’une publication → Push.</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Comptez les balises &lt;item&gt; : chacune décrit un communiqué, avec son guid, son titre et sa date.</li>
-        <li>L'ordre d'apparition dans un flux ne dit rien de la fraîcheur : comparez les pubDate entre elles.</li>
-        <li>Dans une collecte Push, l'information vient vers le veilleur (alertes, flux) ; en Pull, le veilleur va la chercher. Un partenaire commercial se surveille côté relation clients et fournisseurs.</li>
+        <li>Comparez qui initie l’action dans les deux colonnes de la page 22 : le chercheur qui va chercher, ou le système qui pousse l’information.</li>
+        <li>Observez le bas de la colonne Pull en page 22 : quel effet sur la régularité entraîne le fait de devoir relancer chaque recherche soi-même ?</li>
+        <li>Le bandeau inférieur de la page 22 répond directement à la question de l’exclusivité entre les deux méthodes.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="vt3-c3-e2" data-lab
-     data-exercise="vt3-c3-e2"
+<div class="lab" id="vt3-c3-e5" data-lab
+     data-exercise="vt3-c3-e5"
      data-language="analyse"
      data-height="300"
-     data-stdin="Le portail Mer &amp; Littoral compare deux titres :&#10;— M1 : « Brest teste un ferry électrique sur la rade »&#10;— M2 : « Brest teste un ferry électrique »&#10;&#10;Résolution :&#10;1) M1 : 8 mots distincts {brest, teste, un, ferry, électrique, sur, la, rade}.&#10;2) M2 : 5 mots. J(M1, M2) = 5 / 8 = 0,63, au moins égal à 0,60 → DOUBLON_TITRE.&#10;3) L'article M1 est arrivé avec l'URL « https://mer-littoral.example/ferry?utm_campaign=nl&amp;rubrique=5 » ; URL canonique : https://mer-littoral.example/ferry?rubrique=5.">
-  <script type="text/plain" data-lab-starter># Exercice — Le dédoublonnage du portail Villes & Mobilités
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
+     data-stdin="Suivre un podcast technique sans créer de compte → abonnement RSS anonyme dans un agrégateur.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e5) — Flux RSS et agrégateurs
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Nombre de mots distincts du titre A1]
+[Cas 1 — Associer chaque notion RSS à son rôle exact (p. 23)]
+# Données : Reliez chaque notion de gauche à sa fonction exacte à droite.
+# @widget:assoc {"left":["Really Simple Syndication (RSS)","Agrégateur de flux","Lien URL du flux","Récupération centralisée"],"right":["Permettre d’aller vers le site ou d’accéder à un podcast","Consulter les nouveautés sans se connecter sur les sites eux-mêmes","Format de données standardisé favorisant la diffusion et l’échange de contenus","Constituer sa page personnelle offrant une vue d’ensemble en un clic"]}
 A_COMPLETER
 
-[Question 2 — Indice de Jaccard J(A1, A2)]
+[Cas 2 — Contenu d’un flux RSS (p. 23)]
+# Données : Quels trois éléments composent un flux RSS d’après la page 23 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Un identifiant bancaire, un résumé juridique et une image haute définition","Un titre, le nom de l’auteur et un lien URL vers le site ou un podcast","Uniquement la date de création du site et la liste des abonnés"]}
 A_COMPLETER
 
-[Question 3 — Indice de Jaccard J(A1, A3)]
-A_COMPLETER
-
-[Question 4 — Verdict sur A1 et A2]
-A_COMPLETER
-
-[Question 5 — Nombre d'articles publiés]
-A_COMPLETER
-
-[Question 6 — URL canonique nettoyée]
+[Cas 3 — Avantages des abonnements RSS (p. 23)]
+# Données : Quels deux avantages explicites la page 23 associe-t-elle aux abonnements RSS ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Ils obligent chaque site à envoyer un e-mail publicitaire hebdomadaire","Ils traduisent automatiquement tous les brevets en trois langues","Les abonnements sont anonymes et l’on ne reçoit pas de spam, uniquement les mises à jour"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Le dédoublonnage du portail Villes &amp; Mobilités</h3>
+    <h3 class="lab__title">Exercice 2 — Exploiter les flux RSS et un agrégateur personnel</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="vt3-c3-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément à son rôle. Cas 2 et Cas 3 : choisissez l’analyse exacte tirée de la page 23.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous expliquez à des collègues pourquoi les flux RSS (p. 23) constituent un pilier de la veille régulière.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre caractéristiques du RSS à relier à leur rôle exact (p. 23).</p>
+<pre>Cas 2 : contenu standardisé d’un élément de flux RSS.
+Cas 3 : double avantage de confidentialité et de propreté des abonnements RSS.</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque élément à son rôle. Cas 2 et Cas 3 : choisissez l’analyse exacte tirée de la page 23.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : ajouter le flux d’un podcast technique dans son agrégateur permet de suivre chaque épisode sans ouvrir le site.</p>
+<p><strong>Réussite.</strong> Quatre associations justes au cas 1 et deux choix conformes aux cas 2 et 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Suivre un podcast technique sans créer de compte → abonnement RSS anonyme dans un agrégateur.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez le paragraphe de la page 23 : distinguez la définition du format, le rôle de l’outil lecteur et la nature du lien contenu dans chaque fiche.</li>
+        <li>La deuxième phrase de la page 23 énumère exactement trois champs présents dans un élément de flux.</li>
+        <li>Relisez la dernière phrase de la page 23 : quels deux bénéfices distingue-t-elle face aux inscriptions classiques par e-mail ?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="vt3-c3-e6" data-lab
+     data-exercise="vt3-c3-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Courriel annonçant des réductions tarifaires → Newsletter promotionnelle.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e6) — Newsletters, alertes et réseaux sociaux
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Associer chaque e-mail reçu à son type de newsletter (p. 24)]
+# Données : Reliez chaque description de gauche à la catégorie exacte de la page 24 à droite.
+# @widget:assoc {"left":["Un bulletin hebdomadaire condensant les cinq faits marquants de la semaine","Un guide pas-à-pas envoyé chaque mois pour apprendre à configurer un pare-feu","Un message mensuel de la direction destiné uniquement aux salariés de l’entreprise","Un courriel regroupant les discussions et retours d’un club d’utilisateurs open source"],"right":["Newsletter interne","Newsletter récapitulative","Newsletter communautaire","Newsletter éducative"]}
+A_COMPLETER
+
+[Cas 2 — Principe de la newsletter (p. 24)]
+# Données : Comment la page 24 définit-elle le lien entre l’émetteur d’une newsletter et ses destinataires ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Un e-mail envoyé régulièrement à une liste de destinataires ayant souscrit volontairement","Un flux anonyme consulté sans aucune adresse e-mail","Une recherche manuelle lancée sur un moteur sans inscription"]}
+A_COMPLETER
+
+[Cas 3 — Outils complémentaires du panorama (p. 20, 25)]
+# Données : Quels deux autres canaux figurent dans le panorama d’outils de la page 20 aux côtés des flux RSS et des newsletters ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Les petites annonces imprimées et la messagerie vocale","Le système d’alerte Google et les abonnements sur les réseaux sociaux","Les disques durs externes et les imprimantes réseau"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Qualifier les types de newsletters et les canaux d’alerte complémentaires</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -264,58 +553,164 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="vt3-c3-e2-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Appliquer l'indice de Jaccard pour détecter des quasi-doublons de titres et nettoyer une URL de ses paramètres de suivi.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Le portail d'actualité Villes &amp; Mobilités agrège des flux RSS et des newsletters. Ce matin, trois articles sont arrivés :</p><table><tr><th>Article</th><th>Titre</th></tr><tr><td>A1</td><td>« Lille installe 80 bornes de recharge en centre-ville »</td></tr><tr><td>A2</td><td>« Lille installe 80 bornes de recharge »</td></tr><tr><td>A3</td><td>« Le gouvernement accélère le déploiement des bornes de recharge »</td></tr></table><p>Règles : l'indice de Jaccard compare les ensembles de mots des titres, en minuscules, ponctuation retirée, chaque mot compté une seule fois : J(A, B) = |A ∩ B| / |A ∪ B|. À partir de 0,60, les deux articles sont des quasi-doublons (DOUBLON_TITRE). Par ailleurs, l'URL canonique d'un article supprime les paramètres de suivi utm_*, ref et source, mais conserve les autres paramètres.</p><p>Consignes : les indices s'écrivent avec une virgule, arrondis à deux décimales (par exemple 0,67) ; la question 4 attend le code exact ; la question 6 est une URL exacte.</p><ol><li>Combien de mots distincts compte le titre A1 ?</li><li>Quel est l'indice de Jaccard J(A1, A2) ?</li><li>Quel est l'indice de Jaccard J(A1, A3) ?</li><li>A1 et A2 sont-ils DOUBLON_TITRE ou des articles distincts ?</li><li>Combien d'articles le portail publiera-t-il au final ?</li><li>Écrivez l'URL canonique de « https://villes-mobilites.example/bornes?utm_source=rss&amp;id=41 ».</li></ol></div>
+    <p class="lab__formative-notice" id="vt3-c3-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque exemple à sa catégorie de la page 24. Cas 2 et Cas 3 : choisissez la réponse exacte.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous triez les abonnements d’une équipe informatique afin de ne garder que des newsletters et alertes réellement utiles à la veille (p. 20, 24–25).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre exemples de newsletters à relier à leur catégorie exacte (p. 24).</p>
+<pre>Cas 2 : principe de fonctionnement d’une newsletter vis-à-vis de ses destinataires (p. 24).
+Cas 3 : deux autres canaux Push présentés dans le panorama des outils (p. 20 et p. 25).</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque exemple à sa catégorie de la page 24. Cas 2 et Cas 3 : choisissez la réponse exacte.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : un e-mail présentant des remises saisonnières sur un catalogue logiciel est une newsletter promotionnelle.</p>
+<p><strong>Réussite.</strong> Quatre associations justes au cas 1 et deux choix conformes aux cas 2 et 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Le portail Mer &amp; Littoral compare deux titres :
-— M1 : « Brest teste un ferry électrique sur la rade »
-— M2 : « Brest teste un ferry électrique »
-
-Résolution :
-1) M1 : 8 mots distincts {brest, teste, un, ferry, électrique, sur, la, rade}.
-2) M2 : 5 mots. J(M1, M2) = 5 / 8 = 0,63, au moins égal à 0,60 → DOUBLON_TITRE.
-3) L'article M1 est arrivé avec l'URL « https://mer-littoral.example/ferry?utm_campaign=nl&amp;rubrique=5 » ; URL canonique : https://mer-littoral.example/ferry?rubrique=5.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Courriel annonçant des réductions tarifaires → Newsletter promotionnelle.</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Listez d'abord les ensembles de mots : A1 = {lille, installe, 80, bornes, de, recharge, en, centre, ville} ; A2 = {lille, installe, 80, bornes, de, recharge}.</li>
-        <li>J(A1, A2) = 6 / 9 : l'ensemble de A2 est entièrement contenu dans celui de A1. Pour A1 et A3, seuls bornes, de et recharge sont communs.</li>
-        <li>Un indice au moins égal à 0,60 entraîne la suppression d'un des deux titres ; dans l'URL, seul id=41 est un paramètre métier, utm_source est un paramètre de suivi.</li>
+        <li>Relisez la liste des sept types de newsletters en page 24 en identifiant le public visé et la vocation éditoriale de chaque cas.</li>
+        <li>En page 24, qu’est-ce qui distingue la réception d’une newsletter d’un flux anonyme consulté sans adresse personnelle ?</li>
+        <li>Reportez-vous au panorama de la page 20 : quels deux autres leviers accompagnent les flux RSS et les newsletters ?</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="vt3-c3-e3" data-lab
-     data-exercise="vt3-c3-e3"
+<div class="lab" id="vt3-c3-e7" data-lab
+     data-exercise="vt3-c3-e7"
      data-language="analyse"
      data-height="300"
-     data-stdin="La bibliothèque numérique Liréa programme son robot :&#10;— Groupe X : 8 flux, relevés toutes les 20 minutes.&#10;— Groupe Y : 15 flux, relevés une fois par heure.&#10;— Hebdomadaire : 5 flux, déclenchés le lundi à 8 h.&#10;Plafond du serveur : 50 requêtes par heure.&#10;&#10;Résolution :&#10;1) Groupe X : 8 × 3 = 24 requêtes par heure.&#10;2) Groupe Y : 15 × 1 = 15 requêtes par heure.&#10;3) Pic du lundi : 24 + 15 + 5 = 44 requêtes.&#10;4) 44 ≤ 50 : le plafond est respecté.">
-  <script type="text/plain" data-lab-starter># Exercice — Le plan de collecte du robot de l'association Aurevie
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
+     data-stdin="Surveiller l’apparition d’un mot-clé sur tout le web → Système d’alerte Google.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e7) — Sélection d’outils selon le besoin
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Requêtes par heure du groupe A]
+[Cas 1 — Associer chaque besoin à l’outil le plus adapté (p. 20–25)]
+# Données : Reliez chaque situation de gauche à l’outil correspondant à droite.
+# @widget:assoc {"left":["Centraliser en un clic les articles de quinze blogs techniques et deux podcasts sans spam","Effectuer une recherche très précise dans une base de brevets pour répondre à une question ponctuelle","Recevoir chaque lundi un résumé éditorial rédigé auquel l’équipe a souscrit volontairement","Suivre en direct les annonces publiques d’un éditeur logiciel et de ses chercheurs"],"right":["Abonnements sur les réseaux sociaux","Méthode Pull (requête manuelle sur base de données)","Newsletter récapitulative","Flux RSS regroupés dans un agrégateur"]}
 A_COMPLETER
 
-[Question 2 — Requêtes par heure du groupe B]
+[Cas 2 — Arbitrage RSS vs newsletter pour vingt sources (p. 23–24)]
+# Données : Pourquoi un agrégateur RSS est-il préférable à vingt inscriptions e-mail pour suivre des sites de documentation technique ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Parce qu’il centralise en un clic sans se connecter aux sites, de façon anonyme et sans spam dans la boîte mail","Parce que les newsletters ne peuvent jamais contenir d’informations éducatives","Parce qu’un flux RSS supprime le besoin de trier les informations"]}
 A_COMPLETER
 
-[Question 3 — Requêtes sur le créneau du lundi 8 h-9 h]
-A_COMPLETER
-
-[Question 4 — Respect du plafond de 100 requêtes/heure]
-A_COMPLETER
-
-[Question 5 — Requêtes par heure reçues par une source du groupe A]
-A_COMPLETER
-
-[Question 6 — Pic du lundi avec un relevé toutes les 15 minutes]
+[Cas 3 — Réaction après un signalement Push (p. 21–22)]
+# Données : Une alerte Google signale la sortie d’une nouvelle faille majeure sur un composant utilisé en production. Quelle suite combine efficacement Push et Pull ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Attendre passivement une newsletter mensuelle sans rien vérifier","Désactiver toutes les alertes pour ne plus être interrompu","Compléter le signalement Push par une recherche Pull ciblée (documentation officielle, bases techniques) pour répondre précisément au besoin"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Le plan de collecte du robot de l'association Aurevie</h3>
+    <h3 class="lab__title">Exercice 4 — Choisir l’outil de veille adapté à chaque scénario opérationnel</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="vt3-c3-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque besoin à son outil optimal. Cas 2 et Cas 3 : choisissez la décision la plus rigoureuse.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous équipez une équipe de développeurs qui souhaite combiner intelligemment les outils des pages 20 à 25 sans se noyer sous les notifications.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre besoins opérationnels à associer à l’outil le plus pertinent du support.</p>
+<pre>Cas 2 : critère principal qui fait préférer le flux RSS à la newsletter pour suivre vingt sites techniques.
+Cas 3 : articulation optimale entre alerte automatisée et recherche manuelle.</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque besoin à son outil optimal. Cas 2 et Cas 3 : choisissez la décision la plus rigoureuse.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : pour repérer en continu la mention d’un nouveau standard sur le web entier, on crée une alerte Google.</p>
+<p><strong>Réussite.</strong> Quatre associations justes au cas 1 et deux choix exacts aux cas 2 et 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Surveiller l’apparition d’un mot-clé sur tout le web → Système d’alerte Google.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Posez-vous deux questions par cas : l’information doit-elle être cherchée à la demande ou poussée, et par quel canal précis (agrégateur, e-mail éditorial, fil public) ?</li>
+        <li>Comparez les propriétés de la page 23 et de la page 24 lorsqu’une équipe suit vingt sites techniques à la fois.</li>
+        <li>Rappelez-vous la complémentarité entre les deux méthodes (p. 22) lorsqu’un signalement automatique nécessite un approfondissement.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="vt3-c3-e8" data-lab
+     data-exercise="vt3-c3-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Absence d’alerte sur un mot-clé sectoriel → activer le système d’alerte Google.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e8) — Audit d’outillage et de dispositif
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Cas 1 — Abandon d’une routine 100 % manuelle]
+# Données : Visiter trente sites chaque vendredi est devenu trop lourd et irrégulier. Quelle bascule corrige durablement le problème (p. 22–23) ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Ajouter dix sites supplémentaires à visiter manuellement chaque lundi matin","Passer le suivi régulier en Push via agrégateur RSS et alertes automatisées","Suspendre toute activité de veille technologique durant les six prochains mois"]}
+A_COMPLETER
+
+[Cas 2 — Cas 2 — Boîte de réception saturée de messages promotionnels]
+# Données : Quarante newsletters promotionnelles noient la boîte e-mail. Quelle action applique exactement les pages 23 et 24 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Épurer les offres promotionnelles, garder les newsletters utiles et passer les sites en RSS","Ouvrir une deuxième adresse professionnelle pour recevoir encore plus de lettres commerciales","Se désinscrire des newsletters éducatives et conserver uniquement les annonces commerciales"]}
+A_COMPLETER
+
+[Cas 3 — Cas 3 — Alertes Push non exploitées dans une équipe sans rôles définis]
+# Données : Une alerte signale un brevet majeur mais personne n’est chargé de l’approfondir. Quel ajustement corrige ce manque (p. 21–22, 27) ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Multiplier par dix les abonnements sur des réseaux sociaux ludiques sans répartition","Attendre sans agir qu’une newsletter interne résume le brevet plusieurs mois plus tard","Répartir les rôles en équipe et compléter le Push par des recherches Pull ciblées"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Corriger un dispositif d’outils et de veille d’équipe qui s’essouffle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="vt3-c3-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Pour chaque dérive, choisissez la correction exacte fondée sur les pages 21 à 27.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Trois mois après son lancement, le dispositif de veille d’une équipe projet s’essouffle. Vous auditez ses pratiques au regard des pages 20 à 27.</p>
+<p><strong>Donnée.</strong> Cas 1 : les analystes visitent manuellement trente sites chaque vendredi matin et finissent par sauter la tâche.</p>
+<pre>Cas 2 : un chef de projet s’est inscrit avec son e-mail professionnel à quarante lettres promotionnelles et ne lit plus ses messages.
+Cas 3 : aucun membre n’approfondit les alertes reçues et le dispositif d’équipe ne répartit ni les rôles ni le relais Pull/Push.</pre>
+<p><strong>Attendu.</strong> Pour chaque dérive, choisissez la correction exacte fondée sur les pages 21 à 27.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : manquer les nouvelles mentions d’un concurrent sur le web se corrige par la mise en place d’une alerte Google.</p>
+<p><strong>Réussite.</strong> Trois recommandations correctives alignées sur le support.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Absence d’alerte sur un mot-clé sectoriel → activer le système d’alerte Google.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Au cas 1, quel défaut du Pull pur observe-t-on (p. 22), et quel canal automatisé centralise plusieurs dizaines de sites (p. 23) ?</li>
+        <li>Au cas 2, comment distinguer les catégories utiles de la page 24 et quel format de la page 23 protège la boîte de réception ?</li>
+        <li>Au cas 3, comment combiner le principe de non-exclusivité (p. 22) et la structuration en équipe (p. 27) ?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="vt3-c3-e9" data-lab
+     data-exercise="vt3-c3-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Projet biennal : articuler échéance immédiate et suivi dans la durée.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (vt3-c3-e9) — Dispositif collectif — projet forum IA (p. 27)
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Ordonner les quatre phases de mise en place du dispositif collectif]
+# Données : Placez les quatre étapes du projet dans leur ordre méthodologique exact.
+# @widget:order {"items":["Trier, stocker et synthétiser les analyses sur une plateforme collaborative (knowledge management)","Documenter les objectifs (forum immédiat + séminaire dans 2 ans) et répartir les rôles des 6 membres","Restituer une présentation claire aux lycéens et diffuser les synthèses périodiques pour préparer l’édition à 2 ans","Baliser les sources pertinentes et configurer la collecte mixte Pull (innovation ciblée) + Push (RSS, alertes Google, newsletters, réseaux sociaux)"]}
+A_COMPLETER
+
+[Cas 2 — Organisation de l’équipe de 6 personnes et outillage sur 2 ans]
+# Données : Quelle organisation garantit à la fois la qualité de la présentation actuelle et la continuité de la veille pendant deux ans ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Confier à un seul membre toutes les recherches manuelles en Pull un mois avant chaque forum","Répartir les rôles des 6 membres et combiner Pull ciblé avec un socle Push sur deux ans","Suivre uniquement deux réseaux sociaux ludiques sans documenter d’objectifs ni de rôles"]}
+A_COMPLETER
+
+[Cas 3 — Capitalisation sur 2 ans et restitution aux publics (p. 18–19, 27)]
+# Données : Comment assurer que le travail accumulé profite aux lycéens dès cette année et reste exploitable pour le prochain séminaire dans deux ans ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Conserver les articles téléchargés en vrac sur les postes personnels sans synthèse commune","Distribuer les dépôts de brevets bruts aux lycéens sans aucune présentation pédagogique","Capitaliser en outil collaboratif (KM), adapter l’exposé aux lycéens et planifier les suivis"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Déployer le dispositif collectif de veille pour un forum IA et sa reconduction à deux ans</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -323,219 +718,75 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="vt3-c3-e3-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Planifier une collecte multi-sources, calculer la charge horaire et vérifier la conformité d'un pic sous plafond.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> L'association Aurevie, observatoire des mobilités urbaines, programme son robot de collecte. Sources et périodes de relevé :</p><table><tr><th>Groupe</th><th>Nombre de sources</th><th>Période de relevé</th></tr><tr><td>A — presse quotidienne</td><td>30 flux</td><td>toutes les 30 minutes</td></tr><tr><td>B — blogs spécialisés</td><td>20 flux</td><td>toutes les heures</td></tr><tr><td>C — alertes hebdomadaires</td><td>10 flux</td><td>le lundi à 8 h 00</td></tr></table><p>Le serveur de l'association plafonne le robot à 100 requêtes par heure. Le lundi, le groupe C est déclenché à 8 h 00 en une seule salve.</p><p>Consignes : les réponses numériques s'écrivent en nombres seuls ; la question 4 attend OUI ou NON en majuscules.</p><ol><li>Combien de requêtes par heure le groupe A génère-t-il ?</li><li>Combien de requêtes par heure le groupe B génère-t-il ?</li><li>Combien de requêtes le robot adresse-t-il entre 8 h et 9 h le lundi ?</li><li>Le pic du lundi respecte-t-il le plafond de 100 requêtes par heure ?</li><li>Combien de requêtes par heure reçoit chaque source du groupe A ?</li><li>Si le groupe A passait à un relevé toutes les 15 minutes, combien de requêtes le pic du lundi 8 h–9 h atteindrait-il ?</li></ol></div>
+    <p class="lab__formative-notice" id="vt3-c3-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : ordonnez les quatre phases du projet. Cas 2 et Cas 3 : sélectionnez la conception la plus rigoureuse.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous appliquez le cas de synthèse de la page 27 : une équipe de 6 personnes doit représenter son établissement à un forum sur les innovations IA, présenter une innovation récente à des lycéens en filière informatique et préparer le prochain séminaire prévu dans 2 ans.</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre phases de déploiement du dispositif collectif à remettre dans l’ordre logique de la méthodologie (p. 14–27).</p>
+<pre>Cas 2 : organisation des rôles de l’équipe de 6 personnes et architecture d’outils pour tenir sur les 2 ans.
+Cas 3 : choix du mode de capitalisation et de restitution adapté aux lycéens comme à la préparation de la prochaine édition.</pre>
+<p><strong>Attendu.</strong> Cas 1 : ordonnez les quatre phases du projet. Cas 2 et Cas 3 : sélectionnez la conception la plus rigoureuse.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : pour un événement biennal, le dispositif doit couvrir à la fois l’échéance courte et la continuité d’équipe entre deux éditions.</p>
+<p><strong>Réussite.</strong> Ordre exact des quatre phases au cas 1 et deux choix complets et cohérents aux cas 2 et 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>La bibliothèque numérique Liréa programme son robot :
-— Groupe X : 8 flux, relevés toutes les 20 minutes.
-— Groupe Y : 15 flux, relevés une fois par heure.
-— Hebdomadaire : 5 flux, déclenchés le lundi à 8 h.
-Plafond du serveur : 50 requêtes par heure.
-
-Résolution :
-1) Groupe X : 8 × 3 = 24 requêtes par heure.
-2) Groupe Y : 15 × 1 = 15 requêtes par heure.
-3) Pic du lundi : 24 + 15 + 5 = 44 requêtes.
-4) 44 ≤ 50 : le plafond est respecté.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Projet biennal : articuler échéance immédiate et suivi dans la durée.</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un relevé toutes les 30 minutes, c'est 2 relevés par heure ; toutes les heures, c'est 1 ; toutes les 15 minutes, c'est 4.</li>
-        <li>Le pic du lundi cumule les trois groupes sur la même fenêtre d'une heure : additionnez les requêtes horaires de A et B, plus la salve de C.</li>
-        <li>Pour la question 6, recalculez uniquement le groupe A (30 flux × 4 relevés), puis recomposez le pic complet avant de conclure.</li>
+        <li>Relisez l’enchaînement du cycle méthodologique (p. 14) pour vérifier quelle phase lance le projet et laquelle le conclut.</li>
+        <li>Vérifiez si une méthode unique ou un travail individuel suffit pour assurer à la fois une présentation ciblée et deux années de continuité (p. 22, 27).</li>
+        <li>Pensez aux deux publics distincts du cas p. 27 (lycéens au forum immédiat et préparation de la prochaine édition) et aux principes des pages 18–19.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>5. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Que signifie l’acronyme standard RSS ?</p>
-      <div class="opts">
-        <button class="opt">Real Security Socket</button>
-        <button class="opt">Remote Server Script</button>
-        <button class="opt">Routing System Standard</button>
-        <button class="opt" data-correct="1">Really Simple Syndication</button>
-      </div>
-      <div class="q__exp">Really Simple Syndication désigne le format de données standardisé XML utilisé pour la diffusion de contenus web.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans un élément &lt;item&gt; d’un flux RSS 2.0, quelle balise garantit l’identifiant unique de la ressource ?</p>
-      <div class="opts">
-        <button class="opt">&lt;title&gt;</button>
-        <button class="opt">&lt;link&gt;</button>
-        <button class="opt" data-correct="1">&lt;guid&gt;</button>
-        <button class="opt">&lt;description&gt;</button>
-      </div>
-      <div class="q__exp">La balise &lt;guid&gt; (Globally Unique Identifier) fournit un identifiant permanent et unique pour chaque dépêche.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi servent les paramètres utm_source et utm_medium ajoutés à la fin d’une URL web ?</p>
-      <div class="opts">
-        <button class="opt">À chiffrer la page pour la sécurité</button>
-        <button class="opt" data-correct="1">À suivre et tracer l’origine du trafic marketing et analytics</button>
-        <button class="opt">À accélérer le téléchargement du document</button>
-        <button class="opt">À indiquer le format de base de données</button>
-      </div>
-      <div class="q__exp">Les balises UTM sont des variables de traçage analytique ajoutées aux URLs pour identifier le canal d’acquisition (e-mail, réseau social).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Si le titre A contient 5 mots et le titre B contient 5 mots dont 4 sont communs, quel est l’indice de Jaccard J(A, B) ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">4 / 6 ≈ 0.67</button>
-        <button class="opt">4 / 10 = 0.40</button>
-        <button class="opt">5 / 5 = 1.00</button>
-        <button class="opt">1 / 4 = 0.25</button>
-      </div>
-      <div class="q__exp">Intersection = 4 mots communs. Union = 5 + 5 - 4 = 6 mots uniques au total. Jaccard = 4/6 ≈ 0.67.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel code de statut HTTP est renvoyé par un serveur web lorsqu’un collecteur dépasse le quota de requêtes autorisé ?</p>
-      <div class="opts">
-        <button class="opt">HTTP 200 OK</button>
-        <button class="opt">HTTP 404 Not Found</button>
-        <button class="opt" data-correct="1">HTTP 429 Too Many Requests</button>
-        <button class="opt">HTTP 502 Bad Gateway</button>
-      </div>
-      <div class="q__exp">Le code HTTP 429 Too Many Requests indique explicitement que le client a envoyé trop de requêtes dans un temps donné.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle technologie de collecte Push permet à un serveur de notifier instantanément notre API lors d’un commit sur GitHub ?</p>
-      <div class="opts">
-        <button class="opt">Un fichier robots.txt</button>
-        <button class="opt" data-correct="1">Un Webhook HTTP</button>
-        <button class="opt">Un cookie de session</button>
-        <button class="opt">Une requête DNS inversée</button>
-      </div>
-      <div class="q__exp">Un Webhook est un rappel HTTP POST émis par le serveur distant vers notre endpoint dès qu’un événement survient.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel fichier situé à la racine d’un site web indique aux robots d’indexation les répertoires interdits au crawling ?</p>
-      <div class="opts">
-        <button class="opt">.htaccess</button>
-        <button class="opt">index.html</button>
-        <button class="opt">sitemap.xml</button>
-        <button class="opt" data-correct="1">robots.txt</button>
-      </div>
-      <div class="q__exp">Le fichier standard robots.txt spécifie les règles de courtoisie et les restrictions d’accès imposées aux robots et crawlers.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi privilégier un flux RSS plutôt que le scraping HTML pour la collecte d’articles d’ingénierie ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Parce que le RSS offre une structure de données stable et légère qui ne casse pas lors des refontes graphiques du site</button>
-        <button class="opt">Parce que le RSS est un service payant facturé selon le nombre de requêtes effectuées</button>
-        <button class="opt">Parce que le scraping HTML est juridiquement interdit sur la totalité des sites publics</button>
-        <button class="opt">Parce que le RSS embarque nativement des vidéos en haute définition fortement compressées</button>
-      </div>
-      <div class="q__exp">Le format RSS fournit une structure XML standardisée indépendante de la couche de présentation HTML, garantissant la robustesse du collecteur.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>6. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Parser du RSS avec des expressions régulières trop rigides qui échouent dès que l’ordre des balises XML change.</li>
-      <li>Oublier de nettoyer les arguments UTM, entraînant l’insertion en base de dizaines de copies du même article.</li>
-      <li>Effectuer du scraping agressif toutes les 2 secondes sans limitation de débit, provoquant le blocage IP du serveur.</li>
-      <li>Choisir un seuil de Jaccard trop bas (&lt; 0.40) qui élimine par erreur des articles différents traitant du même domaine.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.pull-push</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.flux-rss</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.newsletters-alertes</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.dispositif-projet</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>7. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Démarche d’ingénierie pas à pas</div>
-    <ol>
-      <li>1. Privilégier les flux Push (Webhooks, alertes directes) pour les sources critiques temps réel.</li>
-      <li>2. Exploiter les flux de syndication standardisés RSS 2.0 et Atom plutôt que le scraping HTML fragile.</li>
-      <li>3. Développer un parseur XML robuste capable d’extraire titre, lien canonique, identifiant GUID et date ISO.</li>
-      <li>4. Appliquer une fonction de nettoyage d’URL pour retirer tous les paramètres UTM de pistage analytics.</li>
-      <li>5. Calculer l’indice de Jaccard sur les ensembles de mots des titres pour filtrer les dépêches redondantes.</li>
-      <li>6. Intégrer un limiteur de débit (Rate Limiter) pour respecter les quotas de requêtes par minute des APIs tierces.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>8. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>Le mode Push envoie l’information dès sa création (faible latence) ; le mode Pull interroge périodiquement la source (polling).</li>
-      <li>RSS 2.0 et Atom sont des formats XML standardisés pour la diffusion et l’échange de nouveautés structurées.</li>
-      <li>La suppression des balises UTM et paramètres de tracking permet de reconstituer l’URL canonique unique d’un article.</li>
-      <li>L’indice de similarité de Jaccard (|A ∩ B| / |A ∪ B|) permet d’éliminer les quasi-doublons de titres dès le seuil de 0.60.</li>
-      <li>Le Rate Limiting protège le veilleur contre les réponses HTTP 429 et le bannissement par les serveurs cibles.</li>
-      <li>Le respect du robots.txt et des quotas d’appels fait partie intégrante de la déontologie du veilleur technologique.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Le flux RSS extrait-il correctement la balise guid pour garantir l’unicité de chaque publication ?</li>
-      <li>La date de publication est-elle normalisée au format chronologique strict (YYYY-MM-DD) ?</li>
-      <li>Les paramètres de tracking utm_source, utm_medium, utm_campaign et ref sont-ils retirés des URLs ?</li>
-      <li>Le seuil de Jaccard est-il calibré (autour de 0.60) pour ne pas éliminer des articles aux sujets distincts ?</li>
-      <li>La fréquence de polling respecte-t-elle les quotas RPM (Requests Per Minute) imposés par l’API ?</li>
-      <li>Le collecteur gère-t-il les erreurs réseau et les codes de statut HTTP 429 avec repli temporisé ?</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>Protocoles Push vs Pull</li><li>Syndication RSS 2.0 &amp; Atom XML</li><li>Balises XML &lt;item&gt;, &lt;guid&gt;, &lt;title&gt;, &lt;link&gt;, &lt;pubDate&gt;</li><li>Paramètres d’URL de tracking (UTM parameters)</li><li>Similarité lexicale de Jaccard (Jaccard Index)</li><li>Déduplication stricte vs quasi-déduplication</li><li>Rate Limiting &amp; Algorithme Token Bucket</li><li>Codes HTTP 429 (Too Many Requests) &amp; robots.txt</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Difficultés à exploiter un flux XML RSS ou méconnaissance des mécanismes de déduplication.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Compréhension partielle : reprenez les sections où une erreur subsiste et refaites les exercices des niveaux 1 et 2.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Bonne maîtrise de l’extraction RSS, nettoyage d’URLs et calcul de Jaccard pour éliminer les doublons.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Architecture de collecte hybride complète : gestion fine des webhooks, rate limiting robuste anti-bannissement et pipeline temps réel.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez le comparatif Pull/Push (p. 21–22), le format des flux RSS (p. 23) et les 7 types de newsletters (p. 24).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez la différence entre agrégateur RSS anonyme et newsletter sur souscription volontaire, ainsi que la non-exclusivité Pull/Push.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez comment assembler objectifs, rôles d’équipe, Pull/Push et knowledge management sur le projet à 2 ans (p. 27).</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise du cours acquise — passez aux examens blancs et à l’atelier d’analyse libre.</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Traitement, Qualification de l’Information, Indexation TF-IDF &amp; Filtrage Algorithmique <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : Norme AFNOR XP Z74-501, Documentation W3C RSS/Atom, Framework ThoughtWorks Tech Radar, Référentiel NASA / Horizon Europe TRL, Cours Veille Technologique B3 (Yan Nyaku, Collège de Paris).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="../atelier.html">Atelier de veille <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">
   <div class="cfoot__in">
     <a class="cfoot__brand" href="/">cours.interactifs</a>
-    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Veille Technologique &amp; Innovation B3</p>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Veille Technologique B3</p>
     <nav class="cfoot__links" aria-label="Liens utiles">
       <a href="/">Tous les cours</a>
       <a href="/epreuves/index.html">Épreuves</a>

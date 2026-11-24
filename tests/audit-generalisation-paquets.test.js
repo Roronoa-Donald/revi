@@ -12,7 +12,8 @@ const packages = [
   ['cas_algo_b3_1.json', 'algo_b3_1.py', 'al3-'],
   ['cas_algo_b3_2.json', 'algo_b3_2.py', 'al3-'],
   ['cas_linux_b2.json', 'linux_b2.py', 'lx2-'],
-  ['cas_b1_linux.json', 'b1_linux.py', 'lx-'],
+  // Raison de la mise à jour (2026-11-24, A_FAIRE #2) : `cas_b1_linux.json` portait sur les 18 anciens ateliers
+  // Bash non sourcés (`lx-c1-e1..lx-c6-e3`) archivés et retirés sans report dans `aliases.js`.
   ['cas_b1_git.json', 'b1_git.py', 'gt-'],
   ['cas_docker_b2.json', 'docker_b2.py', 'dk2-'],
   // Raison de la mise à jour (2026-11-23) : `cas_b3_linux.json` portait sur les 18 anciens ateliers

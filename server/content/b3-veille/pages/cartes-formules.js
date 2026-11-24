@@ -1,5 +1,6 @@
 /**
- * Pages « cartes » (flashcards) et « formules » (mémento) du cours « Veille Technologique & Innovation B3 ».
+ * Pages « cartes » (flashcards) et « formules » (mémento méthodologique) du cours « Veille Technologique B3 ».
+ * Alignées strictement sur VEILLE TECHNOLOGIQUE.pdf (Yan NYAKU, Décembre 2025, p. 1–27).
  */
 'use strict';
 
@@ -15,15 +16,16 @@ function cartes(course, chapterList) {
     { label: 'Cartes de révision' }
   ]);
 
+  const totalCards = chapterList.reduce((n, ch) => n + (ch.flashcards ? ch.flashcards.length : 0), 0);
   const modules = chapterList.map(ch => ({
-    title: 'Module ' + ch.n + ' — ' + ch.short,
+    title: 'Chapitre ' + ch.n + ' — ' + ch.short,
     items: ch.flashcards || []
   }));
 
   const body = [
     crumbs,
-    '  <h1>Cartes de Révision &amp; Mémorisation Active — Veille Technologique B3</h1>',
-    '  <p class="lead">36 fiches synthétiques pour ancrer les concepts fondamentaux : Typologie de Veille, Cycle du Renseignement AFNOR, Sourcing &amp; Dorking, Signaux Faibles, Protocoles Push/Pull, Parseurs RSS/Atom, Normalisation NLP &amp; TF-IDF, Échelle TRL 1-9, Gartner Hype Cycle, Tech Radar et Workflow Kanban.</p>',
+    '  <h1>Cartes de révision — Veille Technologique B3</h1>',
+    '  <p class="lead">' + totalCards + ' fiches de mémorisation active couvrant l’ensemble du support <em>VEILLE TECHNOLOGIQUE.pdf</em> (p. 1–27) : définitions, acteurs, matrice passive/active, veilles sectorielles, cycle en 5 étapes, Pull/Push, flux RSS, newsletters et projet d’équipe.</p>',
     '',
     cards(modules),
     '',
@@ -35,96 +37,75 @@ function cartes(course, chapterList) {
   return {
     'chapitres/cartes.html': {
       title: 'Cartes de révision — ' + course.brand,
-      description: 'Flashcards de révision du cours Veille Technologique B3 : cycle AFNOR, signaux faibles, RSS, TF-IDF, TRL, Gartner et Tech Radar des ' + chapterList.length + ' chapitres.',
+      description: 'Flashcards de révision du cours Veille Technologique B3 sur les ' + chapterList.length + ' chapitres sourcés (p. 1–27).',
       active: 'cartes',
       body
     }
   };
 }
 
-/* ======================== Formules & Mémento ======================== */
+/* ======================== Mémento méthodologique ======================== */
 
 function formules(course) {
   const crumbs = crumb(course, [
     { label: 'Accueil', href: '../index.html' },
     { label: 'Sommaire', href: '../sommaire.html' },
-    { label: 'Formules &amp; Mémento' }
+    { label: 'Mémento méthodologique' }
   ]);
 
   const body = [
     crumbs,
-    '  <h1>Mémento Méthodologique &amp; Guide Opérationnel — Veille Technologique B3</h1>',
-    '  <p class="lead">Guide de référence des normes d’intelligence stratégique, équations mathématiques de scoring, filtres de dorking et matrices d’évaluation prospective.</p>',
+    '  <h1>Mémento méthodologique — Veille Technologique B3</h1>',
+    '  <p class="lead">Synthèse de référence fidèle au support <em>VEILLE TECHNOLOGIQUE.pdf</em> (Yan NYAKU, Décembre 2025, p. 1–27).</p>',
     '',
-    '  <h2>1. Matrice Posture / Temporalité de Veille (Norme AFNOR XP X50-053)</h2>',
+    '  <h2>1. Matrice Posture × Fréquence de veille (p. 8–11)</h2>',
     '  <table class="table">',
-    '    <thead><tr><th>Mode de Veille</th><th>Ponctuelle (État des lieux)</th><th>Périodique (Bilans ciblés)</th><th>Permanente (Temps réel)</th></tr></thead>',
+    '    <thead><tr><th>Fréquence (p. 9)</th><th>Veille Passive (p. 8)</th><th>Veille Active (p. 10)</th><th>Usage caractéristique</th></tr></thead>',
     '    <tbody>',
-    '      <tr><td><strong>Passive (Pull)</strong></td><td>Étude de marché ponctuelle, bilan documentaire ciblé</td><td>Revue de presse mensuelle, rapport trimestriel</td><td>Consultation manuelle régulière sans alertes</td></tr>',
-    '      <tr><td><strong>Active (Push &amp; Alertes)</strong></td><td>Recherche poussée sur un brevet ou concurrent spécifique</td><td>Abonnement à des newsletters d’ingénierie, flux RSS</td><td>Détection de signaux faibles, alertes zero-day, webhooks</td></tr>',
+    '      <tr><td><strong>Veille ponctuelle</strong></td><td>Non (case vide p. 11 : la veille passive n’est pas conjoncturelle)</td><td><strong>Oui (×)</strong></td><td>État des lieux précis à un instant donné (ex. étude de marché).</td></tr>',
+    '      <tr><td><strong>Veille périodique</strong></td><td><strong>Oui (×)</strong></td><td><strong>Oui (×)</strong></td><td>Suivi régulier à intervalles définis (ex. bilans de secteur).</td></tr>',
+    '      <tr><td><strong>Veille permanente</strong></td><td><strong>Oui (×)</strong></td><td><strong>Oui (×)</strong></td><td>Surveillance continue pour capter alertes et signaux faibles en temps réel.</td></tr>',
     '    </tbody>',
     '  </table>',
     '',
-    '  <h2>2. Opérateurs de Recherche Avancée &amp; Google Dorks pour Ingénieurs</h2>',
+    '  <h2>2. Deux dimensions et cinq types de veille sectorielle (p. 12–13)</h2>',
     '  <table class="table">',
-    '    <thead><tr><th>Opérateur</th><th>Syntaxe Technique</th><th>Objectif en Veille Technologique</th></tr></thead>',
+    '    <thead><tr><th>Type / Dimension</th><th>Objet surveillé selon le support (p. 12–13)</th></tr></thead>',
     '    <tbody>',
-    '      <tr><td><code>site:</code></td><td><code>site:github.com "zero trust"</code></td><td>Restreindre la recherche à un domaine spécifique ou une forge logicielle</td></tr>',
-    '      <tr><td><code>filetype:</code></td><td><code>filetype:pdf "whitepaper" "ebpf"</code></td><td>Cibler des publications académiques, livres blancs ou spécifications</td></tr>',
-    '      <tr><td><code>inurl:</code></td><td><code>inurl:advisory "cve-2025"</code></td><td>Détecter des bulletins de sécurité officiels et avis de vulnérabilité</td></tr>',
-    '      <tr><td><code>intitle:</code></td><td><code>intitle:"benchmark" "postgresql"</code></td><td>Isoler les articles dont le titre annonce un banc d’essai comparatif</td></tr>',
-    '      <tr><td>Exclusion (<code>-</code>)</td><td><code>"quantum computing" -crypto -gaming</code></td><td>Éliminer le bruit informationnel et les polysémies indésirables</td></tr>',
+    '      <tr><td><strong>Dimension réactive vs proactive</strong></td><td>Réactive : collecter à la suite d’un événement déjà survenu. Proactive : anticiper un événement ou un besoin futur.</td></tr>',
+    '      <tr><td><strong>Veille technologique</strong></td><td>Techniques, méthodes de fabrication, nouveaux procédés, dépôts de brevets, découvertes scientifiques, normes techniques.</td></tr>',
+    '      <tr><td><strong>Veille concurrentielle</strong></td><td>Activités et stratégies des rivaux : lancement de produits/services, prix, recrutements, rachats, fusions.</td></tr>',
+    '      <tr><td><strong>Veille juridique (réglementaire)</strong></td><td>Lois, décrets, normes, réglementations, débats et réformes en cours ou à venir, délais de mise en conformité.</td></tr>',
+    '      <tr><td><strong>Veille commerciale</strong></td><td>Clients, prospects, partenaires, fournisseurs : comportement, besoins, réputation, offres et promotions.</td></tr>',
+    '      <tr><td><strong>Veille sociétale</strong></td><td>Renseignements socio-économiques, politiques et socioculturels : mœurs, mentalités, consommateurs, environnement, mouvements sociaux.</td></tr>',
     '    </tbody>',
     '  </table>',
     '',
-    '  <h2>3. Modèles Mathématiques &amp; Formules de Traitement</h2>',
+    '  <h2>3. Cycle méthodologique en 5 étapes (p. 14–19 et p. 26)</h2>',
+    '  <table class="table">',
+    '    <thead><tr><th>Étape</th><th>Actions clés et repères du support</th></tr></thead>',
+    '    <tbody>',
+    '      <tr><td><strong>1. But (objectifs) — p. 14–15</strong></td><td>Recenser raisons et besoins dans un <strong>document</strong> (secteur/métier, technologies, modèles de prix, géographie, brevets) aligné sur les objectifs stratégiques prioritaires.</td></tr>',
+    '      <tr><td><strong>2. Sélection des sources — p. 16</strong></td><td>Revues spécialisées, articles et blogs d’experts, publications scientifiques, bases de brevets (<strong>Espacenet</strong>, OEB), conférences et salons ; périmètre balisé et « actionnable ».</td></tr>',
+    '      <tr><td><strong>3. Acquisition via outils — p. 17</strong></td><td>Appui majoritaire sur les outils du web, bonnes pratiques et configurations pour gagner en efficacité.</td></tr>',
+    '      <tr><td><strong>4. Synthèse / Analyse — p. 18, 26</strong></td><td><strong>Trier, stocker, organiser</strong> puis analyser : dynamique d’un secteur, menaces, opportunités, lancement de R&amp;D, investissements.</td></tr>',
+    '      <tr><td><strong>5. Restitution — p. 19</strong></td><td>Modalités et fréquence adaptées (réunions informatives, présentations aux décideurs, synthèse globale, revue de presse partagée) ; plateformes collaboratives et <strong>knowledge management</strong>.</td></tr>',
+    '    </tbody>',
+    '  </table>',
+    '',
+    '  <h2>4. Outils de collecte : Pull vs Push, RSS et Newsletters (p. 20–25)</h2>',
     '  <div class="grid grid-2">',
     '    <div class="card">',
-    '      <h4>Similarité Lexicale de Jaccard</h4>',
-    '      <p>Mesure le chevauchement lexical entre deux ensembles de mots $A$ et $B$ pour la déduplication de flux :</p>',
-    '      <pre><code>J(A, B) = |A ∩ B| / |A ∪ B|</code></pre>',
-    '      <p>Seuil standard : si $J(A, B) \\ge 0.60$, les deux articles sont considérés comme doublons quasi-stricts.</p>',
+    '      <h4>Méthode Pull vs Méthode Push (p. 21–22)</h4>',
+    '      <p><strong>Pull :</strong> le chercheur va chercher lui-même (requêtes manuelles, moteurs/bases, navigation par rebonds, sérendipité). Précis mais chronophage et lassant → <em>veille irrégulière</em>.</p>',
+    '      <p><strong>Push :</strong> l’information est poussée automatiquement (abonnements e-mail, alertes, listes de discussion, flux RSS). Économie de temps → <em>veille régulière</em>.</p>',
+    '      <p><strong>Règle clé (p. 22) :</strong> les deux méthodes ne sont pas exclusives l’une de l’autre.</p>',
     '    </div>',
     '    <div class="card">',
-    '      <h4>Pondération TF-IDF Standardisée</h4>',
-    '      <p>Quantifie la spécificité d’un terme $q$ au sein d’un document $d$ dans un corpus de $N$ documents :</p>',
-    '      <pre><code>TF(q, d) = occurrences(q, d) / total_mots(d)\nIDF(q) = ln((N + 1) / (DF(q) + 1)) + 1\nScore(d) = ∑ [TF(q, d) × IDF(q)]</code></pre>',
-    '    </div>',
-    '  </div>',
-    '',
-    '  <h2>4. Grille des Niveaux de Maturité Technologique (TRL 1 à 9)</h2>',
-    '  <table class="table">',
-    '    <thead><tr><th>Niveau TRL</th><th>Désignation Officielle</th><th>Macro-Phase</th><th>Livrable Exigible</th></tr></thead>',
-    '    <tbody>',
-    '      <tr><td><strong>TRL 1</strong></td><td>Principes de base observés</td><td>Recherche fondamentale</td><td>Articles scientifiques, hypothèses</td></tr>',
-    '      <tr><td><strong>TRL 2</strong></td><td>Concept technologique formulé</td><td>Recherche amont</td><td>Notes de cadrage, brevets préliminaires</td></tr>',
-    '      <tr><td><strong>TRL 3</strong></td><td>Preuve de concept expérimentale (PoC)</td><td>Recherche appliquée</td><td>Maquette de laboratoire validée</td></tr>',
-    '      <tr><td><strong>TRL 4</strong></td><td>Validation en environnement de laboratoire</td><td>Développement</td><td>Composants logiciels interconnectés</td></tr>',
-    '      <tr><td><strong>TRL 5</strong></td><td>Validation en environnement représentatif</td><td>Développement</td><td>Test sur jeu de données réaliste</td></tr>',
-    '      <tr><td><strong>TRL 6</strong></td><td>Démonstration de prototype en environnement représentatif</td><td>Développement</td><td>Pilote fonctionnel complet</td></tr>',
-    '      <tr><td><strong>TRL 7</strong></td><td>Démonstration de prototype en environnement opérationnel</td><td>Industrialisation</td><td>Bêta-test en conditions réelles de production</td></tr>',
-    '      <tr><td><strong>TRL 8</strong></td><td>Système complet, qualifié et certifié</td><td>Industrialisation</td><td>Documentation d’exploitation, audits</td></tr>',
-    '      <tr><td><strong>TRL 9</strong></td><td>Système éprouvé en production commerciale</td><td>Déploiement</td><td>Exploitation courante, maintenance continue</td></tr>',
-    '    </tbody>',
-    '  </table>',
-    '',
-    '  <h2>5. Les 4 Anneaux du Tech Radar ThoughtWorks</h2>',
-    '  <div class="grid grid-2">',
-    '    <div class="card">',
-    '      <h4>ADOPT (Score: 100)</h4>',
-    '      <p>Technologie mûre, solide et sans risque majeur. Recommandée par défaut pour l’ensemble des nouveaux projets de l’entreprise.</p>',
-    '    </div>',
-    '    <div class="card">',
-    '      <h4>TRIAL (Score: 75)</h4>',
-    '      <p>Technologie prometteuse ayant passé le stade de PoC. Prête pour un projet pilote sur un périmètre à risques maîtrisés.</p>',
-    '    </div>',
-    '    <div class="card">',
-    '      <h4>ASSESS (Score: 50)</h4>',
-    '      <p>Technologie émergente méritant une veille active, une étude d’impact et des expérimentations courtes en laboratoire de R&amp;D.</p>',
-    '    </div>',
-    '    <div class="card">',
-    '      <h4>HOLD (Score: 25)</h4>',
-    '      <p>Technologie déconseillée pour de nouveaux développements, présentant des risques d’obsolescence, de sécurité ou de verrouillage propriétaire.</p>',
+    '      <h4>Flux RSS (p. 23), Newsletters (p. 24), Alertes &amp; Réseaux sociaux (p. 20, 25)</h4>',
+    '      <p><strong>Flux RSS (<em>Really Simple Syndication</em>) :</strong> titre, nom de l’auteur, lien URL (site ou podcast). Centralisé en un clic dans un agrégateur sans se connecter aux sites ; abonnements anonymes et sans spam.</p>',
+    '      <p><strong>Newsletters :</strong> e-mail sur souscription volontaire ; 7 types : informatives, éducatives, promotionnelles, récapitulatives, internes, communautaires, ludiques.</p>',
+    '      <p><strong>Compléments :</strong> système d’alerte Google et abonnements sur les réseaux sociaux.</p>',
     '    </div>',
     '  </div>',
     '',
@@ -136,7 +117,7 @@ function formules(course) {
   return {
     'chapitres/formules.html': {
       title: 'Mémento méthodologique — ' + course.brand,
-      description: 'Guide des formules et normes de veille technologique B3 : AFNOR, dorking, Jaccard, TF-IDF, TRL, Gartner et Tech Radar.',
+      description: 'Mémento de référence du cours Veille Technologique B3 : matrice p. 11, 5 veilles sectorielles, cycle en 5 étapes, Pull/Push, RSS et newsletters.',
       active: 'formules',
       body
     }

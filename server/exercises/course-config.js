@@ -429,9 +429,9 @@ module.exports = {
   'b3-veille': {
     dir: 'b3-veille',
     chapterDir: 'chapitres',
-    chapters: 6,
+    chapters: 3,
     idPrefix: 'vt3',
-    title: 'Veille Technologique & Innovation B3'
+    title: 'Veille Technologique B3'
   },
   'b3-windows-server': {
     dir: 'b3-windows-server',

@@ -1,278 +1,446 @@
-/**
- * Chapitre 2 du cours « Veille Technologique & Innovation B3 ».
- */
 'use strict';
 
-const { box } = require('../../../scripts/course-kit');
+/**
+ * Chapitre 2 de « Veille Technologique B3 » au gabarit V2.
+ * Source unique : VEILLE TECHNOLOGIQUE.pdf (Yan NYAKU, Décembre 2025), pages PDF 14 à 19 et 26.
+ */
 
-module.exports = {
+const exercises = require('./chapitre2-exercices');
+
+const chapter = {
+  template: 2,
   n: 2,
-  title: 'Méthodologie du Cycle de Veille, Requêtes Booléennes &amp; Signaux Faibles',
-  short: 'Cycle de Veille &amp; Signaux Faibles',
-  toc: 'Les 5 étapes du cycle du renseignement (ciblage des besoins, cartographie des sources, collecte, analyse/synthèse, diffusion &amp; rétroaction), équations de recherche booléennes avancées, opérateurs Google Dorks, grille multicritère de qualification de sources, et détection mathématique des signaux faibles vs bruit de fond.',
-  time: '≈ 2 h 45 de travail',
+  title: 'Méthodologie de veille : du besoin à la restitution',
+  short: 'Méthodologie (5 étapes)',
+  toc: 'Cycle en cinq étapes (p. 14), définition documentée des objectifs (p. 15), sélection des sources et Espacenet (p. 16), acquisition web, tri et analyse stratégique (p. 17–18, 26), restitution interne et knowledge management (p. 19).',
+  time: '≈ 2 h de travail',
   free: false,
-  situation: 'Faire de la veille sans méthode rigoureuse aboutit inévitablement à l’infobésité et à la noyade sous des flots d’articles publicitaires sans valeur. Dans les cellules d’intelligence économique et technologique, le processus d’acquisition d’information obéit à un cycle itératif normé (le cycle du renseignement ou Information Intelligence Cycle). Pour l’ingénieur de niveau B3, il est impératif de savoir formaliser le besoin stratégique en amont, construire des équations de recherche booléennes complexes exploitant la syntaxe des moteurs spécialisés (Dorks), évaluer la crédibilité des sources d’information sur des critères quantifiés et appliquer des modèles d’analyse temporelle pour détecter les signaux faibles émergents avant qu’ils ne deviennent des tendances lourdes saturées.',
+  lockLabel: 'Réservé B3 et plus',
+
+  before: {
+    why:
+      '<p><strong>Situation.</strong> Connaître les types et les fréquences de veille (chapitre 1) ne suffit pas à produire une information utile : sans méthode, ' +
+      'une équipe accumule des centaines de liens non classés que personne ne lit. Le support de cours (<em>VEILLE TECHNOLOGIQUE.pdf</em>, p. 14–19 et p. 26) ' +
+      'décrit un cycle en cinq étapes qui relie les objectifs stratégiques de l’entreprise à la diffusion concrète des analyses.</p>',
+    prereqs: [
+      { ref: 'Ch.1 §1', notion: 'concept.definition-veille', text: 'Relier les enjeux et les cinq objectifs opérationnels de la veille technologique aux décisions stratégiques (p. 4–6).' },
+      { ref: 'Ch.1 §4', notion: 'concept.types-sectoriels', text: 'Distinguer les dimensions réactive/proactive et les cinq types de veille sectorielle (p. 12–13).' }
+    ]
+  },
+
   objectives: [
-    'maîtriser les cinq phases fondamentales du cycle du renseignement appliqué à la veille technologique ;',
-    'formaliser un cahier des charges de veille aligné avec les priorités stratégiques de l’organisation ;',
-    'concevoir des requêtes booléennes d’ingénierie avancées avec opérateurs stricts (AND, OR, NOT, site:, filetype:) ;',
-    'auditer et pondérer la fiabilité des sources d’information selon une grille multicritère objective ;',
-    'distinguer mathématiquement un signal faible d’un bruit de fond par le calcul des taux d’accélération lexicale ;',
-    'analyser et résoudre méthodologiquement des générateurs de requêtes dorking, des auditeurs de crédibilité et des détecteurs temporels de signaux faibles.'
+    { text: '<strong>ordonner</strong> les cinq étapes du cycle méthodologique de la veille et formaliser des objectifs alignés sur la stratégie de l’entreprise (p. 14–15) ;', covers: ['q1', 'q2', 'q3', 'vt3-c2-e4', 'vt3-c2-e8', 'vt3-c2-e9'] },
+    { text: '<strong>sélectionner</strong> des sources d’information pertinentes (dont les bases de brevets comme Espacenet) et baliser un périmètre actionnable (p. 16) ;', covers: ['q4', 'q5', 'q6', 'vt3-c2-e5', 'vt3-c2-e9'] },
+    { text: '<strong>organiser</strong> l’information collectée (trier, stocker, structurer) pour répondre aux cinq questions d’analyse stratégique (p. 17–18, 26) ;', covers: ['q7', 'q8', 'q9', 'vt3-c2-e6', 'vt3-c2-e8', 'vt3-c2-e9'] },
+    { text: '<strong>choisir</strong> les modalités de restitution, la fréquence de diffusion et les outils collaboratifs (<em>knowledge management</em>) adaptés à l’organisation (p. 19).', covers: ['q10', 'q11', 'q12', 'vt3-c2-e7', 'vt3-c2-e8', 'vt3-c2-e9'] }
   ],
-  sections: [
+
+  blocks: [
     {
-      title: 'Le Cycle du Renseignement Technologique (Information Intelligence Cycle)',
-      html: [
-        '<p>La veille d’ingénierie n’est pas un acte isolé mais un processus continu et itératif en 5 étapes normalisées par l’AFNOR et les services d’intelligence stratégique :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>Les 5 Étapes du Cycle de Veille</h4>',
-        '    <ol>',
-        '      <li><strong>1. Expression des besoins (Cadrage) :</strong> Définir les axes prioritaires, les thématiques cibles, les livrables attendus et les destinataires finaux.</li>',
-        '      <li><strong>2. Sourcing (Sélection des sources) :</strong> Identifier, qualifier et cartographier les sources d’information pertinentes (revues scientifiques, bases de brevets, forges logicielles, régulateurs).</li>',
-        '      <li><strong>3. Collecte &amp; Acquisition :</strong> Récolter les données brutes via des mécanismes automatisés Push (RSS, alertes) ou Pull (requêtes booléennes ciblées).</li>',
-        '      <li><strong>4. Traitement &amp; Analyse :</strong> Trier, filtrer, valider, croiser les faits et synthétiser l’information pour lui donner une valeur décisionnelle actionnable.</li>',
-        '      <li><strong>5. Diffusion &amp; Rétroaction (Feedback) :</strong> Restituer les résultats sous un format adapté (bulletin flash, livret, dashboard) et mesurer la satisfaction des décideurs pour réajuster le cycle.</li>',
-        '    </ol>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>La Cartographie et Typologie des Sources</h4>',
-        '    <ul>',
-        '      <li><strong>Sources primaires (Haute valeur) :</strong> Dépôts de brevets (Espacenet, WIPO, INPI), publications académiques à comité de lecture (IEEE, ACM, ArXiv), spécifications RFC/IETF, code source de forges ouvertes (GitHub, GitLab), avis officiels d’agences gouvernementales (ANSSI, NIST, CERT).</li>',
-        '      <li><strong>Sources secondaires :</strong> Articles d’analyse sectorielle, blogs d’ingénieurs reconnus, revues spécialisées d’entreprises, benchmarks indépendants.</li>',
-        '      <li><strong>Sources tertiaires (À manier avec prudence) :</strong> Médias généralistes, réseaux sociaux, forums grand public, communications marketing et communiqués de presse d’éditeurs commerciaux.</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>'
-      ].join('\n')
+      title: 'Cycle en cinq étapes et définition des objectifs de veille (p. 14–15)',
+      notions: ['concept.cycle-objectifs'],
+      explanation:
+        '<p><strong>Le cycle méthodologique (p. 14).</strong> Le support présente une synthèse méthodologique (indiquée comme non exhaustive) organisée en <strong>cinq étapes successives</strong> :</p>' +
+        '<ol>' +
+        '<li><strong>But (objectifs) de la veille technologique</strong> : définir pourquoi l’on veille et quelles informations clés sont attendues ;</li>' +
+        '<li><strong>Sélection de la source d’information</strong> : identifier les sources pertinentes et borner le périmètre ;</li>' +
+        '<li><strong>Acquérir l’information via les outils de veille</strong> : collecter efficacement grâce aux outils du web ;</li>' +
+        '<li><strong>Synthétiser / Analyser l’information</strong> : trier, stocker, organiser puis dégager un sens stratégique ;</li>' +
+        '<li><strong>Restituer l’information</strong> : diffuser les résultats selon des modalités et une fréquence adaptées.</li>' +
+        '</ol>' +
+        '<p><strong>Formaliser les objectifs dans un document (p. 15).</strong> Qu’il s’agisse de mettre en place une veille ou de la réorganiser, on commence toujours par ' +
+        '<strong>recenser ses besoins dans un document</strong> en répondant à deux questions centrales : pour quelles raisons effectue-t-on une veille, et quelles informations clés compte-t-on en retirer ? ' +
+        'Le support cite cinq axes d’informations clés possibles :</p>' +
+        '<ul>' +
+        '<li>informations ciblées sur un <strong>secteur</strong> ou un <strong>métier</strong> ;</li>' +
+        '<li>informations en matière de <strong>technologies</strong> ;</li>' +
+        '<li>informations sur des <strong>modèles de prix</strong> ;</li>' +
+        '<li>informations sur le <strong>plan géographique</strong> ;</li>' +
+        '<li>informations par rapport à des <strong>brevets</strong>.</li>' +
+        '</ul>' +
+        '<p><strong>Alignement stratégique (p. 15).</strong> Ces informations alimentent les stratégies <strong>marketing, commerciale, d’innovation</strong>, etc. ' +
+        'Il faut donc clarifier ses objectifs de veille et les aligner explicitement sur les <strong>objectifs stratégiques prioritaires</strong> de l’organisation.</p>',
+      analogy:
+        'préparer une liste de courses avant d’entrer dans un grand marché : sans liste écrite ni budget clair, on revient avec un panier lourd rempli de produits inutilisables pour le repas prévu.',
+      worked: {
+        title: 'rédiger le cadrage initial d’une laiterie fromagère équipant ses caves d’affinage',
+        steps: [
+          { label: 'Besoin documenté', before: 'La laiterie réorganise sa veille avant d’automatiser le suivi hygrométrique de ses caves.', after: 'Elle consigne ses raisons et les informations clés attendues dans un document de cadrage.' },
+          { label: 'Axes d’informations clés', before: 'Ne pas tout surveiller à la fois', after: 'Axes retenus : technologies (sondes d’humidité), modèles de prix des équipementiers et brevets de régulation.' },
+          { label: 'Alignement stratégique', before: 'Relier la veille à la direction', after: 'Objectifs alignés sur la stratégie d’innovation et de qualité des fromages.' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Installer tout de suite des outils de collecte avant d’avoir écrit les objectifs de veille.',
+        correction: 'La page 15 place impérativement la définition écrite des objectifs et leur alignement stratégique en étape 1 : sans cap documenté, les outils collectent du volume inutile.',
+        source: 'support VEILLE TECHNOLOGIQUE.pdf, p. 14–15'
+      },
+      mnemonic: '« But, Sources, Acquisition, Synthèse, Restitution : on écrit le cap avant d’ouvrir les robinets. »',
+      practice: ['vt3-c2-e4']
     },
     {
-      title: 'Equations Booléennes & Opérateurs de Recherche Avancée (Google Dorks)',
-      html: [
-        '<p>Pour isoler les informations à forte valeur ajoutée sans être submergé par des millions de résultats commerciaux non pertinents, le veilleur construit des <strong>équations booléennes strictes</strong> :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>Opérateurs Logiques Fondamentaux</h4>',
-        '    <ul>',
-        '      <li><code>"expression exacte"</code> : Force la présence des mots dans l’ordre exact sans variation (ex: <code>"zero trust architecture"</code>).</li>',
-        '      <li><code>OR</code> : Opérateur d’union logique permettant d’inclure des synonymes techniques (ex: <code>(qubit OR "quantum computer")</code>).</li>',
-        '      <li><code>-</code> (NOT) : Exclusion stricte de termes parasites ou polysémiques (ex: <code>"rag" -chiffon -textile</code>).</li>',
-        '      <li>Parenthèses <code>( ... )</code> : Priorisation des groupements logiques dans les équations complexes.</li>',
-        '    </ul>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>Opérateurs Structurels (Google Dorks)</h4>',
-        '    <pre><code>"ebpf" (xdp OR kernel) -gaming site:kernel.org filetype:pdf</code></pre>',
-        '    <ul>',
-        '      <li><code>site:</code> : Restreint la recherche à un nom de domaine ou extension spécifique (ex: <code>site:nist.gov</code>, <code>site:edu</code>).</li>',
-        '      <li><code>filetype:</code> ou <code>ext:</code> : Cible un format technique de fichier (<code>pdf</code> pour les livres blancs et thèses, <code>json</code>, <code>csv</code> pour les jeux de données).</li>',
-        '      <li><code>inurl:</code> / <code>allinurl:</code> : Filtre les pages dont l’adresse web contient le mot-clé (ex: <code>inurl:cve-2025</code>).</li>',
-        '      <li><code>intitle:</code> : Exige que le mot apparaisse dans la balise HTML titre du document.</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>'
-      ].join('\n')
+      title: 'Sélection des sources d’information et balisage du périmètre (p. 16)',
+      notions: ['concept.selection-sources'],
+      explanation:
+        '<p><strong>Où mettre le projecteur (p. 16).</strong> À partir des objectifs rédigés à l’étape 1, le veilleur détermine où concentrer ses recherches : ' +
+        'quels <strong>domaines</strong>, quelles <strong>entreprises clés</strong>, quels <strong>secteurs</strong> et quelles <strong>technologies</strong> observer.</p>' +
+        '<p><strong>Les cinq familles de sources recensées (p. 16).</strong> Pour répondre à ces objectifs, le support recense les sources pertinentes suivantes :</p>' +
+        '<table><tr><th>Famille de sources (p. 16)</th><th>Apport concret pour la veille</th></tr>' +
+        '<tr><td><strong>Revues spécialisées</strong></td><td>Suivi régulier d’un secteur métier et des retours d’expérience professionnels.</td></tr>' +
+        '<tr><td><strong>Articles et blogs d’experts</strong></td><td>Analyses rapides, tests terrain et prises de position de spécialistes reconnus.</td></tr>' +
+        '<tr><td><strong>Publications scientifiques</strong></td><td>Résultats de recherche avancée et travaux amont avant l’industrialisation.</td></tr>' +
+        '<tr><td><strong>Bases de brevets (ex. Espacenet)</strong></td><td>Suivi des dépôts d’inventions techniques, par exemple sur la base de l’Office européen des brevets (<strong>Espacenet</strong>).</td></tr>' +
+        '<tr><td><strong>Conférences et salons professionnels</strong></td><td>Démonstrations de nouveautés, échanges directs avec les acteurs et tendances sectorielles.</td></tr>' +
+        '</table>' +
+        '<p><strong>Baliser le périmètre de recherche (p. 16).</strong> Face à la masse d’informations à traiter, il est indispensable de délimiter clairement ' +
+        'son <strong>périmètre de recherche</strong> afin d’extraire les informations les plus pertinentes et véritablement <strong>« actionnables »</strong> pour l’organisation — ' +
+        'c’est-à-dire directement mobilisables pour éclairer une décision ou une action.</p>',
+      analogy:
+        'régler le faisceau d’un projecteur de scène : un faisceau trop large dilue la lumière partout sans rien distinguer ; un faisceau bien cadré éclaire exactement les acteurs utiles à la scène.',
+      worked: {
+        title: 'sélectionner et borner les sources d’un atelier de menuiserie acoustique',
+        steps: [
+          { label: 'Projecteur issu des objectifs', before: 'L’atelier cherche des isolants phoniques légers pour cloisons.', after: 'Domaine ciblé : panneaux acoustiques recyclés ; entreprises clés : fabricants de matériaux isolants.' },
+          { label: 'Sources retenues', before: 'Recenser des sources variées et fiables', after: 'Revues spécialisées du bois, base de brevets européens et salons professionnels de l’architecture.' },
+          { label: 'Périmètre actionnable', before: 'Éviter la surcharge documentaire', after: 'Exclusion des blogs grand public sur la décoration : seules les données techniques exploitables en atelier sont conservées.' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Multiplier les sources généralistes en pensant que « plus on collecte, meilleure est la veille ».',
+        correction: 'La page 16 rappelle que face à la masse d’informations, la valeur vient d’un périmètre clairement balisé qui privilégie les sources pertinentes et « actionnables ».',
+        source: 'support VEILLE TECHNOLOGIQUE.pdf, p. 16'
+      },
+      mnemonic: '« Cinq sources phares — Revues, Blogs d’experts, Sciences, Brevets Espacenet, Salons — dans un périmètre actionnable. »',
+      practice: ['vt3-c2-e5']
     },
     {
-      title: 'Qualification des Sources & Détection Mathématique des Signaux Faibles',
-      html: [
-        '<p>Deux défis méthodologiques majeurs conditionnent la réussite du dispositif : garantir l’intégrité des informations et capter les signaux d’alerte précoces :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>Grille Multicritère de Fiabilité d’une Source</h4>',
-        '    <p>Une source professionnelle est notée sur 100 via cinq axes pondérés :</p>',
-        '    <ul>',
-        '      <li><strong>Autorité (30 %) :</strong> Légitimité académique, scientifique ou institutionnelle de l’émetteur.</li>',
-        '      <li><strong>Neutralité (25 %) :</strong> Absence de parti-pris commercial ou d’article sponsorisé masqué.</li>',
-        '      <li><strong>Traçabilité (20 %) :</strong> Liens explicites vers les données primaires, preuves et brevets.</li>',
-        '      <li><strong>Croisement (15 %) :</strong> Confirmation indépendante des faits par d’autres tiers fiables.</li>',
-        '      <li><strong>Fraîcheur (10 %) :</strong> Date récente de publication et actualisation régulière du contenu.</li>',
-        '    </ul>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>Signaux Faibles vs Tendances Lourdes (Théorie d’Ansoff)</h4>',
-        '    <p>Théorisé par Igor Ansoff, un <strong>signal faible</strong> est une information précurseur isolée :</p>',
-        '    <ul>',
-        '      <li><strong>Signal faible :</strong> Faible volume d’occurrences absolu ($S < 20$) mais accélération relative foudroyante ($+100$ % à $+200$ % sur le dernier trimestre). Exemple : un concept algorithmique cité dans 3 thèses en 2024.</li>',
-        '      <li><strong>Tendance lourde :</strong> Fort volume continu ($S \\ge 50$) en croissance régulière (ex: conteneurisation Docker).</li>',
-        '      <li><strong>Bruit de fond :</strong> Occurrences erratiques très faibles sans aucune accélération temporelle.</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>',
-        box('danger', '<strong>Le biais de confirmation en veille technologique :</strong> Un veilleur a naturellement tendance à ne collecter que les informations qui confirment ses croyances préalables ou ses préférences technologiques (ex: préférer son langage favori). Pour neutraliser ce biais cognitif, la grille de fiabilité doit être appliquée de manière stricte et les sources contradictoires doivent être explicitement intégrées au plan de sourcing.')
-      ].join('\n')
+      title: 'Acquisition web, organisation et analyse stratégique (p. 17–18, 26)',
+      notions: ['concept.analyse-synthese'],
+      explanation:
+        '<p><strong>Acquérir via les outils du web (p. 17).</strong> La troisième étape s’appuie en majeure partie sur les <strong>outils du web</strong>. ' +
+        'Quelques bonnes pratiques et configurations ciblées suffisent à gagner nettement en efficacité (les outils concrets de collecte sont détaillés au chapitre 3).</p>' +
+        '<p><strong>Trier, stocker et organiser avant d’analyser (p. 18, 26).</strong> Le support insiste sur un point fondamental : ' +
+        '<em>il ne suffit pas de récolter des informations en grand nombre, fiables et à jour</em>. Pour les rendre exploitables par votre service ou votre entreprise, ' +
+        'il faut impérativement accomplir trois opérations de traitement : les <strong>trier</strong>, les <strong>stocker</strong> et les <strong>organiser</strong>.</p>' +
+        '<p><strong>Donner un sens stratégique par l’analyse et la synthèse (p. 18, 26).</strong> L’analyse et la synthèse transforment une matière brute en éclairage stratégique autour de cinq questions directrices :</p>' +
+        '<ul>' +
+        '<li><strong>Dynamique sectorielle</strong> : quelle est la dynamique de tel ou tel secteur ?</li>' +
+        '<li><strong>Menaces</strong> : quelles sont les menaces existant sur un marché ?</li>' +
+        '<li><strong>Opportunités</strong> : quelles sont les opportunités à saisir ?</li>' +
+        '<li><strong>Recherche et Développement (R&amp;D)</strong> : le moment est-il opportun pour lancer de nouvelles activités de R&amp;D ?</li>' +
+        '<li><strong>Investissements</strong> : quels investissements peuvent être réalisés ?</li>' +
+        '</ul>',
+      analogy:
+        'une bibliothèque universitaire : déposer des cartons de livres fiables dans un couloir ne crée aucun savoir exploitable ; il faut d’abord les trier, les ranger sur des étagères classées, puis rédiger des notes de synthèse pour répondre aux questions des lecteurs.',
+      worked: {
+        title: 'passer de la collecte brute à l’analyse stratégique pour un fabricant de vélos cargo',
+        steps: [
+          { label: 'Trier, stocker, organiser', before: 'Plusieurs dizaines d’articles fiables sur les cadres en alliage sont enregistrés en vrac.', after: 'Tri par thème (fournisseurs, matériaux, réglementation), stockage centralisé et classement chronologique.' },
+          { label: 'Identifier menace et opportunité', before: 'Lecture croisée des notes organisées', after: 'Menace : tension d’approvisionnement sur l’aluminium. Opportunité : demande croissante de livraison urbaine décarbonée.' },
+          { label: 'Éclairer recherche et investissement', before: 'Transformer le constat en piste de décision', after: 'Question posée : est-ce le bon moment pour prototyper un cadre en acier recyclé et investir dans une ligne dédiée ?' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Croire que des informations fiables, récentes et nombreuses suffisent à produire une veille pertinente.',
+        correction: 'Les pages 18 et 26 affirment explicitement le contraire : sans tri, stockage, organisation puis analyse et synthèse, les informations collectées restent inexploitables à des fins stratégiques.',
+        source: 'support VEILLE TECHNOLOGIQUE.pdf, p. 18 et p. 26'
+      },
+      mnemonic: '« Collecter n’est pas analyser : Trier, Stocker, Organiser pour éclairer Dynamique, Menaces, Opportunités, R&D et Investissements. »',
+      practice: ['vt3-c2-e6']
+    },
+    {
+      title: 'Restitution, diffusion interne et outils collaboratifs (p. 19)',
+      notions: ['concept.restitution-km'],
+      explanation:
+        '<p><strong>Divulguer les résultats au sein de l’entreprise (p. 19).</strong> Une analyse qui reste sur le poste du veilleur ne produit aucune valeur. ' +
+        'Une fois les analyses réalisées, il faut choisir les <strong>meilleures modalités</strong> et la <strong>fréquence la plus adaptée</strong> ' +
+        'selon les besoins spécifiques de l’organisation.</p>' +
+        '<p><strong>Quatre modalités de transmission citées par le support (p. 19) :</strong></p>' +
+        '<table><tr><th>Modalité de restitution (p. 19)</th><th>Usage typique dans l’organisation</th></tr>' +
+        '<tr><td><strong>Réunions informatives avec les services concernés</strong></td><td>Échange ciblé avec une équipe métier (ex. marketing, production, technique) pour discuter d’impacts concrets.</td></tr>' +
+        '<tr><td><strong>Présentations en présence des décideurs</strong></td><td>Restitution synthétique orientée arbitrage stratégique (investissements, R&amp;D, positionnement).</td></tr>' +
+        '<tr><td><strong>Synthèse rédigée communiquée à l’ensemble de l’entreprise</strong></td><td>Diffusion écrite structurée permettant à tous les collaborateurs de disposer d’une vision partagée.</td></tr>' +
+        '<tr><td><strong>Revue de presse partagée</strong></td><td>Sélection régulière d’articles commentés consultable facilement par les équipes.</td></tr>' +
+        '</table>' +
+        '<p><strong>Outils collaboratifs et gestion des connaissances (p. 19).</strong> Pour gérer conjointement la <strong>collecte</strong>, le <strong>stockage</strong> et la <strong>transmission</strong> ' +
+        'des informations, le support recommande d’envisager un logiciel dédié en s’appuyant sur des outils collaboratifs, notamment :</p>' +
+        '<ul>' +
+        '<li>des <strong>plateformes collaboratives</strong> ;</li>' +
+        '<li>des outils de <strong>gestion des connaissances</strong> (<em>knowledge management</em>).</li>' +
+        '</ul>',
+      analogy:
+        'un bulletin météorologique maritime : le prévisionniste n’envoie pas les tableaux bruts des bouées à tout l’équipage ; il remet une synthèse courte au capitaine pour la décision de cap et affiche un bulletin clair à la passerelle pour les quarts.',
+      worked: {
+        title: 'organiser la restitution d’un réseau de cliniques vétérinaires',
+        steps: [
+          { label: 'Adapter modalité et fréquence', before: 'Des analyses sur les équipements radiologiques sont prêtes.', after: 'Deux formats choisis selon le public : une revue de presse partagée mensuelle et une présentation trimestrielle aux dirigeants.' },
+          { label: 'Échanges ciblés', before: 'Un nouveau protocole d’hygiène intéresse les assistants soignants.', after: 'Organisation d’une réunion informative avec les services concernés.' },
+          { label: 'Capitaliser la connaissance', before: 'Éviter que les synthèses se perdent dans des courriels isolés', after: 'Centralisation de la collecte, du stockage et de la transmission sur un outil collaboratif de gestion des connaissances.' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Diffuser un seul document identique à tout le monde sans réfléchir ni au format ni à la fréquence.',
+        correction: 'La page 19 demande d’adapter à la fois les modalités (réunions, présentations aux décideurs, synthèse écrite, revue de presse) et la fréquence aux besoins propres de chaque organisation.',
+        source: 'support VEILLE TECHNOLOGIQUE.pdf, p. 19'
+      },
+      mnemonic: '« Quatre voies pour restituer — Réunion, Décideurs, Synthèse globale, Revue de presse — capitalisées en knowledge management. »',
+      practice: ['vt3-c2-e7', 'vt3-c2-e8', 'vt3-c2-e9']
     }
   ],
-  method: [
-    '1. Rédiger une fiche de cadrage précisant le périmètre, les questions stratégiques et les livrables attendus.',
-    '2. Dresser la cartographie des sources primaires (brevets, forges, publications académiques, agences officielles).',
-    '3. Construire des requêtes booléennes combinant guillemets stricts, inclusions OR et exclusions NOT avec opérateurs dorking.',
-    '4. Évaluer chaque nouvelle source sur la grille multicritère des 5 axes (autorité, neutralité, traçabilité, croisement, fraîcheur).',
-    '5. Suivre l’évolution temporelle des fréquences d’apparition lexicale pour distinguer signaux faibles et bruit de fond.',
-    '6. Intégrer une boucle de rétroaction avec les destinataires pour ajuster le ciblage au fil des itérations du cycle.'
-  ],
-  summary: [
-    'Le cycle de veille structure l’information en 5 étapes : cadrage, sourcing, collecte, traitement et diffusion/feedback.',
-    'Les sources primaires (brevets, spécifications, forges, agences étatiques) offrent la valeur d’information la plus fiable.',
-    'Les requêtes booléennes dorking filtrent précisément les formats (filetype:pdf) et domaines institutionnels (site:).',
-    'La grille de crédibilité pondère autorité, neutralité, traçabilité, croisement des faits et fraîcheur temporelle.',
-    'Un signal faible se caractérise par un faible volume d’occurrence couplé à une forte dérivée d’accélération relative.',
-    'La boucle de feedback permet au veilleur d’adapter son ciblage en fonction de la valeur perçue par les décideurs.'
-  ],
-  checklist: [
-    'Le besoin de veille a-t-il été validé auprès des décideurs avant d’engager la collecte ?',
-    'La recherche s’appuie-t-elle sur des sources primaires identifiées et vérifiées ?',
-    'Les équations booléennes utilisent-elles des exclusions de termes parasites pour éviter la pollution lexicale ?',
-    'La source d’information a-t-elle obtenu un score supérieur à 65/100 sur la grille multicritère ?',
-    'L’accélération temporelle des termes nouveaux a-t-elle été analysée pour détecter les signaux faibles ?',
-    'Le livrable de veille est-il transmis avec une synthèse claire et des recommandations actionnables ?'
-  ],
-  notions: [
-    'Cycle du renseignement (Intelligence Cycle)',
-    'Sources primaires, secondaires et tertiaires',
-    'Équations booléennes (AND, OR, NOT)',
-    'Google Dorks (site:, filetype:, inurl:, intitle:)',
-    'Grille d’évaluation multicritère de crédibilité',
-    'Biais de confirmation & esprit critique',
-    'Signaux faibles (Théorie d’Igor Ansoff)',
-    'Dérivée d’accélération lexicale & détection de ruptures'
-  ],
-  pitfalls: [
-    'Lancer la collecte d’information sans cadrage initial ni définition des attentes des décideurs.',
-    'Se fier aveuglément à des articles de blogs sponsorisés sans remonter à la source primaire ou au brevet.',
-    'Négliger les opérateurs d’exclusion dans les requêtes de recherche et crouler sous des résultats hors sujet.',
-    'Confondre un buzz médiatique passager (bruit de fond bruyant) avec un signal faible technologique véritablement annonciateur de rupture.'
-  ],
+
+  memo: {
+    items: [
+      { term: 'Cycle en 5 étapes (p. 14)', line: 'But (objectifs) → Sélection des sources → Acquisition via outils → Synthèse/Analyse → Restitution.', example: 'Synthèse méthodologique non exhaustive' },
+      { term: 'Cadrage écrit (p. 15)', line: 'Recenser raisons et besoins dans un document : secteur/métier, technologies, modèles de prix, géographie, brevets.', example: 'Alignement sur les objectifs stratégiques prioritaires' },
+      { term: '5 sources clés (p. 16)', line: 'Revues spécialisées, blogs d’experts, publications scientifiques, bases de brevets (Espacenet), conférences et salons.', example: 'Baliser le périmètre pour des infos « actionnables »' },
+      { term: 'Analyse stratégique (p. 18, 26)', line: 'Trier, stocker et organiser avant d’analyser dynamique sectorielle, menaces, opportunités, R&D et investissements.', example: 'Des données fiables en vrac restent inexploitables' },
+      { term: 'Restitution & KM (p. 19)', line: 'Réunions services, présentations décideurs, synthèse globale, revue de presse ; plateformes collaboratives et knowledge management.', example: 'Adapter modalités et fréquence aux besoins internes' }
+    ],
+    pitfalls: [
+      'Ne jamais choisir les outils (étape 3) avant d’avoir recensé ses objectifs dans un document écrit (étape 1, p. 15).',
+      'Récolter des informations nombreuses, fiables et à jour ne suffit pas sans tri, stockage, organisation et synthèse (p. 18, 26).',
+      'Une analyse non diffusée avec des modalités et une fréquence adaptées n’éclaire aucune décision (p. 19).'
+    ]
+  },
+
   questions: [
     {
-      stem: 'Quelle est la première étape indispensable du cycle de veille et du renseignement stratégique ?',
+      stem: 'Quel est l’ordre exact des cinq étapes du cycle méthodologique présenté en page 14 ?',
       opts: [
-        "La rédaction du bulletin final de synthèse diffusé aux décideurs",
-        "L’achat d’un logiciel de scraping et d’une plateforme de veille",
-        "L’expression des besoins et le cadrage des objectifs",
-        "Le tri manuel des flux RSS agrégés dans le lecteur"
+        'Sélection des sources → But et objectifs → Acquisition → Restitution → Synthèse',
+        'But (objectifs) → Sélection de la source → Acquérir via les outils → Synthétiser → Restituer',
+        'Acquisition via les outils → Sélection des sources → But et objectifs → Synthèse → Restitution',
+        'Restitution → But (objectifs) → Acquisition → Sélection des sources → Synthèse'
       ],
-      correct: 2,
-      exp: 'Sans cadrage initial des besoins et des objectifs décisionnels, la veille manque de direction et produit du bruit.'
+      answer: 1,
+      exp: 'La page 14 enchaîne : But (objectifs), Sélection de la source, Acquérir l’information via les outils, Synthétiser/Analyser, puis Restituer.',
+      refutations: {
+        '0': 'Inverser les deux premières étapes empêche de savoir quelles sources sélectionner, et l’on ne restitue jamais avant d’avoir synthétisé.',
+        '2': 'Commencer par acquérir des données avant d’avoir défini ses objectifs produit une collecte désordonnée contraire à la page 14.',
+        '3': 'La restitution est l’aboutissement du cycle (étape 5), jamais son point de départ.'
+      },
+      notions: ['concept.cycle-objectifs']
     },
     {
-      stem: 'Parmi les suivantes, laquelle constitue une source primaire de haute fiabilité pour la veille technologique ?',
+      stem: 'Selon la page 15, par quelle action concrète commence-t-on lors de la mise en place ou de la réorganisation d’une veille ?',
       opts: [
-        'Un fil de discussion anonyme sur Reddit',
-        'Un résumé généré par un influenceur sur TikTok',
-        'Un communiqué de presse marketing sponsorisé',
-        'Une publication de brevet officiel sur la base Espacenet ou WIPO'
+        'Déterminer ses objectifs en recensant ses besoins dans un document stratégique',
+        'Installer immédiatement une dizaine d’outils de collecte sur le poste du veilleur',
+        'Diffuser une revue de presse quotidienne avant même d’avoir consulté la direction',
+        'Recopier intégralement la liste des sources suivies par le principal concurrent'
       ],
-      correct: 3,
-      exp: 'Les bases de brevets d’organismes officiels (Espacenet, WIPO, INPI) représentent des sources primaires vérifiables et juridiquement opposables.'
+      answer: 0,
+      exp: 'La page 15 demande de déterminer ses objectifs en recensant ses besoins dans un document et de les aligner sur les objectifs stratégiques prioritaires.',
+      refutations: {
+        '1': 'Les outils interviennent à l’étape 3 (p. 17), après le cadrage des objectifs et la sélection des sources.',
+        '2': 'Diffuser une revue de presse relève de la restitution finale (étape 5, p. 19), pas du démarrage.',
+        '3': 'Les objectifs de veille doivent refléter les stratégies propres à l’organisation (marketing, commerciale, innovation), pas celles d’un tiers.'
+      },
+      notions: ['concept.cycle-objectifs']
     },
     {
-      stem: 'Quel opérateur Google Dorks permet de restreindre la recherche documentaire aux seuls fichiers PDF d’ingénierie ?',
+      stem: 'Parmi les pistes ci-dessous, laquelle fait partie des cinq axes d’informations clés cités en page 15 pour préciser ses objectifs ?',
       opts: [
-        'type=pdf',
-        'filetype:pdf',
-        'download:pdf',
-        'format=doc'
+        'La répartition des congés annuels au sein des équipes de support interne',
+        'Les modèles de prix, le plan géographique et les dépôts de brevets',
+        'Le suivi comptable des notes de frais des commerciaux en déplacement',
+        'L’inventaire matériel des postes informatiques amortis par le siège'
       ],
-      correct: 1,
-      exp: 'L’opérateur filetype:pdf (ou ext:pdf) filtre directement l’indexation sur les documents au format PDF.'
+      answer: 1,
+      exp: 'La page 15 liste cinq axes : secteur/métier, technologies, modèles de prix, plan géographique et brevets.',
+      refutations: {
+        '0': 'La planification interne des congés est une donnée RH opérationnelle étrangère aux axes de veille de la page 15.',
+        '2': 'Le contrôle des notes de frais relève de la comptabilité interne, non des axes de veille technologique.',
+        '3': 'L’inventaire du parc amorti est une gestion patrimoniale interne distincte des cinq axes externes cités en page 15.'
+      },
+      notions: ['concept.cycle-objectifs']
     },
     {
-      stem: 'Dans la grille multicritère de qualification d’une source, quel axe vérifie l’accès aux données brutes et aux dépôts de code ?',
+      stem: 'Quel exemple concret de base de brevets le support cite-t-il en page 16 ?',
       opts: [
-        'La traçabilité',
-        'La fraîcheur',
-        'L’esthétique',
-        'La rentabilité'
+        'Une encyclopédie participative généraliste ouverte à tout public',
+        'Un réseau social grand public dédié au partage de courtes vidéos',
+        'Un moteur de comparaison de tarifs hôteliers européens',
+        'Espacenet, la base de l’Office européen des brevets'
       ],
-      correct: 0,
-      exp: 'La traçabilité évalue la présence de références bibliographiques précises, de liens vers les sources primaires et de code source reproductible.'
+      answer: 3,
+      exp: 'La page 16 mentionne explicitement les bases de brevets, « comme celle de l’Office européen des brevets (Espacenet) ».',
+      refutations: {
+        '0': 'Une encyclopédie généraliste ne recense pas les dépôts officiels de brevets techniques.',
+        '1': 'Un réseau social vidéo n’est pas une base de brevets citée à l’étape 2 de sélection des sources.',
+        '2': 'Un comparateur tarifaire ne couvre ni la propriété industrielle ni les inventions brevetées.'
+      },
+      notions: ['concept.selection-sources']
     },
     {
-      stem: 'Comment se caractérise mathématiquement un signal faible selon la théorie d’Ansoff ?',
+      stem: 'Pourquoi la page 16 recommande-t-elle de baliser clairement son périmètre de recherche ?',
       opts: [
-        "Un volume massif d’occurrences constant depuis dix ans sur tous les canaux",
-        "Une absence totale de mentions écrites dans la littérature spécialisée",
-        "Un score de bruit maximal dépourvu de toute logique de progression",
-        "Un volume total d’occurrences faible mais une accélération de croissance exponentielle récente"
+        'Pour interdire définitivement l’usage de toute publication scientifique ou conférence',
+        'Extraire face à la masse d’informations les plus pertinentes et « actionnables »',
+        'Limiter durablement toute la veille à un seul site web pendant l’année entière',
+        'Augmenter au maximum le volume brut de pages enregistrées sans aucun filtre'
       ],
-      correct: 3,
-      exp: 'Un signal faible se caractérise par une faible fréquence absolue d’apparition combinée à un taux d’accélération très fort entre périodes.'
+      answer: 1,
+      exp: 'Face à la masse d’informations à traiter, baliser le périmètre permet d’extraire les données les plus pertinentes et « actionnables » (p. 16).',
+      refutations: {
+        '0': 'Au contraire, la page 16 cite explicitement les publications scientifiques et les conférences parmi les sources pertinentes.',
+        '2': 'Baliser le périmètre ne signifie pas se limiter à une source unique, mais cibler les sources utiles aux objectifs.',
+        '3': 'Accumuler un volume maximal sans filtre produit précisément la surcharge que le balisage cherche à éviter.'
+      },
+      notions: ['concept.selection-sources']
     },
     {
-      stem: 'À quoi sert la dernière étape de rétroaction (Feedback) dans le cycle du renseignement ?',
+      stem: 'Laquelle de ces combinaisons regroupe uniquement des sources explicitement citées en page 16 ?',
       opts: [
-        "À supprimer automatiquement les fichiers obsolètes de la base documentaire entre deux campagnes",
-        "À éteindre les serveurs de collecte la nuit afin de réduire les coûts d’exploitation électrique",
-        "À mesurer l’utilité perçue par les décideurs pour affiner le ciblage et réajuster les sources du cycle suivant",
-        "À envoyer des factures aux clients internes pour chaque livrable d’analyse produit"
+        'Revues spécialisées, blogs d’experts, publications scientifiques, brevets et salons',
+        'Rumeurs anonymes de forums, prospectus commerciaux et agendas personnels',
+        'Uniquement les journaux télévisés du soir et discussions informelles de couloir',
+        'Exclusivement les factures fournisseurs archivées et les bulletins de paie internes'
       ],
-      correct: 2,
-      exp: 'La boucle de feedback permet de vérifier si les livrables répondent aux attentes et d’ajuster les axes de recherche pour les itérations futures.'
+      answer: 0,
+      exp: 'Ce sont les cinq familles de sources énumérées mot pour mot en page 16 du support.',
+      refutations: {
+        '1': 'Aucune de ces sources non vérifiées ou privées ne figure dans la liste méthodologique de la page 16.',
+        '2': 'La page 16 privilégie des sources professionnelles et scientifiques ciblées, jamais les seules rumeurs ou journaux généralistes.',
+        '3': 'Les pièces comptables ou bulletins de paie sont des documents de gestion interne, pas des sources de veille technologique.'
+      },
+      notions: ['concept.selection-sources']
     },
     {
-      stem: 'Que produit la requête booléenne "intelligence artificielle" -marketing site:arxiv.org ?',
+      stem: 'Que précise la page 17 à propos de l’étape d’acquisition (« Les outils de veille ») ?',
       opts: [
-        "Des articles traitant du marketing de l’intelligence artificielle sur le site arxiv.org",
-        "Des publications académiques sur l’IA sur arxiv.org en excluant le mot marketing",
-        "Une erreur de syntaxe signalée par le moteur avant toute exécution de la requête",
-        "L’ouverture automatique de l’application Arxiv installée sur le poste de travail"
+        'La veille technologique exclut totalement Internet pour privilégier le papier',
+        'Aucun paramétrage n’est utile car tous les outils rendent les mêmes résultats',
+        'Elle repose surtout sur les outils web, optimisés par de bonnes configurations',
+        'Un logiciel payant remplace automatiquement objectifs, analyse et restitution'
       ],
-      correct: 1,
-      exp: 'La requête recherche l’expression exacte sur le site universitaire arxiv.org tout en excluant expressément le terme « marketing ».'
+      answer: 2,
+      exp: 'La page 17 indique que la veille s’appuie en majeure partie sur les outils du web et que quelques bonnes pratiques et configurations permettent de gagner en efficacité.',
+      refutations: {
+        '0': 'Le support affirme l’inverse : les outils du web forment la majeure partie du dispositif d’acquisition.',
+        '1': 'Des configurations adaptées sont justement présentées comme le levier de gain d’efficacité.',
+        '3': 'Les outils servent à l’acquisition (étape 3) et ne remplacent ni le cadrage stratégique ni l’analyse humaine.'
+      },
+      notions: ['concept.analyse-synthese']
     },
     {
-      stem: 'Quel biais cognitif pousse un ingénieur à ignorer les alertes sur une technologie qu’il n’apprécie pas ?',
+      stem: 'D’après les pages 18 et 26, quelles trois opérations sont indispensables après avoir récolté des informations fiables et à jour ?',
       opts: [
-        'Le biais de confirmation',
-        'Le biais de récence',
-        'L’effet halo',
-        'L’illusion d’ancrage'
+        'Les imprimer en triple exemplaire, les archiver sans étiquette et les verrouiller',
+        'Publier aussitôt les liens bruts sur un site public sans aucun commentaire interne',
+        'Conserver les fichiers sans lecture pendant un an avant de relancer la collecte',
+        'Trier, stocker et organiser ces informations pour les rendre exploitables'
       ],
-      correct: 0,
-      exp: 'Le biais de confirmation incite à ne retenir que les informations qui confortent nos hypothèses préexistantes tout en rejetant les données contradictoires.'
+      answer: 3,
+      exp: 'Les pages 18 et 26 énoncent qu’il est essentiel de trier, stocker et organiser les informations pour les rendre exploitables.',
+      refutations: {
+        '0': 'Archiver sur papier sans classement empêche toute exploitation collective ou recherche ultérieure.',
+        '1': 'Diffuser des informations brutes sans analyse ni protection ne répond à aucun besoin stratégique.',
+        '2': 'Attendre un an fait perdre l’actualité des informations et bloque toute réactivité.'
+      },
+      notions: ['concept.analyse-synthese']
+    },
+    {
+      stem: 'Quelle question fait partie des finalités stratégiques de l’analyse et de la synthèse (p. 18 et p. 26) ?',
+      opts: [
+        'Calculer le taux d’absentéisme mensuel des équipes de maintenance interne',
+        'Évaluer le coût unitaire de renouvellement du parc d’imprimantes du siège',
+        'Déterminer si le moment est opportun pour la R&D ou quels investissements mener',
+        'Contrôler le respect des horaires de livraison des fournitures de bureau'
+      ],
+      answer: 2,
+      exp: 'Les pages 18 et 26 citent la dynamique d’un secteur, les menaces, les opportunités, le lancement de R&D et les investissements.',
+      refutations: {
+        '0': 'L’absentéisme interne relève du pilotage des ressources humaines, pas de l’analyse de veille technologique.',
+        '1': 'Le renouvellement courant de matériel bureautique ne figure pas parmi les questions stratégiques de la page 18.',
+        '3': 'Le suivi logistique des fournitures de bureau est hors du périmètre de la veille technologique stratégique.'
+      },
+      notions: ['concept.analyse-synthese']
+    },
+    {
+      stem: 'Selon la page 19, sur quels critères choisit-on comment diffuser les résultats d’une veille dans l’entreprise ?',
+      opts: [
+        'En adaptant les modalités et la fréquence aux besoins spécifiques de l’organisation',
+        'Uniquement selon la préférence personnelle du veilleur, sans consulter les équipes',
+        'En imposant obligatoirement une réunion générale quotidienne à toute l’entreprise',
+        'En réservant systématiquement les résultats au seul service informatique interne'
+      ],
+      answer: 0,
+      exp: 'La page 19 invite à se demander quelles sont les meilleures modalités et la fréquence la plus adaptée selon les besoins spécifiques de l’organisation.',
+      refutations: {
+        '1': 'Une restitution efficace dépend des besoins des destinataires, pas des habitudes isolées d’une seule personne.',
+        '2': 'Une réunion quotidienne générale serait disproportionnée ; la fréquence doit rester adaptée aux besoins réels.',
+        '3': 'La veille éclaire plusieurs services et décideurs (p. 5 et p. 19), jamais uniquement le service informatique.'
+      },
+      notions: ['concept.restitution-km']
+    },
+    {
+      stem: 'Laquelle de ces modalités de transmission est citée en page 19 pour informer les décideurs ?',
+      opts: [
+        'Des discussions informelles improvisées sans aucun support de synthèse préparé',
+        'L’envoi d’une archive brute contenant tous les liens collectés sans commentaire',
+        'La suppression des analyses dès la fin de la collecte pour libérer l’espace disque',
+        'Des présentations en présence des décideurs (avec synthèses ou revues de presse)'
+      ],
+      answer: 3,
+      exp: 'La page 19 cite explicitement les présentations en présence des décideurs, aux côtés des réunions informatives, synthèses rédigées et revues de presse partagées.',
+      refutations: {
+        '0': 'Des échanges improvisés sans analyse formalisée ne garantissent ni rigueur ni mémorisation des arbitrages.',
+        '1': 'Une liste brute de liens impose aux décideurs le travail de tri et de synthèse que le veilleur devait réaliser.',
+        '2': 'Supprimer les analyses détruit la valeur de la démarche et interdit toute gestion des connaissances.'
+      },
+      notions: ['concept.restitution-km']
+    },
+    {
+      stem: 'Quelles deux catégories d’outils collaboratifs la page 19 cite-t-elle pour gérer la collecte, le stockage et la transmission ?',
+      opts: [
+        'Les logiciels de facturation électronique et les progiciels de paie mensuelle',
+        'Les outils de suivi de tickets incidents et les superviseurs de bande passante',
+        'Les plateformes collaboratives et les outils de gestion des connaissances (KM)',
+        'Les tableurs locaux non partagés et les sauvegardes individuelles hors réseau'
+      ],
+      answer: 2,
+      exp: 'La page 19 recommande de se tourner vers des plateformes collaboratives et des outils de gestion des connaissances (knowledge management).',
+      refutations: {
+        '0': 'Les outils comptables et de paie ne gèrent pas le cycle collecte-stockage-transmission d’une veille d’entreprise.',
+        '1': 'Les outils d’exploitation réseau surveillent des pannes techniques mais ne capitalisent pas des analyses de veille.',
+        '3': 'Des fichiers isolés hors réseau bloquent le partage collectif et le stockage structuré.'
+      },
+      notions: ['concept.restitution-km']
     }
   ],
+
+  mastery: [
+    { cls: 'low', text: '&lt; 50 % — Reprenez le cycle en cinq étapes (p. 14–19) : cadrage écrit, cinq sources clés et opérations de tri/analyse.' },
+    { cls: 'mid', text: '50–69 % — Revoyez la différence entre collecter (étape 3) et trier/stocker/analyser (étape 4), ainsi que les quatre modalités de restitution.' },
+    { cls: 'good', text: '70–94 % — Solide : vérifiez les cinq questions stratégiques (p. 18, 26) et le rôle du knowledge management (p. 19).' },
+    { cls: 'top', text: '≥ 95 % — Maîtrise acquise — passez au chapitre 3 « Outils de collecte et mise en place d’un dispositif de veille ».' }
+  ],
+
   flashcards: [
     {
-      q: 'Quelles sont les 5 étapes du cycle de veille ?',
-      a: '1. Cadrage des besoins, 2. Sourcing, 3. Collecte, 4. Traitement & analyse, 5. Diffusion & feedback.'
+      q: 'Quelles sont les 5 étapes du cycle méthodologique de la veille (p. 14) ?',
+      a: '1. But (objectifs) → 2. Sélection de la source → 3. Acquisition via les outils → 4. Synthèse / Analyse → 5. Restitution.'
     },
     {
-      q: 'Qu’est-ce qu’une source primaire en veille IT ?',
-      a: 'Une source directe et brute non réinterprétée : brevets, RFC, forges logicielles, avis CERT/ANSSI, articles scientifiques.'
+      q: 'Quels 5 axes d’informations clés guident la définition des objectifs (p. 15) ?',
+      a: 'Secteur/métier, technologies, modèles de prix, plan géographique et brevets — alignés sur les objectifs stratégiques prioritaires.'
     },
     {
-      q: 'À quoi sert l’opérateur dorking site: dans une recherche documentaire ?',
-      a: 'À limiter la recherche à un nom de domaine ou une extension ciblée (ex: site:nist.gov).'
+      q: 'Quelles sont les 5 familles de sources pertinentes citées en page 16 ?',
+      a: 'Revues spécialisées, articles et blogs d’experts, publications scientifiques, bases de brevets (ex. Espacenet de l’OEB), conférences et salons professionnels.'
     },
     {
-      q: 'Quels sont les cinq critères de la grille de fiabilité d’une source ?',
-      a: 'Autorité (30%), Neutralité (25%), Traçabilité (20%), Croisement (15%) et Fraîcheur (10%).'
+      q: 'Quelles opérations rendent exploitable une collecte fiable, et quelles 5 questions éclaire l’analyse (p. 18, 26) ?',
+      a: 'Opérations : trier, stocker, organiser. Questions : dynamique d’un secteur, menaces, opportunités, lancement de R&D, investissements.'
     },
     {
-      q: 'Quelle est la différence entre un signal faible et une tendance lourde ?',
-      a: 'Le signal faible a un faible volume mais une forte accélération récente ; la tendance lourde a un volume d’occurrences déjà très élevé.'
-    },
-    {
-      q: 'Pourquoi la boucle de feedback est-elle indispensable en veille ?',
-      a: 'Pour mesurer l’actionnabilité des livrables et adapter le dispositif aux besoins réels des décideurs.'
+      q: 'Quelles sont les 4 modalités de restitution et les 2 familles d’outils collaboratifs citées en page 19 ?',
+      a: 'Modalités : réunions informatives, présentations aux décideurs, synthèse rédigée à toute l’entreprise, revue de presse partagée. Outils : plateformes collaboratives et gestion des connaissances (knowledge management).'
     }
   ],
-  mastery: [
-    {
-      cls: 'low',
-      text: 'Difficultés à formuler des requêtes booléennes ou méconnaissance des étapes du cycle de veille.'
-    },
-    {
-      cls: 'medium',
-      text: 'Bonne maîtrise du dorking avancé, qualification rigoureuse des sources et formalisation de plans de sourcing.'
-    },
-    {
-      cls: 'high',
-      text: 'Architecture complète du cycle du renseignement : détection statistique des signaux faibles, maîtrise des biais cognitifs et gouvernance de veille.'
-    }
-  ]
+
+  exercises: exercises.map((e) => e.contract)
 };
+
+module.exports = chapter;
