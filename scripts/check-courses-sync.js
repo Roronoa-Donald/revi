@@ -91,9 +91,11 @@ function checkCoursesSync() {
     }
     const chapDir = path.join(dir, 'chapitres');
     if (fs.existsSync(chapDir)) {
+      const courseConfig = require('../server/exercises/course-config');
+      const minChapters = (courseConfig[courseId] && courseConfig[courseId].chapters) || 6;
       const chaps = fs.readdirSync(chapDir).filter((f) => /^chapitre\d+\.html$/.test(f));
-      if (chaps.length < 6) {
-        errors.push(`Nombre de chapitres insuffisant pour ${courseId} : ${chaps.length} (< 6)`);
+      if (chaps.length < minChapters) {
+        errors.push(`Nombre de chapitres insuffisant pour ${courseId} : ${chaps.length} (< ${minChapters})`);
       }
     }
     if (!STANDALONE_B1_COURSES[courseId]) {

@@ -39,12 +39,19 @@ const has = (findings, exercise, item, source) => findings.some((f) =>
   f.exercise === exercise && f.item === item && (source === undefined || f.source === source));
 
 test('registres réels valides et chaque notion a un chapitre', () => {
-  // Vague 2 : ajout de b1-droit (lang: 'analyse') au contrôle de validité des registres réels.
-  for (const course of ['b1-linux', 'b1-algo', 'b1-python', 'b1-droit']) {
+  // Vague 2 : ajout de b1-droit (analyse) et b3-linux (bash / shell-sim) au contrôle de validité des registres réels.
+  for (const course of ['b1-linux', 'b1-algo', 'b1-python', 'b1-droit', 'b3-linux']) {
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'content', course, 'notions.json'), 'utf8'));
     const ids = new Set(require('../server/exercises').listExercises().filter((e) => e.course === course).map((e) => e.id));
     assert.deepEqual(notions.validateRegistry(reg, { exerciseIds: ids }), [], course);
   }
+});
+
+test('acceptation Vague 2 : b3-linux (bash / shell-sim) a 0 constat et 0 erreur', () => {
+  const r = lintCourse('b3-linux');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.findings, [], 'b3-linux migré (Ch.1..3) ne doit comporter aucun constat');
+  assert.equal(r.checked, 10);
 });
 
 test('acceptation Vague 2 : b1-droit (analyse) a 0 constat, 0 erreur et 0 mention Bash/Python sur ses pages', () => {
@@ -328,11 +335,19 @@ test('revue R-01 : le chapitre sentinelle de b1-linux est déclaré et rapporté
 });
 
 test('terminal simulé (Vague 1) : séance de l\'exemple, commandes attendues par les tests d\'état et commandes autorisées sont contrôlées', () => {
-  const real = require('../server/exercises').listExercises().filter((e) => e.language === 'shell-sim');
-  assert.ok(real.length >= 3, 'les exercices terminal du catalogue sont couverts');
+  // Raison de la mise à jour (2026-11-23) : `b3-linux` ajoute 10 exercices `shell-sim` au catalogue
+  // en plus des 22 de `b1-linux` ; on vérifie la couverture `shell-sim` sur les deux cours.
+  const allShellSim = require('../server/exercises').listExercises().filter((e) => e.language === 'shell-sim');
+  const real = allShellSim.filter((e) => e.course === 'b1-linux');
+  const realB3 = allShellSim.filter((e) => e.course === 'b3-linux');
+  assert.ok(real.length >= 3, 'les exercices terminal du catalogue b1-linux sont couverts');
+  assert.equal(realB3.length, 10, 'les 10 exercices terminal de b3-linux sont couverts');
   const reference = lintCourse('b1-linux', { exercises: real });
-  assert.equal(reference.checked, real.length, 'le terminal simulé n\'est plus « non couvert »');
-  assert.deepEqual(reference.findings.filter((f) => f.blocking), [], 'les exercices terminal réels n\'utilisent que des notions enseignées');
+  assert.equal(reference.checked, real.length, 'le terminal simulé b1-linux n\'est plus « non couvert »');
+  assert.deepEqual(reference.findings.filter((f) => f.blocking), [], 'les exercices terminal b1-linux n\'utilisent que des notions enseignées');
+  const refB3 = lintCourse('b3-linux', { exercises: realB3 });
+  assert.equal(refB3.checked, realB3.length, 'le terminal simulé b3-linux n\'est plus « non couvert »');
+  assert.deepEqual(refB3.findings.filter((f) => f.blocking), [], 'les exercices terminal b3-linux n\'utilisent que des notions enseignées');
 
   // Contrôle négatif : une commande jamais enseignée à ce chapitre est signalée dans CHACUNE des sources propres au terminal.
   const base = real.find((e) => e.id === 'lx-c1-e6');

@@ -48,6 +48,7 @@ function entry(spec, chapter) {
     examples: spec.examples,
     tests: spec.tests,
     ...(spec.machine ? { machine: spec.machine } : {}),
+    ...(spec.stateOnly ? { stateOnly: true } : {}),
     solution: spec.solution,
     takeaway: spec.takeaway,
     contract: Object.assign({ id: spec.id }, c)

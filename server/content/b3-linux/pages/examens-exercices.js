@@ -1,5 +1,5 @@
 /**
- * Pages « examens » et « exercices » du cours « Linux Avancé B3 ».
+ * Pages « examens » et « exercices » du cours « Linux B3 — Gestion des utilisateurs et des groupes ».
  */
 'use strict';
 
@@ -17,118 +17,97 @@ function examens(course) {
 
   const body = [
     crumbs,
-    '  <h1>Examens Blancs &amp; Épreuves Corrigées — Linux Avancé B3</h1>',
-    '  <p class="lead">Deux épreuves d’évaluation complètes conformes aux exigences professionnelles et académiques de niveau Bachelor 3 en ingénierie système Linux, orchestration et sécurité noyau.</p>',
+    '  <h1>Examens Blancs &amp; Épreuves Corrigées — ' + course.brand + '</h1>',
+    '  <p class="lead">Deux épreuves complètes avec corrigé et barème détaillé, strictement alignées sur les 14 diapositives du support <em>Gestion des utilisateurs - L3.pptx</em>.</p>',
     '',
-    '  <h2>Épreuve 1 : Contrôle Continu (CC) — Durée 1 h 30 (Barème sur 20 points)</h2>',
-    box('standard', 'Sujet du Contrôle Continu — Noyau Linux, /proc, Systemd &amp; Stockage LVM/RAID', [
-      '<h4>Partie 1 : Noyau Linux, Pseudo-FS &amp; Appels Système (6 points)</h4>',
+    '  <h2>Épreuve 1 : Contrôle Continu (CC) — Durée 1 h 00 (Barème sur 20 points)</h2>',
+    box('standard', 'Sujet du Contrôle Continu — Comptes, groupes, fichiers système et permissions', [
+      '<h4>Partie 1 : Principes et fichiers système (7 points — Diapos 2, 3, 6, 9, 10)</h4>',
       '<ol>',
-      '  <li>Expliquez le rôle du Virtual File System (VFS) et la nature purement virtuelle des répertoires <code>/proc</code> et <code>/sys</code>. Pourquoi n’occupent-ils aucun octet sur le disque dur physique ? (3 pts)</li>',
-      '  <li>Analysez les états d’un processus décrits dans <code>/proc/[pid]/stat</code>. Pourquoi un processus à l’état <code>D</code> (Uninterruptible Sleep) ne peut-il pas être interrompu, même par un signal <code>kill -9</code> ? Qu’est-ce qu’un processus zombie <code>Z</code> et quelle est la seule méthode pour le faire disparaître ? (3 pts)</li>',
+      '  <li>Expliquez les trois objectifs de la gestion des utilisateurs sous Linux : isolation des tâches, traçabilité (citez les journaux) et sécurité par défaut (illustrez avec Apache et <code>www-data</code>). (3 pts)</li>',
+      '  <li>Décomposez la ligne <code>/etc/passwd</code> suivante : <code>alice:x:1000:1000:Alice Dubois:/home/alice:/bin/bash</code>. Pourquoi le mot de passe n’est-il pas stocké dans ce fichier, et que signifie un <code>!</code> en tête du 2e champ de <code>/etc/shadow</code> ? (4 pts)</li>',
       '</ol>',
-      '<h4>Partie 2 : Architecture Systemd &amp; Gestion des Services (7 points)</h4>',
+      '<h4>Partie 2 : Administration des comptes et groupes (7 points — Diapos 4, 5, 7, 8)</h4>',
       '<ol>',
-      '  <li>Distinguez précisément le rôle des directives <code>Requires=</code>, <code>Wants=</code> et <code>After=</code> dans la section <code>[Unit]</code> d’un service Systemd. Pourquoi <code>After=</code> n’induit-il aucune dépendance d’activation ? (3 pts)</li>',
-      '  <li>Pourquoi la directive <code>ExecStart=</code> impose-t-elle rigoureusement un chemin absolu ? Expliquez le fonctionnement et l’intérêt de l’activation par socket (Socket Activation via <code>.socket</code>) pour optimiser les performances de démarrage du système. (4 pts)</li>',
+      '  <li>Écrivez la suite de commandes permettant de créer le groupe <code>webdev</code> avec le GID <code>1500</code>, créer le compte <code>alice</code> avec dossier personnel, shell <code>/bin/bash</code> et commentaire <code>"Alice Dubois"</code>, l’ajouter au groupe secondaire <code>webdev</code> sans supprimer ses autres groupes, puis programmer l’expiration du compte au <code>2026-12-31</code>. (4 pts)</li>',
+      '  <li>Distinguez groupe primaire et groupes secondaires. Dans quel cas <code>sudo groupdel webdev</code> échoue-t-il ? Quelle différence existe-t-il entre <code>id alice</code> et <code>groups alice</code> ? (3 pts)</li>',
       '</ol>',
-      '<h4>Partie 3 : Stockage Avancé : LVM &amp; RAID Logiciel mdadm (7 points)</h4>',
+      '<h4>Partie 3 : Permissions et partage de répertoire (6 points — Diapos 11 et 14)</h4>',
       '<ol>',
-      '  <li>Détaillez la hiérarchie LVM (PV, VG, LV) et le rôle des Physical Extents (PE). Comment fonctionne un snapshot LVM Copy-on-Write (COW) lors d’une opération de sauvegarde à chaud ? (3 pts)</li>',
-      '  <li>Comparez les grappes RAID 1, RAID 5 et RAID 6 sous Linux <code>mdadm</code> en termes de tolérance aux pannes et de pénalité en écriture (Write Penalty). Que se passe-t-il si un second disque tombe en panne sur un RAID 5 pendant la reconstruction d’un premier disque défaillant ? (4 pts)</li>',
+      '  <li>Traduisez <code>chmod 750 script.sh</code> en notation <code>rwx</code> pour chaque classe (<code>u</code>, <code>g</code>, <code>o</code>). Expliquez pourquoi <code>chmod 777</code> est proscrit. (3 pts)</li>',
+      '  <li>Donnez les commandes pour attribuer <code>script.sh</code> à <code>alice:webdev</code>, passer le groupe de <code>/srv/web</code> à <code>webdev</code> et activer le bit <code>setgid</code> sur <code>/srv/web</code>. Quel effet a ce bit sur les nouveaux fichiers créés ? (3 pts)</li>',
       '</ol>'
     ].join('\n')),
     '',
     box('solution', 'Corrigé type &amp; Barème détaillé du Contrôle Continu', [
-      '<h4>Corrigé Partie 1 (6 points)</h4>',
+      '<h4>Corrigé Partie 1 (7 points)</h4>',
       '<ul>',
-      '  <li><strong>VFS &amp; pseudo-systèmes de fichiers (3 pts) :</strong> Le VFS est la couche d’abstraction du noyau unifiant l’accès aux systèmes de fichiers. <code>/proc</code> et <code>/sys</code> sont des pseudo-systèmes de fichiers résidant exclusivement en mémoire RAM : ils ne pointent vers aucun bloc disque mais génèrent dynamiquement leur contenu au vol lorsque les fichiers sont lus par l’utilisateur, exposant les structures internes du noyau (PID, tables de mémoire, périphériques).</li>',
-      '  <li><strong>États D et Z (3 pts) :</strong><br>' +
-      '    - État <code>D</code> : Le processus est bloqué en attente d’un retour matériel de périphérique (généralement une I/O disque ou un montage NFS suspendu). Pour garantir la cohérence des pilotes de périphériques noyau, le thread est placé dans un état ininterruptible qui ignore tous les signaux Unix, y compris <code>SIGKILL</code> (kill -9). Seule la fin de l’I/O (ou un redémarrage) peut libérer le processus.<br>' +
-      '    - État <code>Z</code> (Zombie) : Le processus a terminé son exécution (via exit()) et a libéré sa mémoire, mais conserve une entrée dans la table des processus tant que son processus père n’a pas appelé la fonction <code>wait()</code> pour lire son code de sortie. On ne peut pas tuer un zombie (il est déjà mort) ; pour le faire disparaître, il faut soit envoyer SIGCHLD au père, soit tuer le père pour que le zombie soit adopté par <code>systemd</code> (PID 1) qui appellera immédiatement <code>wait()</code> pour le purger.</li>',
+      '  <li><strong>Trois objectifs (3 pts) :</strong> Isolation des tâches (chaque compte possède son environnement, ses fichiers et ses processus, évitant la propagation d’une erreur ou compromission) ; traçabilité (toute action est liée à un UID et enregistrée dans <code>/var/log/auth.log</code> et <code>journalctl</code>) ; sécurité par défaut (un service web comme Apache tourne sous le compte dédié <code>www-data</code>, empêchant un attaquant d’obtenir <code>root</code>).</li>',
+      '  <li><strong>/etc/passwd et /etc/shadow (4 pts) :</strong> Les 7 champs sont : login (<code>alice</code>), renvoi vers shadow (<code>x</code>), UID (<code>1000</code>), GID primaire (<code>1000</code>), commentaire (<code>Alice Dubois</code>), répertoire personnel (<code>/home/alice</code>), shell (<code>/bin/bash</code>). <code>/etc/passwd</code> est lisible par tous : les empreintes de mots de passe sont isolées dans <code>/etc/shadow</code> (9 champs, réservé à <code>root</code>). Un <code>!</code> au début du 2e champ de <code>/etc/shadow</code> verrouille le mot de passe du compte.</li>',
       '</ul>',
       '<h4>Corrigé Partie 2 (7 points)</h4>',
       '<ul>',
-      '  <li><strong>Directives Systemd (3 pts) :</strong><br>' +
-      '    - <code>Requires=</code> : Dépendance forte. Si l’unité requise échoue à démarrer ou s’arrête, l’unité courante est immédiatement arrêtée.<br>' +
-      '    - <code>Wants=</code> : Dépendance faible (recommandée). Déclenche le démarrage de l’unité liée, mais si cette dernière échoue, l’unité courante continue de démarrer normalement.<br>' +
-      '    - <code>After=</code> : Directive purement d’ordonnancement temporel. Elle spécifie que l’unité courante doit démarrer <em>après</em> que l’autre a terminé son initialisation, mais elle ne déclenche pas son démarrage par elle-même.</li>',
-      '  <li><strong>Chemin absolu &amp; Socket Activation (4 pts) :</strong><br>' +
-      '    - Chemin absolu : Systemd s’exécute avec un environnement d’exécution minimal épuré et ne se fie pas à la variable <code>$PATH</code> des utilisateurs pour des raisons évidentes de déterminisme et de sécurité contre les binaires falsifiés.<br>' +
-      '    - Socket Activation : Systemd crée le socket réseau ou Unix (ex: port 80 ou /run/docker.sock) dès le démarrage et écoute à la place du démon. Le démon applicatif lourd n’est démarré en mémoire que lorsqu’un premier paquet client arrive sur le socket. Les requêtes sont mises en mémoire tampon pendant le démarrage du service, éliminant la consommation de ressources à froid et supprimant les dépendances complexes d’ordre de démarrage.</li>',
+      '  <li><strong>Commandes d’administration (4 pts) :</strong><br>' +
+      '    <code>sudo groupadd -g 1500 webdev</code><br>' +
+      '    <code>sudo useradd -m -s /bin/bash -c "Alice Dubois" alice</code><br>' +
+      '    <code>sudo usermod -aG webdev alice</code> (option <code>-a</code> indispensable pour ne pas écraser les autres groupes)<br>' +
+      '    <code>sudo usermod -e 2026-12-31 alice</code>.</li>',
+      '  <li><strong>Groupes, groupdel, id et groups (3 pts) :</strong> Chaque compte a un seul groupe primaire (dans <code>/etc/passwd</code>) et plusieurs groupes secondaires possibles (partage de ressources). <code>groupdel</code> échoue tant qu’au moins un utilisateur en dépend comme groupe primaire. <code>id alice</code> affiche UID, GID primaire et groupes secondaires (numéros et noms) ; <code>groups alice</code> liste uniquement les noms des groupes.</li>',
       '</ul>',
-      '<h4>Corrigé Partie 3 (7 points)</h4>',
+      '<h4>Corrigé Partie 3 (6 points)</h4>',
       '<ul>',
-      '  <li><strong>LVM &amp; Snapshots Copy-on-Write (3 pts) :</strong> LVM initialise des disques ou partitions en Physical Volumes (PV), les agrège en un pool de stockage unique appelé Volume Group (VG) découpé en extents de taille fixe (PE, ex: 4 Mo). Les Logical Volumes (LV) allouent des extents à la demande. Lors de la création d’un snapshot, aucun bloc n’est copié au départ (snapshot instantané). Dès qu’une écriture modifie un bloc sur le volume d’origine, l’ancien bloc intact est copié d’abord sur l’espace réservé du snapshot (Copy-on-Write), permettant à l’outil de sauvegarde de lire une image figée et cohérente du système.</li>',
-      '  <li><strong>Tolérance aux pannes RAID mdadm (4 pts) :</strong><br>' +
-      '    - RAID 1 : miroir tolérant $N-1$ pannes.<br>' +
-      '    - RAID 5 : parité distribuée tolérant 1 seule panne de disque. Pénalité en écriture (Write Penalty) de 4 I/O par écriture (lecture donnée, lecture parité, écriture nouvelle donnée, écriture nouvelle parité).<br>' +
-      '    - RAID 6 : double parité tolérant 2 pannes simultanées. Pénalité de 6 I/O par écriture.<br>' +
-      '    - Si un second disque tombe en panne sur un RAID 5 pendant la reconstruction, la parité restante ne suffit plus pour reconstituer les blocs manquants : la grappe bascule immédiatement à l’état <code>FAILED</code> et <strong>l’ensemble des données du volume est définitivement perdu</strong> (d’où la recommandation d’utiliser RAID 6 sur les disques modernes de grande capacité).</li>',
+      '  <li><strong>chmod 750 et danger 777 (3 pts) :</strong> <code>750</code> correspond à <code>rwxr-x---</code> (propriétaire <code>rwx</code>, groupe <code>r-x</code>, autres aucun droit). <code>chmod 777</code> accorde lecture, écriture et exécution à tous les comptes du système, ouvrant la porte à toute compromission.</li>',
+      '  <li><strong>Propriété et setgid (3 pts) :</strong> <code>sudo chown alice:webdev script.sh</code> ; <code>sudo chgrp webdev /srv/web</code> ; <code>sudo chmod g+s /srv/web</code>. Le bit <code>setgid</code> fait hériter automatiquement du groupe du répertoire (<code>webdev</code>) tout nouveau fichier créé dans <code>/srv/web</code>.</li>',
       '</ul>'
     ].join('\n')),
     '',
-    '  <h2>Épreuve 2 : Examen Terminal (ET) — Durée 2 h 00 (Barème sur 20 points)</h2>',
-    box('standard', 'Sujet de l’Examen Terminal — Namespaces, Cgroups v2, PBR &amp; Sécurité PAM/Auditd', [
-      '<h4>Partie 1 : Conteneurisation Noyau : Namespaces &amp; Cgroups v2 (7 points)</h4>',
+    '  <h2>Épreuve 2 : Examen Terminal (ET) — Durée 1 h 30 (Barème sur 20 points)</h2>',
+    box('standard', 'Sujet de l’Examen Terminal — Politiques de mots de passe, PAM, sudo / visudo et audit', [
+      '<h4>Partie 1 : Politiques de mots de passe et PAM (7 points — Diapo 12)</h4>',
       '<ol>',
-      '  <li>Énumérez les huit namespaces du noyau Linux et détaillez la ressource isolée par chacun (PID, NET, MNT, IPC, UTS, USER, CGROUP, TIME). (3 pts)</li>',
-      '  <li>Comparez l’architecture de Cgroups v1 et Cgroups v2. Expliquez comment la directive <code>cpu.max</code> limite la bande passante processeur sous forme de quota et de période. (2 pts)</li>',
-      '  <li>Décrivez la mécanique de l’Out Of Memory (OOM) Killer. Expliquez le rôle du fichier <code>/proc/[pid]/oom_score_adj</code> et justifiez pourquoi une valeur de <code>-1000</code> est indispensable pour certains démons de production. (2 pts)</li>',
+      '  <li>Donnez le rôle exact de chacune des commandes suivantes et indiquez quel champ de <code>/etc/shadow</code> elles modifient : <code>sudo chage -M 90 alice</code>, <code>sudo passwd -l alice</code>, <code>sudo passwd -e alice</code>. (3 pts)</li>',
+      '  <li>Analysez la règle PAM suivante : <code>password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1</code>. Évaluez si les mots de passe fictifs <code>Admin2026!</code>, <code>serveurlinux2026</code> et <code>ServeurLinux2026</code> sont acceptés ou rejetés en justifiant chaque cas. (4 pts)</li>',
       '</ol>',
-      '<h4>Partie 2 : Réseau Virtuel Linux &amp; Policy-Based Routing (6 points)</h4>',
+      '<h4>Partie 2 : Délégation fine avec sudo et visudo (7 points — Diapo 13)</h4>',
       '<ol>',
-      '  <li>Comment une paire d’interfaces virtuelles (veth pair) et un pont Linux (bridge) permettent-ils d’interconnecter deux conteneurs situés dans des namespaces réseau distincts sur un même serveur ? (3 pts)</li>',
-      '  <li>Expliquez le principe du routage basé sur les politiques (Policy-Based Routing - PBR) sous Linux. Écrivez la commande <code>ip rule</code> permettant d’aiguiller l’ensemble du trafic émis par l’adresse IP source 192.168.1.50 vers une table de routage personnalisée <code>table 100</code>. (3 pts)</li>',
+      '  <li>Pourquoi faut-il toujours passer par <code>visudo</code> pour modifier <code>/etc/sudoers</code> ? (2 pts)</li>',
+      '  <li>Expliquez chacune des trois règles suivantes :<br>' +
+      '      a) <code>alice ALL=(root) /usr/bin/systemctl status nginx</code><br>' +
+      '      b) <code>%admin ALL=(ALL:ALL) ALL</code><br>' +
+      '      c) <code>backup ALL=(ALL) NOPASSWD: /usr/bin/rsync</code> — pourquoi faut-il limiter <code>NOPASSWD:</code> ? (5 pts)</li>',
       '</ol>',
-      '<h4>Partie 3 : Durcissement du Noyau, PAM &amp; Surveillance auditd (7 points)</h4>',
+      '<h4>Partie 3 : Audit et durcissement avant mise en production (6 points — Diapo 14)</h4>',
       '<ol>',
-      '  <li>Présentez l’intérêt sécuritaire des paramètres <code>sysctl</code> suivants :<br>' +
-      '      a) <code>kernel.randomize_va_space = 2</code><br>' +
-      '      b) <code>kernel.kptr_restrict = 2</code><br>' +
-      '      c) <code>net.ipv4.tcp_syncookies = 1</code>. (3 pts)</li>',
-      '  <li>Détaillez le fonctionnement des drapeaux de contrôle PAM (Pluggable Authentication Modules) : <code>required</code>, <code>requisite</code> et <code>sufficient</code>. Pourquoi un module <code>required</code> continue-t-il la chaîne en silence après un échec ? (2 pts)</li>',
-      '  <li>Expliquez comment le démon <code>auditd</code> permet de détecter une tentative d’élévation de privilèges malveillante en surveillant les identifiants d’utilisateurs réel et effectif (UID vs EUID). (2 pts)</li>',
+      '  <li>Donnez la directive <code>visudo</code> qui active la journalisation des accès <code>sudo</code> dans <code>/var/log/sudo.log</code>, ainsi que les deux commandes d’audit des comptes recommandées (avec <code>getent</code> et avec <code>awk</code>). (3 pts)</li>',
+      '  <li>Citez les trois erreurs critiques « à ne jamais faire » listées à la Diapo 14 et indiquez la mesure corrective pour chacune. (3 pts)</li>',
       '</ol>'
     ].join('\n')),
     '',
     box('solution', 'Corrigé type &amp; Barème détaillé de l’Examen Terminal', [
       '<h4>Corrigé Partie 1 (7 points)</h4>',
       '<ul>',
-      '  <li><strong>Les 8 Namespaces Linux (3 pts) :</strong><br>' +
-      '    1. <code>PID</code> : isole l’arbre des identifiants de processus (le conteneur a son propre PID 1).<br>' +
-      '    2. <code>NET</code> : isole la pile réseau (interfaces, tables de routage, règles de filtrage, ports TCP/UDP).<br>' +
-      '    3. <code>MNT</code> : isole les points de montage du système de fichiers.<br>' +
-      '    4. <code>IPC</code> : isole la mémoire partagée et les files de messages inter-processus System V / POSIX.<br>' +
-      '    5. <code>UTS</code> : isole le nom d’hôte (hostname) et le nom de domaine NIS.<br>' +
-      '    6. <code>USER</code> : mappe les identifiants d’utilisateurs et groupes (root dans le conteneur = UID non privilégié sur l’hôte).<br>' +
-      '    7. <code>CGROUP</code> : isole la vue de la hiérarchie des groupes de contrôle.<br>' +
-      '    8. <code>TIME</code> : isole les horloges monotones et de démarrage (boot time).</li>',
-      '  <li><strong>Cgroups v1 vs Cgroups v2 &amp; cpu.max (2 pts) :</strong> Cgroups v1 utilisait des hiérarchies orthogonales séparées par ressource, créant des conflits insolubles d’attribution entre mémoire et I/O. Cgroups v2 impose un arbre unifié unique avec un seul modèle de contrôle. <code>cpu.max</code> prend deux valeurs : quota et période en microsecondes (ex: <code>cpu.max = 200000 100000</code>). Pendant chaque tranche de 100 000 µs (100 ms), le groupe de processus a le droit de consommer au maximum 200 000 µs de temps CPU cumulé sur tous les cœurs, soit l’équivalent exact de 2 cœurs complets. Tout dépassement provoque un étranglement (throttling) temporaire sans planter le processus.</li>',
-      '  <li><strong>OOM Killer &amp; oom_score_adj (2 pts) :</strong> Lorsque la mémoire physique et le swap sont saturés, le noyau calcule un score pour chaque processus (proportionnel au volume de RAM consommé) et tue par SIGKILL le processus au score le plus élevé pour préserver le système. <code>/proc/[pid]/oom_score_adj</code> permet de moduler ce score de -1000 à +1000. Une valeur de <code>-1000</code> garantit une <strong>immunité totale</strong> : le noyau ne sélectionnera jamais ce processus comme cible de sacrifice, ce qui est impératif pour l’agent SSH, systemd ou les processus de réplication de base de données critiques.</li>',
+      '  <li><strong>chage et passwd (3 pts) :</strong> <code>chage -M 90 alice</code> fixe la durée maximale du mot de passe à 90 jours (5e champ de <code>/etc/shadow</code>) ; <code>passwd -l alice</code> verrouille le compte en préfixant le 2e champ par <code>!</code> ; <code>passwd -e alice</code> met le 3e champ (dernier changement) à <code>0</code> pour forcer le renouvellement au prochain login.</li>',
+      '  <li><strong>PAM pam_pwquality.so (4 pts) :</strong> La règle impose au moins 12 caractères (<code>minlen=12</code>), au moins 1 chiffre (<code>dcredit=-1</code>), au moins 1 majuscule (<code>ucredit=-1</code>) et au moins 1 minuscule (<code>lcredit=-1</code>).<br>' +
+      '    - <code>Admin2026!</code> : rejeté (10 caractères &lt; 12).<br>' +
+      '    - <code>serveurlinux2026</code> : rejeté (aucune majuscule).<br>' +
+      '    - <code>ServeurLinux2026</code> : accepté (16 caractères, majuscules, minuscules et chiffres).</li>',
       '</ul>',
-      '<h4>Corrigé Partie 2 (6 points)</h4>',
+      '<h4>Corrigé Partie 2 (7 points)</h4>',
       '<ul>',
-      '  <li><strong>Interconnexion veth et bridge (3 pts) :</strong> Une paire veth fonctionne comme un câble réseau virtuel croisé : ce qui entre par une extrémité ressort instantanément par l’autre. Pour interconnecter deux conteneurs, on crée un pont logiciel sur l’hôte (<code>br0</code>). Pour chaque conteneur, une paire veth est créée : une extrémité est déplacée dans le namespace réseau du conteneur (renommée en <code>eth0</code> avec son IP) et l’autre extrémité est attachée comme port esclave sur le pont <code>br0</code>. Le pont commute les trames Ethernet de niveau 2 entre les conteneurs et peut router le trafic vers Internet via NAT.</li>',
-      '  <li><strong>Policy-Based Routing (3 pts) :</strong> Le routage standard ne regarde que l’IP destination. PBR permet d’aiguiller les paquets selon des critères variés (IP source, interface d’entrée, port L4). Pour router le trafic provenant de 192.168.1.50 vers la table 100 :<br>' +
-      '  <pre><code>ip rule add from 192.168.1.50 table 100 priority 100</code></pre><br>' +
-      '  Systemd/Linux consulte les règles par ordre de priorité croissante et utilise la table 100 pour déterminer la passerelle de ce paquet.</li>',
+      '  <li><strong>visudo (2 pts) :</strong> <code>visudo</code> verrouille le fichier et vérifie la syntaxe avant sauvegarde, empêchant une faute de frappe de casser <code>sudo</code> et de bloquer l’administration.</li>',
+      '  <li><strong>Trois règles sudoers (5 pts) :</strong><br>' +
+      '    a) <code>alice</code> peut exécuter, depuis n’importe quel hôte (<code>ALL</code>), avec les privilèges <code>root</code>, uniquement la commande exacte <code>/usr/bin/systemctl status nginx</code> (pas d’autre sous-commande).<br>' +
+      '    b) Le groupe <code>%admin</code> peut exécuter toutes les commandes sur tout hôte en tant que tout utilisateur et tout groupe (<code>ALL:ALL</code>).<br>' +
+      '    c) <code>backup</code> peut exécuter <code>/usr/bin/rsync</code> sans mot de passe ; <code>NOPASSWD:</code> est à limiter car un compte ou une session compromise exécuterait la commande privilégiée sans réauthentification.</li>',
       '</ul>',
-      '<h4>Corrigé Partie 3 (7 points)</h4>',
+      '<h4>Corrigé Partie 3 (6 points)</h4>',
       '<ul>',
-      '  <li><strong>Durcissement sysctl (3 pts) :</strong><br>' +
-      '    a) <code>randomize_va_space = 2</code> : active l’ASLR (Address Space Layout Randomization) complet pour la pile, le tas, les bibliothèques partagées et les binaires compilés en PIE, rendant imprévisibles les adresses mémoire pour contrer les exploits buffer overflow et ROP.<br>' +
-      '    b) <code>kptr_restrict = 2</code> : masque les adresses des pointeurs du noyau dans <code>/proc/kallsyms</code> pour tous les utilisateurs (y compris root), empêchant un attaquant d’obtenir la cartographie mémoire du noyau.<br>' +
-      '    c) <code>tcp_syncookies = 1</code> : utilise des cookies cryptographiques lors de la phase SYN-ACK en cas de saturation de la file de demi-connexions pour contrer les dénis de service SYN Flood.</li>',
-      '  <li><strong>Drapeaux de contrôle PAM (2 pts) :</strong><br>' +
-      '    - <code>required</code> : le module doit réussir. S’il échoue, l’échec est mémorisé, mais PAM continue d’exécuter tous les modules suivants. Cette stratégie empêche un attaquant observant les temps de réponse de deviner quel facteur d’authentification précis a échoué (protection contre l’analyse temporelle).<br>' +
-      '    - <code>requisite</code> : le module doit réussir. S’il échoue, l’exécution est immédiatement avortée avec refus.<br>' +
-      '    - <code>sufficient</code> : si le module réussit et qu’aucun échec <code>required</code> n’a été noté avant, l’accès est accordé immédiatement sans exécuter le reste de la chaîne.</li>',
-      '  <li><strong>Détection auditd d’élévation de privilèges (2 pts) :</strong> Normalement, un utilisateur non privilégié a un UID et un EUID identiques (ex: 1000). Lorsqu’un programme setuid (ex: /usr/bin/sudo ou un exploit binaire) s’exécute, son <code>euid</code> bascule à 0 (root). <code>auditd</code> intercepte l’appel système <code>execve</code> au niveau noyau et consigne <code>uid=1000 euid=0 exe=/path/to/binary</code>. Toute transition vers EUID=0 sur un binaire inconnu ou non autorisé constitue une alerte critique d’élévation de privilèges nécessitant une réaction immédiate du SOC/SIEM.</li>',
+      '  <li><strong>Journalisation et audit (3 pts) :</strong> <code>Defaults logfile="/var/log/sudo.log"</code> dans <code>visudo</code> ; audit via <code>getent passwd</code> et <code>awk -F: \'$3 >= 1000 {print $1}\' /etc/passwd</code>.</li>',
+      '  <li><strong>Trois erreurs critiques (3 pts) :</strong> 1) <code>chmod 777</code> → remplacer par des groupes dédiés et un mode restrictif (ex. <code>750</code>) ; 2) éditer <code>/etc/passwd</code> à la main → utiliser exclusivement <code>useradd</code>, <code>usermod</code>, <code>getent passwd</code> ; 3) laisser des comptes de test (<code>test</code>, <code>admin123</code>) en production → verrouiller (<code>sudo passwd -l</code>) ou supprimer avant ouverture.</li>',
       '</ul>'
     ].join('\n')),
     '',
-    chnav({ href: 'formules.html', label: 'Consulter le mémento des formules' }, { href: 'exercices.html', label: 'Accéder aux exercices pratiques' }),
+    chnav({ href: 'formules.html', label: 'Consulter le mémento technique' }, { href: 'exercices.html', label: 'Accéder aux exercices pratiques' }),
     '',
     disclaimer()
   ].join('\n\n');
@@ -136,7 +115,7 @@ function examens(course) {
   return {
     'chapitres/examens.html': {
       title: 'Examens blancs — ' + course.brand,
-      description: 'Examens blancs corrigés et barème détaillé du cours Linux Avancé B3 : Contrôle Continu et Examen Terminal.',
+      description: 'Examens blancs corrigés du cours Linux B3 — Gestion des utilisateurs et des groupes.',
       active: 'examens',
       body
     }
@@ -149,58 +128,57 @@ function exercices(course, chapterList) {
   const crumbs = crumb(course, [
     { label: 'Accueil', href: '../index.html' },
     { label: 'Sommaire', href: '../sommaire.html' },
-    { label: 'Exercices de programmation' }
+    { label: 'Catalogue des exercices' }
   ]);
 
-  const exercises = [
-    { id: 'lx3-c1-e1', ch: 1, title: 'Parseur et auditeur de métriques de processus (/proc/[pid]/stat)', level: 'n1', lang: 'Bash', desc: 'Extraire et analyser les états de processus (R, S, D, Z, T), ticks CPU et consommation mémoire résidente.' },
-    { id: 'lx3-c1-e2', ch: 1, title: 'Analyseur de cartographie de mémoire virtuelle (/proc/[pid]/maps)', level: 'n2', lang: 'Bash', desc: 'Analyser les plages mémoire de processus et détecter les violations du principe de sécurité W^X (Write XOR Execute).' },
-    { id: 'lx3-c1-e3', ch: 1, title: 'Décodeur et profileur d’appels système (strace tracer)', level: 'n3', lang: 'Bash', desc: 'Analyser les traces d’appels système (syscalls) pour isoler les erreurs d’I/O et profiler la latence noyau.' },
+  const catalogue = [...require('../../../exercises/b3-linux')].sort((a, b) => {
+    if (a.chapter !== b.chapter) return a.chapter - b.chapter;
+    const na = parseInt(a.id.split('-e')[1], 10) || 0;
+    const nb = parseInt(b.id.split('-e')[1], 10) || 0;
+    return na - nb;
+  });
+  const byId = new Map();
+  for (const ch of chapterList) {
+    for (const c of (ch.exercises || [])) byId.set(c.id, c);
+  }
+  const list = catalogue.map(ex => {
+    const contract = byId.get(ex.id) || ex.contract;
+    const level = contract && contract.level ? contract.level : 'guidé';
+    const badgeClass = level === 'autonome' ? 'n3' : level === 'semi-guidé' ? 'n2' : 'n1';
+    return {
+      id: ex.id,
+      ch: ex.chapter,
+      title: ex.title,
+      levelLabel: level.charAt(0).toUpperCase() + level.slice(1),
+      badgeClass,
+      lang: ex.language === 'shell-sim' ? 'Terminal simulé' : 'Analyse guidée',
+      desc: (contract && contract.context) || ex.goal || ''
+    };
+  });
 
-    { id: 'lx3-c2-e1', ch: 2, title: 'Validateur d’unité de service Systemd ([Unit], [Service], [Install])', level: 'n1', lang: 'Bash', desc: 'Vérifier la conformité syntaxique et la validité des directives d’un fichier de service Systemd.' },
-    { id: 'lx3-c2-e2', ch: 2, title: 'Résolveur de dépendances et détection de cycles Systemd', level: 'n2', lang: 'Bash', desc: 'Analyser le graphe de dépendances d’unités et détecter les dépendances circulaires bloquantes (deadlocks).' },
-    { id: 'lx3-c2-e3', ch: 2, title: 'Parseur et filtreur d’événements Systemd Journald', level: 'n3', lang: 'Bash', desc: 'Classer les journaux binaires Systemd Journald selon les priorités Syslog RFC 5424 et isoler les incidents critiques.' },
-
-    { id: 'lx3-c3-e1', ch: 3, title: 'Calculateur d’allocation LVM Physical Extents (PE) et dimensionnement VG', level: 'n1', lang: 'Bash', desc: 'Calculer l’allocation exacte d’extents physiques (PE) dans un groupe de volumes LVM.' },
-    { id: 'lx3-c3-e2', ch: 3, title: 'Simulateur d’état et de résilience de grappe RAID mdadm', level: 'n2', lang: 'Bash', desc: 'Diagnostiquer la santé d’un volume RAID logiciel Linux et déclencher la reconstruction automatique avec disque spare.' },
-    { id: 'lx3-c3-e3', ch: 3, title: 'Analyseur de table d’inodes et détection de saturation de système de fichiers', level: 'n3', lang: 'Bash', desc: 'Diagnostiquer la saturation de disques Linux en distinguant la pénurie d’espace bloc de l’épuisement d’inodes.' },
-
-    { id: 'lx3-c4-e1', ch: 4, title: 'Classificateur et auditeur de namespaces Linux par processus', level: 'n1', lang: 'Bash', desc: 'Comparer les identifiants d’inodes de namespaces d’un processus par rapport à l’espace hôte.' },
-    { id: 'lx3-c4-e2', ch: 4, title: 'Contrôleur de quotas et limites de ressources Cgroups v2 (cpu.max & memory.max)', level: 'n2', lang: 'Bash', desc: 'Calculer la bande passante processeur autorisée et vérifier le plafonnement mémoire dans la hiérarchie Cgroups v2.' },
-    { id: 'lx3-c4-e3', ch: 4, title: 'Détecteur de sacrifice OOM Killer et pondération oom_score_adj', level: 'n3', lang: 'Bash', desc: 'Calculer le score de sacrifice du mécanisme Out Of Memory (OOM Killer) du noyau Linux.' },
-
-    { id: 'lx3-c5-e1', ch: 5, title: 'Validateur de topologie réseau virtuelle (veth pairs & Linux Bridge)', level: 'n1', lang: 'Bash', desc: 'Vérifier la cohérence de configuration des interfaces réseau virtuelles (veth) et des ponts sous Linux.' },
-    { id: 'lx3-c5-e2', ch: 5, title: 'Moteur d’évaluation de Policy-Based Routing (ip rule & multi-tables)', level: 'n2', lang: 'Bash', desc: 'Aiguiller les paquets réseau vers la bonne table de routage selon les règles de politique PBR.' },
-    { id: 'lx3-c5-e3', ch: 5, title: 'Parseur et simulateur de résolution NSSwitch (/etc/nsswitch.conf)', level: 'n3', lang: 'Bash', desc: 'Simuler la séquence de résolution de noms d’hôtes selon la politique déclarative de nsswitch.conf.' },
-
-    { id: 'lx3-c6-e1', ch: 6, title: 'Auditeur de paramètres de durcissement du noyau (/etc/sysctl.conf)', level: 'n1', lang: 'Bash', desc: 'Vérifier la conformité des paramètres de sécurité du noyau Linux par rapport aux recommandations ANSSI / CIS Benchmark.' },
-    { id: 'lx3-c6-e2', ch: 6, title: 'Évaluateur de chaîne de modules d’authentification PAM (required vs sufficient)', level: 'n2', lang: 'Bash', desc: 'Simuler l’évaluation séquentielle d’une pile de modules PAM selon les drapeaux de contrôle.' },
-    { id: 'lx3-c6-e3', ch: 6, title: 'Parseur de journaux d’audit Linux auditd et détection d’élévation de privilèges', level: 'n3', lang: 'Bash', desc: 'Analyser les enregistrements auditd (RFC 5424) pour détecter les élévations de privilèges (EUID=0) suspectes.' }
-  ];
-
-  const cardsHtml = exercises.map(ex => [
+  const cardsHtml = list.map(ex => [
     '    <article class="card card--exercise">',
     '      <div class="card__head">',
-    '        <span class="badge badge--' + ex.level + '">' + (ex.level === 'n1' ? 'Fondamental' : ex.level === 'n2' ? 'Intermédiaire' : 'Avancé') + '</span>',
-    '        <span class="card__num">Module ' + ex.ch + ' • ' + ex.id + '</span>',
+    '        <span class="badge badge--' + ex.badgeClass + '">' + ex.levelLabel + '</span>',
+    '        <span class="card__num">Chapitre ' + ex.ch + ' • ' + ex.id + '</span>',
     '      </div>',
-    '      <h3 class="card__title"><a href="chapitres/chapitre' + ex.ch + '.html#' + ex.id + '">' + ex.title + '</a></h3>',
+    '      <h3 class="card__title"><a href="chapitre' + ex.ch + '.html#' + ex.id + '">' + ex.title + '</a></h3>',
     '      <p class="card__desc">' + ex.desc + '</p>',
     '      <div class="card__foot">',
-    '        <span class="card__time">' + ic('terminal') + ' Langage : ' + ex.lang + '</span>',
-    '        <a class="btn btn--sm" href="chapitres/chapitre' + ex.ch + '.html#' + ex.id + '">Résoudre dans le module ' + ic('arrow-right') + '</a>',
+    '        <span class="card__time">' + ic('terminal') + ' Format : ' + ex.lang + '</span>',
+    '        <a class="btn btn--sm" href="chapitre' + ex.ch + '.html#' + ex.id + '">Résoudre dans le chapitre ' + ic('arrow-right') + '</a>',
     '      </div>',
     '    </article>'
   ].join('\n')).join('\n');
 
   const body = [
     crumbs,
-    '  <h1>Catalogue des 18 Ateliers Pratiques de Code Lab — Linux Avancé B3</h1>',
-    '  <p class="lead">18 ateliers de pratique interactive (Bash) intégrés directement dans les modules de cours, corrigés avec tests d’évaluation automatisés.</p>',
+    '  <h1>Catalogue des ' + list.length + ' Exercices — ' + course.brand + '</h1>',
+    '  <p class="lead">' + list.length + ' exercices progressifs (terminal simulé en mémoire et grilles d’analyse) directement alignés sur les 14 diapositives du support.</p>',
     '',
     '  <div class="grid grid--2">' + cardsHtml + '</div>',
     '',
-    chnav({ href: 'examens.html', label: 'Revenir aux épreuves d’examen' }, { href: 'chapitres/chapitre1.html', label: 'Démarrer le module 1' }),
+    chnav({ href: 'examens.html', label: 'Revenir aux épreuves d’examen' }, { href: 'chapitre1.html', label: 'Démarrer le chapitre 1' }),
     '',
     disclaimer()
   ].join('\n\n');
@@ -208,7 +186,7 @@ function exercices(course, chapterList) {
   return {
     'chapitres/exercices.html': {
       title: 'Catalogue des exercices — ' + course.brand,
-      description: 'Répertoire complet des 18 exercices de programmation en Python 3 du cours Linux Avancé B3.',
+      description: 'Répertoire des ' + list.length + ' exercices du cours Linux B3 — Gestion des utilisateurs et des groupes.',
       active: 'exercices',
       body
     }

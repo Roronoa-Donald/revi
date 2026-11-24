@@ -68,7 +68,7 @@
   ('cd ls pwd echo whoami uname id groups hostname uptime date cal clear history exit alias export env printenv read source bash sh ' +
    'type test true false sleep yes printf seq expr bc which whereis man help info stat file basename dirname readlink realpath ' +
    'cat less more head tail tee nl rev sort uniq wc cut tr paste join comm sed awk grep egrep fgrep find locate xargs diff cmp ' +
-   'touch mkdir rmdir rm cp mv ln install mktemp chmod chown chgrp umask sudo su passwd useradd usermod userdel groupadd groupdel ' +
+   'touch mkdir rmdir rm cp mv ln install mktemp chmod chown chgrp umask sudo su passwd useradd usermod userdel groupadd groupdel chage getent ' +
    'apt apt-get dpkg aptitude yum dnf rpm snap pip pip3 npm python python3 node git make gcc g++ java php ' +
    'tar gzip gunzip zip unzip bzip2 xz df du free mount umount lsblk fdisk mkfs fsck lsof ps top htop kill killall pkill nice ' +
    'ping traceroute netstat ss ip ifconfig route nslookup dig curl wget ssh scp rsync ftp telnet nc ' +
@@ -1054,6 +1054,7 @@
   //    ni le groupe principal ; userdel ne cherche pas de boîte aux lettres ; les options non listées sont refusées « non prises en charge ».
   var PASSWD_PATH = '/etc/passwd';
   var GROUP_PATH = '/etc/group';
+  var SHADOW_PATH = '/etc/shadow';
   var ID_MIN = 1000;
   var ID_MAX = 59999;
   var NAME_RE = /^[a-z_][a-z0-9_-]{0,31}\$?$/;
@@ -1068,6 +1069,40 @@
     var pw = tableOf(st, PASSWD_PATH);
     var gr = tableOf(st, GROUP_PATH);
     return pw && gr ? { pw: pw, gr: gr } : null;
+  }
+
+  function shadowOf(st) {
+    return tableOf(st, SHADOW_PATH);
+  }
+
+  function shadowIndex(rows, login) {
+    for (var i = 0; i < rows.length; i++) if (rows[i].length >= 2 && rows[i][0] === login) return i;
+    return -1;
+  }
+
+  function ensureShadowRow(rows, login) {
+    var idx = shadowIndex(rows, login);
+    if (idx === -1) {
+      var row = [login, '!', '19800', '0', '99999', '7', '', '', ''];
+      rows.push(row);
+      return row;
+    }
+    while (rows[idx].length < 9) rows[idx].push('');
+    return rows[idx];
+  }
+
+  /** Convertit une date YYYY-MM-DD en nombre de jours depuis le 1970-01-01 (format champ 8 de /etc/shadow) ; null si invalide. */
+  function parseShadowExpireDate(raw) {
+    if (raw === '' || raw === '-1') return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (!m) return null;
+    var y = Number(m[1]);
+    var mo = Number(m[2]);
+    var d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return String(Math.floor(dt.getTime() / 86400000));
   }
 
   function saveTable(st, path, rows) {
@@ -1291,6 +1326,11 @@
     }
     acc.pw.push([login, 'x', String(uid), String(gid), comment, home, shell]);
     if (!saveAccounts(st, acc)) return res('', 'useradd: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    var shAdd = shadowOf(st);
+    if (shAdd) {
+      ensureShadowRow(shAdd, login);
+      saveTable(st, SHADOW_PATH, shAdd);
+    }
     for (var d = 0; d < toCreate.length; d++) {
       st.fs[toCreate[d]] = newDir();
       // Machines à droits : le dossier personnel créé appartient au nouveau compte et à son groupe principal ; les dossiers parents créés, à root.
@@ -1304,7 +1344,7 @@
   };
 
   HANDLERS.usermod = function (st, args) {
-    var p = getopt('usermod', args, { a: false, G: true, g: true, s: true, d: true, m: false, l: true, c: true });
+    var p = getopt('usermod', args, { a: false, G: true, g: true, s: true, d: true, m: false, l: true, c: true, e: true });
     if (p.error) return p.error;
     var bad = oneOperand('usermod', p);
     if (bad) return bad;
@@ -1312,6 +1352,11 @@
     if (Object.keys(o).length === 0) return res('', 'usermod: aucune option indiquée\n' + helpLine('usermod'), 2);
     if (o.a === true && typeof o.G !== 'string') return res('', 'usermod: l\'option -a ne peut être utilisée qu\'avec -G\n' + helpLine('usermod'), 2);
     if (o.m === true && typeof o.d !== 'string') return res('', 'usermod: l\'option -m ne peut être utilisée qu\'avec -d\n' + helpLine('usermod'), 2);
+    var expireDays = null;
+    if (typeof o.e === 'string') {
+      expireDays = parseShadowExpireDate(o.e);
+      if (expireDays === null) return res('', 'usermod: date d\'expiration invalide « ' + o.e + ' » (format attendu : AAAA-MM-JJ)\n', 3);
+    }
     if (!st.elevated) return permissionDenied('usermod');
     var acc = accountsOf(st);
     if (!acc) return lockFailed('usermod');
@@ -1378,6 +1423,13 @@
       user[0] = o.l;
     }
     if (!saveAccounts(st, acc)) return res('', 'usermod: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    if (typeof o.e === 'string') {
+      var shMod = shadowOf(st);
+      if (!shMod) return res('', 'usermod: impossible de verrouiller ' + SHADOW_PATH + ' ; veuillez réessayer plus tard.\n', 1);
+      var shRow = ensureShadowRow(shMod, typeof o.l === 'string' ? o.l : login);
+      shRow[7] = expireDays;
+      if (!saveTable(st, SHADOW_PATH, shMod)) return res('', 'usermod: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    }
     if (moves) {
       for (var q = 0; q < moves.parents.length; q++) st.fs[moves.parents[q]] = newDir();
       var moved = [moves.from].concat(childPaths(st.fs, moves.from)).map(function (path) { return [path, st.fs[path]]; });
@@ -1418,6 +1470,14 @@
       if (!shared) acc.gr.splice(own, 1);
     }
     if (!saveAccounts(st, acc)) return res('', 'userdel: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    var shDel = shadowOf(st);
+    if (shDel) {
+      var shIdx = shadowIndex(shDel, login);
+      if (shIdx !== -1) {
+        shDel.splice(shIdx, 1);
+        saveTable(st, SHADOW_PATH, shDel);
+      }
+    }
     if (removeHome) {
       var gone = [home].concat(childPaths(st.fs, home));
       for (var k = 0; k < gone.length; k++) delete st.fs[gone[k]];
@@ -1471,16 +1531,92 @@
   };
 
   HANDLERS.passwd = function (st, args) {
-    var p = getopt('passwd', args, {});
+    var hasShadow = shadowOf(st) !== null;
+    var p = getopt('passwd', args, hasShadow ? { l: false, e: false } : {});
     if (p.error) return p.error;
     if (p.operands.length > 1) return res('', 'passwd: opérande superflue : ' + p.operands[1] + '\n' + helpLine('passwd'), 2);
     var target = p.operands.length ? p.operands[0] : effectiveUser(st);
+    var hasFlag = p.opts.l === true || p.opts.e === true;
+    if (hasFlag && !st.elevated) {
+      return res('', 'passwd: Vous ne pouvez pas voir ni modifier les informations de mot de passe de ' + target + '.\n', 1);
+    }
     if (!st.elevated && target !== st.user) {
       return res('', 'passwd: Vous ne pouvez pas voir ni modifier les informations de mot de passe de ' + target + '.\n', 1);
     }
     var acc = accountsOf(st);
     if (!acc || userIndex(acc, target) === -1) return res('', 'passwd: l\'utilisateur « ' + target + ' » n\'existe pas\n', 1);
-    return res('', 'passwd: Terminal simulé : la saisie d\'un mot de passe n\'est pas prise en charge (aucun mot de passe n\'est demandé ni enregistré)\n', 2);
+    if (!hasFlag) {
+      return res('', 'passwd: Terminal simulé : la saisie d\'un mot de passe n\'est pas prise en charge (aucun mot de passe n\'est demandé ni enregistré)\n', 2);
+    }
+    if (p.opts.l === true && p.opts.e === true) {
+      return res('', 'passwd: les options -l et -e ne peuvent pas être combinées ensemble dans ce cours\n', 2);
+    }
+    var sh = shadowOf(st);
+    if (!sh) return res('', 'passwd: impossible de verrouiller ' + SHADOW_PATH + ' ; veuillez réessayer plus tard.\n', 1);
+    var row = ensureShadowRow(sh, target);
+    if (p.opts.l === true) {
+      if (row[1].charAt(0) !== '!') row[1] = '!' + row[1];
+    } else if (p.opts.e === true) {
+      row[2] = '0';
+    }
+    if (!saveTable(st, SHADOW_PATH, sh)) return res('', 'passwd: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    return res('passwd: informations d\'expiration du mot de passe modifiées.\n', '', 0);
+  };
+
+  HANDLERS.chage = function (st, args) {
+    var p = getopt('chage', args, { M: true, E: true });
+    if (p.error) return p.error;
+    var bad = oneOperand('chage', p);
+    if (bad) return bad;
+    var o = p.opts;
+    if (Object.keys(o).length === 0) {
+      return res('', 'chage: mode interactif non pris en charge (précisez -M ou -E)\n' + helpLine('chage'), 2);
+    }
+    if (!st.elevated) return permissionDenied('chage');
+    var acc = accountsOf(st);
+    if (!acc) return lockFailed('chage');
+    var login = p.operands[0];
+    if (userIndex(acc, login) === -1) return res('', 'chage: l\'utilisateur « ' + login + ' » n\'existe pas\n', 1);
+    var maxDays = null;
+    if (typeof o.M === 'string') {
+      if (!/^(?:-1|[0-9]{1,6})$/.test(o.M)) return res('', 'chage: valeur invalide pour -M : « ' + o.M + ' »\n', 2);
+      maxDays = o.M;
+    }
+    var expDays = null;
+    if (typeof o.E === 'string') {
+      expDays = parseShadowExpireDate(o.E);
+      if (expDays === null) return res('', 'chage: date d\'expiration invalide « ' + o.E + ' » (format attendu : AAAA-MM-JJ ou -1)\n', 2);
+    }
+    var sh = shadowOf(st);
+    if (!sh) return res('', 'chage: impossible de verrouiller ' + SHADOW_PATH + ' ; veuillez réessayer plus tard.\n', 1);
+    var row = ensureShadowRow(sh, login);
+    if (maxDays !== null) row[4] = maxDays;
+    if (expDays !== null) row[7] = expDays;
+    if (!saveTable(st, SHADOW_PATH, sh)) return res('', 'chage: Terminal simulé : fichiers de comptes trop grands\n', 1);
+    return res('', '', 0);
+  };
+
+  HANDLERS.getent = function (st, args) {
+    if (args.length === 0) return res('', 'getent: base manquante (utilisez « getent passwd »)\n', 2);
+    if (args[0].charAt(0) === '-') return res('', 'getent: option non prise en charge dans ce cours : ' + args[0] + '\n', 2);
+    if (args[0] !== 'passwd') return res('', 'getent: base non prise en charge dans ce cours : ' + args[0] + ' (seule « passwd » est simulée)\n', 2);
+    var pw = tableOf(st, PASSWD_PATH);
+    if (!pw) return res('', '', 2);
+    if (args.length === 1) {
+      return res(pw.map(function (r) { return r.join(':'); }).join('\n') + (pw.length ? '\n' : ''), '', 0);
+    }
+    var out = [];
+    var code = 0;
+    for (var i = 1; i < args.length; i++) {
+      var key = args[i];
+      var found = null;
+      for (var k = 0; k < pw.length; k++) {
+        if (pw[k].length === 7 && (pw[k][0] === key || pw[k][2] === key)) { found = pw[k].join(':'); break; }
+      }
+      if (found !== null) out.push(found);
+      else code = 2;
+    }
+    return res(out.length ? out.join('\n') + '\n' : '', '', code);
   };
 
   /** Groupes d'un utilisateur : le principal d'abord, puis les secondaires dans l'ordre de /etc/group. Renvoie des lignes de group. */

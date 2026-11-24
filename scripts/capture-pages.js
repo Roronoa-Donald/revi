@@ -127,7 +127,8 @@ const PAGES = [
   { name: 'b1-linux-ch4-qcm-repondu', url: '/b1-linux/chapitres/chapitre4.html', labs: 10, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch5-qcm-repondu', url: '/b1-linux/chapitres/chapitre5.html', labs: 10, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch6-qcm-repondu', url: '/b1-linux/chapitres/chapitre6.html', labs: 27, action: 'qcm', shot: '.q >> xpath=..' },
-  { name: 'b1-linux-ch1-terminal-commande-refusee', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'terminal', shot: '[data-exercise="lx-c1-e6"]' }
+  { name: 'b1-linux-ch1-terminal-commande-refusee', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'terminal', shot: '[data-exercise="lx-c1-e6"]' },
+  { name: 'b3-linux-ch1-qcm-repondu', url: '/b3-linux/chapitres/chapitre1.html', labs: 7, action: 'qcm', shot: '.q >> xpath=..' }
 ];
 const VIEWPORTS = [
   { label: '1100', width: 1100, height: 900 },

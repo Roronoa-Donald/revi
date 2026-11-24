@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 2 — Initialisation &amp;amp; Gestionnaire de Services Systemd Avancé | Linux Avancé B3</title>
-<meta name="description" content="Chapitre 2 du cours Linux Avancé B3 : Séquence d’initialisation (UEFI, GRUB2, initramfs), architecture de Systemd (PID 1), gestion déclarative des unités (.service, .socket, .target), graphes de dépendances et analyse de journaux avec journald. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<title>Chapitre 2 — Permissions, propriété et politique de mots de passe | Linux B3 — Utilisateurs &amp; Groupes</title>
+<meta name="description" content="Chapitre 2 du cours Linux B3 — Utilisateurs &amp; Groupes : Droits classiques rwx et notation octale (chmod 750, danger chmod 777), propriétaire et groupe (chown, chgrp), héritage setgid (chmod g+s), expiration et verrouillage (chage -M, passwd -l/-e), complexité PAM avec pam_pwquality.so. Notions sourcées, exercices pratiques et QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-linux/chapitres/chapitre2.html">
-<meta property="og:title" content="Chapitre 2 — Initialisation &amp;amp; Gestionnaire de Services Systemd Avancé | Linux Avancé B3">
-<meta property="og:description" content="Chapitre 2 du cours Linux Avancé B3 : Séquence d’initialisation (UEFI, GRUB2, initramfs), architecture de Systemd (PID 1), gestion déclarative des unités (.service, .socket, .target), graphes de dépendances et analyse de journaux avec journald. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<meta property="og:title" content="Chapitre 2 — Permissions, propriété et politique de mots de passe | Linux B3 — Utilisateurs &amp; Groupes">
+<meta property="og:description" content="Chapitre 2 du cours Linux B3 — Utilisateurs &amp; Groupes : Droits classiques rwx et notation octale (chmod 750, danger chmod 777), propriétaire et groupe (chown, chgrp), héritage setgid (chmod g+s), expiration et verrouillage (chage -M, passwd -l/-e), complexité PAM avec pam_pwquality.so. Notions sourcées, exercices pratiques et QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -27,15 +27,12 @@
     <span class="b3-linuxnav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg></span>
     <span class="b3-linuxnav__word">cours.interactifs</span>
   </a>
-  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="../index.html">Linux Avancé B3</a></div>
+  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="../index.html">Linux B3 — Utilisateurs &amp; Groupes</a></div>
   <nav class="b3-linuxnav__links" aria-label="Navigation du cours">
       <a href="../sommaire.html">Sommaire</a>
       <a href="../chapitres/chapitre1.html">Ch. 1</a>
       <a href="../chapitres/chapitre2.html" class="is-active">Ch. 2</a>
       <a href="../chapitres/chapitre3.html">Ch. 3</a>
-      <a href="../chapitres/chapitre4.html">Ch. 4</a>
-      <a href="../chapitres/chapitre5.html">Ch. 5</a>
-      <a href="../chapitres/chapitre6.html">Ch. 6</a>
       <a href="../chapitres/cartes.html">Cartes</a>
       <a href="../chapitres/formules.html">Mémo</a>
       <a href="../chapitres/exercices.html">Exercices</a>
@@ -51,461 +48,743 @@
 </div></header>
 
 <main id="content" class="b3-linuxwrap">
-<p class="crumb"><a href="../index.html">Linux Avancé B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 2</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 2</span>
-    <span class="tag tag--time">≈ 2 h 45 de travail</span>
-    <span class="tag tag--lock">Réservé B3 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B3 — Utilisateurs &amp; Groupes</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 2</p>
 
-<h1>Chapitre 2 — Initialisation &amp; Gestionnaire de Services Systemd Avancé</h1>
+<h1>Chapitre 2 — Permissions, propriété et politique de mots de passe</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Le démarrage d’un serveur Linux est un processus complexe orchestrant la détection matérielle, le chargement du noyau et le lancement des services réseau. Historiquement, le système hérité SysVinit reposait sur de lourds scripts bash séquentiels (/etc/init.d/) lents, fragiles et incapables de gérer les dépendances dynamiques. Aujourd’hui, Systemd est le gestionnaire de système et de services standard de toutes les distributions Linux majeures. En tant que premier processus de l’espace utilisateur (PID 1), Systemd gère la parallélisation du boot, la supervision de processus via cgroups, l’activation paresseuse par socket (Socket Activation) et la journalisation binaire structurée avec Journald. Maîtriser Systemd à un niveau avancé est une compétence cardinale pour tout administrateur ou ingénieur DevOps.</p>
-  </div></div>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Créer des comptes et des groupes ne suffit pas si tous les fichiers restent ouverts en lecture-écriture à tout le monde, ou si des mots de passe faibles ne sont jamais renouvelés ni verrouillés au départ d’un collaborateur (Diapos 11, 12 et 14).</p><p>Ce deuxième chapitre applique la seconde moitié du support <em>Gestion des utilisateurs - L3</em> : contrôler précisément qui lit, modifie ou exécute chaque ressource, assurer l’héritage de groupe avec <code>setgid</code>, et durcir le cycle de vie des mots de passe avec <code>chage</code>, <code>passwd</code> et PAM.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §2</strong> — Exécuter les commandes d’administration avec <code>sudo</code> et programmer l’expiration d’un compte avec <code>usermod -e</code>.</li>
+  <li><strong>Ch.1 §3</strong> — Distinguer groupe primaire et groupes secondaires pour partager des dossiers entre membres d’une même équipe.</li>
+  <li><strong>Ch.1 §5</strong> — Reconnaître les champs de <code>/etc/shadow</code> (empreinte, marqueur <code>!</code>, dernier changement, durée maximale, date d’expiration).</li>
+</ul>
+</section>
 
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>analyser la séquence complète de démarrage Linux : microprogramme UEFI/BIOS, chargeur GRUB2, image initramfs et switch_root ;</li>
-      <li>comprendre le rôle central de Systemd (PID 1) et sa gestion native des processus via les cgroups ;</li>
-      <li>concevoir et valider des fichiers d’unités Systemd (.service, .socket, .timer, .target) conformes aux exigences d’entreprise ;</li>
-      <li>maîtriser le graphe de dépendances (Requires, Wants, After, Before) et prévenir les blocages circulaires (deadlocks) ;</li>
-      <li>exploiter l’activation par socket (Socket Activation) pour éliminer les dépendances d’ordre et démarrer les démons à la demande ;</li>
-      <li>développer en scripts Bash et commandes système des validateurs d’unités de service, des détecteurs de cycles de dépendances et des parseurs d’événements Journald.</li>
-    </ol>
-  </div>
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>lire et appliquer</strong> les permissions classiques <code>rwx</code> en notation octale (notamment <code>chmod 750</code>) et justifier l’interdiction de <code>chmod 777</code> (Diapos 11 et 14) ; <span class="tpl-covers">Évalué par : q1, q2, q3, lx3-c2-e4, lx3-c2-e5</span></li>
+  <li><strong>changer</strong> le propriétaire et le groupe avec <code>chown</code> et <code>chgrp</code>, et expliquer l’effet du bit <code>setgid</code> (<code>chmod g+s</code>) sur un dossier partagé (Diapos 11 et 14) ; <span class="tpl-covers">Évalué par : q4, q5, q6, lx3-c2-e5, lx3-c2-e6, lx3-c2-e10</span></li>
+  <li><strong>piloter</strong> l’expiration et le verrouillage des comptes dans <code>/etc/shadow</code> avec <code>chage -M</code>, <code>passwd -l</code> et <code>passwd -e</code> (Diapo 12) ; <span class="tpl-covers">Évalué par : q7, q8, q9, lx3-c2-e7, lx3-c2-e8, lx3-c2-e10</span></li>
+  <li><strong>interpréter</strong> une règle PAM <code>pam_pwquality.so</code> (<code>minlen</code>, <code>dcredit</code>, <code>ucredit</code>, <code>lcredit</code>) pour évaluer la conformité d’un mot de passe (Diapo 12). <span class="tpl-covers">Évalué par : q10, q11, q12, lx3-c2-e9</span></li>
+</ol>
+</section>
 
-<section class="sec">
-
-<h2>1. La Séquence d’Initialisation Linux : De l’UEFI à Systemd (PID 1)</h2>
-
-<p>Le démarrage d’une machine Linux traverse quatre phases ordonnées avant de céder la main à l’espace utilisateur :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>1. Matériel &amp; Chargeur d’Amorçage (GRUB2)</h4>
-    <ul>
-      <li><strong>UEFI / BIOS :</strong> Initialise le matériel physique (POST) et lit la partition système EFI (ESP) pour charger le gestionnaire d’amorçage.</li>
-      <li><strong>GRUB2 (Grand Unified Bootloader) :</strong> Présente le menu de boot, charge l’image compressée du noyau (<code>vmlinuz</code>) et le disque mémoire initial (<code>initramfs</code>) en RAM, puis passe la main au noyau en Ring 0.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>2. Noyau, initramfs &amp; switch_root</h4>
-    <ul>
-      <li><strong>initramfs (Initial RAM File System) :</strong> Petit environnement root temporaire en mémoire contenant les pilotes nécessaires (contrôleurs RAID, LVM, déchiffrement LUKS, pilotes NVMe) pour monter la vraie partition racine.</li>
-      <li><strong>switch_root :</strong> Une fois le vrai système de fichiers racine monté en lecture-écriture, le noyau exécute <code>switch_root</code> et lance le tout premier processus utilisateur : <strong>Systemd avec le PID 1</strong>.</li>
-    </ul>
-  </div>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Droits classiques rwx, notation octale et interdiction de chmod 777</h2>
+<div class="tpl-explain"><p>Sous Linux, les permissions classiques s’appliquent à trois classes distinctes (Diapo 11) : l’<strong>Utilisateur propriétaire</strong> (<code>u</code>), le <strong>Groupe</strong> (<code>g</code>) et les <strong>Autres</strong> (<code>o</code>). Pour chaque classe, trois droits existent : lecture (<code>r</code> = 4), écriture (<code>w</code> = 2) et exécution (<code>x</code> = 1).</p><p>On additionne les poids pour former un nombre octal à trois chiffres :</p><pre>chmod 750 deploy.sh   # 7 (rwx) pour u, 5 (r-x) pour g, 0 (---) pour o → rwxr-x---</pre><p>Avec <code>750</code>, le propriétaire peut lire, modifier et exécuter le script ; les membres du groupe peuvent le lire et l’exécuter ; les autres utilisateurs n’ont aucun accès (Diapo 11).</p><p><strong>Erreur critique à ne jamais commettre (Diapo 14)</strong> : lancer <code>chmod 777</code> pour « débloquer un problème de droits ». <code>777</code> (<code>rwxrwxrwx</code>) ouvre la lecture, la modification et l’exécution à tous les comptes présents sur la machine, brisant immédiatement l’isolation.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une salle de coffres à trois niveaux de clé : le titulaire (<code>u</code>) ouvre, ajoute et retire (<code>rwx</code> = 7) ; son équipe autorisée (<code>g</code>) consulte et utilise le matériel (<code>r-x</code> = 5) ; le public extérieur (<code>o</code>) trouve porte close (<code>---</code> = 0). Taper <code>chmod 777</code> revient à décrocher la porte de ses gonds.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — calculer un mode octal adapté au script deploy.sh</h3>
+  <ol>
+      <li><span class="tpl-step__label">Droits du propriétaire (u)</span> <span class="tpl-step__state">Avant : <code>delphine doit lire, modifier et exécuter deploy.sh</code> · Après : <code>rwx = 4 + 2 + 1 = 7</code></span></li>
+      <li><span class="tpl-step__label">Droits du groupe (g)</span> <span class="tpl-step__state">Avant : <code>le groupe edition doit seulement lire le script</code> · Après : <code>r-- = 4 + 0 + 0 = 4</code></span></li>
+      <li><span class="tpl-step__label">Droits des autres (o)</span> <span class="tpl-step__state">Avant : <code>aucun accès pour les autres comptes sur srv-perm</code> · Après : <code>--- = 0 → chmod 740 deploy.sh</code></span></li>
+  </ol>
 </div>
-
-</section>
-
-<section class="sec">
-
-<h2>2. Architecture des Unités Systemd : Types d’Unités &amp; Directives</h2>
-
-<p>Dans Systemd, toute ressource gérée est une <strong>unité (Unit)</strong> définie dans un fichier texte déclaratif placé dans <code>/etc/systemd/system/</code> (priorité administrateur) ou <code>/lib/systemd/system/</code> (fichiers fournis par les paquets de la distribution) :</p>
-<table class="table">
-  <thead>
-    <tr><th>Type d’Unité</th><th>Extension</th><th>Rôle Opérationnel &amp; Caractéristiques</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Service</td><td><code>.service</code></td><td>Gère un démon ou processus en arrière-plan (démarrage, arrêt, redémarrage automatique).</td></tr>
-    <tr><td>Socket</td><td><code>.socket</code></td><td>Encapsule un socket réseau ou IPC pour l’activation à la demande (Socket Activation).</td></tr>
-    <tr><td>Timer</td><td><code>.timer</code></td><td>Planification temporelle d’événements (remplaçant moderne et fiable de cron avec logging unifié).</td></tr>
-    <tr><td>Target</td><td><code>.target</code></td><td>Point de synchronisation regroupant d’autres unités (ex: <code>multi-user.target</code>, <code>graphical.target</code>).</td></tr>
-    <tr><td>Mount</td><td><code>.mount</code></td><td>Gère un point de montage de système de fichiers (alternative déclarative à <code>/etc/fstab</code>).</td></tr>
-  </tbody>
-</table>
-
-</section>
-
-<section class="sec">
-
-<h2>3. Ordonnancement, Graphes de Dépendances &amp; Socket Activation</h2>
-
-<p>Systemd construit un graphe orienté acyclique pour démarrer un maximum de services <strong>en parallèle</strong> dès la mise sous tension :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Dépendances vs Ordonnancement</h4>
-    <p>Il ne faut jamais confondre l’exigence d’activation et l’ordre temporel :</p>
-    <ul>
-      <li><code>Requires=</code> / <code>Wants=</code> : Déclare qu’un service a besoin d’un autre (dépendance d’état), mais <strong>n’impose aucun ordre</strong> ! Les deux services démarreront en même temps si <code>After=</code> n’est pas ajouté.</li>
-      <li><code>After=</code> / <code>Before=</code> : Définit strictement l’ordre chronologique de démarrage, sans créer de dépendance d’activation.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>La Révolution de la Socket Activation</h4>
-    <p>Pour éliminer le besoin de synchroniser les services au démarrage :</p>
-    <p>Systemd ouvre le socket réseau (ex: port 80 ou 3306) au boot. Si le client web tente de se connecter alors que la base de données n’a pas fini de démarrer, la connexion TCP est mise en attente dans le buffer du noyau.</p>
-    <p>Dès que le démon démarre, Systemd lui transmet le descripteur de fichier déjà ouvert via <code>sd_listen_fds(3)</code> sans perdre un seul paquet client.</p>
-  </div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un administrateur rencontre une erreur « Permission non accordée » sur un script et tape <code>chmod 777 deploy.sh</code>.</span></p>
+  <p><strong>Correction :</strong> <span>N’utilisez jamais <code>chmod 777</code> (Diapo 14) : n’importe quel compte compromis (y compris un service web) pourrait remplacer le contenu du script. Ajustez plutôt le groupe propriétaire et appliquez un mode minimal comme <code>750</code>.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapos 11 et 14 — Gestion des utilisateurs - L3.pptx</span></p>
 </div>
-
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>4-2-1 = r-w-x</strong> ; <strong>750</strong> = « 7 pour moi, 5 pour l’équipe, 0 pour dehors » ; <strong>777 = porte grande ouverte, interdit</strong>.</p>
+<p class="tpl-practice">Pratique guidée : lx3-c2-e4</p>
 </section>
 
-<section class="sec">
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Propriété (chown, chgrp) et héritage de groupe setgid (chmod g+s)</h2>
+<div class="tpl-explain"><p>La Diapo 14 rappelle une bonne pratique structurante : <strong>utiliser des groupes plutôt que des permissions individuelles</strong>. Trois commandes de la Diapo 11 organisent la propriété et le partage d’équipe :</p><ul>  <li><code>sudo chown delphine:edition deploy.sh</code> : modifie à la fois le <strong>propriétaire</strong> (<code>delphine</code>) et le <strong>groupe</strong> (<code>edition</code>) du fichier ;</li>  <li><code>sudo chgrp archives /srv/edition</code> : modifie <strong>uniquement le groupe</strong> sans toucher au propriétaire ;</li>  <li><code>sudo chmod g+s /srv/edition</code> : active le bit spécial <strong><code>setgid</code></strong> sur le répertoire. Désormais, tout nouveau fichier créé dans <code>/srv/edition</code> hérite automatiquement du groupe du répertoire (<code>archives</code> ou <code>edition</code>), et non du groupe primaire personnel de l’utilisateur qui l’a créé (Diapo 11).</li></ul><p><em>Note sur le simulateur de ce cours</em> : <code>chown</code>, <code>chgrp</code> et <code>chmod</code> en notation octale sont simulés en mémoire ; le bit spécial <code>setgid</code> (<code>chmod g+s</code>) n’est pas exécuté dans le terminal simulé et s’évalue uniquement en exercice d’analyse.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une chemise de dossier d’équipe tamponnée « Service Édition » : dès qu’un membre y glisse une nouvelle feuille, le tampon du classeur (<code>setgid</code>) s’applique automatiquement sur la feuille pour que toute l’équipe puisse la relire.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — préparer le répertoire partagé /srv/edition pour l’équipe</h3>
+  <ol>
+      <li><span class="tpl-step__label">Attribuer le script au bon couple propriétaire:groupe</span> <span class="tpl-step__state">Avant : <code>deploy.sh appartient à root:root</code> · Après : <code>sudo chown delphine:edition /srv/edition/deploy.sh</code></span></li>
+      <li><span class="tpl-step__label">Attribuer le groupe du dossier</span> <span class="tpl-step__state">Avant : <code>/srv/edition a le groupe root</code> · Après : <code>sudo chgrp edition /srv/edition</code></span></li>
+      <li><span class="tpl-step__label">Activer l’héritage de groupe</span> <span class="tpl-step__state">Avant : <code>les nouveaux fichiers d’olivier prenaient le groupe olivier</code> · Après : <code>sudo chmod g+s /srv/edition fait hériter automatiquement du groupe edition</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Deux collègues appartiennent au groupe <code>edition</code>, travaillent dans <code>/srv/edition</code>, mais ne peuvent pas lire les nouveaux fichiers créés par l’autre.</span></p>
+  <p><strong>Correction :</strong> <span>Sans <code>chmod g+s /srv/edition</code>, chaque fichier créé prend le groupe primaire personnel de son auteur au lieu du groupe partagé <code>edition</code>. Le bit <code>setgid</code> résout précisément ce problème (Diapo 11).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 11 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <code>chown u:g</code> change les deux, <code>chgrp g</code> change le groupe seul, <code>chmod g+s</code> = « <strong>g</strong>roupe <strong>s</strong>uit le dossier ».</p>
+<p class="tpl-practice">Pratique guidée : lx3-c2-e5, lx3-c2-e6</p>
+</section>
 
-<h2>4. Journalisation Centralisée avec systemd-journald &amp; journalctl</h2>
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Politiques de mots de passe : chage -M et passwd -l/-e</h2>
+<div class="tpl-explain"><p>Pour limiter la fenêtre d’exposition d’un mot de passe volé et maîtriser le départ d’un utilisateur, le support présente trois commandes d’administration qui écrivent directement dans <code>/etc/shadow</code> (Diapo 12) :</p><ul>  <li><code>sudo chage -M 45 renaud</code> : fixe la durée maximale de validité du mot de passe à <strong>45 jours</strong> (5e champ de <code>/etc/shadow</code>) ; au-delà, le système oblige l’utilisateur à le renouveler ;</li>  <li><code>sudo passwd -l renaud</code> : <strong>verrouille</strong> (<em>lock</em>) immédiatement le compte en préfixant son empreinte dans <code>/etc/shadow</code> par <code>!</code>, sans effacer ses fichiers ;</li>  <li><code>sudo passwd -e renaud</code> : <strong>expire</strong> le mot de passe en mettant le 3e champ de <code>/etc/shadow</code> à <code>0</code>, ce qui force l’utilisateur à choisir un nouveau mot de passe dès sa prochaine connexion.</li></ul><p>Rappel du chapitre 1 (Diapo 5) : pour programmer la date d’expiration absolue d’un compte entier (8e champ de <code>/etc/shadow</code>), on utilise <code>sudo usermod -e AAAA-MM-JJ login</code>.</p><p><em>Note sur le simulateur de ce cours</em> : <code>chage -M</code>, <code>passwd -l</code>, <code>passwd -e</code> et <code>usermod -e</code> mettent à jour le fichier <code>/etc/shadow</code> simulé en mémoire ; aucune commande réelle avec <code>sudo</code> n’est exécutée sur la machine hôte.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une carte d’accès temporaire : <code>chage -M</code> fixe tous les combien de jours il faut renouveler son code PIN, <code>passwd -e</code> oblige à changer le code dès le prochain passage au tourniquet, et <code>passwd -l</code> désactive instantanément le badge en cas de perte.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — appliquer un cycle de vie complet au compte renaud sur srv-perm</h3>
+  <ol>
+      <li><span class="tpl-step__label">Limiter la durée du mot de passe</span> <span class="tpl-step__state">Avant : <code>5e champ de renaud illimité</code> · Après : <code>sudo chage -M 45 renaud fait passer le 5e champ à 45</code></span></li>
+      <li><span class="tpl-step__label">Forcer un changement immédiat au prochain login</span> <span class="tpl-step__state">Avant : <code>3e champ = 19850</code> · Après : <code>sudo passwd -e renaud remet le 3e champ à 0</code></span></li>
+      <li><span class="tpl-step__label">Verrouiller un compte en cas d’incident</span> <span class="tpl-step__state">Avant : <code>empreinte active de celine dans /etc/shadow</code> · Après : <code>sudo passwd -l celine ajoute le préfixe « ! » devant l’empreinte</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un étudiant confond <code>passwd -l</code> (verrouiller) et <code>passwd -e</code> (forcer le renouvellement), et verrouille le compte d’un nouvel arrivant qui ne peut plus du tout se connecter.</span></p>
+  <p><strong>Correction :</strong> <span><code>passwd -e</code> (<em>expire</em>) laisse l’utilisateur se connecter une fois pour changer son mot de passe immédiatement ; <code>passwd -l</code> (<em>lock</em>) bloque toute connexion par mot de passe.</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 12 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <code>chage -M</code> = <strong>M</strong>ax jours de mot de passe, <code>passwd -l</code> = <strong>l</strong>ock (verrou), <code>passwd -e</code> = <strong>e</strong>xpire au prochain login.</p>
+<p class="tpl-practice">Pratique guidée : lx3-c2-e7, lx3-c2-e8, lx3-c2-e10</p>
+</section>
 
-<p>Le démon <code>systemd-journald</code> capte automatiquement les flux <code>stdout</code> et <code>stderr</code> de tous les services, les messages du noyau (klog) et les événements syslog dans des fichiers binaires indexés sous <code>/var/log/journal/</code>.</p>
-  <div class="box box--standard">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> Commandes Essentielles de journalctl en Production</div>
-<pre><code># Suivre en direct les logs d’un service specifique
-journalctl -u nginx.service -f
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Durcissement avancé des mots de passe via PAM (pam_pwquality.so)</h2>
+<div class="tpl-explain"><p>Au-delà de la durée de validité, Linux impose des règles de complexité lors du choix d’un mot de passe grâce à <strong>PAM</strong> (<em>Pluggable Authentication Modules</em>) et au module <code>pam_pwquality.so</code> (Diapo 12) :</p><pre>password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1</pre><ul>  <li><code>password requisite pam_pwquality.so</code> : applique le contrôle de qualité lors du changement de mot de passe ; avec <code>requisite</code>, un mot de passe non conforme est immédiatement refusé ;</li>  <li><code>minlen=12</code> : longueur minimale de <strong>12 caractères</strong> ;</li>  <li><code>dcredit=-1</code> : impose au moins <strong>1 chiffre</strong> (<em>digit</em>) ;</li>  <li><code>ucredit=-1</code> : impose au moins <strong>1 lettre majuscule</strong> (<em>uppercase</em>) ;</li>  <li><code>lcredit=-1</code> : impose au moins <strong>1 lettre minuscule</strong> (<em>lowercase</em>).</li></ul><p>La convention des options <code>*credit</code> est fondamentale : une valeur <strong>négative</strong> (<code>-1</code>, <code>-2</code>…) fixe un <strong>nombre minimal obligatoire</strong> de caractères de cette catégorie. Cette configuration PAM est évaluée uniquement en exercice d’analyse (sans simulation système).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le vigile d’une salle d’examen qui vérifie quatre critères sur la copie avant d’accepter le dépôt : au moins 12 pages (<code>minlen=12</code>), au moins 1 chiffre (<code>dcredit=-1</code>), au moins 1 majuscule (<code>ucredit=-1</code>) et au moins 1 minuscule (<code>lcredit=-1</code>) ; si un seul manque, il refuse immédiatement (<code>requisite</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — vérifier des mots de passe fictifs contre une règle PAM à 15 caractères</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire la règle cible</span> <span class="tpl-step__state">Avant : <code>password requisite pam_pwquality.so minlen=15 dcredit=-1 ucredit=-1 lcredit=-1</code> · Après : <code>exige ≥ 15 caractères, ≥ 1 chiffre, ≥ 1 majuscule, ≥ 1 minuscule</code></span></li>
+      <li><span class="tpl-step__label">Tester « Archive2027! » (trop court)</span> <span class="tpl-step__state">Avant : <code>contient majuscule, minuscule et chiffre mais moins de 15 caractères</code> · Après : <code>refusé par minlen=15</code></span></li>
+      <li><span class="tpl-step__label">Tester « EditionServeur2027 » (18 car.)</span> <span class="tpl-step__state">Avant : <code>18 ≥ 15, majuscules E/S, minuscules, chiffres 2/0/2/7</code> · Après : <code>accepté : les quatre critères sont remplis</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un élève lit <code>dcredit=-1</code> et croit que le signe moins signifie « interdire les chiffres ».</span></p>
+  <p><strong>Correction :</strong> <span>Dans <code>pam_pwquality.so</code>, un crédit négatif <code>-N</code> signifie au contraire « <strong>exiger au moins N caractères</strong> de cette classe » (Diapo 12).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 12 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> Chaque préfixe suit son mot anglais : <code>d</code> = <strong>d</strong>igit (chiffre), <code>u</code> = <strong>u</strong>pper (majuscule), <code>l</code> = <strong>l</strong>ower (minuscule) ; et un <strong>moins (-1)</strong> veut dire « <strong>au moins 1</strong> ».</p>
+<p class="tpl-practice">Pratique guidée : lx3-c2-e9</p>
+</section>
 
-# Filtrer par niveau de gravite (de 0:emerg a 3:err)
-journalctl -p err -b
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>Permissions octales (Diapos 11, 14)</strong> — Classes u (propriétaire), g (groupe), o (autres) ; poids r=4, w=2, x=1. chmod 750 = rwxr-x--- ; chmod 777 proscrit. <code>chmod 750 deploy.sh</code></li>
+      <li><strong>Propriété &amp; setgid (Diapo 11)</strong> — chown user:group change les deux · chgrp group change le groupe seul · chmod g+s active setgid (héritage du groupe du dossier). <code>sudo chown delphine:edition deploy.sh &amp;&amp; sudo chmod g+s /srv/edition</code></li>
+      <li><strong>chage &amp; passwd (Diapo 12)</strong> — chage -M N (expiration du mot de passe à N jours) · passwd -l (verrouillage !) · passwd -e (renouvellement forcé au prochain login). <code>sudo chage -M 45 renaud &amp;&amp; sudo passwd -e renaud</code></li>
+      <li><strong>PAM pam_pwquality.so (Diapo 12)</strong> — password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1 (≥12 car., ≥1 chiffre, ≥1 majuscule, ≥1 minuscule). <code>ReseauB3Linux26 → conforme</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Ne jamais lancer chmod 777 pour résoudre un blocage de droits (ouvre la ressource à tous les comptes, Diapo 14).</li>
+      <li>Sans chmod g+s sur un dossier partagé, les nouveaux fichiers prennent le groupe primaire de leur auteur et non le groupe d’équipe.</li>
+      <li>Ne pas confondre passwd -l (verrouille le compte) et passwd -e (oblige à changer le mot de passe au prochain login).</li>
+      <li>Dans pam_pwquality.so, un crédit négatif (-1) impose au moins 1 caractère de la classe, il ne l’interdit pas.</li>
+    </ul>
+</div>
+</section>
 
-# Afficher uniquement les logs du boot courant
-journalctl -b 0
+<section class="sec tpl-qcm" id="qcm">
 
-# Afficher la sortie au format JSON structure pour injection SIEM
-journalctl -u api.service -o json-pretty</code></pre>
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">À quelle chaîne de droits correspond la commande chmod 750 fichier (Diapo 11) ?</p>
+      <div class="opts">
+        <button class="opt">rwxrwxr-x (propriétaire et groupe rwx, autres r-x).</button>
+        <button class="opt" data-correct="1">rwxr-x--- (u: rwx, g: r-x, o: aucun droit).</button>
+        <button class="opt">rw-r----- (propriétaire rw, groupe r, autres aucun droit).</button>
+        <button class="opt">rwxr-xr-x (propriétaire rwx, groupe et autres r-x).</button>
+      </div>
+      <div class="q__exp">
+        <div>7 = rwx (4+2+1), 5 = r-x (4+1), 0 = --- : chmod 750 donne rwxr-x--- (Diapo 11).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« rwxrwxr-x (propriétaire et groupe rwx, autres… »</span> Faux : rwxrwxr-x correspond au mode octal 775, pas 750.</li>
+        <li><span class="q__refut-label">« rw-r----- (propriétaire rw, groupe r, autres… »</span> Faux : rw-r----- correspond au mode octal 640 car aucun bit d’exécution n’est présent.</li>
+        <li><span class="q__refut-label">« rwxr-xr-x (propriétaire rwx, groupe et autres… »</span> Faux : rwxr-xr-x correspond au mode octal 755 et laisse les autres lire et exécuter.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Pourquoi la Diapo 14 range-t-elle chmod 777 dans les commandes à ne jamais faire ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Tous les utilisateurs du système obtiennent lecture, écriture et exécution.</button>
+        <button class="opt">Le fichier serait supprimé définitivement dès que le groupe propriétaire est vide.</button>
+        <button class="opt">Seul l’administrateur root perdrait l’accès au bit setgid sur le répertoire.</button>
+        <button class="opt">Aucun script Bash ne pourrait plus être exécuté par son propre propriétaire.</button>
+      </div>
+      <div class="q__exp">
+        <div>chmod 777 ouvre la porte à tous les utilisateurs (u, g et o ont rwx) et compromet la sécurité (Diapo 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Le fichier serait supprimé définitivement… »</span> Faux : chmod modifie uniquement les bits de permission et ne supprime jamais un fichier.</li>
+        <li><span class="q__refut-label">« Seul l’administrateur root perdrait l’accès… »</span> Faux : 777 concerne les droits rwx de base et ne bloque en rien root.</li>
+        <li><span class="q__refut-label">« Aucun script Bash ne pourrait plus… »</span> Faux : au contraire, 777 accorde le droit d’exécution à tout le monde, y compris le propriétaire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Quelle bonne pratique la Diapo 14 recommande-t-elle pour organiser l’accès à des ressources partagées ?</p>
+      <div class="opts">
+        <button class="opt">Attribuer le droit 777 à chaque dossier commun pour éviter les appels au support.</button>
+        <button class="opt">Donner le mot de passe root aux chefs de projet pour qu’ils copient les fichiers.</button>
+        <button class="opt">Placer tous les fichiers d’équipe dans /etc/shadow pour les protéger.</button>
+        <button class="opt" data-correct="1">S’appuyer sur des groupes plutôt que de multiplier des permissions individuelles.</button>
+      </div>
+      <div class="q__exp">
+        <div>La Diapo 14 recommande d’utiliser des groupes plutôt que des permissions individuelles.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Attribuer le droit 777 à chaque… »</span> Faux : chmod 777 est explicitement cité dans les erreurs à éviter absolument.</li>
+        <li><span class="q__refut-label">« Donner le mot de passe root… »</span> Faux : partager le mot de passe root détruit l’isolation des tâches et la traçabilité individuelle (Diapo 2).</li>
+        <li><span class="q__refut-label">« Placer tous les fichiers d’équipe dans… »</span> Faux : /etc/shadow est un fichier système réservé aux mots de passe, pas un répertoire de travail.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Quelle commande modifie à la fois le propriétaire en alice et le groupe en webdev sur script.sh (Diapo 11) ?</p>
+      <div class="opts">
+        <button class="opt">sudo chgrp alice:webdev script.sh</button>
+        <button class="opt">sudo chmod alice:webdev script.sh</button>
+        <button class="opt" data-correct="1">sudo chown alice:webdev script.sh</button>
+        <button class="opt">sudo usermod alice:webdev script.sh</button>
+      </div>
+      <div class="q__exp">
+        <div>chown utilisateur:groupe fichier modifie simultanément le propriétaire et le groupe (Diapo 11).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« sudo chgrp alice:webdev script.sh »</span> Faux : chgrp ne modifie que le groupe et n’accepte pas un couple utilisateur:groupe.</li>
+        <li><span class="q__refut-label">« sudo chmod alice:webdev script.sh »</span> Faux : chmod modifie les permissions (rwx / octal), jamais le propriétaire ni le groupe.</li>
+        <li><span class="q__refut-label">« sudo usermod alice:webdev script.sh »</span> Faux : usermod agit sur un compte utilisateur, pas sur la propriété d’un fichier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Quel rôle précis joue la commande sudo chgrp dev dossier/ (Diapo 11) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Elle change uniquement le groupe propriétaire du répertoire en dev.</button>
+        <button class="opt">Elle supprime le groupe dev puis recrée le répertoire vide.</button>
+        <button class="opt">Elle active automatiquement le bit setgid sur tous les fichiers du serveur.</button>
+        <button class="opt">Elle ajoute le répertoire dossier/ dans le fichier /etc/group.</button>
+      </div>
+      <div class="q__exp">
+        <div>chgrp change le groupe seul, sans modifier l’utilisateur propriétaire (Diapo 11).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle supprime le groupe dev puis… »</span> Faux : chgrp ne supprime ni le groupe ni le contenu du répertoire.</li>
+        <li><span class="q__refut-label">« Elle active automatiquement le bit setgid… »</span> Faux : l’activation du bit setgid passe par chmod g+s, pas par chgrp.</li>
+        <li><span class="q__refut-label">« Elle ajoute le répertoire dossier/ dans… »</span> Faux : /etc/group recense les groupes et leurs membres, jamais les chemins de dossiers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quel effet produit la commande chmod g+s /srv/web sur un dossier partagé (Diapo 11) ?</p>
+      <div class="opts">
+        <button class="opt">Elle retire le droit d’écriture au groupe sur l’ensemble de /srv/web.</button>
+        <button class="opt" data-correct="1">Elle fait hériter les nouveaux fichiers du groupe du dossier (setgid).</button>
+        <button class="opt">Elle convertit tous les fichiers du dossier en scripts shell exécutables.</button>
+        <button class="opt">Elle chiffre les noms des fichiers pour les utilisateurs hors du groupe sudo.</button>
+      </div>
+      <div class="q__exp">
+        <div>chmod g+s active le bit setgid sur le répertoire : les nouveaux fichiers héritent du groupe du dossier (Diapo 11).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle retire le droit d’écriture… »</span> Faux : le signe + ajoute le bit spécial s au groupe et ne retire aucun droit w.</li>
+        <li><span class="q__refut-label">« Elle convertit tous les fichiers… »</span> Faux : le bit setgid sur un dossier contrôle l’héritage de groupe, pas le droit d’exécution des fichiers.</li>
+        <li><span class="q__refut-label">« Elle chiffre les noms des fichiers… »</span> Faux : chmod n’effectue aucun chiffrement de noms ou de contenus de fichiers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Que configure exactement la commande sudo chage -M 90 utilisateur (Diapo 12) ?</p>
+      <div class="opts">
+        <button class="opt">Elle verrouille définitivement le compte au bout de 90 connexions.</button>
+        <button class="opt">Elle impose un mot de passe d’au moins 90 caractères dans PAM.</button>
+        <button class="opt">Elle crée un dossier personnel de 90 mégaoctets sous /home.</button>
+        <button class="opt" data-correct="1">Elle fixe à 90 jours la durée maximale avant expiration du mot de passe.</button>
+      </div>
+      <div class="q__exp">
+        <div>chage -M 90 fait expirer le mot de passe au bout de 90 jours (Diapo 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle verrouille définitivement le compte… »</span> Faux : chage -M compte une durée en jours dans /etc/shadow, pas un nombre de connexions.</li>
+        <li><span class="q__refut-label">« Elle impose un mot de passe… »</span> Faux : la longueur minimale du mot de passe relève de PAM (minlen), pas de chage -M.</li>
+        <li><span class="q__refut-label">« Elle crée un dossier personnel… »</span> Faux : chage ne gère aucun quota disque ni création de répertoire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Quelle commande force un utilisateur à changer son mot de passe dès sa prochaine connexion (Diapo 12) ?</p>
+      <div class="opts">
+        <button class="opt">Verrouiller le compte avec sudo passwd -l utilisateur</button>
+        <button class="opt" data-correct="1">Expirer le secret via sudo passwd -e utilisateur</button>
+        <button class="opt">Limiter l’âge à 90 jours avec sudo chage -M 90 utilisateur</button>
+        <button class="opt">Restreindre le fichier avec sudo chmod 700 /etc/shadow</button>
+      </div>
+      <div class="q__exp">
+        <div>passwd -e (expire) met le 3e champ de /etc/shadow à 0 et force le changement au prochain login (Diapo 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Verrouiller le compte avec sudo passwd… »</span> Faux : passwd -l verrouille le compte (préfixe !) et empêche la connexion par mot de passe.</li>
+        <li><span class="q__refut-label">« Limiter l’âge à 90 jours avec… »</span> Faux : chage -M 90 fixe une validité maximale de 90 jours mais n’impose pas un renouvellement immédiat dès le prochain login.</li>
+        <li><span class="q__refut-label">« Restreindre le fichier avec sudo chmod… »</span> Faux : modifier les permissions de /etc/shadow ne force aucun utilisateur à changer son mot de passe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Que fait la commande sudo passwd -l utilisateur sur /etc/shadow (Diapo 12) ?</p>
+      <div class="opts">
+        <button class="opt">Elle affiche en clair le dernier mot de passe saisi par l’utilisateur.</button>
+        <button class="opt">Elle supprime la ligne du compte dans /etc/passwd et /etc/shadow.</button>
+        <button class="opt" data-correct="1">Elle verrouille le compte en préfixant son empreinte de mot de passe par « ! ».</button>
+        <button class="opt">Elle allonge automatiquement la durée de validité à 99999 jours.</button>
+      </div>
+      <div class="q__exp">
+        <div>passwd -l verrouille le compte en plaçant « ! » devant son empreinte dans /etc/shadow (Diapos 10 et 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Elle affiche en clair le dernier… »</span> Faux : un mot de passe haché dans /etc/shadow n’est jamais récupérable ni affiché en clair.</li>
+        <li><span class="q__refut-label">« Elle supprime la ligne du compte… »</span> Faux : verrouiller un compte conserve ses entrées système et ses fichiers personnels.</li>
+        <li><span class="q__refut-label">« Elle allonge automatiquement la durée… »</span> Faux : c’est chage -M qui modifie la durée maximale de validité, pas passwd -l.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Dans la ligne PAM password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1 (Diapo 12), que signifie ucredit=-1 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Exiger au moins une lettre majuscule dans le mot de passe.</button>
+        <button class="opt">Interdire toute lettre majuscule dans le mot de passe choisi.</button>
+        <button class="opt">Limiter le compte à une seule session utilisateur simultanée.</button>
+        <button class="opt">Retirer un point de longueur au mot de passe pour chaque chiffre.</button>
+      </div>
+      <div class="q__exp">
+        <div>Dans pam_pwquality.so, ucredit=-1 impose au moins 1 lettre majuscule (uppercase) (Diapo 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Interdire toute lettre majuscule dans… »</span> Faux : une valeur négative dans pam_pwquality.so exprime un minimum obligatoire, jamais une interdiction.</li>
+        <li><span class="q__refut-label">« Limiter le compte à une seule… »</span> Faux : pam_pwquality.so vérifie la robustesse du mot de passe, pas le nombre de sessions ouvertes.</li>
+        <li><span class="q__refut-label">« Retirer un point de longueur… »</span> Faux : un crédit négatif n’enlève pas de longueur ; il impose la présence d’au moins un caractère de la classe.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Dans cette même règle PAM (minlen=12 dcredit=-1 ucredit=-1 lcredit=-1), que contrôle dcredit=-1 (Diapo 12) ?</p>
+      <div class="opts">
+        <button class="opt">Un répertoire personnel obligatoire créé automatiquement sous /home.</button>
+        <button class="opt">Le délai maximal d’un jour avant suppression du compte expiré.</button>
+        <button class="opt" data-correct="1">La présence obligatoire d’au moins un chiffre dans le mot de passe.</button>
+        <button class="opt">L’obligation de changer le mot de passe tous les douze jours.</button>
+      </div>
+      <div class="q__exp">
+        <div>dcredit=-1 (digit credit) exige au moins un chiffre dans le mot de passe (Diapo 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un répertoire personnel obligatoire créé… »</span> Faux : la création du dossier personnel est gérée par useradd -m, sans rapport avec PAM.</li>
+        <li><span class="q__refut-label">« Le délai maximal d’un jour avant… »</span> Faux : l’expiration du compte est gérée par usermod -e, pas par dcredit.</li>
+        <li><span class="q__refut-label">« L’obligation de changer… »</span> Faux : la périodicité de changement relève de chage -M, pas de pam_pwquality.so.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Parmi ces quatre mots de passe fictifs, lequel respecte minlen=12 dcredit=-1 ucredit=-1 lcredit=-1 (Diapo 12) ?</p>
+      <div class="opts">
+        <button class="opt">Linux2026</button>
+        <button class="opt">portailweb2026</button>
+        <button class="opt">RESEAUB3LINUX2026</button>
+        <button class="opt" data-correct="1">ReseauB3Linux26</button>
+      </div>
+      <div class="q__exp">
+        <div>ReseauB3Linux26 compte 15 caractères (≥ 12) et contient majuscules, minuscules et chiffres (Diapo 12).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Linux2026 »</span> Faux : Linux2026 ne compte que 9 caractères, ce qui échoue sur minlen=12.</li>
+        <li><span class="q__refut-label">« portailweb2026 »</span> Faux : portailweb2026 ne contient aucune majuscule et échoue sur ucredit=-1.</li>
+        <li><span class="q__refut-label">« RESEAUB3LINUX2026 »</span> Faux : RESEAUB3LINUX2026 ne contient aucune minuscule et échoue sur lcredit=-1.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
-</section>
-
-  <section class="sec">
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx3-c2-e1" data-lab
-     data-exercise="lx3-c2-e1"
-     data-language="shell"
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx3-c2-e4" data-lab
+     data-exercise="lx3-c2-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="SERVICE_DEF name=api.service desc=&quot;Backend API&quot; exec_start=/usr/bin/python3 wanted_by=multi-user.target">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c2-e1) — Validateur d’unité de service Systemd ([Unit], [Service], [Install])
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="Mode octal correspondant à rwxr-xr-x">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c2-e4) — Permissions rwx, octal et danger de 777
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Association octal → rwx]
+# Données : Reliez chaque mode octal à sa chaîne de 9 caractères (une chaîne est un intrus).
+# @widget:assoc {"left":["750","640","700"],"right":["rwx------","rwxrwxrwx","rwxr-x---","rw-r-----"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Code octal pour rw-r--r--]
+# Données : Quel code octal à trois chiffres correspond à propriétaire rw-, groupe r-- et autres r-- ?
+A_COMPLETER
+
+[Cas 3 — Pourquoi bannir chmod 777 (Diapo 14) ?]
+# Données : Choisissez la conséquence exacte de chmod 777 sur un fichier ou un dossier.
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Il retire tous les droits au propriétaire et bloque root","Il ouvre la lecture, l’écriture et l’exécution à tous les utilisateurs du système","Il chiffre automatiquement le fichier dans /etc/shadow","Il supprime définitivement le groupe propriétaire du fichier"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Validateur d’unité de service Systemd ([Unit], [Service], [Install])</h3>
+    <h3 class="lab__title">Exercice 1 — Traduire des permissions octales et identifier le danger de chmod 777</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Vérifier la conformité syntaxique et la validité des directives d’un fichier de service Systemd.</p>
-    <div class="lab__brief"><p>Sous Linux, <strong>Systemd</strong> (PID 1) orchestre le démarrage des démons via des fichiers déclaratifs d'unités (<code>.service</code>) placés dans <code>/etc/systemd/system/</code> ou <code>/lib/systemd/system/</code>.<br><br>
-Pour ce simulateur, contrôlez les champs dans cet ordre et affichez seulement la première erreur :<br>
-1. <code>Description</code> doit être renseignée (sinon <code>DESCRIPTION_MANQUANTE</code>).<br>
-2. <code>ExecStart</code> doit commencer par <code>/</code>, indiquant un chemin absolu (sinon <code>EXECSTART_RELATIF</code>).<br>
-3. <code>WantedBy</code> doit être renseigné (sinon <code>WANTEDBY_MANQUANT</code>).<br>
-Dans les données de cet exercice, une valeur vide ou <code>NONE</code> représente un champ absent. Le simulateur ne vérifie ni l'existence du fichier exécutable ni celle de la cible, par exemple <code>multi-user.target</code>.<br><br>
-Le script Bash lit les paramètres sur l’entrée standard (stdin).<br><br>
-Pour chaque service, afficher :<br>
-<code>SERVICE_VALIDATION name={name} valid={OUI|NON} error={OK|motif_erreur}</code></p></div>
+    <p class="lab__formative-notice" id="lx3-c2-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque mode octal à sa représentation rwx. Cas 2 : saisissez le nombre octal à trois chiffres. Cas 3 : sélectionnez la raison exacte qui rend chmod 777 dangereux.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous vérifiez les droits posés sur des scripts d’administration avant mise en production (Diapos 11 et 14).</p>
+<p><strong>Donnée.</strong> Cas 1 : trois modes octaux (750, 640, 700) à associer à quatre chaînes de droits rwx dont un intrus. Cas 2 : un fichier de documentation doit donner rw- au propriétaire, r-- au groupe et r-- aux autres ; quel nombre octal à trois chiffres appliquez-vous ? Cas 3 : pourquoi la Diapo 14 classe-t-elle chmod 777 parmi les commandes à ne jamais utiliser ?</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque mode octal à sa représentation rwx. Cas 2 : saisissez le nombre octal à trois chiffres. Cas 3 : sélectionnez la raison exacte qui rend chmod 777 dangereux.</p>
+<p><strong>Exemple.</strong> Pour rwxr-xr-x (7 = 4+2+1, 5 = 4+1, 5 = 4+1), le mode octal est 755. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois modes octaux sont reliés à leur chaîne rwx, le code octal demandé est exact et le risque de chmod 777 est identifié.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>SERVICE_DEF name=api.service desc="Backend API" exec_start=/usr/bin/python3 wanted_by=multi-user.target</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>SERVICE_VALIDATION name=api.service valid=OUI error=OK</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Mode octal correspondant à rwxr-xr-x</pre></div>
     </div>
-    <p class="lab__note">Toutes les directives sont valides et le chemin d’exécutable est absolu.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Vérifier les critères dans l’ordre : Description non vide, ExecStart commençant par "/", WantedBy non vide.</li>
-        <li>Dès qu’une règle est violée, valid=NON avec l’erreur correspondante.</li>
-        <li>1. Description vide : DESCRIPTION_MANQUANTE. 2. ExecStart relatif : EXECSTART_RELATIF. 3. WantedBy absent : WANTEDBY_MANQUANT. 4. Aucune violation : valid=OUI et error=OK.</li>
+        <li>Chaque chiffre octal est la somme des poids : lecture r = 4, écriture w = 2, exécution x = 1.</li>
+        <li>Calculez quels droits correspondent au chiffre 7 lorsqu’il est répété sur chacune des trois classes u, g et o.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx3-c2-e2" data-lab
-     data-exercise="lx3-c2-e2"
-     data-language="shell"
+<div class="lab" id="lx3-c2-e5" data-lab
+     data-exercise="lx3-c2-e5"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;amina&quot;,&quot;host&quot;:&quot;srv-p1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/srv&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\namina:x:1000:1000:Amina Diop:/home/amina:/bin/bash\nlucas:x:1031:1031:Lucas Kone:/home/lucas:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/shadow&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:*:19500:0:99999:7:::\namina:$y$sel$hashamina:19810:0:99999:7:::\nlucas:$y$sel$hashlucas:19820:0:99999:7:::\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;shadow&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:amina\namina:x:1000:\nlucas:x:1031:\nprojweb:x:1760:amina,lucas\nops:x:1770:amina\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/amina&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;amina&quot;,&quot;group&quot;:&quot;amina&quot;},&quot;/home/lucas&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;lucas&quot;,&quot;group&quot;:&quot;lucas&quot;},&quot;/srv/portail&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/srv/portail/backup_app.sh&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;#!/bin/bash\necho ok\n&quot;,&quot;mode&quot;:&quot;777&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;chown&quot;,&quot;chgrp&quot;,&quot;chmod&quot;,&quot;ls&quot;]}"
      data-height="300"
-     data-stdin="UNIT_DEP name=db.service requires=NONE&#10;UNIT_DEP name=web.service requires=db.service">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c2-e2) — Résolveur de dépendances et détection de cycles Systemd
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer le résultat.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Propriétaire lucas et groupe projweb sur /srv/portail/backup_app.sh
+# 2. Groupe ops sur /srv/portail  3. Droits 750 sur /srv/portail/backup_app.sh
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Résolveur de dépendances et détection de cycles Systemd</h3>
+    <h3 class="lab__title">Exercice 2 — Terminal : corriger propriétaire, groupe et permissions d’un script partagé</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Réalisez en administrateur les trois corrections : attribuer /srv/portail/backup_app.sh au propriétaire lucas et au groupe projweb ; passer uniquement le groupe du dossier /srv/portail à ops avec chgrp ; appliquer les droits 750 sur /srv/portail/backup_app.sh.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Le dossier /srv/portail et le script /srv/portail/backup_app.sh ont été déposés avec des droits trop ouverts ou un mauvais propriétaire (Diapos 11 et 14).</p>
+<p><strong>Donnée.</strong> Vous êtes connecté en tant que amina (sudo). Le compte lucas et les groupes projweb et ops existent sur la machine.</p>
+<p><strong>Attendu.</strong> Réalisez en administrateur les trois corrections : attribuer /srv/portail/backup_app.sh au propriétaire lucas et au groupe projweb ; passer uniquement le groupe du dossier /srv/portail à ops avec chgrp ; appliquer les droits 750 sur /srv/portail/backup_app.sh.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, pour confier /srv/app/run.sh à rita:equipev en mode 750 et passer le groupe de /srv/app à equipev, on utilise sudo chown, sudo chgrp et sudo chmod. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> /srv/portail/backup_app.sh appartient à lucas:projweb en mode 750 et /srv/portail a pour groupe ops.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ sudo chown rita:equipev /srv/app/run.sh
+paul@demo-voisin:~$ sudo chgrp equipev /srv/app
+paul@demo-voisin:~$ sudo chmod 750 /srv/app/run.sh</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>chown utilisateur:groupe fichier change le propriétaire et le groupe en une seule commande.</li>
+        <li>chgrp groupe dossier ne modifie que le groupe ; chmod 750 pose rwxr-x---.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c2-e6" data-lab
+     data-exercise="lx3-c2-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Groupe hérité dans un dossier setgid appartenant à equipe">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c2-e6) — Bit setgid sur un répertoire partagé
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Effet du bit setgid sur un répertoire (Diapo 11)]
+# Données : On active le bit setgid sur le dossier /srv/portail (dont le groupe est projweb).
+# Données : Quel comportement s’applique aux nouveaux fichiers créés dans ce dossier ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Ils deviennent automatiquement exécutables par tous les utilisateurs","Ils héritent automatiquement du groupe du répertoire parent au lieu du groupe primaire de l’auteur","Ils appartiennent automatiquement à root même si un utilisateur ordinaire les crée","Ils sont supprimés automatiquement dès que l’auteur se déconnecte"]}
+A_COMPLETER
+
+[Cas 2 — Argument symbolique passé à chmod]
+# Données : Quel argument symbolique (3 caractères) active le bit setgid avec chmod ?
+A_COMPLETER
+
+[Cas 3 — Groupe hérité par un fichier créé par lucas]
+# Données : Le dossier /srv/portail appartient au groupe projweb avec setgid actif. lucas (groupe primaire lucas) y crée index.html.
+# Données : Quel est le nom du groupe du fichier index.html ?
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Analyser l’héritage de groupe (bit setgid) sur un dossier partagé</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx3-c2-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : choisissez l’effet exact du bit setgid sur un répertoire. Cas 2 : saisissez l’argument symbolique de chmod (trois caractères). Cas 3 : saisissez le nom du groupe hérité par le nouveau fichier.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Plusieurs développeurs membres du groupe projweb déposent des fichiers dans /srv/portail. Sans réglage particulier, chaque nouveau fichier prend le groupe primaire de son auteur, ce qui bloque les collègues (Diapo 11).</p>
+<p><strong>Donnée.</strong> Cas 1 : quel est l’effet du bit setgid posé sur le répertoire /srv/portail ? Cas 2 : quelle option symbolique passe-t-on à chmod pour activer ce bit sur le groupe ? Cas 3 : lucas (groupe primaire lucas, membre secondaire de projweb) crée un nouveau fichier dans /srv/portail une fois le groupe du dossier passé à projweb et le bit setgid activé ; quel groupe hérite le nouveau fichier ?</p>
+<p><strong>Attendu.</strong> Cas 1 : choisissez l’effet exact du bit setgid sur un répertoire. Cas 2 : saisissez l’argument symbolique de chmod (trois caractères). Cas 3 : saisissez le nom du groupe hérité par le nouveau fichier.</p>
+<p><strong>Exemple.</strong> Sur un dossier partagé dont le groupe est equipe avec setgid actif, un nouveau fichier créé par un membre d’equipe prend automatiquement equipe comme groupe. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le mécanisme d’héritage du groupe par setgid est reconnu, l’argument symbolique de chmod est exact et le groupe hérité est correctement déterminé.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Groupe hérité dans un dossier setgid appartenant à equipe</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez le bloc 2 (Diapo 11) sur le comportement d’un répertoire portant le bit spécial setgid.</li>
+        <li>L’argument symbolique de chmod combine la classe groupe (g), le signe + et la lettre du bit spécial.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c2-e7" data-lab
+     data-exercise="lx3-c2-e7"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;amina&quot;,&quot;host&quot;:&quot;srv-pw1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/srv&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\namina:x:1000:1000:Amina Diop:/home/amina:/bin/bash\nsami:x:1032:1032:Sami Taha:/home/sami:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/shadow&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:*:19500:0:99999:7:::\namina:$y$sel$hashamina:19810:0:99999:7:::\nsami:$y$sel$hashsami:19820:0:99999:7:::\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;shadow&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:amina\namina:x:1000:\nsami:x:1032:\nstudio:x:1780:sami\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/amina&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;amina&quot;,&quot;group&quot;:&quot;amina&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;chage&quot;,&quot;passwd&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer le résultat.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Validité maximale 90 jours pour sami  2. Forcer le changement au prochain login
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 4 — Terminal : limiter la durée de vie d’un mot de passe et forcer son renouvellement</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Analyser le graphe de dépendances d’unités et détecter les dépendances circulaires bloquantes (deadlocks).</p>
-    <div class="lab__brief"><p>Systemd gère les dépendances entre unités via les directives <code>Requires=</code> (dépendance forte) et <code>Wants=</code> (dépendance faible). Si deux unités se requièrent mutuellement de manière circulaire, Systemd rencontre une dépendance cyclique et doit casser le lien ou échouer le démarrage.<br><br>
-Le script Bash lit les paramètres sur l’entrée standard (stdin).<br><br>
-Règles :<br>
-1. Auto-dépendance (A requiert A) : <code>cycle=OUI reason=AUTO_DEPENDANCE</code>.<br>
-2. Cycle direct à deux unités (A requiert B et B requiert A) : <code>cycle=OUI reason=CYCLE_DIRECT</code>.<br>
-3. Dépendance saine ou sans dépendance (NONE) : <code>cycle=NON reason=OK</code>.<br><br>
-Pour chaque unité, afficher :<br>
-<code>DEP_CHECK unit={name} cycle={OUI|NON} reason={OK|motif}</code></p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> En administrateur, limitez l’âge maximal du mot de passe de sami à 90 jours avec chage, puis forcez le changement de mot de passe de sami au prochain login avec passwd.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> La politique de sécurité impose au compte sami de renouveler son mot de passe tous les 90 jours et d’en choisir un nouveau dès sa prochaine connexion (Diapo 12).</p>
+<p><strong>Donnée.</strong> Vous êtes connecté en tant que amina (sudo). Le compte sami existe dans /etc/shadow.</p>
+<p><strong>Attendu.</strong> En administrateur, limitez l’âge maximal du mot de passe de sami à 90 jours avec chage, puis forcez le changement de mot de passe de sami au prochain login avec passwd.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, pour imposer une expiration à 60 jours puis un renouvellement immédiat au compte rita, on exécute sudo chage -M 60 rita puis sudo passwd -e rita. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Dans /etc/shadow, la ligne de sami indique 0 au 3e champ (changement forcé) et 90 au 5e champ (validité maximale de 90 jours).</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>UNIT_DEP name=db.service requires=NONE
-UNIT_DEP name=web.service requires=db.service</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>DEP_CHECK unit=db.service cycle=NON reason=OK
-DEP_CHECK unit=web.service cycle=NON reason=OK</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ sudo chage -M 60 rita
+paul@demo-voisin:~$ sudo passwd -e rita
+passwd: informations d'expiration du mot de passe modifiées.</pre></div>
     </div>
-    <p class="lab__note">Arborescence linéaire saine sans boucle.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Stocker l’association {nom: requires} dans un dictionnaire.</li>
-        <li>Vérifier si requires == nom (auto-dépendance).</li>
-        <li>Vérifier si target a pour requires le nom courant (cycle à deux).</li>
+        <li>L’option -M (majuscule) de chage fixe la durée maximale de validité du mot de passe en jours.</li>
+        <li>L’option -e (expire) de passwd force le changement au prochain login en mettant le 3e champ de /etc/shadow à 0.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx3-c2-e3" data-lab
-     data-exercise="lx3-c2-e3"
-     data-language="shell"
+<div class="lab" id="lx3-c2-e8" data-lab
+     data-exercise="lx3-c2-e8"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;amina&quot;,&quot;host&quot;:&quot;srv-sec1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/srv&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\namina:x:1000:1000:Amina Diop:/home/amina:/bin/bash\nchloe:x:1033:1033:Chloe Bamba:/home/chloe:/bin/bash\nidriss:x:1034:1034:Idriss Fall:/home/idriss:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/shadow&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:*:19500:0:99999:7:::\namina:$y$sel$hashamina:19810:0:99999:7:::\nchloe:$y$sel$hashchloe:19820:0:90:7:::\nidriss:$y$sel$hashidriss:19825:0:90:7:::\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;shadow&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:amina\namina:x:1000:\nchloe:x:1033:\nidriss:x:1034:\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/amina&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;amina&quot;,&quot;group&quot;:&quot;amina&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;passwd&quot;,&quot;usermod&quot;,&quot;cat&quot;]}"
      data-height="300"
-     data-stdin="JOURNAL id=1 priority=6 unit=sshd.service msg=&quot;Server listening on port 22&quot;">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c2-e3) — Parseur et filtreur d’événements Systemd Journald
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer le résultat.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Verrouiller chloe  2. Expirer idriss au 2026-10-31
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Parseur et filtreur d’événements Systemd Journald</h3>
+    <h3 class="lab__title">Exercice 5 — Terminal : verrouiller un compte et programmer une date d’expiration</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> En administrateur, verrouillez le mot de passe du compte chloe avec passwd, puis programmez la date d’expiration du compte idriss au 2026-10-31 avec usermod.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous gérez deux départs : le poste de chloe a été perdu (verrouillage immédiat, Diapo 12), et la mission d’idriss se termine le 31 octobre 2026 (expiration de compte vue au Ch. 1, Diapo 5).</p>
+<p><strong>Donnée.</strong> Vous êtes connecté en tant que amina (sudo). Les comptes chloe et idriss sont actifs dans /etc/shadow.</p>
+<p><strong>Attendu.</strong> En administrateur, verrouillez le mot de passe du compte chloe avec passwd, puis programmez la date d’expiration du compte idriss au 2026-10-31 avec usermod.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, pour verrouiller rita et fixer la fin de compte au 2027-03-15, on lance sudo passwd -l rita et sudo usermod -e 2027-03-15 rita. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Dans /etc/shadow, l’empreinte de chloe commence par « ! » et le 8e champ d’idriss porte la date d’expiration du 2026-10-31.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ sudo passwd -l rita
+passwd: informations d'expiration du mot de passe modifiées.
+paul@demo-voisin:~$ sudo usermod -e 2027-03-15 rita</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>passwd -l (lock) place un « ! » devant l’empreinte dans /etc/shadow sans supprimer le compte ni ses fichiers.</li>
+        <li>usermod -e AAAA-MM-JJ (Diapo 5) inscrit la date d’expiration du compte dans le 8e champ de /etc/shadow.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c2-e9" data-lab
+     data-exercise="lx3-c2-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Mot de passe de 10 caractères avec minlen=16">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c2-e9) — Analyse de pam_pwquality.so (Diapo 12)
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Signification des paramètres pam_pwquality.so]
+# Données : Ligne : password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1
+# Données : Associez chaque paramètre à sa règle (un choix est un intrus).
+# @widget:assoc {"left":["minlen=12","dcredit=-1","ucredit=-1","lcredit=-1"],"right":["Au moins 1 lettre minuscule obligatoire","Expiration du mot de passe tous les 12 jours","Au moins 12 caractères au total","Au moins 1 lettre majuscule obligatoire","Au moins 1 chiffre obligatoire"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Quel mot de passe satisfait la règle ?]
+# Données : Choisissez le seul mot de passe conforme à minlen=12 dcredit=-1 ucredit=-1 lcredit=-1.
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["LinuxB3!","administration2026","ADMINISTRATION2026","ServeurLinux2026"]}
+A_COMPLETER
+
+[Cas 3 — Pourquoi « reseau2026web » est-il rejeté ?]
+# Données : Longueur = 13 caractères, contient des minuscules et des chiffres.
+# Données : Quelle exigence manque-t-il ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Il contient moins de 12 caractères (minlen=12)","Il ne contient aucune lettre majuscule (ucredit=-1)","Il ne contient aucun chiffre (dcredit=-1)","Il ne contient aucune lettre minuscule (lcredit=-1)"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Décoder et appliquer une règle PAM pam_pwquality.so</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx3-c2-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque paramètre à l’exigence correspondante. Cas 2 : sélectionnez le mot de passe conforme. Cas 3 : choisissez la cause exacte du rejet.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous vérifiez la configuration PAM de complexité des mots de passe tirée du support (Diapo 12) : « password requisite pam_pwquality.so minlen=12 dcredit=-1 ucredit=-1 lcredit=-1 ».</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre paramètres de cette ligne (minlen=12, dcredit=-1, ucredit=-1, lcredit=-1) à relier à leurs exigences exactes (avec un intrus). Cas 2 : parmi quatre candidats fictifs, choisissez le seul mot de passe qui satisfait cette ligne PAM. Cas 3 : pourquoi le mot de passe « reseau2026web » est-il rejeté par cette règle ?</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque paramètre à l’exigence correspondante. Cas 2 : sélectionnez le mot de passe conforme. Cas 3 : choisissez la cause exacte du rejet.</p>
+<p><strong>Exemple.</strong> Avec minlen=16, un mot de passe de 10 caractères est refusé car sa longueur est inférieure au minimum exigé. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Chaque option PAM est correctement reliée à sa règle, le mot de passe conforme est identifié et le motif de rejet est exact.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Mot de passe de 10 caractères avec minlen=16</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Dans pam_pwquality.so, un crédit négatif (-1) impose au moins un caractère de la catégorie désignée par la première lettre (d, u ou l).</li>
+        <li>Vérifiez les quatre critères un par un : longueur minimale et présence de chaque classe de caractères exigée.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c2-e10" data-lab
+     data-exercise="lx3-c2-e10"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;amina&quot;,&quot;host&quot;:&quot;srv-ops1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/srv&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\namina:x:1000:1000:Amina Diop:/home/amina:/bin/bash\nnora:x:1035:1035:Nora Bako:/home/nora:/bin/bash\nidriss:x:1034:1034:Idriss Fall:/home/idriss:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/shadow&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:*:19500:0:99999:7:::\namina:$y$sel$hashamina:19810:0:99999:7:::\nnora:$y$sel$hashnora:19830:0:99999:7:::\nidriss:$y$sel$hashidriss:19825:0:99999:7:::\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;shadow&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nsudo:x:27:amina\namina:x:1000:\nnora:x:1035:\nidriss:x:1034:\ncompta2:x:1790:amina,nora\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/home/amina&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;amina&quot;,&quot;group&quot;:&quot;amina&quot;},&quot;/srv/portail&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;750&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;compta2&quot;},&quot;/srv/portail/sync_data.sh&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;#!/bin/bash\necho sync\n&quot;,&quot;mode&quot;:&quot;777&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;chown&quot;,&quot;chgrp&quot;,&quot;chmod&quot;,&quot;chage&quot;,&quot;passwd&quot;,&quot;ls&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer le résultat.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Propriété nora:compta2 et mode 750 sur /srv/portail/sync_data.sh
+# 2. Politique mot de passe nora (60 jours + renouvellement)  3. Verrouillage idriss
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 7 — Terminal : durcir un script partagé et la politique des comptes d’exploitation</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Classer les journaux binaires Systemd Journald selon les priorités Syslog RFC 5424 et isoler les incidents critiques.</p>
-    <div class="lab__brief"><p>Le démon <code>systemd-journald</code> centralise les logs du noyau, des services et de l'espace utilisateur dans un format binaire structuré indexé.<br><br>
-Le script Bash lit sur l’entrée standard (stdin) zéro ou plusieurs lignes <code>JOURNAL id=&lt;id&gt; priority=&lt;0..7&gt; unit=&lt;service&gt; msg=&lt;message&gt;</code>.<br><br>
-Échelle de sévérité Syslog (RFC 5424) :<br>
-- 0 : <code>EMERGENCY</code><br>
-- 1 : <code>ALERT</code><br>
-- 2 : <code>CRITICAL</code><br>
-- 3 : <code>ERROR</code><br>
-- 4 : <code>WARNING</code><br>
-- 5 : <code>NOTICE</code><br>
-- 6 : <code>INFO</code><br>
-- 7 : <code>DEBUG</code><br><br>
-Critère d'alerte : si <code>priority &le; 3</code>, l'événement est considéré comme critique (<code>SEVERITY_ALERT=OUI</code>), sinon (<code>SEVERITY_ALERT=NON</code>).<br><br>
-Pour chaque log, afficher :<br>
-<code>JOURNAL_AUDIT id={id} unit={unit} level={LABEL} alert={SEVERITY_ALERT}</code></p></div>
+    <p class="lab__goal"><strong>Objectif :</strong> Réalisez en administrateur les cinq opérations : attribuer /srv/portail/sync_data.sh à nora:compta2 ; poser les droits 750 sur ce script ; imposer à nora une validité maximale de 60 jours sur son mot de passe ; forcer le renouvellement du mot de passe de nora au prochain login ; verrouiller le compte idriss.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Avant la mise en production du serveur d’exploitation, vous corrigez les droits d’un script laissé en 777, imposez la rotation de mot de passe à nora et verrouillez le compte d’idriss parti de l’équipe (Diapos 11, 12 et 14).</p>
+<p><strong>Donnée.</strong> Vous êtes connecté en tant que amina (sudo). Le script /srv/portail/sync_data.sh existe et les comptes nora et idriss sont présents dans /etc/shadow.</p>
+<p><strong>Attendu.</strong> Réalisez en administrateur les cinq opérations : attribuer /srv/portail/sync_data.sh à nora:compta2 ; poser les droits 750 sur ce script ; imposer à nora une validité maximale de 60 jours sur son mot de passe ; forcer le renouvellement du mot de passe de nora au prochain login ; verrouiller le compte idriss.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, une remise en conformité combine un changement de propriétaire/groupe, un resserrement des droits octaux, une limite de validité et les actions sur les comptes dans /etc/shadow. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> /srv/portail/sync_data.sh appartient à nora:compta2 en mode 750 ; /etc/shadow reflète 0 et 60 pour nora et le verrou « ! » pour idriss.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>JOURNAL id=1 priority=6 unit=sshd.service msg="Server listening on port 22"</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>JOURNAL_AUDIT id=1 unit=sshd.service level=INFO alert=NON</pre></div>
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ sudo chown rita:equipev /srv/app/job.sh
+paul@demo-voisin:~$ sudo chmod 750 /srv/app/job.sh
+paul@demo-voisin:~$ sudo chage -M 30 rita
+paul@demo-voisin:~$ sudo passwd -e rita
+passwd: informations d'expiration du mot de passe modifiées.</pre></div>
     </div>
-    <p class="lab__note">Priorité 6 (INFO), événement informatif standard.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Utiliser une table de correspondance associant les entiers 0..7 à leur libellé.</li>
-        <li>Comparer la priorité numérique pour déterminer le statut d’alerte.</li>
-        <li>1. Associer la priorité 0 à 7 à son libellé RFC 5424. 2. Priorité inférieure ou égale à 3 : alert=OUI, sinon NON. 3. Afficher la ligne JOURNAL_AUDIT.</li>
+        <li>Corrigez d’abord la propriété du script puis restreignez ses permissions en octal (Diapo 11).</li>
+        <li>Pour /etc/shadow, combinez l’outil de durée maximale avec les deux options de passwd vues à la Diapo 12.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Quel est le tout premier processus exécuté dans l’espace utilisateur (User Space) sous un système Linux moderne ?</p>
-      <div class="opts">
-        <button class="opt">bash (PID 100)</button>
-        <button class="opt">sshd (PID 2)</button>
-        <button class="opt">grub2 (PID 0)</button>
-        <button class="opt" data-correct="1">systemd (PID 1)</button>
-      </div>
-      <div class="q__exp">Systemd est lancé par le noyau à l’issue de la phase d’initialisation initramfs via switch_root et reçoit obligatoirement l’identifiant de processus PID 1.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Pourquoi la directive « ExecStart= » d’un service Systemd refuse-t-elle strictement les chemins relatifs ?</p>
-      <div class="opts">
-        <button class="opt">Parce que le système de fichiers ext4 interdit formellement les chemins relatifs dans ses métadonnées</button>
-        <button class="opt">Parce que les chemins relatifs consomment trop de mémoire dans le cache du processeur à chaque démarrage</button>
-        <button class="opt" data-correct="1">Parce que Systemd s’exécute dans un environnement sans variable $PATH prédéfinie pour garantir un déterminisme et une sécurité absolus</button>
-        <button class="opt">Parce que Python refuse catégoriquement de s’exécuter avec des chemins relatifs dans ses scripts</button>
-      </div>
-      <div class="q__exp">Pour éviter qu’un binaire malveillant placé dans un répertoire temporaire ne soit exécuté à la place du démon officiel, Systemd n’utilise pas de $PATH utilisateur et exige des chemins absolus commençant par /.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle directive Systemd permet de spécifier que le service A doit attendre que le service B soit prêt avant de démarrer ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">After=B.service</button>
-        <button class="opt">Requires=B.service</button>
-        <button class="opt">Wants=B.service</button>
-        <button class="opt">WantedBy=B.service</button>
-      </div>
-      <div class="q__exp">La directive After= gère exclusivement l’ordre chronologique : elle ordonne à Systemd d’attendre la fin de l’initialisation de B.service avant de lancer A.service.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans quelle section d’un fichier d’unité Systemd la directive « WantedBy=multi-user.target » doit-elle être placée ?</p>
-      <div class="opts">
-        <button class="opt">[Unit]</button>
-        <button class="opt" data-correct="1">[Install]</button>
-        <button class="opt">[Service]</button>
-        <button class="opt">[Target]</button>
-      </div>
-      <div class="q__exp">WantedBy fait partie de la section [Install] et indique à quelle cible le service doit être rattaché lorsqu’on exécute la commande systemctl enable.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel est le principe de l’activation par socket (Socket Activation) dans Systemd ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Systemd écoute sur le socket dès le boot et ne démarre le démon en mémoire que lorsqu’un client envoie une première requête</button>
-        <button class="opt">Forcer tous les services du système à communiquer obligatoirement par des connexions Wi-Fi chiffrées</button>
-        <button class="opt">Chiffrer systématiquement toutes les communications réseau avec une clé asymétrique RSA de 4096 bits</button>
-        <button class="opt">Désactiver le pare-feu du système pendant toute la durée d’exécution du service concerné</button>
-      </div>
-      <div class="q__exp">La Socket Activation permet à Systemd de créer le socket à l’avance. Le démon n’est instancié que lorsqu’une requête arrive, réduisant la consommation de RAM à froid et parallélisant le boot.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande permet de suivre en temps réel les logs d’un service géré par Journald ?</p>
-      <div class="opts">
-        <button class="opt">cat /var/log/messages | grep mon-service</button>
-        <button class="opt" data-correct="1">journalctl -u mon-service.service -f</button>
-        <button class="opt">tail -f /var/log/daemon.log</button>
-        <button class="opt">dmesg --follow-all</button>
-      </div>
-      <div class="q__exp">L’option -u cible l’unité Systemd et -f (follow) permet de suivre en direct l’ajout de nouvelles lignes de journaux dans la console.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande est impérative après avoir modifié un fichier d’unité dans /etc/systemd/system/ pour que Systemd prenne en compte les changements ?</p>
-      <div class="opts">
-        <button class="opt">systemctl restart all</button>
-        <button class="opt">reboot</button>
-        <button class="opt" data-correct="1">systemctl daemon-reload</button>
-        <button class="opt">update-initramfs -u</button>
-      </div>
-      <div class="q__exp">systemctl daemon-reload force Systemd à relire et recompiler en mémoire tous les fichiers de configuration d’unités du système.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans un fichier d’unité, quelle directive garantit que le service redémarrera automatiquement si son processus plante avec une erreur ?</p>
-      <div class="opts">
-        <button class="opt">Retry=forever</button>
-        <button class="opt">AutoReboot=yes</button>
-        <button class="opt">KeepAlive=true</button>
-        <button class="opt" data-correct="1">Restart=on-failure</button>
-      </div>
-      <div class="q__exp">Restart=on-failure ordonne à Systemd de redémarrer le service uniquement si le processus se termine par un signal ou un code de sortie non-zéro.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>7. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Fournir un chemin d’exécutable relatif dans ExecStart= (ex: node server.js provoquera une erreur immédiate au démarrage).</li>
-      <li>Croire que Requires= suffit pour ordonner le démarrage (sans After=, les deux services démarreront en parallèle au même instant).</li>
-      <li>Créer des dépendances circulaires où deux unités se requièrent mutuellement (Systemd devra casser le lien et échouer le démarrage).</li>
-      <li>Oublier d’exécuter systemctl daemon-reload après avoir modifié un fichier de service sous /etc/systemd/system/.</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.droits-rwx</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.notation-octale</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.propriete</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.setgid</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.chmod-777</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.politique-mot-de-passe</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.pam-pwquality</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chmod</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chown</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chgrp</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.chage</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.chage-M</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.passwd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.passwd-l</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.passwd-e</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>8. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Méthode d’Ingénierie : Création &amp; Durcissement d’une Unité de Service en Production</div>
-    <ol>
-      <li>Étape 1 : Rédiger le fichier dans /etc/systemd/system/mon-app.service avec Description explicite.</li>
-      <li>Étape 2 : Définir un utilisateur non privilégié dédié : User=appuser et Group=appuser.</li>
-      <li>Étape 3 : Spécifier la commande de lancement avec son chemin absolu complet : ExecStart=/usr/bin/python3 /opt/app/main.py.</li>
-      <li>Étape 4 : Configurer le redémarrage automatique en cas de plantage : Restart=on-failure et RestartSec=5s.</li>
-      <li>Étape 5 : Appliquer les directives de bac à sable de sécurité : ProtectSystem=strict, ProtectHome=true, NoNewPrivileges=true.</li>
-      <li>Étape 6 : Recharger la configuration du gestionnaire : systemctl daemon-reload, puis activer au démarrage avec systemctl enable --now mon-app.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>La séquence de démarrage s’enchaîne : UEFI &rarr; GRUB2 &rarr; Noyau/initramfs &rarr; switch_root &rarr; Systemd (PID 1).</li>
-      <li>Systemd est le gestionnaire de système universel organisant les ressources en unités (.service, .socket, .timer, .target).</li>
-      <li>La directive ExecStart d’un service exige obligatoirement un chemin absolu débutant par « / ».</li>
-      <li>Requires/Wants définit la dépendance d’activation, tandis que After/Before définit l’ordre chronologique de démarrage.</li>
-      <li>L’activation par socket (Socket Activation) permet de démarrer des démons à la demande et supprime les temps d’attente.</li>
-      <li>systemd-journald enregistre les logs sous format binaire structuré, consultables et filtrables avec journalctl.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je connais les étapes successives du démarrage d’un système Linux (de l’UEFI à PID 1).</li>
-      <li>Je sais rédiger une unité Systemd complète avec ses sections [Unit], [Service] et [Install].</li>
-      <li>Je comprends la différence fondamentale entre Requires= et After=.</li>
-      <li>Je sais pourquoi l’utilisation de chemins absolus est obligatoire dans ExecStart.</li>
-      <li>Je comprends le mécanisme et les avantages de la Socket Activation.</li>
-      <li>Je sais utiliser journalctl avec les options -u, -p, -b et -f pour diagnostiquer un incident.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>Séquence d’amorçage (UEFI, GRUB2, initramfs)</li><li>Processus d’initialisation PID 1 (Systemd)</li><li>Fichiers d’unités déclaratifs (.service, .socket, .target)</li><li>Dépendances d’activation (Requires, Wants)</li><li>Ordonnancement temporel (After, Before)</li><li>Activation par socket (Socket Activation)</li><li>Drapeaux de redémarrage (Restart=on-failure)</li><li>Journalisation binaire structurée (systemd-journald)</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Difficultés à distinguer Requires= et After= ou écriture de chemins relatifs dans les unités de service.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Compréhension partielle : reprenez les sections où une erreur subsiste et refaites les exercices des niveaux 1 et 2.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Bonne rédaction des unités .service et .socket, utilisation fluide de systemctl et investigation efficace avec journalctl.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Conception avancée de graphes de dépendances sans deadlocks, maîtrise complète de la Socket Activation et durcissement des services via cgroups.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les poids r=4, w=2, x=1 (Bloc 1) et les rôles respectifs de chown, chgrp et chmod g+s (Bloc 2).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Retravaillez la distinction entre chage -M, passwd -l et passwd -e (Bloc 3), puis la convention négative de PAM (Bloc 4).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez les quatre critères de pam_pwquality.so sur des cas limites avant de passer à la suite.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 3, « Délégation sudo / visudo, audit et bonnes pratiques ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Gestion Avancée du Stockage : LVM, RAID Logiciel &amp; Inodes <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : Documentation officielle du noyau Linux (kernel.org), spécifications systemd (Lennart Poettering / Freedesktop), guides de durcissement ANSSI et CIS Benchmarks Linux.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Délégation sudo / visudo, audit et bonnes pratiques <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">
   <div class="cfoot__in">
     <a class="cfoot__brand" href="/">cours.interactifs</a>
-    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux Avancé B3</p>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux B3 — Utilisateurs &amp; Groupes</p>
     <nav class="cfoot__links" aria-label="Liens utiles">
       <a href="/">Tous les cours</a>
       <a href="/epreuves/index.html">Épreuves</a>

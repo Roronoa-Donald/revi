@@ -110,10 +110,13 @@ test('routes : aucun identifiant retiré ne reçoit de progression (submit, reve
   const app = buildApp({ logger: false });
   const cookies = { auth_token: jwt.sign({ userId: 903, jti: 'jti-retired' }, process.env.JWT_SECRET) };
   try {
-    for (const id of Object.keys(aliases.RETIRED_EXERCISES)) {
-      const submit = await app.inject({ method: 'POST', url: '/api/exercise/submit', cookies, payload: { exerciseId: id, code: 'Algorithme X\nDébut\nFin' } });
+    // Raison de la mise à jour (2026-11-23) : avec 21 identifiants retirés (3 b1-algo + 18 b3-linux),
+    // on attribue une IP distincte par itération pour ne pas heurter le rate-limit par IP de Fastify.
+    for (const [idx, id] of Object.keys(aliases.RETIRED_EXERCISES).entries()) {
+      const remoteAddress = `10.99.0.${idx + 1}`;
+      const submit = await app.inject({ method: 'POST', url: '/api/exercise/submit', remoteAddress, cookies, payload: { exerciseId: id, code: 'Algorithme X\nDébut\nFin' } });
       assert.equal(submit.statusCode, 400, `submit ${id} : ${submit.body}`);
-      const reveal = await app.inject({ method: 'POST', url: '/api/exercise/reveal', cookies, payload: { exerciseId: id } });
+      const reveal = await app.inject({ method: 'POST', url: '/api/exercise/reveal', remoteAddress, cookies, payload: { exerciseId: id } });
       assert.equal(reveal.statusCode, 400, `reveal ${id} : ${reveal.body}`);
     }
     const before = (await db.getUserProgressSummary(903)).exercises.length;

@@ -140,8 +140,8 @@ function normalized(value) {
     : '';
 }
 
-test('projection et JSON : champs de correction et notes d’exemple absents pour 947 grilles', testContext => {
-  assert.equal(grids.length, 947); // Vague 2 b1-droit Ch.1..6 : +18 grilles d’analyse (929 + 18 = 947) ; raison : reconstruction V2 des 6 chapitres de b1-droit
+test('projection et JSON : champs de correction et notes d’exemple absents pour 957 grilles', testContext => {
+  assert.equal(grids.length, 957); // Vague 2 b3-linux Ch.1..3 : +10 grilles d’analyse sourcées (947 + 10 = 957) ; raison : reconstruction V2 des 3 chapitres de b3-linux
   let caseCount = 0;
   let exampleCount = 0;
   for (const exercise of grids) {

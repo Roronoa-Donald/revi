@@ -66,7 +66,9 @@ test('le serveur refuse les soumissions mutées (sans preuve valide) sans exécu
   execution.execute = async () => { calls++; throw new Error('exécution interdite'); };
   budget.reset();
   const app = buildApp({ logger: false });
-  const sampleIds = ['py-c1-e1', 'csb2-c1-e1', 'dk2-c1-e1', 'lx3-c1-e1', 'gh3-c1-e1', 'sq-c1-e1', 'sql2-c1-e1', 'sql3-c1-e1'];
+  // Raison de la mise à jour (2026-11-23) : `lx3-c1-e1` (ancien atelier non sourcé) retiré dans aliases.js,
+  // remplacé par `lx3-c1-e6` (premier exercice exécutable `shell-sim` de b3-linux reconstruit en Vague 2).
+  const sampleIds = ['py-c1-e1', 'csb2-c1-e1', 'dk2-c1-e1', 'lx3-c1-e6', 'gh3-c1-e1', 'sq-c1-e1', 'sql2-c1-e1', 'sql3-c1-e1'];
   try {
     for (const [index, id] of sampleIds.entries()) {
       const exercise = catalogue.getExercise(id);

@@ -352,14 +352,42 @@ test('tous les exercices exécutables actifs protègent leur retour de test', as
   assert.ok(active.length > 0);
   for (const [index, exercise] of active.entries()) {
     let calls = 0;
+    // Raison de la mise à jour (2026-11-23) : les exercices `shell-sim` avec `stateOnly: true` et `tests[0].state`
+    // (ex. `b3-linux`) exigent que le mock du test 1 renvoie un état synthétique satisfaisant `tests[0].state`
+    // pour atteindre le test 2 et vérifier qu'aucune donnée privée du test 2 ne fuite.
+    const synthStateFor = (spec) => {
+      if (!spec) return undefined;
+      const fsState = {};
+      for (const w of spec.expectFs || []) {
+        if (w.exists === false) continue;
+        fsState[w.path] = {
+          type: w.type || 'file',
+          ...(w.mode !== undefined ? { mode: w.mode } : {}),
+          ...(w.owner !== undefined ? { owner: w.owner } : {}),
+          ...(w.group !== undefined ? { group: w.group } : {}),
+          ...(w.content !== undefined ? { content: w.content } : {}),
+          ...(w.linkTo !== undefined ? { linkTo: w.linkTo } : {})
+        };
+      }
+      return {
+        stdout: spec.expectStdout !== undefined ? spec.expectStdout : (exercise.tests[0].expected || ''),
+        cwd: spec.expectCwd || '/',
+        cmdLog: Array.isArray(spec.expectCmds) ? [...spec.expectCmds] : [],
+        fsState
+      };
+    };
     execution.execute = async ({ stdin }) => {
       calls++;
       const stdout = calls === 1 ? exercise.tests[0].expected : `SORTIE_PRIVEE_UNIQUE ${stdin}`;
-      if (calls === 1) return { ok: true, status: 'success', stdout };
+      if (calls === 1) {
+        const state = synthStateFor(exercise.tests[0].state);
+        return { ok: true, status: 'success', stdout, ...(state ? { state } : {}) };
+      }
       return {
         ok: true, status: 'success',
         stdout,
-        stderr: 'ERREUR_PRIVEE_UNIQUE', exitCode: 0
+        stderr: 'ERREUR_PRIVEE_UNIQUE', exitCode: 0,
+        ...(exercise.tests[1] && exercise.tests[1].state ? { state: { stdout, cwd: '/', cmdLog: [], fsState: {} } } : {})
       };
     };
     const response = await app.inject({

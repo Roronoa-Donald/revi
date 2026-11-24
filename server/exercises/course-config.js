@@ -392,9 +392,9 @@ module.exports = {
   'b3-linux': {
     dir: 'b3-linux',
     chapterDir: 'chapitres',
-    chapters: 6,
+    chapters: 3,
     idPrefix: 'lx3',
-    title: 'Linux Avancé B3'
+    title: 'Linux B3 — Utilisateurs & Groupes'
   },
   'b3-agile': {
     dir: 'b3-agile',

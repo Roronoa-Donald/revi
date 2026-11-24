@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 3 — Gestion Avancée du Stockage : LVM, RAID Logiciel &amp;amp; Inodes | Linux Avancé B3</title>
-<meta name="description" content="Chapitre 3 du cours Linux Avancé B3 : Architecture LVM (Physical Extents, VG, LV, snapshots COW), tolérance aux pannes RAID mdadm (RAID 1, 5, 6), table d’inodes et diagnostic de saturation sous ext4/XFS. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<title>Chapitre 3 — Délégation sudo / visudo, audit et bonnes pratiques | Linux B3 — Utilisateurs &amp; Groupes</title>
+<meta name="description" content="Chapitre 3 du cours Linux B3 — Utilisateurs &amp; Groupes : Gestion fine des droits avec visudo et /etc/sudoers (règle utilisateur, règle de groupe %admin, restriction de commande exacte, NOPASSWD: à limiter), journalisation Defaults logfile=&quot;/var/log/sudo.log&quot;, audit des comptes (getent passwd, awk) et erreurs critiques à éviter. Notions sourcées, exercices pratiques et QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-linux/chapitres/chapitre3.html">
-<meta property="og:title" content="Chapitre 3 — Gestion Avancée du Stockage : LVM, RAID Logiciel &amp;amp; Inodes | Linux Avancé B3">
-<meta property="og:description" content="Chapitre 3 du cours Linux Avancé B3 : Architecture LVM (Physical Extents, VG, LV, snapshots COW), tolérance aux pannes RAID mdadm (RAID 1, 5, 6), table d’inodes et diagnostic de saturation sous ext4/XFS. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<meta property="og:title" content="Chapitre 3 — Délégation sudo / visudo, audit et bonnes pratiques | Linux B3 — Utilisateurs &amp; Groupes">
+<meta property="og:description" content="Chapitre 3 du cours Linux B3 — Utilisateurs &amp; Groupes : Gestion fine des droits avec visudo et /etc/sudoers (règle utilisateur, règle de groupe %admin, restriction de commande exacte, NOPASSWD: à limiter), journalisation Defaults logfile=&quot;/var/log/sudo.log&quot;, audit des comptes (getent passwd, awk) et erreurs critiques à éviter. Notions sourcées, exercices pratiques et QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -27,15 +27,12 @@
     <span class="b3-linuxnav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg></span>
     <span class="b3-linuxnav__word">cours.interactifs</span>
   </a>
-  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="../index.html">Linux Avancé B3</a></div>
+  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="../index.html">Linux B3 — Utilisateurs &amp; Groupes</a></div>
   <nav class="b3-linuxnav__links" aria-label="Navigation du cours">
       <a href="../sommaire.html">Sommaire</a>
       <a href="../chapitres/chapitre1.html">Ch. 1</a>
       <a href="../chapitres/chapitre2.html">Ch. 2</a>
       <a href="../chapitres/chapitre3.html" class="is-active">Ch. 3</a>
-      <a href="../chapitres/chapitre4.html">Ch. 4</a>
-      <a href="../chapitres/chapitre5.html">Ch. 5</a>
-      <a href="../chapitres/chapitre6.html">Ch. 6</a>
       <a href="../chapitres/cartes.html">Cartes</a>
       <a href="../chapitres/formules.html">Mémo</a>
       <a href="../chapitres/exercices.html">Exercices</a>
@@ -51,483 +48,724 @@
 </div></header>
 
 <main id="content" class="b3-linuxwrap">
-<p class="crumb"><a href="../index.html">Linux Avancé B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 3</span>
-    <span class="tag tag--time">≈ 2 h 45 de travail</span>
-    <span class="tag tag--lock">Réservé B3 et plus</span>
-  </div>
+<p class="crumb"><a href="../index.html">Linux B3 — Utilisateurs &amp; Groupes</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 3</p>
 
-<h1>Chapitre 3 — Gestion Avancée du Stockage : LVM, RAID Logiciel &amp; Inodes</h1>
+<h1>Chapitre 3 — Délégation sudo / visudo, audit et bonnes pratiques</h1>
 
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Dans les environnements d’entreprise virtualisés ou cloud, le stockage de données ne peut pas reposer sur de simples partitions disques rigides et statiques (sda1, sda2). Une saturation d’espace imprévue sur /var ou /home exigerait un arrêt de service inacceptable pour redimensionner manuellement les partitions. L’ingénieur de niveau Bachelor 3 doit maîtriser les technologies d’abstraction de stockage sous Linux : LVM (Logical Volume Manager) pour agréger des disques physiques en pools extensibles, provisionner des volumes logiques à la demande et capturer des instantanés cohérents (snapshots COW) ; le sous-système RAID logiciel mdadm pour garantir la continuité d’activité face aux pannes matérielles de disques ; et la gestion interne des systèmes de fichiers modernes (ext4, XFS) pour diagnostiquer les incidents complexes d’épuisement de table d’inodes.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>maîtriser l’architecture en trois couches de LVM : Physical Volumes (PV), Volume Groups (VG) et Logical Volumes (LV) ;</li>
-      <li>comprendre le mécanisme d’allocation des Physical Extents (PE) et le calcul précis de capacité de stockage ;</li>
-      <li>exploiter les snapshots LVM Copy-on-Write (COW) pour effectuer des sauvegardes de bases de données à chaud sans indisponibilité ;</li>
-      <li>concevoir et administrer des grappes RAID logicielles avec mdadm (RAID 1, RAID 5, RAID 6) et gérer les disques de rechange (spares) ;</li>
-      <li>analyser la structure interne des systèmes de fichiers journalisés (superblocs, groupes de blocs, tables d’inodes) ;</li>
-      <li>développer en scripts Bash et commandes système des calculateurs d’allocation LVM, des simulateurs de résilience RAID et des détecteurs de saturation d’inodes.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. Architecture LVM : Des Disques Physiques aux Physical Extents</h2>
-
-<p>LVM (Logical Volume Manager) intercale une couche d’abstraction matérielle entre les disques physiques et les systèmes de fichiers :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Les Trois Piliers de LVM</h4>
-    <ul>
-      <li><strong>PV (Physical Volume) :</strong> Disque brut (<code>/dev/nvme0n1</code>) ou partition RAID (<code>/dev/md0</code>) initialisé via <code>pvcreate</code>.</li>
-      <li><strong>VG (Volume Group) :</strong> Pool de stockage agrégé unifiant plusieurs PV via <code>vgcreate</code>. Le VG est découpé en blocs élémentaires de taille fixe appelés <strong>Physical Extents (PE)</strong> (généralement 4 Mo par défaut).</li>
-      <li><strong>LV (Logical Volume) :</strong> Partition virtuelle découpée dans le VG via <code>lvcreate</code>, allouant un certain nombre de PE. Un LV apparaît comme un périphérique bloc standard (<code>/dev/mapper/vg_data-lv_app</code>) formatable avec n’importe quel système de fichiers.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>La Mécanique des Physical Extents (PE)</h4>
-    <p>La capacité totale d’un Volume Group est déterminée par :</p>
-    <p style="text-align:center;font-weight:bold;">$\text{Total PE} = \frac{\sum \text{Taille PV}}{\text{Taille PE}}$</p>
-    <p>Lorsqu’un volume logique de 20 Go est créé avec des PE de 4 Mo :</p>
-    <p>$\text{Nombre de PE} = \frac{20 \times 1024 \text{ Mo}}{4 \text{ Mo}} = 5\,120 \text{ PE}$.</p>
-    <p>Ce découpage par blocs permet d’agrandir un volume à chaud (<code>lvextend</code>) en lui rattachant simplement de nouveaux PE disponibles.</p>
-  </div>
-</div>
-
-</section>
-
-<section class="sec">
-
-<h2>2. Snapshots LVM Copy-on-Write (COW) &amp; Sauvegardes à Chaud</h2>
-
-<p>Un <strong>snapshot LVM</strong> fige l’état instantané d’un volume logique à un instant $T_0$ sans dupliquer les données immédiatement :</p>
-  <div class="box box--standard">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> Mécanisme du Copy-on-Write (COW)</div>
-<ul>
-  <li>À la création du snapshot (<code>lvcreate -s -n lv_snap -L 5G /dev/vg0/lv_db</code>), aucun bloc n’est recopié. Le snapshot est instantané et consomme 0 Mo d’espace réel.</li>
-  <li>Tant que les blocs du volume d’origine ne changent pas, le snapshot lit les blocs directement sur le volume parent.</li>
-  <li>Dès qu’une application (ex: PostgreSQL) modifie un bloc sur le volume d’origine, le pilote LVM <strong>copie d’abord l’ancien bloc intact</strong> dans l’espace réservé du snapshot avant d’autoriser l’écriture du nouveau bloc.</li>
-  <li>L’outil de sauvegarde lit le snapshot pour archiver une image figée et cohérente de la base de données, tandis que la production continue d’écrire sans aucune pause.</li>
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Sur un serveur Linux en production, donner le mot de passe <code>root</code> à toute l’équipe d’exploitation détruit la traçabilité et le moindre privilège. À l’inverse, bloquer toutes les tâches administratives paralyse le travail quotidien : un opérateur doit parfois vérifier l’état d’un service ou lancer une sauvegarde sans disposer d’un contrôle total sur la machine (Diapo 13).</p><p>Ce troisième et dernier chapitre clôt le support <em>Gestion des utilisateurs - L3</em> : déléguer précisément avec <code>sudo</code> et <code>visudo</code>, journaliser chaque élévation de privilège, auditer les comptes présents et éliminer les erreurs fatales de production (Diapos 2, 13 et 14).</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §1</strong> — Relier chaque action à un UID et aux journaux système (<code>/var/log/auth.log</code>, <code>journalctl</code>).</li>
+  <li><strong>Ch.1 §2</strong> — Ajouter un compte à un groupe secondaire sans effacer ses autres groupes avec <code>sudo usermod -aG</code>.</li>
+  <li><strong>Ch.1 §3</strong> — Inspecter l’UID, le GID primaire et les groupes secondaires d’un compte avec <code>id</code>.</li>
+  <li><strong>Ch.1 §4</strong> — Interroger la base des comptes avec <code>getent passwd</code> et lire les 7 champs de <code>/etc/passwd</code>.</li>
+  <li><strong>Ch.2 §1</strong> — Appliquer des permissions par groupes et bannir <code>chmod 777</code>.</li>
+  <li><strong>Ch.2 §3</strong> — Verrouiller un compte à risque avec <code>sudo passwd -l</code> et borner les mots de passe avec <code>chage -M</code>.</li>
 </ul>
-  </div>
-
 </section>
 
-<section class="sec">
-
-<h2>3. RAID Logiciel sous Linux avec mdadm : Niveaux 1, 5, 6 &amp; Résilience</h2>
-
-<p>Le pilote noyau <code>md</code> (Multiple Device) et l’utilitaire <code>mdadm</code> fournissent une redondance matérielle sans nécessiter de contrôleur RAID physique propriétaire onéreux :</p>
-<table class="table">
-  <thead>
-    <tr><th>Niveau RAID</th><th>Disques Min.</th><th>Tolérance aux Pannes</th><th>Capacité Utile</th><th>Comportement &amp; Risque</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>RAID 1</code></td>
-      <td>2</td>
-      <td>$N - 1$ disques</td>
-      <td>1 disque ($C$)</td>
-      <td>Miroir complet. Excellente vitesse en lecture, mais 50% de perte de capacité brute.</td>
-    </tr>
-    <tr>
-      <td><code>RAID 5</code></td>
-      <td>3</td>
-      <td><strong>1 seul disque</strong></td>
-      <td>$(N - 1) \times C$</td>
-      <td>Parité distribuée. Risque critique : si un second disque tombe en panne pendant la reconstruction, <strong>100% des données sont perdues</strong>.</td>
-    </tr>
-    <tr>
-      <td><code>RAID 6</code></td>
-      <td>4</td>
-      <td><strong>2 disques simultanés</strong></td>
-      <td>$(N - 2) \times C$</td>
-      <td>Double parité Reed-Solomon. Recommandé en entreprise pour les gros volumes disques (&gt; 4 To).</td>
-    </tr>
-  </tbody>
-</table>
-
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>lire et concevoir</strong> une règle <code>/etc/sudoers</code> en utilisant toujours <code>visudo</code> pour vérifier la syntaxe avant enregistrement (Diapo 13) ; <span class="tpl-covers">Évalué par : q1, q2, q3, lx3-c3-e4, lx3-c3-e9</span></li>
+  <li><strong>distinguer</strong> une délégation nominative sur commande exacte, une règle de groupe (<code>%admin</code>) et les précautions liées à <code>NOPASSWD:</code> (Diapo 13) ; <span class="tpl-covers">Évalué par : q4, q5, q6, lx3-c3-e5, lx3-c3-e9</span></li>
+  <li><strong>activer</strong> la journalisation des commandes <code>sudo</code> via <code>Defaults logfile="/var/log/sudo.log"</code> et <strong>auditer</strong> les comptes humains avec <code>getent passwd</code> et <code>awk</code> (Diapos 2 et 14) ; <span class="tpl-covers">Évalué par : q7, q8, q9, lx3-c3-e6, lx3-c3-e7</span></li>
+  <li><strong>détecter et corriger</strong> les erreurs critiques en production : <code>chmod 777</code>, édition manuelle de <code>/etc/passwd</code> et comptes de test résiduels (Diapo 14). <span class="tpl-covers">Évalué par : q10, q11, q12, lx3-c3-e8, lx3-c3-e9</span></li>
+</ol>
 </section>
 
-<section class="sec">
-
-<h2>4. Systèmes de Fichiers : Tables d’Inodes &amp; Diagnostic de Saturation</h2>
-
-<p>Dans un système de fichiers Unix (ext4, XFS), les données et les métadonnées sont rigoureusement séparées :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Structure d’un Inode (Index Node)</h4>
-    <p>Chaque fichier ou répertoire est représenté par un numéro d’inode contenant :</p>
-    <ul>
-      <li>Le type de fichier et les permissions Unix (rwxr-xr-x)</li>
-      <li>L’UID propriétaire et le GID de groupe</li>
-      <li>Les horodatages (atime, mtime, ctime)</li>
-      <li>Les pointeurs vers les blocs de données physiques du disque</li>
-      <li><strong>Le nom du fichier n’est pas dans l’inode</strong> : il est stocké dans le répertoire parent !</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Le Piège Classique de la Saturation d’Inodes</h4>
-    <p>Une commande <code>df -h</code> peut afficher <strong>80 Go d’espace libre</strong>, alors que le serveur refuse d’écrire le moindre fichier avec l’erreur <code>No space left on device</code> !</p>
-    <p>La commande <code>df -i</code> révèle l’origine :</p>
-    <p>Si des millions de micro-fichiers de sessions ou de spools ont été générés, la <strong>table d’inodes est saturée à 100%</strong>, empêchant toute création de nouveau fichier.</p>
-  </div>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Délégation fine avec sudo et édition sécurisée par visudo</h2>
+<div class="tpl-explain"><p>Plutôt que de partager le compte <code>root</code>, Linux permet une gestion fine des privilèges avec <code>sudo</code>, configuré dans <code>/etc/sudoers</code>. La règle d’or de la Diapo 13 est impérative : <strong>utilisez toujours <code>visudo</code></strong>, car cet outil verrouille le fichier et <strong>vérifie la syntaxe avant l’enregistrement</strong>. Une simple faute de frappe enregistrée directement avec un éditeur ordinaire peut casser <code>sudo</code> et bloquer l’administration.</p><p>Une règle nominative suit la structure en quatre parties (Diapo 13) :</p><pre>fabien ALL=(root) /usr/bin/systemctl status apache2
+  │     │    │                └ commande exacte autorisée (pas plus !)
+  │     │    └ compte cible sous lequel exécuter la commande (root)
+  │     └ hôtes concernés (ALL = n’importe quel hôte)
+  └ utilisateur autorisé</pre><p>Cette règle n’autorise <code>fabien</code> qu’à exécuter exactement <code>/usr/bin/systemctl status apache2</code> sous <code>root</code> — ni <code>restart</code>, ni <code>stop</code>, ni aucun autre binaire. <em>Note sur le simulateur</em> : <code>visudo</code> et <code>/etc/sudoers</code> ne sont pas simulés ; ils s’évaluent uniquement en exercices d’analyse.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un mandat signé chez le notaire : il nomme précisément le mandataire (<code>fabien</code>), le périmètre géographique (<code>ALL</code>), la qualité au nom de laquelle il signe (<code>(root)</code>) et l’acte unique autorisé (la commande exacte), après relecture juridique obligatoire (<code>visudo</code>).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — décomposer la délégation de fabien sur srv-audit-demo</h3>
+  <ol>
+      <li><span class="tpl-step__label">Ouvrir le fichier sans risque</span> <span class="tpl-step__state">Avant : <code>besoin de modifier /etc/sudoers</code> · Après : <code>lancer sudo visudo pour bénéficier du contrôle de syntaxe</code></span></li>
+      <li><span class="tpl-step__label">Identifier bénéficiaire et cible</span> <span class="tpl-step__state">Avant : <code>fabien ALL=(root) /usr/bin/systemctl status apache2</code> · Après : <code>fabien agit depuis tout hôte (ALL) avec les privilèges de root</code></span></li>
+      <li><span class="tpl-step__label">Vérifier la borne de privilège</span> <span class="tpl-step__state">Avant : <code>fabien tente sudo /usr/bin/systemctl stop apache2</code> · Après : <code>refusé : seule la commande exacte status apache2 est autorisée</code></span></li>
+  </ol>
 </div>
-
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un administrateur ouvre <code>/etc/sudoers</code> directement dans un éditeur classique, oublie une parenthèse et sauvegarde.</span></p>
+  <p><strong>Correction :</strong> <span>Toute commande <code>sudo</code> échoue alors sur erreur de syntaxe. Utilisez systématiquement <code>visudo</code>, qui refuse d’enregistrer une règle mal formée (Diapo 13).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 13 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>QUI HÔTE=(CIBLE) COMMANDE</strong> — et toujours par <strong><code>visudo</code></strong> (« <strong>vi</strong>sualiser et <strong>v</strong>érifier sudoers »).</p>
+<p class="tpl-practice">Pratique guidée : lx3-c3-e4</p>
 </section>
 
-  <section class="sec">
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Règles de groupe (%admin) et garde-fous autour de NOPASSWD:</h2>
+<div class="tpl-explain"><p>La Diapo 13 présente deux autres formes courantes dans <code>/etc/sudoers</code>, qui répondent à des besoins distincts :</p><ul>  <li><strong>Délégation à un groupe entier</strong> : on préfixe le nom du groupe par le caractère <code>%</code> :<br>    <code>%exploit ALL=(ALL:ALL) ALL</code><br>    Chaque membre du groupe <code>exploit</code> peut exécuter toutes les commandes (<code>ALL</code>), sur tout hôte (<code>ALL</code>), en tant que n’importe quel utilisateur et n’importe quel groupe (<code>(ALL:ALL)</code>). Cette forme s’aligne sur la recommandation de gérer les droits par groupes (Diapo 14), à réserver aux administrateurs qualifiés ;</li>  <li><strong>Exécution sans mot de passe (<code>NOPASSWD:</code>)</strong> :<br>    <code>valerie ALL=(ALL) NOPASSWD: /usr/bin/rsync</code><br>    Utile pour une tâche automatisée précise (par exemple une sauvegarde), mais la Diapo 13 avertit explicitement : <strong>à limiter !</strong> Si le compte ou une session ouverte est compromis, l’attaquant exécute immédiatement la commande privilégiée sans jamais avoir à connaître le mot de passe.</li></ul></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> le préfixe <code>%</code> donne le passe d’étage à tous les membres du service d’astreinte d’un seul coup ; <code>NOPASSWD:</code> retire le digicode devant une porte technique précise — acceptable pour un automate de sauvegarde sur une seule machine, mais dangereux si on l’étend à toutes les portes.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — comparer une délégation de groupe et une exception NOPASSWD:</h3>
+  <ol>
+      <li><span class="tpl-step__label">Reconnaître une règle de groupe</span> <span class="tpl-step__state">Avant : <code>%exploit ALL=(ALL:ALL) ALL</code> · Après : <code>le préfixe % désigne le groupe exploit (pas un utilisateur nommé exploit)</code></span></li>
+      <li><span class="tpl-step__label">Vérifier la portée de (ALL:ALL) ALL</span> <span class="tpl-step__state">Avant : <code>guillaume est ajouté au groupe exploit via usermod -aG</code> · Après : <code>guillaume hérite des droits administrateurs avec demande de mot de passe</code></span></li>
+      <li><span class="tpl-step__label">Borner NOPASSWD:</span> <span class="tpl-step__state">Avant : <code>valerie ALL=(ALL) NOPASSWD: /usr/bin/tar</code> · Après : <code>uniquement /usr/bin/tar est exempté de mot de passe, jamais ALL</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Pour éviter de taper son mot de passe, un administrateur écrit <code>%exploit ALL=(ALL) NOPASSWD: ALL</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Combiner <code>NOPASSWD:</code> et <code>ALL</code> supprime toute barrière d’authentification sur l’ensemble des commandes root : la moindre session volée donne instantanément le contrôle total du serveur (Diapo 13).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 13 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong><code>%</code> = groupe</strong> ; <strong><code>NOPASSWD:</code> = exception ciblée sur UNE commande, jamais sur <code>ALL</code></strong>.</p>
+<p class="tpl-practice">Pratique guidée : lx3-c3-e5</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Journaliser sudo et auditer les comptes (Defaults logfile, getent passwd, awk)</h2>
+<div class="tpl-explain"><p>Déléguer des droits impose de garder une trace vérifiable (traçabilité, Diapo 2) et de passer régulièrement les comptes en revue (Diapo 14) :</p><ul>  <li><strong>Journaliser tous les accès <code>sudo</code> (Diapo 14)</strong> : ajouter dans <code>visudo</code> la directive :<br>    <code>Defaults logfile="/var/log/sudo.log"</code><br>    Chaque commande exécutée via <code>sudo</code> (auteur, date, commande) est enregistrée dans ce journal dédié, en complément de <code>/var/log/auth.log</code> et <code>journalctl</code> ;</li>  <li><strong>Auditer tous les comptes avec <code>getent passwd</code> (Diapo 14)</strong> : affiche l’ensemble de la base des comptes au format <code>/etc/passwd</code> sans ouvrir le fichier à la main ;</li>  <li><strong>Filtrer les comptes humains (UID ≥ 1000) avec <code>awk</code> (Diapo 14)</strong> :<br>    <code>awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd</code><br>    L’option <code>-F:</code> définit le séparateur deux-points, <code>$3 &gt;= 1000</code> sélectionne les lignes dont le 3e champ (l’UID) atteint le seuil standard des comptes ordinaires (Diapo 6), et <code>{print $1}</code> affiche uniquement le 1er champ (le login).</li></ul><p><em>Note sur le simulateur</em> : <code>getent passwd</code> et <code>id</code> s’exécutent dans le terminal simulé ; la commande <code>awk</code> et la directive <code>Defaults logfile</code> s’évaluent en analyse.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un registre de caisse couplé à un inventaire mensuel : <code>Defaults logfile</code> note chaque ouverture du coffre (qui, quand, quelle opération) et la commande <code>awk</code> extrait en un coup d’œil la liste des comptes ordinaires (UID ≥ 1000) présents dans le registre.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — filtrer les comptes humains sur un extrait de srv-audit-demo</h3>
+  <ol>
+      <li><span class="tpl-step__label">Extrait /etc/passwd examiné</span> <span class="tpl-step__state">Avant : <code>root (UID 0), daemon (UID 1), fabien (UID 1015), valerie (UID 1022)</code> · Après : <code>quatre lignes au total, deux comptes système et deux comptes humains</code></span></li>
+      <li><span class="tpl-step__label">Appliquer le filtre awk sur le troisième champ</span> <span class="tpl-step__state">Avant : <code>séparateur deux-points et test du seuil des comptes ordinaires sur $3</code> · Après : <code>0 et 1 sont écartés ; 1015 et 1022 passent le filtre</code></span></li>
+      <li><span class="tpl-step__label">Lire la sortie affichée</span> <span class="tpl-step__state">Avant : <code>impression du premier champ ($1)</code> · Après : <code>deux lignes : fabien puis valerie</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Un étudiant écrit <code>awk '$3 &gt;= 1000 {print $1}' /etc/passwd</code> en oubliant l’option <code>-F:</code>.</span></p>
+  <p><strong>Correction :</strong> <span>Par défaut, <code>awk</code> découpe aux espaces : toute une ligne de <code>/etc/passwd</code> sans espace reste dans <code>$1</code> et <code>$3</code> est vide. L’option <code>-F:</code> est indispensable pour lire les champs séparés par deux-points (Diapo 14).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 14 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <code>Defaults logfile="/var/log/sudo.log"</code> trace <strong>sudo</strong> ; <code>awk -F: '$3 &gt;= 1000 {print $1}'</code> filtre <strong>$3 = UID</strong> et imprime <strong>$1 = login</strong>.</p>
+<p class="tpl-practice">Pratique guidée : lx3-c3-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Bonnes pratiques et erreurs critiques à bannir en production</h2>
+<div class="tpl-explain"><p>La Diapo 14 conclut le cours par une liste de contrôle opérationnelle à appliquer sur chaque serveur Linux avant toute mise en production :</p><table>  <thead><tr><th>À faire systématiquement (Diapo 14)</th><th>À ne jamais faire (Diapo 14)</th></tr></thead>  <tbody>    <tr><td>Auditer régulièrement les comptes avec <code>getent passwd</code> ou <code>awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd</code>.</td><td>Exécuter <code>chmod 777</code> (ouvre la porte à tous les utilisateurs du système).</td></tr>    <tr><td>Organiser les accès par groupes plutôt que par permissions individuelles.</td><td>Éditer <code>/etc/passwd</code> à la main (risque de corruption du fichier système).</td></tr>    <tr><td>Journaliser les accès <code>sudo</code> avec <code>Defaults logfile="/var/log/sudo.log"</code> dans <code>visudo</code>.</td><td>Laisser des comptes de test (<code>test</code>, <code>admin123</code>) actifs en production.</td></tr>  </tbody></table><p>Lorsqu’un audit révèle un compte de test résiduel, on le verrouille immédiatement (<code>sudo passwd -l</code>) ou on le supprime proprement ; lorsqu’un mot de passe n’a pas d’expiration, on le borne avec <code>sudo chage -M</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la check-list pré-vol d’un pilote : trois vérifications actives (inventaire des comptes, gestion par groupes, boîte noire <code>sudo.log</code>) et trois interdits absolus (pas de porte laissée en <code>777</code>, pas de bricolage à la main dans <code>/etc/passwd</code>, pas de clé d’essai oubliée sur le tableau de bord).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — traiter un compte d’essai repéré lors de la revue de srv-audit-demo</h3>
+  <ol>
+      <li><span class="tpl-step__label">Détecter le compte intrus</span> <span class="tpl-step__state">Avant : <code>getent passwd affiche un compte temporaire hors liste validée</code> · Après : <code>contrôler ses groupes avec id pour mesurer son exposition</code></span></li>
+      <li><span class="tpl-step__label">Neutraliser l’accès immédiatement</span> <span class="tpl-step__state">Avant : <code>empreinte active dans /etc/shadow</code> · Après : <code>sudo passwd -l bloque toute authentification par mot de passe</code></span></li>
+      <li><span class="tpl-step__label">Vérifier la conformité globale</span> <span class="tpl-step__state">Avant : <code>permissions et règles sudoers</code> · Après : <code>vérifier l’absence de droits ouverts à tous et la présence de journalisation sudo</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Une équipe laisse un compte <code>test</code> ou <code>admin123</code> créé pendant l’installation en se disant qu’elle « le supprimera plus tard ».</span></p>
+  <p><strong>Correction :</strong> <span>Les comptes de test portent presque toujours des mots de passe faibles et sont ciblés en priorité par les scanners automatisés. Ils doivent être verrouillés ou supprimés avant toute mise en production (Diapo 14).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Diapo 14 — Gestion des utilisateurs - L3.pptx</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>3 réflexes (Auditer, Grouper, Journaliser)</strong> et <strong>3 interdits (777, /etc/passwd à la main, comptes test/admin123)</strong>.</p>
+<p class="tpl-practice">Pratique guidée : lx3-c3-e7, lx3-c3-e8, lx3-c3-e9</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>7. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>visudo &amp; règle nominative (Diapo 13)</strong> — Toujours éditer /etc/sudoers avec visudo (contrôle syntaxique). Forme : QUI HÔTE=(CIBLE) commande_exacte. <code>fabien ALL=(root) /usr/bin/systemctl status apache2</code></li>
+      <li><strong>Groupe &amp; NOPASSWD (Diapo 13)</strong> — Préfixe % = groupe entier · NOPASSWD: exempte du mot de passe mais reste strictement à limiter à une commande précise. <code>%exploit ALL=(ALL:ALL) ALL</code></li>
+      <li><strong>Journalisation sudo (Diapo 14)</strong> — Activer un journal dédié dans visudo pour tracer chaque élévation de privilège. <code>Defaults logfile=&quot;/var/log/sudo.log&quot;</code></li>
+      <li><strong>Audit des comptes (Diapo 14)</strong> — Lister la base via getent passwd ou isoler les comptes humains (UID ≥ 1000) avec awk -F:. <code>awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd</code></li>
+      <li><strong>Trois interdits (Diapo 14)</strong> — Jamais chmod 777, jamais d’édition manuelle de /etc/passwd, jamais de comptes test ou admin123 en production. <code>sudo passwd -l admin123</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Éditer /etc/sudoers sans visudo risque de casser sudo à la moindre faute de syntaxe.</li>
+      <li>Combiner NOPASSWD: avec ALL supprime toute authentification sur l’ensemble des privilèges root.</li>
+      <li>Oublier -F: dans awk sur /etc/passwd découpe aux espaces au lieu des deux-points et fausse $3.</li>
+      <li>Laisser des comptes de test (test, admin123) en production offre une porte d’entrée triviale.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>8. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Pourquoi faut-il toujours utiliser visudo pour modifier les règles de /etc/sudoers (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt">Un compte root secondaire sans mot de passe est créé automatiquement.</button>
+        <button class="opt" data-correct="1">La syntaxe est contrôlée avant tout enregistrement sur le disque local.</button>
+        <button class="opt">Le fichier /etc/sudoers devient lisible par tous les comptes ordinaires.</button>
+        <button class="opt">Tous les comptes dont l’UID est inférieur à 1000 sont supprimés aussitôt.</button>
+      </div>
+      <div class="q__exp">
+        <div>visudo contrôle la syntaxe avant sauvegarde afin d’éviter de casser sudo sur le serveur (Diapo 13).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Un compte root secondaire sans… »</span> Faux : visudo ne crée jamais de compte utilisateur ni de compte root secondaire.</li>
+        <li><span class="q__refut-label">« Le fichier /etc/sudoers devient lisible… »</span> Faux : /etc/sudoers reste protégé en lecture/écriture ; visudo ne le rend pas public.</li>
+        <li><span class="q__refut-label">« Tous les comptes dont l’UID… »</span> Faux : visudo édite uniquement les règles sudoers et ne touche pas aux comptes système.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Que permet exactement la règle « alice ALL=(root) /usr/bin/systemctl status nginx » (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Lancer uniquement cette commande précise avec les privilèges de root.</button>
+        <button class="opt">Exécuter n’importe quelle commande système en tant que root pour alice.</button>
+        <button class="opt">Permettre au groupe alice de redémarrer l’ensemble des services réseau.</button>
+        <button class="opt">Modifier /etc/passwd librement sans jamais saisir de mot de passe.</button>
+      </div>
+      <div class="q__exp">
+        <div>La règle accorde à alice, depuis tout hôte, uniquement la commande exacte indiquée sous (root), et rien de plus (Diapo 13).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Exécuter n’importe quelle commande système… »</span> Faux : la commande n’est pas ALL ; alice est strictement bornée à systemctl status nginx.</li>
+        <li><span class="q__refut-label">« Permettre au groupe alice de redémarrer… »</span> Faux : sans préfixe %, alice désigne un utilisateur individuel, et seule la sous-commande status est permise.</li>
+        <li><span class="q__refut-label">« Modifier /etc/passwd librement sans jamais… »</span> Faux : la règle ne comporte pas NOPASSWD et n’autorise pas l’édition de /etc/passwd.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Dans la règle « alice ALL=(root) /usr/bin/systemctl status nginx », que représente le premier ALL (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt">Chaque fichier présent dans le répertoire personnel /home/alice.</button>
+        <button class="opt">Tous les groupes secondaires auxquels alice appartient sur le poste.</button>
+        <button class="opt">Toutes les sous-commandes acceptées par le binaire systemctl.</button>
+        <button class="opt" data-correct="1">N’importe quel hôte sur lequel ce fichier sudoers est déployé.</button>
+      </div>
+      <div class="q__exp">
+        <div>Le bloc situé juste après le nom d’utilisateur indique les hôtes autorisés : ALL signifie depuis n’importe quel hôte (Diapo 13).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Chaque fichier présent dans le répertoire… »</span> Faux : le premier ALL ne désigne pas des fichiers du répertoire personnel.</li>
+        <li><span class="q__refut-label">« Tous les groupes secondaires auxquels alice… »</span> Faux : les groupes sont indiqués dans le champ cible (user:group), pas avant le signe =.</li>
+        <li><span class="q__refut-label">« Toutes les sous-commandes acceptées… »</span> Faux : les commandes autorisées se placent tout à la fin de la règle, après les parenthèses.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Comment désigne-t-on un groupe dans une règle de /etc/sudoers (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt">En ajoutant l’extension .group à la fin du nom dans /etc/sudoers.</button>
+        <button class="opt">En encadrant le nom du groupe par des guillemets doubles.</button>
+        <button class="opt" data-correct="1">En plaçant le préfixe % devant le nom du groupe (ex: %admin).</button>
+        <button class="opt">En remplaçant le nom du groupe par son chemin sous /etc/group.</button>
+      </div>
+      <div class="q__exp">
+        <div>Dans /etc/sudoers, le caractère % devant un nom désigne un groupe, comme %admin ALL=(ALL:ALL) ALL (Diapo 13).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« En ajoutant l’extension .group… »</span> Faux : sudoers n’utilise pas de suffixe .group pour reconnaître un groupe.</li>
+        <li><span class="q__refut-label">« En encadrant le nom du groupe… »</span> Faux : les guillemets doubles ne distinguent pas un groupe d’un utilisateur dans sudoers.</li>
+        <li><span class="q__refut-label">« En remplaçant le nom du groupe… »</span> Faux : on ne passe jamais le chemin /etc/group en tête d’une règle sudoers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Que signifie la règle « %admin ALL=(ALL:ALL) ALL » (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Les membres d’admin exécutent toutes commandes sous tout compte ou groupe.</button>
+        <button class="opt">Seul l’utilisateur nommé admin peut consulter le statut des services sans mot de passe.</button>
+        <button class="opt">Le groupe admin est supprimé automatiquement si aucun compte n’a l’UID 1000.</button>
+        <button class="opt">Tous les utilisateurs de la machine peuvent modifier les fichiers du groupe admin.</button>
+      </div>
+      <div class="q__exp">
+        <div>%admin vise le groupe admin, sur tout hôte (ALL), en tant que tout utilisateur et tout groupe (ALL:ALL), pour toutes les commandes (ALL) (Diapo 13).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Seul l’utilisateur nommé admin peut consulter… »</span> Faux : le préfixe % désigne un groupe entier et la règle ne contient pas NOPASSWD:.</li>
+        <li><span class="q__refut-label">« Le groupe admin est supprimé automatiquement… »</span> Faux : une règle sudoers définit des délégations d’exécution, jamais la suppression de groupes.</li>
+        <li><span class="q__refut-label">« Tous les utilisateurs de la machine… »</span> Faux : seuls les membres du groupe admin bénéficient de cette règle, pas tous les comptes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Quelle précaution le support énonce-t-il au sujet de « backup ALL=(ALL) NOPASSWD: /usr/bin/rsync » (Diapo 13) ?</p>
+      <div class="opts">
+        <button class="opt">Généraliser NOPASSWD: ALL à tous les utilisateurs pour réduire les tickets.</button>
+        <button class="opt" data-correct="1">Limiter NOPASSWD: aux rares commandes précises où c’est requis.</button>
+        <button class="opt">Remplacer le chemin absolu /usr/bin/rsync par un simple nom relatif sans dossier.</button>
+        <button class="opt">Désactiver /var/log/sudo.log dès qu’une règle NOPASSWD: est présente.</button>
+      </div>
+      <div class="q__exp">
+        <div>La Diapo 13 indique explicitement que NOPASSWD: (exécution sans mot de passe) est à limiter.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Généraliser NOPASSWD: ALL à tous… »</span> Faux : généraliser NOPASSWD: ALL ouvre une faille majeure sur l’ensemble des privilèges root.</li>
+        <li><span class="q__refut-label">« Remplacer le chemin absolu /usr/bin/rsync… »</span> Faux : les règles sudoers requièrent des chemins absolus précis pour éviter les détournements de binaire.</li>
+        <li><span class="q__refut-label">« Désactiver /var/log/sudo.log dès qu’une règle… »</span> Faux : au contraire, une délégation sans mot de passe rend la journalisation encore plus nécessaire.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Quelle directive dans visudo active la journalisation dédiée des accès sudo (Diapo 14) ?</p>
+      <div class="opts">
+        <button class="opt">Logging sudo="/etc/shadow"</button>
+        <button class="opt">NOPASSWD logfile="/var/log/sudo.log"</button>
+        <button class="opt" data-correct="1">Defaults logfile="/var/log/sudo.log"</button>
+        <button class="opt">Audit passwd="/var/log/sudo.log"</button>
+      </div>
+      <div class="q__exp">
+        <div>La Diapo 14 donne la directive exacte : Defaults logfile="/var/log/sudo.log" dans visudo.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Logging sudo=&quot;/etc/shadow&quot; »</span> Faux : Logging n’est pas une directive sudoers et /etc/shadow ne reçoit jamais de journaux.</li>
+        <li><span class="q__refut-label">« NOPASSWD logfile=&quot;/var/log/sudo.log&quot; »</span> Faux : NOPASSWD: est une balise de règle utilisateur, pas une directive de journalisation.</li>
+        <li><span class="q__refut-label">« Audit passwd=&quot;/var/log/sudo.log&quot; »</span> Faux : Audit passwd n’existe pas dans la syntaxe de /etc/sudoers.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Que sélectionne la commande d’audit « awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd » (Diapo 14) ?</p>
+      <div class="opts">
+        <button class="opt">Les mots de passe en clair de tous les comptes ayant au moins 1000 fichiers.</button>
+        <button class="opt">Les noms des groupes vides qui peuvent être supprimés par groupdel.</button>
+        <button class="opt">Les numéros de ligne des fichiers modifiés dans /var/log/sudo.log.</button>
+        <button class="opt" data-correct="1">Les logins ($1) des comptes dont l’UID ($3) est supérieur ou égal à 1000.</button>
+      </div>
+      <div class="q__exp">
+        <div>Avec le séparateur « : » (-F:), $3 est l’UID et $1 est le login : la commande liste les comptes humains à partir de 1000 (Diapo 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Les mots de passe en clair… »</span> Faux : /etc/passwd ne contient aucun mot de passe en clair ni compteur de fichiers.</li>
+        <li><span class="q__refut-label">« Les noms des groupes vides… »</span> Faux : la commande lit /etc/passwd (utilisateurs), pas /etc/group.</li>
+        <li><span class="q__refut-label">« Les numéros de ligne des fichiers… »</span> Faux : le fichier lu en entrée est /etc/passwd, pas /var/log/sudo.log.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Pourquoi utilise-t-on l’option -F: dans « awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd » (Diapo 14) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Pour indiquer que les champs sont séparés par deux-points (:).</button>
+        <button class="opt">Pour forcer awk à réécrire directement les champs modifiés dans /etc/passwd.</button>
+        <button class="opt">Pour filtrer uniquement les comptes dont le shell se termine par /bin/bash.</button>
+        <button class="opt">Pour afficher uniquement les lignes verrouillées par un point d’exclamation.</button>
+      </div>
+      <div class="q__exp">
+        <div>Chaque ligne de /etc/passwd sépare ses sept champs par « : » ; -F: indique ce séparateur de champ à awk (Diapos 9 et 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Pour forcer awk à réécrire directement… »</span> Faux : awk agit ici en lecture seule et ne modifie jamais /etc/passwd.</li>
+        <li><span class="q__refut-label">« Pour filtrer uniquement les comptes dont… »</span> Faux : le test porte sur $3 &gt;= 1000 (l’UID), pas sur le septième champ (shell).</li>
+        <li><span class="q__refut-label">« Pour afficher uniquement les lignes verrouillées… »</span> Faux : les marqueurs de verrouillage « ! » se trouvent dans /etc/shadow, pas dans /etc/passwd.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Parmi ces actions, laquelle est explicitement classée dans « À ne jamais faire » par la Diapo 14 ?</p>
+      <div class="opts">
+        <button class="opt">Consulter la liste des comptes avec getent passwd.</button>
+        <button class="opt" data-correct="1">Éditer le fichier /etc/passwd à la main dans un éditeur de texte.</button>
+        <button class="opt">Configurer la journalisation sudo avec Defaults logfile.</button>
+        <button class="opt">Regrouper les utilisateurs d’une même équipe dans un groupe dédié.</button>
+      </div>
+      <div class="q__exp">
+        <div>Éditer /etc/passwd à la main risque de corrompre le fichier système et figure dans les erreurs à ne jamais faire (Diapo 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Consulter la liste des comptes avec… »</span> Faux : auditer les comptes avec getent passwd est une bonne pratique recommandée.</li>
+        <li><span class="q__refut-label">« Configurer la journalisation sudo avec Defaults… »</span> Faux : journaliser les accès sudo fait partie des trois réflexes « À faire ».</li>
+        <li><span class="q__refut-label">« Regrouper les utilisateurs d’une même équipe… »</span> Faux : utiliser des groupes plutôt que des permissions individuelles est recommandé.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Pourquoi faut-il éliminer les comptes de test comme « test » ou « admin123 » avant la mise en production (Diapo 14) ?</p>
+      <div class="opts">
+        <button class="opt">Linux interdit de créer plus de deux comptes ayant un UID supérieur à 1000.</button>
+        <button class="opt">Ces comptes empêchent automatiquement le fonctionnement de journalctl.</button>
+        <button class="opt" data-correct="1">Ils constituent une surface d’attaque évidente et non maîtrisée en production.</button>
+        <button class="opt">La commande getent passwd refuse d’afficher un login contenant des chiffres.</button>
+      </div>
+      <div class="q__exp">
+        <div>Laisser des comptes de test (test, admin123) en production expose le serveur à des compromissions faciles (Diapo 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Linux interdit de créer plus… »</span> Faux : Linux accepte des milliers de comptes humains au-delà de l’UID 1000.</li>
+        <li><span class="q__refut-label">« Ces comptes empêchent automatiquement… »</span> Faux : la présence d’un compte utilisateur n’empêche pas le fonctionnement de journalctl.</li>
+        <li><span class="q__refut-label">« La commande getent passwd refuse d’afficher… »</span> Faux : getent passwd affiche tous les logins valides, qu’ils contiennent ou non des chiffres.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Lors d’un audit, vous découvrez un compte de test résiduel encore actif. Quelle action immédiate du cours neutralise sa connexion par mot de passe ?</p>
+      <div class="opts">
+        <button class="opt">Lancer chmod 777 sur son répertoire personnel sous /home.</button>
+        <button class="opt">Ouvrir /etc/passwd dans un éditeur texte pour effacer sa ligne à la main.</button>
+        <button class="opt">Lui ajouter une règle NOPASSWD: ALL dans /etc/sudoers.</button>
+        <button class="opt" data-correct="1">Verrouiller le compte avec sudo passwd -l avant nettoyage complet.</button>
+      </div>
+      <div class="q__exp">
+        <div>sudo passwd -l verrouille immédiatement le compte dans /etc/shadow sans risquer de corrompre /etc/passwd (Diapos 12 et 14).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Lancer chmod 777 sur son répertoire… »</span> Faux : chmod 777 aggrave la faille en ouvrant le dossier à tout le monde.</li>
+        <li><span class="q__refut-label">« Ouvrir /etc/passwd dans un éditeur texte… »</span> Faux : éditer /etc/passwd à la main est proscrit par la Diapo 14 (risque de corruption).</li>
+        <li><span class="q__refut-label">« Lui ajouter une règle NOPASSWD… »</span> Faux : ajouter NOPASSWD: ALL donnerait tous les droits root à un compte suspect.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>5. Exercices de code</h2>
-  <p class="lead">Ces trois exercices se font dans la page. L’éditeur du navigateur exécute le code
-  et la validation fait tourner des jeux de tests indépendants :
-  réussir l’exemple affiché ne suffit donc pas, il faut traiter le cas général.</p>
-  <p>En cas d’erreur, le bouton <strong>Expliquer mon erreur</strong> interroge le tuteur : il décrit ce qui
-  s’est passé et par où chercher, sans jamais écrire le code de la solution — c’est le principe de l’exercice.</p>
-<div class="lab" id="lx3-c3-e1" data-lab
-     data-exercise="lx3-c3-e1"
-     data-language="shell"
+  <h2>9. Exercices de code</h2>
+  <p class="lead">Les exercices de ce chapitre sont de niveaux variés (le niveau est indiqué sur chacun) et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>Les exercices de saisie, d’ordre, d’association et de menus sont formatifs : la vérification aide à apprendre, elle ne donne pas de note. Ceux du terminal simulé contrôlent la sortie et les commandes réellement tapées.</p>
+<div class="lab" id="lx3-c3-e4" data-lab
+     data-exercise="lx3-c3-e4"
+     data-language="analyse"
      data-height="300"
-     data-stdin="LVM_REQ vg=vg_data pe_size_mb=4 total_pv_gb=100 lv_target_gb=20">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c3-e1) — Calculateur d’allocation LVM Physical Extents (PE) et dimensionnement VG
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="Rôle de (www-data) dans « jean ALL=(www-data) /usr/bin/id »">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c3-e4) — Anatomie d’une règle sudoers et édition sécurisée
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Décomposition de la règle sudoers]
+# Données : Règle : mariam ALL=(root) /usr/bin/systemctl status nginx
+# Données : Associez chaque bloc à son rôle (un rôle est un intrus).
+# @widget:assoc {"left":["mariam","ALL","(root)","/usr/bin/systemctl status nginx"],"right":["Privilèges cibles sous lesquels la commande s’exécute","Commande exacte autorisée, à l’exclusion de toute autre","Durée maximale du mot de passe en jours","Utilisateur bénéficiaire de la délégation","Hôtes concernés par la règle (ici n’importe lequel)"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Commande obligatoire pour éditer /etc/sudoers]
+# Données : Quelle commande vérifie la syntaxe avant d’enregistrer /etc/sudoers (Diapo 13) ?
+A_COMPLETER
+
+[Cas 3 — Tentative de « sudo /usr/bin/systemctl restart nginx » par mariam]
+# Données : La règle n’autorise que « /usr/bin/systemctl status nginx ». Que fait sudo lors de la tentative de restart ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Il autorise restart car il s’agit du même binaire systemctl","Il refuse la commande car seule la commande exacte « status nginx » est autorisée","Il exécute restart puis verrouille automatiquement le compte mariam","Il ouvre visudo pour demander à mariam de modifier sa propre règle"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Calculateur d’allocation LVM Physical Extents (PE) et dimensionnement VG</h3>
+    <h3 class="lab__title">Exercice 1 — Décoder une règle /etc/sudoers et son outil d’édition sécurisée</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n1">Niveau 1 — Acquisition</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Calculer l’allocation exacte d’extents physiques (PE) dans un groupe de volumes LVM.</p>
-    <div class="lab__brief"><p>Sous Linux, <strong>LVM (Logical Volume Manager)</strong> découpe les disques physiques (PV - Physical Volumes) en blocs de taille fixe appelés <strong>Physical Extents (PE)</strong> (généralement 4 Mo par défaut), qui sont ensuite alloués aux volumes logiques (LV - Logical Volumes).<br><br>
-Le script Bash lit les paramètres sur l’entrée standard (stdin).<br><br>
-Formules :<br>
-1. <code>total_pe = (total_pv_gb * 1024) // pe_size_mb</code>.<br>
-2. <code>needed_pe = (lv_target_gb * 1024 + pe_size_mb - 1) // pe_size_mb</code> (arrondi supérieur strict).<br>
-3. Évaluation :<br>
-- Si <code>needed_pe &le; total_pe</code> : <code>status=ALLOCATED pe_count={needed_pe} remaining_pe={total_pe - needed_pe}</code><br>
-- Sinon : <code>status=INSUFFICIENT_SPACE pe_count={needed_pe} deficit_pe={needed_pe - total_pe}</code><br><br>
-Pour chaque ligne, afficher :<br>
-<code>LVM_AUDIT vg={vg} status={status} pe_used={pe_count} pe_free_or_deficit={valeur}</code></p></div>
+    <p class="lab__formative-notice" id="lx3-c3-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque segment de la règle sudoers à sa signification. Cas 2 : saisissez le nom de la commande d’édition sécurisée. Cas 3 : choisissez le comportement exact de sudo.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous déléguez à une opératrice la consultation de l’état du serveur web sans lui ouvrir un accès root complet (Diapo 13).</p>
+<p><strong>Donnée.</strong> Cas 1 : la règle « mariam ALL=(root) /usr/bin/systemctl status nginx » avec ses quatre éléments à associer à cinq descriptions dont un intrus. Cas 2 : quelle commande dédiée doit-on toujours utiliser pour éditer /etc/sudoers afin de vérifier la syntaxe avant enregistrement ? Cas 3 : avec cette règle, mariam tente d’exécuter « sudo /usr/bin/systemctl restart nginx » ; que se passe-t-il ?</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque segment de la règle sudoers à sa signification. Cas 2 : saisissez le nom de la commande d’édition sécurisée. Cas 3 : choisissez le comportement exact de sudo.</p>
+<p><strong>Exemple.</strong> Dans « jean ALL=(www-data) /usr/bin/id », le bloc (www-data) désigne le compte cible sous lequel la commande s’exécute. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les quatre éléments de la règle sont correctement associés, la commande d’édition sécurisée de /etc/sudoers est identifiée et la portée exacte de la règle est respectée.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>LVM_REQ vg=vg_data pe_size_mb=4 total_pv_gb=100 lv_target_gb=20</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>LVM_AUDIT vg=vg_data status=ALLOCATED pe_used=5120 pe_free_or_deficit=20480</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Rôle de (www-data) dans « jean ALL=(www-data) /usr/bin/id »</pre></div>
     </div>
-    <p class="lab__note">100 Go = 25600 PE de 4 Mo. Pour 20 Go = 5120 PE requis. Reste 20480 PE libres.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Convertir les gigaoctets en mégaoctets en multipliant par 1024.</li>
-        <li>Utiliser la division entière (A + B - 1) // B pour obtenir l’arrondi au plafond du nombre de PE.</li>
-        <li>1. total_pe = total_pv_gb × 1024 divisé par pe_size_mb. 2. needed_pe = arrondi supérieur de lv_target_gb × 1024 / pe_size_mb. 3. Espace suffisant : ALLOCATED avec le restant, sinon INSUFFICIENT_SPACE avec le déficit.</li>
+        <li>Relisez la Diapo 13 : une règle sudoers indique successivement qui reçoit la délégation, sur quels hôtes, sous quelle identité cible et pour quelle commande exacte.</li>
+        <li>Une règle sudoers n’autorise que la commande précise déclarée (arguments compris), pas les autres sous-commandes.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx3-c3-e2" data-lab
-     data-exercise="lx3-c3-e2"
-     data-language="shell"
+<div class="lab" id="lx3-c3-e5" data-lab
+     data-exercise="lx3-c3-e5"
+     data-language="analyse"
      data-height="300"
-     data-stdin="RAID_CONF device=md0 level=RAID5 total=4 active=3 failed=1 spares=1">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c3-e2) — Simulateur d’état et de résilience de grappe RAID mdadm
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="Règle de sauvegarde : quel chemin borne NOPASSWD ?">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c3-e5) — Règles de groupe et mot-clé NOPASSWD:
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Préfixe d’un groupe dans /etc/sudoers]
+# Données : Quel unique caractère placé devant un nom dans /etc/sudoers désigne un groupe ?
+A_COMPLETER
+
+[Cas 2 — Signification de (ALL:ALL) ALL]
+# Données : Dans « %opsadm ALL=(ALL:ALL) ALL », qu’autorise le bloc « (ALL:ALL) ALL » ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Exécuter uniquement des commandes de lecture sur /etc/passwd","Exécuter toutes les commandes en tant que n’importe quel utilisateur et n’importe quel groupe","Exécuter une commande seulement pendant la journée ouvrée","Exécuter rsync sans mot de passe sur le seul hôte local"]}
+A_COMPLETER
+
+[Cas 3 — Pourquoi limiter l’usage de NOPASSWD: (Diapo 13) ?]
+# Données : Règle : rachid ALL=(ALL) NOPASSWD: /usr/bin/rsync
+# Données : Pourquoi le support recommande-t-il de limiter fortement NOPASSWD: ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Parce que NOPASSWD: empêche l’écriture dans /var/log/auth.log","Parce que NOPASSWD: supprime la vérification de syntaxe effectuée par visudo","Parce qu’une session ou un compte compromis peut lancer la commande privilégiée sans ressaisir de mot de passe","Parce que NOPASSWD: désactive automatiquement les permissions chmod 750"]}
+A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — Simulateur d’état et de résilience de grappe RAID mdadm</h3>
+    <h3 class="lab__title">Exercice 2 — Analyser les règles de groupe (%admin) et les garde-fous de NOPASSWD:</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="lx3-c3-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : saisissez le caractère préfixe d’un groupe dans /etc/sudoers. Cas 2 : sélectionnez la signification exacte de « (ALL:ALL) ALL ». Cas 3 : choisissez la raison pour laquelle NOPASSWD doit rester exceptionnel et ciblé.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous relisez deux règles sudoers issues du support : une délégation complète pour le groupe opsadm et « rachid ALL=(ALL) NOPASSWD: /usr/bin/rsync » (Diapo 13).</p>
+<p><strong>Donnée.</strong> Cas 1 : dans /etc/sudoers, quel unique caractère doit-on placer juste devant le nom opsadm pour indiquer qu’il s’agit d’un groupe et non d’un utilisateur individuel ? Cas 2 : que signifie le bloc « (ALL:ALL) ALL » dans la règle du groupe opsadm ? Cas 3 : pourquoi le support précise-t-il que le mot-clé « NOPASSWD: » est « à limiter ! » ?</p>
+<p><strong>Attendu.</strong> Cas 1 : saisissez le caractère préfixe d’un groupe dans /etc/sudoers. Cas 2 : sélectionnez la signification exacte de « (ALL:ALL) ALL ». Cas 3 : choisissez la raison pour laquelle NOPASSWD doit rester exceptionnel et ciblé.</p>
+<p><strong>Exemple.</strong> Si l’on autorise un compte de sauvegarde à lancer /usr/bin/rsync sans mot de passe, on borne la règle à ce seul chemin absolu, jamais à ALL. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Le préfixe de groupe est reconnu, la portée de (ALL:ALL) ALL est comprise et le risque de NOPASSWD est justifié.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Règle de sauvegarde : quel chemin borne NOPASSWD ?</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Observez la deuxième règle de la Diapo 13 : « %admin ALL=(ALL:ALL) ALL ».</li>
+        <li>Sans mot de passe, toute session ou script compromis sous ce compte exécute la commande privilégiée sans contrôle supplémentaire.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c3-e6" data-lab
+     data-exercise="lx3-c3-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Nombre de lignes pour root (UID 0) et paul (UID 1000)">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c3-e6) — Journalisation sudo et audit awk
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Directive visudo pour journaliser sudo (Diapo 14)]
+# Données : Quelle ligne placer dans visudo pour enregistrer les accès sudo dans /var/log/sudo.log ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["ALL logfile=/var/log/sudo.log","Defaults logfile=\"/var/log/sudo.log\"","NOPASSWD logfile=\"/var/log/sudo.log\"","journalctl logfile=\"/var/log/sudo.log\""]}
+A_COMPLETER
+
+[Cas 2 — Lecture de « awk -F: '$3 >= 1000 {print $1}' /etc/passwd »]
+# Données : Que produit exactement cette commande d’audit (Diapo 14) ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Elle découpe /etc/passwd par « : » et affiche le login ($1) des comptes dont l’UID ($3) est au moins 1000","Elle supprime tous les comptes dont le GID est supérieur ou égal à 1000","Elle affiche les empreintes hachées de /etc/shadow pour les 1000 premiers comptes","Elle modifie le shell des comptes système pour bloquer les connexions SSH"]}
+A_COMPLETER
+
+[Cas 3 — Nombre de lignes affichées sur l’extrait donné]
+# Données : Extrait : www-data (UID 33), mariam (UID 1000), kevin (UID 1004).
+# Données : Combien de lignes affiche awk -F: '$3 >= 1000 {print $1}' sur cet extrait ?
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Configurer la journalisation sudo et interpréter la commande d’audit awk</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Diagnostiquer la santé d’un volume RAID logiciel Linux (mdadm) et déclencher la reconstruction automatique avec disque spare.</p>
-    <div class="lab__brief"><p>Le sous-système <code>mdadm</code> sous Linux gère les grappes RAID logicielles (RAID 1 miroir, RAID 5 parité simple, RAID 6 double parité).<br><br>
-Tolérance aux pannes :<br>
-- <code>RAID1</code> : tolère jusqu'à <code>(total - 1)</code> pannes. Dégradé si <code>failed &ge; 1</code> et <code>active &ge; 1</code> ; FAILED si <code>active == 0</code>.<br>
-- <code>RAID5</code> : tolère 1 panne. OPTIMAL si <code>failed == 0</code> ; DEGRADED si <code>failed == 1</code> ; FAILED si <code>failed &ge; 2</code>.<br>
-- <code>RAID6</code> : tolère 2 pannes. OPTIMAL si <code>failed == 0</code> ; DEGRADED si <code>1 &le; failed &le; 2</code> ; FAILED si <code>failed &ge; 3</code>.<br><br>
-Actions :<br>
-- Si l'état est <code>DEGRADED</code> et que des disques de réserve sont disponibles (<code>spares &gt; 0</code>), l'action est <code>REBUILD_SPARE</code>.<br>
-- Si l'état est <code>DEGRADED</code> sans spare (<code>spares == 0</code>), l'action est <code>WARNING_NO_SPARE</code>.<br>
-- Si l'état est <code>FAILED</code>, l'action est <code>CRITICAL_DATA_LOSS</code>.<br>
-- Si l'état est <code>OPTIMAL</code>, l'action est <code>NONE</code>.<br><br>
-Le script Bash lit les paramètres sur l’entrée standard (stdin).<br><br>
-Afficher pour chaque grappe :<br>
-<code>RAID_DIAG dev={device} level={level} state={OPTIMAL|DEGRADED|FAILED} action={action}</code></p></div>
+    <p class="lab__formative-notice" id="lx3-c3-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : sélectionnez la directive visudo exacte. Cas 2 : choisissez l’interprétation fidèle de la commande awk. Cas 3 : saisissez le nombre entier de lignes affichées.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous appliquez les deux outils d’audit de la Diapo 14 : journaliser toutes les commandes sudo dans un fichier dédié et extraire les comptes humains de /etc/passwd avec awk.</p>
+<p><strong>Donnée.</strong> Cas 1 : choisissez la directive exacte à placer dans visudo pour journaliser tous les accès sudo dans /var/log/sudo.log. Cas 2 : observez la commande d’audit « awk -F: '$3 &gt;= 1000 {print $1}' /etc/passwd » ; que signifient « -F: », « $3 &gt;= 1000 » et « {print $1} » ? Cas 3 : sur l’extrait /etc/passwd contenant « www-data:x:33:33:... », « mariam:x:1000:1000:... » et « kevin:x:1004:1004:... », combien de lignes affiche cette commande awk ?</p>
+<p><strong>Attendu.</strong> Cas 1 : sélectionnez la directive visudo exacte. Cas 2 : choisissez l’interprétation fidèle de la commande awk. Cas 3 : saisissez le nombre entier de lignes affichées.</p>
+<p><strong>Exemple.</strong> Si l’extrait ne contenait que root (UID 0) et paul (UID 1000), la commande awk afficherait 1 ligne (paul). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La directive de journalisation sudo est reconnue, la logique du filtre awk sur l’UID ≥ 1000 est comprise et le nombre de lignes affichées est exact.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>RAID_CONF device=md0 level=RAID5 total=4 active=3 failed=1 spares=1</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>RAID_DIAG dev=md0 level=RAID5 state=DEGRADED action=REBUILD_SPARE</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Nombre de lignes pour root (UID 0) et paul (UID 1000)</pre></div>
     </div>
-    <p class="lab__note">RAID 5 avec un disque en panne mais un spare disponible : état dégradé et reconstruction déclenchée.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Calculer l’état de santé selon le niveau RAID et le nombre de disques défaillants (failed).</li>
-        <li>Associer l’action adéquate selon la disponibilité des disques de rechange (spares).</li>
-        <li>1. Déterminer OPTIMAL, DEGRADED ou FAILED selon le niveau RAID et les pannes. 2. DEGRADED avec spares : REBUILD_SPARE ; sans spares : WARNING_NO_SPARE. 3. FAILED : CRITICAL_DATA_LOSS ; OPTIMAL : NONE.</li>
+        <li>Relisez la Diapo 14 sur la ligne de configuration qui enregistre les commandes sudo dans un fichier dédié, ainsi que sur le séparateur de champ dans awk.</li>
+        <li>Dans /etc/passwd séparé par « : », $1 est le login et $3 est l’UID.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="lx3-c3-e3" data-lab
-     data-exercise="lx3-c3-e3"
-     data-language="shell"
+<div class="lab" id="lx3-c3-e7" data-lab
+     data-exercise="lx3-c3-e7"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;mariam&quot;,&quot;host&quot;:&quot;srv-au1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/mariam&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;mariam&quot;,&quot;group&quot;:&quot;mariam&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nmariam:x:1000:1000:Mariam Toure:/home/mariam:/bin/bash\nkevin:x:1004:1004:Kevin Mensah:/home/kevin:/bin/bash\nadmin123:x:1008:1008:Compte Test:/home/admin123:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nwww-data:x:33:\nsudo:x:27:mariam,admin123\nmariam:x:1000:\nkevin:x:1004:\nadmin123:x:1008:\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;getent&quot;,&quot;id&quot;]}"
      data-height="300"
-     data-stdin="FS_METRICS mount=/var/spool blocks_total=10000 blocks_used=2000 inodes_total=50000 inodes_used=48000">
-  <script type="text/plain" data-lab-starter>#!/usr/bin/env bash
-# Atelier Bash (lx3-c3-e3) — Analyseur de table d’inodes et détection de saturation de système de fichiers
-# Lisez les données sur l'entrée standard (stdin) et affichez le résultat demandé :
-input_data="$(cat)"
-# Écrivez votre traitement Bash ci-dessous (affichage attendu sur stdout)
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer la sortie.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Lister tous les comptes  2. Inspecter les groupes de admin123
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Analyseur de table d’inodes et détection de saturation de système de fichiers</h3>
+    <h3 class="lab__title">Exercice 4 — Terminal : auditer les comptes présents avec getent passwd et id</h3>
     <div class="lab__meta">
-      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Bash</span>
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Exécutez deux commandes, une par ligne, dans cet ordre : 1) lister tous les comptes de la base passwd avec getent passwd ; 2) inspecter l’UID et les groupes du compte suspect admin123 avec id. La console est comparée en entier : n’ajoutez aucune commande d’affichage en plus de celles demandées.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Lors d’un audit de sécurité avant mise en production, vous listez l’ensemble des comptes de la machine puis vérifiez les groupes du compte suspect admin123 (Diapo 14).</p>
+<p><strong>Donnée.</strong> Le prompt « mariam@srv-au1:~$ » est affiché. Vous disposez des commandes getent et id.</p>
+<p><strong>Attendu.</strong> Exécutez deux commandes, une par ligne, dans cet ordre : 1) lister tous les comptes de la base passwd avec getent passwd ; 2) inspecter l’UID et les groupes du compte suspect admin123 avec id. La console est comparée en entier : n’ajoutez aucune commande d’affichage en plus de celles demandées.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, pour lister tous les comptes puis inspecter le compte suspect temp99, on lance getent passwd puis id temp99. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> La liste complète des comptes puis les groupes d’admin123 s’affichent dans l’ordre exact, sans commande superflue.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ getent passwd
+root:x:0:0:root:/root:/bin/bash
+paul:x:1000:1000:Paul Sene:/home/paul:/bin/bash
+temp99:x:1025:1025:Compte Essai:/home/temp99:/bin/bash
+paul@demo-voisin:~$ id temp99
+uid=1025(temp99) gid=1025(temp99) groupes=1025(temp99)</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>La première commande interroge la base des comptes sans préciser de login pour tout lister.</li>
+        <li>Enchaînez sur la seconde ligne avec id suivi du nom du compte suspect.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c3-e8" data-lab
+     data-exercise="lx3-c3-e8"
+     data-language="shell-sim"
+     data-machine="{&quot;user&quot;:&quot;mariam&quot;,&quot;host&quot;:&quot;srv-clean1&quot;,&quot;fs&quot;:{&quot;/&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/bin&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/etc&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/root&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/tmp&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/usr&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/var&quot;:{&quot;type&quot;:&quot;dir&quot;},&quot;/home/mariam&quot;:{&quot;type&quot;:&quot;dir&quot;,&quot;mode&quot;:&quot;755&quot;,&quot;owner&quot;:&quot;mariam&quot;,&quot;group&quot;:&quot;mariam&quot;},&quot;/etc/passwd&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nmariam:x:1000:1000:Mariam Toure:/home/mariam:/bin/bash\nbilal:x:1004:1004:Bilal Diarra:/home/bilal:/bin/bash\nadmin123:x:1008:1008:Compte Test:/home/admin123:/bin/bash\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;},&quot;/etc/shadow&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:*:19500:0:99999:7:::\nwww-data:*:19500:0:99999:7:::\nmariam:$y$sel$hashmariam:19810:0:90:7:::\nbilal:$y$sel$hashbilal:19820:0:99999:7:::\nadmin123:$y$sel$hashadm:19800:0:99999:7:::\n&quot;,&quot;mode&quot;:&quot;640&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;shadow&quot;},&quot;/etc/group&quot;:{&quot;type&quot;:&quot;file&quot;,&quot;content&quot;:&quot;root:x:0:\nwww-data:x:33:\nsudo:x:27:mariam\nmariam:x:1000:\nbilal:x:1004:\nadmin123:x:1008:\nreseau:x:1740:bilal\nwebteam:x:1750:mariam\n&quot;,&quot;mode&quot;:&quot;644&quot;,&quot;owner&quot;:&quot;root&quot;,&quot;group&quot;:&quot;root&quot;}},&quot;tilde&quot;:true,&quot;permissions&quot;:true,&quot;allow&quot;:[&quot;sudo&quot;,&quot;passwd&quot;,&quot;chage&quot;,&quot;usermod&quot;,&quot;getent&quot;,&quot;id&quot;,&quot;cat&quot;]}"
+     data-height="300"
+     data-stdin="">
+  <script type="text/plain" data-lab-starter># Terminal simulé : une commande par ligne ; lancez pour observer la sortie.
+# Commandes autorisées : indiquées dans l’énoncé.
+# 1. Verrouiller admin123  2. Limiter mot de passe de bilal à 90 jours  3. Ajouter bilal à webteam
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Terminal : remédier à un audit (verrouiller un compte de test et durcir un compte actif)</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Terminal simulé</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__goal"><strong>Objectif :</strong> Réalisez en administrateur les trois actions : verrouiller le compte de test admin123 ; limiter la validité maximale du mot de passe de bilal à 90 jours ; ajouter bilal au groupe secondaire webteam sans retirer ses groupes existants.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> L’audit du serveur révèle un compte de test actif (admin123) et un développeur (bilal) dont le mot de passe n’expire jamais et qui doit rejoindre le groupe webteam sans perdre ses autres groupes (Diapos 5, 12 et 14).</p>
+<p><strong>Donnée.</strong> Vous êtes connecté en tant que mariam (sudo). Les comptes admin123 et bilal ainsi que le groupe webteam existent sur la machine.</p>
+<p><strong>Attendu.</strong> Réalisez en administrateur les trois actions : verrouiller le compte de test admin123 ; limiter la validité maximale du mot de passe de bilal à 90 jours ; ajouter bilal au groupe secondaire webteam sans retirer ses groupes existants.</p>
+<p><strong>Exemple.</strong> Sur demo-voisin, une remédiation similaire verrouille le compte de test avec sudo passwd -l, limite l’âge du mot de passe avec sudo chage -M et ajoute le groupe avec sudo usermod -aG. Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Dans /etc/shadow, admin123 est verrouillé (« ! ») et bilal a un âge maximal de 90 jours ; dans /etc/group, bilal figure dans webteam tout en conservant ses groupes précédents.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Exemple de session (cas voisin)</b><pre>paul@demo-voisin:~$ sudo passwd -l temp99
+passwd: informations d'expiration du mot de passe modifiées.
+paul@demo-voisin:~$ sudo chage -M 60 paul
+paul@demo-voisin:~$ sudo usermod -aG equipev paul</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Utilisez passwd -l pour verrouiller le compte de test et chage -M pour limiter la validité du mot de passe.</li>
+        <li>L’ajout à un groupe secondaire sans effacer les précédents passe par usermod -aG.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="lx3-c3-e9" data-lab
+     data-exercise="lx3-c3-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Correction si Apache tourne sous root">
+  <script type="text/plain" data-lab-starter># Grille de saisie (lx3-c3-e9) — Audit complet de mise en production
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Trois erreurs critiques de la Diapo 14]
+# Données : Associez chaque erreur au risque principal mentionné dans le support (un risque est un intrus).
+# @widget:assoc {"left":["Exécuter chmod 777 sur un dossier","Éditer /etc/passwd à la main","Laisser des comptes test ou admin123 en production"],"right":["Risque de corruption de la base des comptes système","Offre des portes d’entrée faciles et non surveillées aux attaquants","Ouvre lecture, écriture et exécution à tous les comptes du serveur","Force le renouvellement du mot de passe toutes les 90 jours"],"allowNone":true}
+A_COMPLETER
+
+[Cas 2 — Correction de la règle sudoers pour kevin]
+# Données : kevin ne doit pouvoir que consulter le statut du service nginx en tant que root, avec mot de passe.
+# Données : Choisissez la règle conforme.
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["kevin ALL=(ALL) NOPASSWD: ALL","kevin ALL=(root) /usr/bin/systemctl status nginx","%kevin ALL=(ALL:ALL) ALL","kevin ALL=(root) NOPASSWD: /usr/bin/systemctl"]}
+A_COMPLETER
+
+[Cas 3 — Bonnes pratiques recommandées (Diapo 14)]
+# Données : Quelle paire correspond exactement aux bonnes pratiques de la Diapo 14 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Donner root à toute l’équipe et désactiver /var/log/auth.log","Gérer les accès par groupes et journaliser sudo via Defaults logfile=\"/var/log/sudo.log\"","Éditer /etc/shadow manuellement et supprimer /etc/group","Appliquer chmod 777 sur /srv/web et désactiver pam_pwquality.so"]}
+A_COMPLETER
+
+[Cas 4 — Danger d’éditer /etc/sudoers sans visudo (Diapo 13)]
+# Données : Pourquoi ne faut-il jamais éditer /etc/sudoers directement sans visudo ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Parce que sans vérification de syntaxe avant enregistrement, une erreur peut casser sudo et bloquer l’administration","Parce que /etc/sudoers est réécrit en binaire par useradd toutes les minutes","Parce que visudo est la seule commande qui attribue un UID supérieur à 1000","Parce qu’un éditeur classique supprime automatiquement /var/log/sudo.log"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Audit de sécurité complet d’un serveur de production (synthèse des 14 diapos)</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
       <span class="badge badge--n3">Niveau 3 — Raisonnement</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Diagnostiquer la saturation de disques Linux en distinguant la pénurie d’espace bloc de l’épuisement d’inodes.</p>
-    <div class="lab__brief"><p>Un système de fichiers Linux (ext4, XFS) peut devenir en lecture seule ou refuser toute écriture pour deux raisons distinctes :<br>
-1. <strong>Saturation d’espace disque (Blocks Full)</strong> : les gigaoctets alloués sont pleins.<br>
-2. <strong>Épuisement de la table d’inodes (Inodes Exhaustion)</strong> : le nombre maximal d’entrées de métadonnées est atteint suite à la création massive de millions de micro-fichiers, alors même qu’il reste de l’espace libre en gigaoctets !<br><br>
-Le script Bash lit les paramètres sur l’entrée standard (stdin).<br><br>
-Règles :<br>
-- <code>block_pct = (blocks_used * 100) // blocks_total</code><br>
-- <code>inode_pct = (inodes_used * 100) // inodes_total</code><br>
-Statut :<br>
-- Si <code>inode_pct &ge; 90 and block_pct &lt; 60</code> : <code>status=ALERT diag=INODE_EXHAUSTION</code>.<br>
-- Si <code>block_pct &ge; 90 and inode_pct &lt; 90</code> : <code>status=ALERT diag=DISK_SPACE_FULL</code>.<br>
-- Si <code>block_pct &ge; 90 and inode_pct &ge; 90</code> : <code>status=CRITICAL diag=TOTAL_EXHAUSTION</code>.<br>
-- Sinon : <code>status=HEALTHY diag=NORMAL</code>.<br><br>
-Afficher pour chaque point de montage :<br>
-<code>FS_STATUS mount={mount} block_pct={b}% inode_pct={i}% status={status} diag={diag}</code></p></div>
+    <p class="lab__formative-notice" id="lx3-c3-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque erreur à son risque. Cas 2, Cas 3 et Cas 4 : sélectionnez l’unique réponse conforme au support.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous réalisez la revue finale d’un serveur web avant ouverture en production. Le rapport brut signale quatre anomalies : un compte « test » actif, un répertoire web en 777, un administrateur qui édite /etc/passwd dans un éditeur de texte, et une règle sudoers « kevin ALL=(ALL) NOPASSWD: ALL » sans journalisation sudo (Diapos 13 et 14).</p>
+<p><strong>Donnée.</strong> Cas 1 : reliez chacune des trois erreurs critiques de la Diapo 14 à son risque exact (avec un intrus). Cas 2 : choisissez la règle sudoers corrigée qui n’autorise kevin qu’à vérifier l’état de nginx en tant que root (avec mot de passe). Cas 3 : quelle combinaison de deux mesures de la Diapo 14 renforce durablement la gouvernance des accès ? Cas 4 : un collègue veut modifier /etc/sudoers avec un éditeur classique sans passer par visudo ; quel danger immédiat court le serveur ?</p>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque erreur à son risque. Cas 2, Cas 3 et Cas 4 : sélectionnez l’unique réponse conforme au support.</p>
+<p><strong>Exemple.</strong> Si l’anomalie était un service Apache lancé sous root, la correction serait de le faire tourner sous le compte dédié www-data (Diapo 3). Ce cas voisin n’est pas celui évalué.</p>
+<p><strong>Réussite.</strong> Les trois erreurs critiques sont reliées à leurs risques, la règle sudoers minimale est choisie, la paire de bonnes pratiques est exacte et le rôle protecteur de visudo est identifié.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Entrée du programme</b><pre>FS_METRICS mount=/var/spool blocks_total=10000 blocks_used=2000 inodes_total=50000 inodes_used=48000</pre></div>
-      <div class="lab__sample-part"><b>Sortie attendue</b><pre>FS_STATUS mount=/var/spool block_pct=20% inode_pct=96% status=ALERT diag=INODE_EXHAUSTION</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Correction si Apache tourne sous root</pre></div>
     </div>
-    <p class="lab__note">Seulement 20% d’espace disque utilisé mais 96% des inodes saturés.</p>
     <details class="lab__hints">
-      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Calculer les pourcentages avec la division entière ou un arrondi entier.</li>
-        <li>Vérifier les conditions d’épuisement asymétrique d’inodes (fréquent avec les sessions PHP ou spools mail).</li>
-        <li>1. Calculer block_pct et inode_pct en division entière. 2. Inodes ≥ 90% et blocs &lt; 60% : INODE_EXHAUSTION. 3. Blocs ≥ 90% et inodes &lt; 90% : DISK_SPACE_FULL. 4. Les deux ≥ 90% : TOTAL_EXHAUSTION ; sinon HEALTHY.</li>
+        <li>Relisez en parallèle les Diapos 13 (règles sudoers et visudo) et 14 (« À faire » et « À ne jamais faire »).</li>
+        <li>Principe du moindre privilège : on remplace « NOPASSWD: ALL » par la commande exacte et on conserve la demande de mot de passe.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>6. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Dans l’architecture LVM, qu’est-ce qu’un « Physical Extent » (PE) ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le bloc élémentaire de taille fixe (généralement 4 Mo) qui compose la granularité d’allocation d’un Volume Group</button>
-        <button class="opt">Un câble SATA dédié reliant physiquement le disque dur à la carte mère du serveur</button>
-        <button class="opt">Une petite partition de boot spéciale réservée exclusivement au chargeur d’amorçage GRUB2</button>
-        <button class="opt">Un protocole réseau haute vitesse permettant de monter des disques iSCSI à distance</button>
-      </div>
-      <div class="q__exp">LVM découpe l’espace des disques physiques en petits blocs de taille fixe appelés Physical Extents (PE). Toute allocation de volume logique se fait par multiples entiers de PE.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Comment fonctionne un snapshot LVM Copy-on-Write (COW) lors de la modification d’une donnée sur le volume parent ?</p>
-      <div class="opts">
-        <button class="opt">Il duplique l’intégralité du disque dur à chaque nouvelle opération d’écriture effectuée sur le volume logique</button>
-        <button class="opt" data-correct="1">Il copie l’ancien bloc intact dans l’espace réservé du snapshot avant d’autoriser l’écriture du nouveau bloc sur le volume d’origine</button>
-        <button class="opt">Il compresse l’intégralité du disque avec l’algorithme gzip avant chaque opération de sauvegarde</button>
-        <button class="opt">Il bloque toutes les écritures sur le serveur jusqu’à la fin complète du processus de sauvegarde</button>
-      </div>
-      <div class="q__exp">Le principe Copy-on-Write ne copie que les blocs modifiés : l’ancien bloc inchangé est d’abord sauvegardé dans la réserve du snapshot, permettant de reconstituer l’état historique figé.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Combien de pannes simultanées de disques une grappe en RAID 6 avec 6 disques physiques peut-elle supporter sans perte de données ?</p>
-      <div class="opts">
-        <button class="opt">1 panne</button>
-        <button class="opt">3 pannes</button>
-        <button class="opt" data-correct="1">2 pannes</button>
-        <button class="opt">5 pannes</button>
-      </div>
-      <div class="q__exp">Le RAID 6 utilise deux blocs de parité distincts (double parité) et tolère de manière garantie la défaillance simultanée de jusqu’à 2 disques quel que soit le nombre total de disques.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Où le nom d’un fichier sous Linux est-il physiquement stocké ?</p>
-      <div class="opts">
-        <button class="opt">Dans son inode directement, dans un champ dédié de 255 caractères</button>
-        <button class="opt">Dans le secteur d’amorçage MBR du premier disque physique de la machine</button>
-        <button class="opt">Dans le fichier /etc/fstab qui recense les points de montage du système</button>
-        <button class="opt" data-correct="1">Dans le bloc de données de son répertoire parent, associé à son numéro d’inode</button>
-      </div>
-      <div class="q__exp">L’inode ne contient ni le nom ni le chemin du fichier. Les répertoires sous Unix sont de simples tables associant des noms de fichiers à des numéros d’inodes.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que signifie un système qui refuse de créer un nouveau fichier avec « No space left on device » alors que « df -h » indique 50 Go d’espace libre ?</p>
-      <div class="opts">
-        <button class="opt">Le processeur est en surchauffe et le noyau suspend les écritures disque</button>
-        <button class="opt">Le câble réseau du serveur de fichiers est débranché accidentellement</button>
-        <button class="opt">La mémoire swap du système a été désactivée par l’administrateur</button>
-        <button class="opt" data-correct="1">La table d’inodes du système de fichiers est saturée à 100% (constatable avec df -i)</button>
-      </div>
-      <div class="q__exp">Si un grand nombre de petits fichiers a consommé tous les inodes alloués lors du formatage, aucun nouveau fichier ne peut être créé même s’il reste des gigaoctets de blocs disques libres.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande permet d’étendre à chaud un système de fichiers ext4 après avoir agrandi son volume logique LVM ?</p>
-      <div class="opts">
-        <button class="opt">xfs_growfs</button>
-        <button class="opt">fdisk -l</button>
-        <button class="opt" data-correct="1">resize2fs</button>
-        <button class="opt">mkfs.ext4</button>
-      </div>
-      <div class="q__exp">resize2fs permet d’agrandir à chaud en ligne un système de fichiers ext4 sans démonter la partition.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que se passe-t-il si un second disque tombe en panne sur une grappe RAID 5 alors qu’un premier disque est déjà défaillant et en cours de reconstruction ?</p>
-      <div class="opts">
-        <button class="opt">Le système passe en mode lecture seule sans aucune perte de données pour les utilisateurs</button>
-        <button class="opt" data-correct="1">La grappe RAID bascule en échec complet (FAILED) et l’intégralité des données est définitivement perdue</button>
-        <button class="opt">Le noyau reconstruit les données manquantes à partir de la mémoire vive du serveur</button>
-        <button class="opt">Le système de fichiers ignore silencieusement l’erreur et poursuit ses opérations normalement</button>
-      </div>
-      <div class="q__exp">Le RAID 5 ne dispose que d’un seul niveau de parité : la perte d’un second disque avant la fin de la reconstruction rend la reconstitution mathématique impossible, provoquant la perte irrémédiable des données.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quelle commande LVM permet d’ajouter un nouveau disque physique dans un Volume Group existant ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">vgextend</button>
-        <button class="opt">pvcreate</button>
-        <button class="opt">lvextend</button>
-        <button class="opt">vgchange</button>
-      </div>
-      <div class="q__exp">vgextend intègre un ou plusieurs nouveaux Physical Volumes (PV) au pool de stockage d’un Volume Group (VG) existant.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>7. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>Oublier de redimensionner le système de fichiers après un lvextend (la partition grandit mais l’espace reste invisible).</li>
-      <li>Laisser un snapshot LVM se remplir à 100% (le snapshot devient invalide et est immédiatement désactivé par LVM).</li>
-      <li>Utiliser du RAID 5 sur des disques modernes de très grande capacité (le risque d’erreur URE pendant la reconstruction est critique).</li>
-      <li>Rechercher le nom d’un fichier à l’intérieur de son inode (le nom n’existe que dans le bloc de données du dossier parent).</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>10. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.visudo</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.sudo-regle</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.sudo-groupe</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.sudo-nopasswd</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.sudo-logfile</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.audit-comptes</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.bonnes-pratiques</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">cmd.awk</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">opt.awk-F</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>8. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Méthode d’Ingénierie : Agrandissement à Chaud d’un Système de Fichiers LVM</div>
-    <ol>
-      <li>Étape 1 : Vérifier l’espace disponible dans le Volume Group avec vgdisplay ou vgs.</li>
-      <li>Étape 2 : Si le VG est saturé, initialiser un nouveau disque physique (pvcreate /dev/sdb) et l’ajouter au groupe (vgextend vg_data /dev/sdb).</li>
-      <li>Étape 3 : Augmenter la taille du volume logique : lvextend -L +50G /dev/vg_data/lv_app.</li>
-      <li>Étape 4 : Redimensionner le système de fichiers en ligne à chaud sans interruption de service :</li>
-      <li>  - Pour ext4 : resize2fs /dev/vg_data/lv_app</li>
-      <li>  - Pour XFS : xfs_growfs /point/de/montage</li>
-      <li>Étape 5 : Vérifier avec df -h et df -i que l’espace bloc et les inodes utilisables ont bien augmenté.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>LVM sépare le stockage en trois couches : Physical Volumes (PV), Volume Groups (VG) et Logical Volumes (LV).</li>
-      <li>Le VG est découpé en blocs élémentaires de taille fixe appelés Physical Extents (PE, typiquement 4 Mo).</li>
-      <li>Les snapshots LVM Copy-on-Write (COW) permettent des sauvegardes de bases de données cohérentes sans arrêt de service.</li>
-      <li>RAID 1 tolère N-1 pannes ; RAID 5 tolère 1 panne ; RAID 6 tolère 2 pannes simultanées avec double parité.</li>
-      <li>Sur un RAID 5, la perte d’un deuxième disque pendant la reconstruction entraîne la perte totale et irréversible des données.</li>
-      <li>Un inode stocke les métadonnées et pointeurs de blocs d’un fichier ; son nom réside dans le répertoire parent.</li>
-      <li>Un système peut refuser d’écrire par saturation d’espace bloc (df -h) OU par épuisement de la table d’inodes (df -i).</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>Je sais expliquer la hiérarchie LVM complète (PV, VG, LV) et le rôle des Physical Extents (PE).</li>
-      <li>Je comprends la mécanique d’un snapshot LVM Copy-on-Write et ses cas d’usage en sauvegarde.</li>
-      <li>Je connais la tolérance aux pannes exacte des architectures RAID 1, RAID 5 et RAID 6.</li>
-      <li>Je comprends le risque critique lié à la reconstruction d’une grappe RAID 5.</li>
-      <li>Je sais quelles métadonnées sont stockées dans un inode et où se trouve le nom du fichier.</li>
-      <li>Je sais diagnostiquer un blocage d’écriture dû à l’épuisement des inodes via la commande df -i.</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li>Architecture LVM (PV, VG, LV)</li><li>Physical Extents (PE) &amp; Logical Extents (LE)</li><li>Snapshots Copy-on-Write (COW)</li><li>Redimensionnement à chaud (lvextend, resize2fs, xfs_growfs)</li><li>RAID logiciel Linux (mdadm)</li><li>Disques de réserve (Hot Spares &amp; Rebuild)</li><li>Structure interne des Inodes</li><li>Saturation asymétrique Inodes vs Blocs (df -i)</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>10. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>11. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Difficultés à articuler PV, VG et LV ou confusion entre espace bloc (Go) et table d’inodes.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Compréhension partielle : reprenez les sections où une erreur subsiste et refaites les exercices des niveaux 1 et 2.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Bonne manipulation des commandes LVM et mdadm, compréhension des niveaux RAID et surveillance conjointe de df -h et df -i.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Conception avancée d’architectures de stockage résilientes, dimensionnement précis des PE, gestion experte des snapshots COW et reconstructions RAID sécurisées.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les quatre parties d’une règle sudoers et le rôle de visudo (Bloc 1) ainsi que les trois interdits (Bloc 4).</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez le préfixe de groupe %, les garde-fous de NOPASSWD: et la directive Defaults logfile (Blocs 2 et 3).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez la syntaxe exacte d’awk -F: sur /etc/passwd avant de passer aux examens blancs.</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : enchaînez avec l’atelier d’audit et les deux examens blancs corrigés.</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre4.html">Chapitre 4 — Isolation &amp; Conteneurisation Noyau : Namespaces &amp; Cgroups v2 <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : Documentation officielle du noyau Linux (kernel.org), spécifications systemd (Lennart Poettering / Freedesktop), guides de durcissement ANSSI et CIS Benchmarks Linux.</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="../atelier.html">Atelier d’audit <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">
   <div class="cfoot__in">
     <a class="cfoot__brand" href="/">cours.interactifs</a>
-    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux Avancé B3</p>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux B3 — Utilisateurs &amp; Groupes</p>
     <nav class="cfoot__links" aria-label="Liens utiles">
       <a href="/">Tous les cours</a>
       <a href="/epreuves/index.html">Épreuves</a>

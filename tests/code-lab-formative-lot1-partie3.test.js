@@ -155,9 +155,9 @@ function contrast(foreground, background, surface) {
   return (levels[0] + 0.05) / (levels[1] + 0.05);
 }
 
-test('les 947 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
+test('les 957 analyses utilisent le composant et le nouveau gabarit ne rend que l’entrée d’exemple', testContext => {
   const exercises = catalogue.listExercises().filter(exercise => exercise.language === 'analyse');
-  assert.equal(exercises.length, 947); // Vague 2 b1-droit Ch.1..6 : +18 grilles d’analyse (929 + 18 = 947) ; raison : reconstruction V2 des 6 chapitres de b1-droit
+  assert.equal(exercises.length, 957); // Vague 2 b3-linux Ch.1..3 : +10 grilles d’analyse sourcées (947 + 10 = 957) ; raison : reconstruction V2 des 3 chapitres de b3-linux
   const chapters = new Map();
   const repeatedLongAnswers = [];
 
@@ -203,8 +203,8 @@ test('les 947 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 304); // Vague 2 b1-python Ch.1..6 : +6 chapitres à grilles d’analyse (298 + 6 = 304) ; raison : chaque chapitre V2 de b1-python contient des grilles d’analyse
-  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 50); // 47 + b1-linux, b1-algo et b1-python (grilles d’analyse Vague 1-2)
+  assert.equal(chapters.size, 307); // Vague 2 b3-linux Ch.1..3 : +3 chapitres à grilles d’analyse (304 + 3 = 307) ; raison : chaque chapitre V2 de b3-linux contient des grilles d’analyse
+  assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 51); // 50 + b3-linux (grilles d’analyse Vague 2, visudo/PAM/setgid/awk)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);
   }

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Linux Avancé B3 — Noyau Linux, Systemd, Cgroups v2 &amp;amp; Sécurité B3</title>
-<meta name="description" content="Formation d’excellence en ingénierie système Linux pour le Bachelor 3 : architecture interne du noyau et diagnostic système (/proc, /sys, espace d’adressage virtuel VMMAP, détection de violations W^X, traçabilité des appels système avec strace et codes errno), gestion avancée de l’init avec systemd (PID 1, syntaxe déclarative des unités service/timer, graphe de dépendances directed acyclic graph DAG, détection de cycles After/Before/Requires et requêtes journald avec décodage des priorités RFC 5424), ingénierie du stockage d’entreprise (Logical Volume Manager LVM, calcul des Physical Extents PE, snapshots Copy-On-Write COW, surveillance d’états et reconstruction RAID logiciel mdadm, et détection de saturation des métadonnées d’inodes vs blocs de données), fondements de la conteneurisation moderne (les 8 Namespaces Linux PID/MNT/NET/IPC/UTS/USER/CGROUP/TIME, hiérarchie unifiée Cgroups v2 sous /sys/fs/cgroup, régulation stricte cpu.max et memory.max, et mécanique de sacrifice de l’OOM Killer avec oom_score_adj), réseau virtuel avancé et routage par politiques (interconnexion de conteneurs avec paires veth et ponts logiciels Linux bridge, suite moderne iproute2, Policy-Based Routing PBR avec tables multiples via ip rule et séquence de résolution /etc/nsswitch.conf), et durcissement sécuritaire du noyau Linux (paramétrage /etc/sysctl.conf, randomisation ASLR, masquage de pointeurs kptr_restrict, architecture modulaire PAM avec drapeaux required/requisite/sufficient, et traçabilité inaltérable avec auditd pour la détection d’élévations de privilèges EUID=0).">
+<title>Linux B3 — Utilisateurs &amp; Groupes — Comptes, Permissions, PAM &amp;amp; sudo</title>
+<meta name="description" content="Cours de Bachelor 3 basé sur le support Gestion des utilisateurs - L3.pptx (14 diapositives) : isolation des tâches, traçabilité par UID (/var/log/auth.log, journalctl), sécurité par défaut (www-data), création et modification de comptes (useradd, usermod), groupes primaires et secondaires (groupadd, groupdel, id, groups), structure de /etc/passwd et /etc/shadow, permissions rwx (chmod 750, chown, chgrp, setgid g+s), politiques de mots de passe (chage, passwd -l/-e, PAM pam_pwquality.so), délégation sudo / visudo et audit (getent passwd, awk, Defaults logfile).">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-linux/index.html">
-<meta property="og:title" content="Linux Avancé B3 — Noyau Linux, Systemd, Cgroups v2 &amp;amp; Sécurité B3">
-<meta property="og:description" content="Formation d’excellence en ingénierie système Linux pour le Bachelor 3 : architecture interne du noyau et diagnostic système (/proc, /sys, espace d’adressage virtuel VMMAP, détection de violations W^X, traçabilité des appels système avec strace et codes errno), gestion avancée de l’init avec systemd (PID 1, syntaxe déclarative des unités service/timer, graphe de dépendances directed acyclic graph DAG, détection de cycles After/Before/Requires et requêtes journald avec décodage des priorités RFC 5424), ingénierie du stockage d’entreprise (Logical Volume Manager LVM, calcul des Physical Extents PE, snapshots Copy-On-Write COW, surveillance d’états et reconstruction RAID logiciel mdadm, et détection de saturation des métadonnées d’inodes vs blocs de données), fondements de la conteneurisation moderne (les 8 Namespaces Linux PID/MNT/NET/IPC/UTS/USER/CGROUP/TIME, hiérarchie unifiée Cgroups v2 sous /sys/fs/cgroup, régulation stricte cpu.max et memory.max, et mécanique de sacrifice de l’OOM Killer avec oom_score_adj), réseau virtuel avancé et routage par politiques (interconnexion de conteneurs avec paires veth et ponts logiciels Linux bridge, suite moderne iproute2, Policy-Based Routing PBR avec tables multiples via ip rule et séquence de résolution /etc/nsswitch.conf), et durcissement sécuritaire du noyau Linux (paramétrage /etc/sysctl.conf, randomisation ASLR, masquage de pointeurs kptr_restrict, architecture modulaire PAM avec drapeaux required/requisite/sufficient, et traçabilité inaltérable avec auditd pour la détection d’élévations de privilèges EUID=0).">
+<meta property="og:title" content="Linux B3 — Utilisateurs &amp; Groupes — Comptes, Permissions, PAM &amp;amp; sudo">
+<meta property="og:description" content="Cours de Bachelor 3 basé sur le support Gestion des utilisateurs - L3.pptx (14 diapositives) : isolation des tâches, traçabilité par UID (/var/log/auth.log, journalctl), sécurité par défaut (www-data), création et modification de comptes (useradd, usermod), groupes primaires et secondaires (groupadd, groupdel, id, groups), structure de /etc/passwd et /etc/shadow, permissions rwx (chmod 750, chown, chgrp, setgid g+s), politiques de mots de passe (chage, passwd -l/-e, PAM pam_pwquality.so), délégation sudo / visudo et audit (getent passwd, awk, Defaults logfile).">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -27,15 +27,12 @@
     <span class="b3-linuxnav__mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg></span>
     <span class="b3-linuxnav__word">cours.interactifs</span>
   </a>
-  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="index.html">Linux Avancé B3</a></div>
+  <div class="b3-linuxnav__ctx"><a href="/">Portail</a><span aria-hidden="true">/</span><a class="b3-linuxnav__chip" href="index.html">Linux B3 — Utilisateurs &amp; Groupes</a></div>
   <nav class="b3-linuxnav__links" aria-label="Navigation du cours">
       <a href="sommaire.html">Sommaire</a>
       <a href="chapitres/chapitre1.html">Ch. 1</a>
       <a href="chapitres/chapitre2.html">Ch. 2</a>
       <a href="chapitres/chapitre3.html">Ch. 3</a>
-      <a href="chapitres/chapitre4.html">Ch. 4</a>
-      <a href="chapitres/chapitre5.html">Ch. 5</a>
-      <a href="chapitres/chapitre6.html">Ch. 6</a>
       <a href="chapitres/cartes.html">Cartes</a>
       <a href="chapitres/formules.html">Mémo</a>
       <a href="chapitres/exercices.html">Exercices</a>
@@ -53,11 +50,11 @@
 <main id="content" class="b3-linuxwrap">
   <header class="hero">
 
-    <div class="hero__badge"><span class="badge badge--glow"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Niveau B3 • Ingénierie Système Linux, Noyau, Systemd, Cgroups v2 &amp; Sécurité</span></div>
+    <div class="hero__badge"><span class="badge badge--glow"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Niveau B3 • Gestion des utilisateurs, groupes, permissions, PAM &amp; sudo</span></div>
 
-    <h1 class="hero__title">Linux Avancé B3</h1>
+    <h1 class="hero__title">Linux B3 — Utilisateurs &amp; Groupes</h1>
 
-    <p class="hero__subtitle">Maîtrisez les composants profonds du noyau Linux, l’orchestration systemd, le stockage LVM, la conteneurisation Cgroups v2 et le durcissement sécuritaire en entreprise. Six modules approfondis combinant formalisme théorique, 18 ateliers de programmation interactive en Python 3 et 48 QCM d’évaluation.</p>
+    <p class="hero__subtitle">Maîtrisez la gestion des utilisateurs et des groupes sous Linux en trois chapitres alignés sur les 14 diapositives du support de cours : comptes et fichiers système, permissions et politique de mots de passe (chage, PAM), délégation sudo / visudo et audit en production.</p>
 
     <div class="hero__actions">
 
@@ -65,7 +62,7 @@
 
       <a class="btn btn--lg" href="sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-layers"></use></svg> Voir le sommaire</a>
 
-      <a class="btn btn--lg" href="atelier.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Laboratoire Linux Avancé</a>
+      <a class="btn btn--lg" href="atelier.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Atelier d’audit</a>
 
     </div>
 
@@ -75,13 +72,13 @@
 
   <section class="statbar">
 
-    <div class="stat"><span class="stat__val">6</span><span class="stat__lbl">Modules fondamentaux</span></div>
+    <div class="stat"><span class="stat__val">3</span><span class="stat__lbl">Chapitres sourcés (14 diapos)</span></div>
 
-    <div class="stat"><span class="stat__val">18</span><span class="stat__lbl">Exercices de code exécutables</span></div>
+    <div class="stat"><span class="stat__val">20</span><span class="stat__lbl">Exercices (terminal simulé &amp; analyse)</span></div>
 
-    <div class="stat"><span class="stat__val">48</span><span class="stat__lbl">Questions de QCM corrigées</span></div>
+    <div class="stat"><span class="stat__val">36</span><span class="stat__lbl">Questions de QCM corrigées</span></div>
 
-    <div class="stat"><span class="stat__val">2</span><span class="stat__lbl">Examens blancs complets</span></div>
+    <div class="stat"><span class="stat__val">2</span><span class="stat__lbl">Examens blancs corrigés</span></div>
 
   </section>
 
@@ -92,84 +89,48 @@
   <div class="grid">    <article class="card">
       <div class="card__head">
         <span class="badge">Accès libre</span>
-        <span class="card__num">Module 1</span>
+        <span class="card__num">Chapitre 1</span>
       </div>
-      <h3 class="card__title"><a href="chapitres/chapitre1.html">Noyau Linux, Pseudo-FS (/proc, /sys) &amp; Appels Système</a></h3>
-      <p class="card__desc">Architecture noyau (espace noyau vs espace utilisateur, VFS), inspection de /proc et /sys, mémoire virtuelle (W^X), et traçage des appels système avec strace.</p>
+      <h3 class="card__title"><a href="chapitres/chapitre1.html">Comptes utilisateurs, groupes et fichiers système</a></h3>
+      <p class="card__desc">Isolation, traçabilité par UID et sécurité par défaut (www-data), création et modification de comptes (useradd, usermod), groupes primaires et secondaires (groupadd, groupdel, id, groups), lecture de /etc/passwd, /etc/shadow et getent passwd.</p>
       <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
+        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 15 de travail</span>
+        <span class="card__link">Étudier le chapitre <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
       </div>
     </article>
     <article class="card">
       <div class="card__head">
         <span class="badge">Réservé B3 et plus</span>
-        <span class="card__num">Module 2</span>
+        <span class="card__num">Chapitre 2</span>
       </div>
-      <h3 class="card__title"><a href="chapitres/chapitre2.html">Initialisation &amp; Gestionnaire de Services Systemd Avancé</a></h3>
-      <p class="card__desc">Séquence d’initialisation (UEFI, GRUB2, initramfs), architecture de Systemd (PID 1), gestion déclarative des unités (.service, .socket, .target), graphes de dépendances et analyse de journaux avec journald.</p>
+      <h3 class="card__title"><a href="chapitres/chapitre2.html">Permissions, propriété et politique de mots de passe</a></h3>
+      <p class="card__desc">Droits classiques rwx et notation octale (chmod 750, danger chmod 777), propriétaire et groupe (chown, chgrp), héritage setgid (chmod g+s), expiration et verrouillage (chage -M, passwd -l/-e), complexité PAM avec pam_pwquality.so.</p>
       <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
+        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 15 de travail</span>
+        <span class="card__link">Étudier le chapitre <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
       </div>
     </article>
     <article class="card">
       <div class="card__head">
         <span class="badge">Réservé B3 et plus</span>
-        <span class="card__num">Module 3</span>
+        <span class="card__num">Chapitre 3</span>
       </div>
-      <h3 class="card__title"><a href="chapitres/chapitre3.html">Gestion Avancée du Stockage : LVM, RAID Logiciel &amp; Inodes</a></h3>
-      <p class="card__desc">Architecture LVM (Physical Extents, VG, LV, snapshots COW), tolérance aux pannes RAID mdadm (RAID 1, 5, 6), table d’inodes et diagnostic de saturation sous ext4/XFS.</p>
+      <h3 class="card__title"><a href="chapitres/chapitre3.html">Délégation sudo / visudo, audit et bonnes pratiques</a></h3>
+      <p class="card__desc">Gestion fine des droits avec visudo et /etc/sudoers (règle utilisateur, règle de groupe %admin, restriction de commande exacte, NOPASSWD: à limiter), journalisation Defaults logfile="/var/log/sudo.log", audit des comptes (getent passwd, awk) et erreurs critiques à éviter.</p>
       <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
-      </div>
-    </article>
-    <article class="card">
-      <div class="card__head">
-        <span class="badge">Réservé B3 et plus</span>
-        <span class="card__num">Module 4</span>
-      </div>
-      <h3 class="card__title"><a href="chapitres/chapitre4.html">Isolation &amp; Conteneurisation Noyau : Namespaces &amp; Cgroups v2</a></h3>
-      <p class="card__desc">Les 8 namespaces Linux (pid, net, mnt, ipc, uts, user, cgroup, time), contrôle de ressources avec Cgroups v2 (cpu.max, memory.max), mécanique de l’OOM Killer et fondements des conteneurs.</p>
-      <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
-      </div>
-    </article>
-    <article class="card">
-      <div class="card__head">
-        <span class="badge">Réservé B3 et plus</span>
-        <span class="card__num">Module 5</span>
-      </div>
-      <h3 class="card__title"><a href="chapitres/chapitre5.html">Réseau Avancé Linux : Namespaces, Bridges &amp; Policy Routing</a></h3>
-      <p class="card__desc">Interfaces virtuelles (veth pairs, Linux bridge, tap/tun), iproute2, routage par règles et politiques multiples (PBR, ip rule), et séquence de résolution NSSwitch.</p>
-      <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
-      </div>
-    </article>
-    <article class="card">
-      <div class="card__head">
-        <span class="badge">Réservé B3 et plus</span>
-        <span class="card__num">Module 6</span>
-      </div>
-      <h3 class="card__title"><a href="chapitres/chapitre6.html">Sécurité Avancée, Durcissement du Noyau, PAM &amp; Auditing (auditd)</a></h3>
-      <p class="card__desc">Durcissement du noyau (/etc/sysctl.conf, ASLR, restriction dmesg/kptr), pile modulaire d’authentification PAM (required/requisite/sufficient), et traçabilité avec auditd.</p>
-      <div class="card__foot">
-        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 45 de travail</span>
-        <span class="card__link">Étudier le module <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
+        <span class="card__time"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-clock"></use></svg> ≈ 2 h 00 de travail</span>
+        <span class="card__link">Étudier le chapitre <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></span>
       </div>
     </article></div>
 
 
 
-  <h2>Ingénierie Système &amp; Philosophie de Linux Avancé en Troisième Année</h2>
+  <h2>Périmètre fidèle au support de cours</h2>
 
   <div class="box box--standard">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> De l’Administration Système au Cœur du Noyau Linux et des Conteneurs</div>
-<p>En troisième année de Bachelor en Ingénierie Informatique, Linux dépasse largement l’utilisation des commandes usuelles (<code>ls</code>, <code>grep</code>, <code>tar</code>). L’ingénieur système, DevOps ou SRE doit comprendre comment le système d’exploitation dialogue intimement avec le matériel et orchestre les processus à l’échelle industrielle.</p>
-<p>Ce cours approfondit l’intégralité des mécanismes avancés du système d’exploitation GNU/Linux : les pseudo-systèmes de fichiers <code>/proc</code> et <code>/sys</code>, l’espace d’adressage virtuel et les appels système (syscalls) sous <code>strace</code>, l’architecture de <code>systemd</code> (PID 1), l’ordonnancement des dépendances de services et le journal binaire <code>journald</code>, la gestion avancée du stockage (LVM, Physical Extents, snapshots COW, RAID logiciel <code>mdadm</code> et saturation des tables d’inodes), les fondements de la conteneurisation moderne par l’isolation des huit Namespaces et le contrôle unifié des ressources avec Cgroups v2, le réseau avancé Linux (paires veth, bridges logiciels et Policy-Based Routing multi-tables via <code>ip rule</code>), et enfin le durcissement sécuritaire du noyau (paramètres <code>sysctl</code>, modules d’authentification PAM et traçabilité continue avec <code>auditd</code>).</p>
+    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> Gestion des utilisateurs et des groupes sous Linux (14 diapositives)</div>
+<p>Ce cours couvre intégralement le support enseignant <em>Gestion des utilisateurs - L3.pptx</em> (14 diapositives) sans notions hors programme : chaque bloc pédagogique cite les diapositives correspondantes.</p>
+<p>Vous pratiquez les commandes de gestion de comptes et de droits dans un terminal simulé en mémoire (<code>useradd</code>, <code>usermod</code>, <code>groupadd</code>, <code>groupdel</code>, <code>id</code>, <code>groups</code>, <code>getent passwd</code>, <code>chmod</code>, <code>chown</code>, <code>chgrp</code>, <code>chage</code>, <code>passwd -l/-e</code>), et vous analysez sans simulation risquée les configurations avancées (<code>chmod g+s</code>, PAM <code>pam_pwquality.so</code>, <code>visudo</code> / <code>/etc/sudoers</code> et audit <code>awk</code>).</p>
   </div>
 
 
@@ -197,7 +158,7 @@
 <footer class="cfoot">
   <div class="cfoot__in">
     <a class="cfoot__brand" href="/">cours.interactifs</a>
-    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux Avancé B3</p>
+    <p class="cfoot__copy">© 2025-2026 Cours Interactifs — RD4SLOQ · Linux B3 — Utilisateurs &amp; Groupes</p>
     <nav class="cfoot__links" aria-label="Liens utiles">
       <a href="/">Tous les cours</a>
       <a href="/epreuves/index.html">Épreuves</a>

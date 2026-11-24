@@ -15,7 +15,8 @@ const packages = [
   ['cas_b1_linux.json', 'b1_linux.py', 'lx-'],
   ['cas_b1_git.json', 'b1_git.py', 'gt-'],
   ['cas_docker_b2.json', 'docker_b2.py', 'dk2-'],
-  ['cas_b3_linux.json', 'linux_b3.py', 'lx3-'],
+  // Raison de la mise à jour (2026-11-23) : `cas_b3_linux.json` portait sur les 18 anciens ateliers
+  // non sourcés (`lx3-c1-e1..lx3-c6-e3`) archivés et retirés dans `aliases.js` lors de la reconstruction Vague 2 (option b).
   ['cas_b3_github.json', 'b3_github.py', 'gh3-'],
   ['cas_react_b2.json', 'react_b2.py', 'rx2-'],
   ['cas_rd_winserver_complement.json', 'rd_winserver.py', 'ws2-'],

@@ -41,7 +41,11 @@ const PAGES = [
   'b1-droit/chapitres/chapitre3.html',
   'b1-droit/chapitres/chapitre4.html',
   'b1-droit/chapitres/chapitre5.html',
-  'b1-droit/chapitres/chapitre6.html'
+  'b1-droit/chapitres/chapitre6.html',
+  // Vague 2 : b3-linux Ch.1..3 reconstruits au gabarit V2 depuis Gestion des utilisateurs - L3.pptx.
+  'b3-linux/chapitres/chapitre1.html',
+  'b3-linux/chapitres/chapitre2.html',
+  'b3-linux/chapitres/chapitre3.html'
 ];
 
 const decode = (text) => String(text)
