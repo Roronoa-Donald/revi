@@ -12,10 +12,14 @@ const exercises = require('./chapitre7-exercices');
 const chapter = {
   template: 2,
   n: 7,
-  title: 'Fonctions et procédures',
-  short: 'Fonctions & Procédures',
-  toc: 'Découpage modulaire, Fonction avec Retourner, Procédure sans valeur de retour, paramètres, portée locale/globale, tableaux partagés et prédicats.',
+  title: 'Fonctions et procédures (complément hors programme)',
+  short: 'Fonctions & Procédures (complément)',
+  toc: 'Complément hors support B1 (non évalué à l’examen) : découpage modulaire, Fonction avec Retourner, Procédure, paramètres, portée locale/globale, tableaux partagés et prédicats.',
   time: '≈ 2 h 30 de travail',
+  complement: {
+    label: 'Complément hors programme — hors supports B1 Algorithmique',
+    detail: 'Les supports enseignants B1 s’arrêtent aux boucles (fascicule 0006). Ce chapitre 7 est proposé comme complément : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     why:

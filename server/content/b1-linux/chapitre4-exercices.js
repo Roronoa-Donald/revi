@@ -418,12 +418,12 @@ const exercises = [
       notions: ['cmd.apt', 'opt.apt-update', 'opt.apt-upgrade', 'opt.apt-install', 'concept.depot', 'concept.sources-list'],
       format: 'QCM d’association et menus fermés',
       context: 'Vous venez d’installer Debian 12 : il faut lire la liste des dépôts, puis mettre à jour et enrichir le système.',
-      given: 'Cas 1 : trois éléments (apt update, apt upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.',
+      given: 'Cas 1 : trois éléments (apt update, apt full-upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.',
       expected: 'Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.',
       example: 'Pour la ligne « deb http://deb.exemple.org/debian bullseye main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot, qui commence par http. ' + ANSWER_NOTE,
       success: 'Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le mot qui nomme la version ; cas 3 : la commande apt qui installe un paquet.',
       hints: [
-        'apt update ne change aucun logiciel : il rafraîchit une liste ; apt upgrade met à jour les logiciels déjà installés.',
+        'apt update ne change aucun logiciel : il rafraîchit une liste ; apt full-upgrade met à jour les logiciels déjà installés.',
         'Une ligne de sources.list s’écrit : deb, adresse, suite (la version), composantes.',
         'Pour ajouter un logiciel, on utilise la sous-commande d’apt dont le nom veut dire « installer ».'
       ]
@@ -433,7 +433,7 @@ const exercises = [
         label: 'Trois éléments',
         data: ['Reliez chaque élément à sa description. Une description est un intrus.'],
         widget: 'assoc ' + JSON.stringify({
-          left: ['apt update', 'apt upgrade', 'sources.list'],
+          left: ['apt update', 'apt full-upgrade', 'sources.list'],
           right: [
             'Installe les nouvelles versions des paquets déjà installés',
             'Supprime le système installé',
@@ -453,7 +453,7 @@ const exercises = [
         data: ['Vous voulez installer le paquet tree et ses dépendances.', 'Choisissez la commande.'],
         widget: 'select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir une commande…', options: [
           'apt update tree',
-          'apt upgrade tree',
+          'apt full-upgrade tree',
           'apt install tree'
         ] })
       }
@@ -465,7 +465,7 @@ const exercises = [
       { label: 'Installer un paquet', stdin: 'cas:3', expected: '3' }
     ],
     solution: gridSolution(['1=3 2=1 3=4', 'bookworm', '3']),
-    takeaway: 'sources.list décrit les dépôts (deb, adresse, suite, composantes) ; apt update rafraîchit la liste, apt upgrade met à jour ce qui est installé, apt install ajoute un paquet.'
+    takeaway: 'sources.list décrit les dépôts (deb, adresse, suite, composantes) ; apt update rafraîchit la liste, apt full-upgrade met à jour ce qui est installé, apt install ajoute un paquet.'
   }),
 
   entry({

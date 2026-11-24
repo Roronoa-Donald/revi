@@ -287,3 +287,13 @@ test('render-test-chapter : refuse une cible située dans le dépôt', () => {
   assert.equal(res.status, 2);
   assert.ok(!fs.existsSync(path.join(ROOT, 'tmp-w08-refus')));
 });
+
+test('ch.complement : encadré visible, QCM étiqueté hors évaluation et aucune case data-mark-done', () => {
+  const ch = clone(F.chapter);
+  ch.complement = { label: 'Complément hors programme', detail: 'Chapitre hors support enseignant.' };
+  const html = T.renderChapterV2(F.course, ch, { registry: F.registry, exercises: F.exercises });
+  assert.ok(html.includes('class="box box--warning tpl-complement"'), 'encadré visible présent');
+  assert.ok(html.includes('Complément hors programme'), 'titre complément');
+  assert.ok(html.includes('data-complement="1"'), 'QCM marqué hors évaluation');
+  assert.ok(!html.includes('data-mark-done'), 'aucune case de maîtrise data-mark-done');
+});

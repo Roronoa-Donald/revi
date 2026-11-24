@@ -47,11 +47,14 @@ test('registres réels valides et chaque notion a un chapitre', () => {
   }
 });
 
-test('acceptation Vague 2 : b3-linux (bash / shell-sim) a 0 constat et 0 erreur', () => {
+test('acceptation Vague 2 : b3-linux (bash / shell-sim + analyse) a 0 constat, 0 erreur et couvre 20/20 exercices', () => {
+  // Raison de la mise à jour (2026-11-24) : lintCourse() couvre désormais aussi les exercices `analyse`
+  // des cours mixtes (10 shell-sim + 10 analyse = 20 exercices contrôlés, 0 ignoré).
   const r = lintCourse('b3-linux');
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.findings, [], 'b3-linux migré (Ch.1..3) ne doit comporter aucun constat');
-  assert.equal(r.checked, 10);
+  assert.equal(r.checked, 20);
+  assert.deepEqual(r.uncovered, []);
 });
 
 test('acceptation Vague 2 : b1-droit (analyse) a 0 constat, 0 erreur et 0 mention Bash/Python sur ses pages', () => {
@@ -458,5 +461,93 @@ test('lint : l\'exemption « legacy » refuse un exercice V2 (position ou contra
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  }
+});
+
+test('cours mixtes : tous les exercices analyse des 5 cours dotés d\'un registre sont contrôlés (0 ignoré)', () => {
+  const expected = { 'b1-algo': 83, 'b1-droit': 36, 'b1-linux': 80, 'b1-python': 48, 'b3-linux': 20 };
+  for (const [course, count] of Object.entries(expected)) {
+    const r = lintCourse(course);
+    assert.deepEqual(r.errors, [], course);
+    assert.equal(r.checked, count, course + ' checked');
+    assert.deepEqual(r.uncovered, [], course + ' uncovered doit être vide');
+    const blocking = r.findings.filter((f) => f.blocking);
+    assert.deepEqual(blocking, [], course + ' ne doit avoir aucun constat bloquant');
+  }
+});
+
+test('cours mixtes : une notion ou commande ultérieure dans un exercice analyse est détectée et bloquante (bash, pseudo, python + reg.langs)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w05-mixed-'));
+  try {
+    // 1. Cours mixte bash + analyse : commande `chage` (Ch.2) et concept `visudo` (Ch.3) cités dans un exercice analyse du Ch.1
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-bash'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-bash/notions.json'), JSON.stringify({
+      course: 'fx-mix-bash', lang: 'bash', langs: ['bash', 'analyse'], version: 1,
+      migrated: { '1': true },
+      notions: [
+        { id: 'cmd.id', kind: 'command', match: ['id'], chapter: 1 },
+        { id: 'cmd.chage', kind: 'command', match: ['chage'], chapter: 2 },
+        { id: 'concept.visudo', kind: 'concept', match: ['visudo', '/etc/sudoers'], chapter: 3 }
+      ]
+    }));
+    const rBash = lintCourse('fx-mix-bash', {
+      root: tmp,
+      exercises: [{
+        id: 'fmb-c1-e1', course: 'fx-mix-bash', chapter: 1, language: 'analyse',
+        brief: '<p>Exécutez <code>chage -M 90</code> puis vérifiez visudo dans /etc/sudoers.</p>',
+        goal: '', hints: [], takeaway: '', starter: '[Cas 1]\nA_COMPLETER', solution: '[Cas 1]\n90'
+      }]
+    });
+    assert.deepEqual(rBash.errors, []);
+    assert.equal(rBash.checked, 1);
+    assert.deepEqual(rBash.uncovered, []);
+    assert.ok(rBash.findings.some((f) => f.item === 'chage' && f.blocking === true && f.taughtAt === 2), 'chage bloquant');
+    assert.ok(rBash.findings.some((f) => f.item === 'visudo' && f.blocking === true && f.taughtAt === 3), 'visudo bloquant');
+
+    // 2. Cours mixte python + analyse : `json` (Ch.5) cité dans un <code> d'un exercice analyse du Ch.1
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-py'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-py/notions.json'), JSON.stringify({
+      course: 'fx-mix-py', lang: 'python', version: 1,
+      migrated: { '1': true },
+      notions: [
+        { id: 'py.print', kind: 'command', match: ['print'], chapter: 1 },
+        { id: 'py.json', kind: 'command', match: ['json'], chapter: 5 }
+      ]
+    }));
+    const rPy = lintCourse('fx-mix-py', {
+      root: tmp,
+      exercises: [{
+        id: 'fmp-c1-e1', course: 'fx-mix-py', chapter: 1, language: 'analyse',
+        brief: '<p>Indiquez le rôle de <code>json.load(f)</code>.</p>',
+        goal: '', hints: [], takeaway: '', starter: '[Cas 1]\nA_COMPLETER', solution: '[Cas 1]\ndict'
+      }]
+    });
+    assert.deepEqual(rPy.errors, []);
+    assert.equal(rPy.checked, 1);
+    assert.ok(rPy.findings.some((f) => f.item === 'json' && f.blocking === true && f.taughtAt === 5), 'json bloquant');
+
+    // 3. Cours mixte pseudo + analyse : `TantQue` (Ch.5) dans un <pre> pseudo-code d'un exercice analyse du Ch.1
+    fs.mkdirSync(path.join(tmp, 'server/content/fx-mix-pseudo'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'server/content/fx-mix-pseudo/notions.json'), JSON.stringify({
+      course: 'fx-mix-pseudo', lang: 'pseudo', version: 1,
+      migrated: { '1': true },
+      notions: [
+        { id: 'kw.ecrire', kind: 'construct', match: ['Écrire'], chapter: 1 },
+        { id: 'kw.tantque', kind: 'construct', match: ['TantQue', 'FinTantQue'], chapter: 5 }
+      ]
+    }));
+    const rPseudo = lintCourse('fx-mix-pseudo', {
+      root: tmp,
+      exercises: [{
+        id: 'fmps-c1-e1', course: 'fx-mix-pseudo', chapter: 1, language: 'analyse',
+        brief: '<p>Tracez :</p><pre>TantQue n &gt; 0 Faire\n  Écrire n\nFinTantQue</pre>',
+        goal: '', hints: [], takeaway: '', starter: '[Cas 1]\nA_COMPLETER', solution: '[Cas 1]\n0'
+      }]
+    });
+    assert.deepEqual(rPseudo.errors, []);
+    assert.equal(rPseudo.checked, 1);
+    assert.ok(rPseudo.findings.some((f) => f.item === 'TantQue' && f.blocking === true && f.taughtAt === 5), 'TantQue bloquant');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

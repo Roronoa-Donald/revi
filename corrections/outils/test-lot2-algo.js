@@ -335,9 +335,16 @@ test('F119 : progression entière bornée, contre-exemple et récursion', async 
   expectOutput(rational, '', 'positif après 100 divisions exactes');
   const question = questionContaining(chapter, 'garantit l’arrêt de la boucle');
   assert.match(correctAnswer(question), /diminuer.*1/i);
+  // Vague 2 (2026-11-24) : les Ch.6-10 (dont la récursivité, Ch.9) sont étiquetés « complément hors programme »
+  // et exclus du simulateur d'examen (qui reste borné aux Ch.1-5 sourcés B1). L'exigence F119 sur la terminaison
+  // récursive reste vérifiée sur le QCM d'entraînement du Ch.9, et le simulateur vérifie la terminaison de boucle.
+  const chapter9 = document('b1-algo/chapitres/chapitre9.html');
+  const recursion = questionContaining(chapter9, 'garantissent qu’une fonction récursive se termine');
+  assert.match(correctAnswer(recursion), /cas de base.*diminue/i);
   const simulator = document('b1-algo/chapitres/simulateur-examen.html');
-  const recursion = questionContaining(simulator, "garantit l'arrêt d'une fonction récursive");
-  assert.match(correctExamAnswer(recursion, "garantit l'arrêt d'une fonction récursive"), /cas de base.*diminue/i);
+  assert.doesNotMatch(normalized(simulator), /fonction récursive/i);
+  const loopStop = questionContaining(simulator, 'provoque une boucle infinie');
+  assert.match(correctExamAnswer(loopStop, 'provoque une boucle infinie'), /faire évoluer/i);
   assert.match(normalized(cardContaining(document('b1-algo/chapitres/cartes.html'), 'terminaison d’une boucle')), /progresser strictement/i);
 });
 

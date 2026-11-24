@@ -370,44 +370,44 @@ module.exports = {
       "exp": "Initialisé dans la boucle, il repart de zéro à chaque tour."
     },
     {
-      "stem": "Quel est le dernier indice d'un tableau Tableau T[1..n] : Entiers ?",
+      "stem": "Dans un algorithme complet, dans quel ordre apparaissent les parties principales ?",
       "opts": [
-        "n − 1",
-        "n",
-        "n + 1"
+        "En-tête, déclarations, puis corps entre Début et Fin",
+        "Corps entre Début et Fin, puis déclarations des variables",
+        "Instructions de lecture avant l'en-tête Algorithme"
       ],
-      "correct": 1,
-      "exp": "En base 1, les indices valides vont de 1 (premier élément) à n (dernier élément)."
+      "correct": 0,
+      "exp": "Un algorithme commence par son en-tête (Algorithme), suivi des déclarations (Variables/Constantes), puis du bloc d'instructions entre Début et Fin."
     },
     {
-      "stem": "Quelle est la différence entre Écrire et Retourner dans une fonction ?",
+      "stem": "Que vaut l'expression logique <code>(10 &gt;= 5) ET NON (3 &gt; 8)</code> ?",
       "opts": [
-        "Les deux renvoient automatiquement la valeur à l'appelant",
-        "Retourner transmet une valeur à l'appelant ; Écrire affiche seulement à l'écran",
-        "Écrire arrête la fonction et renvoie 0"
+        "FAUX car la seconde comparaison est fausse",
+        "Erreur de type entre entier et booléen",
+        "VRAI car les deux opérandes du ET valent VRAI"
       ],
-      "correct": 1,
-      "exp": "Afficher avec Écrire ne transmet aucune valeur exploitable ; seule l'instruction Retourner renvoie un résultat à l'appelant."
+      "correct": 2,
+      "exp": "10 >= 5 vaut VRAI ; 3 > 8 vaut FAUX donc NON(3 > 8) vaut VRAI ; VRAI ET VRAI donne VRAI."
     },
     {
-      "stem": "Condition de validité de la recherche dichotomique ?",
+      "stem": "Que se passe-t-il si la condition d'un <code>TantQue</code> est fausse dès le départ ?",
       "opts": [
-        "Le tableau est quelconque",
-        "Le tableau est trié",
-        "Le tableau est de taille paire"
+        "Le corps s'exécute exactement une fois",
+        "Le corps n'est jamais exécuté (0 tour)",
+        "L'algorithme entre en boucle infinie"
       ],
       "correct": 1,
-      "exp": "Sans tri, éliminer la moitié du tableau n'a aucun sens."
+      "exp": "TantQue teste la condition avant d'entrer dans la boucle : si elle est fausse au départ, zéro itération est effectuée."
     },
     {
-      "stem": "Qu'est-ce qui garantit l'arrêt d'une fonction récursive sur un entier naturel n ?",
+      "stem": "Quelle erreur provoque une boucle infinie dans un <code>TantQue i &lt;= 10 Faire</code> ?",
       "opts": [
-        "Sa longueur",
-        "Un cas de base n = 0 et n diminue de 1 à chaque appel",
-        "Un cas de base, même si n augmente à chaque appel"
+        "Oublier de faire évoluer la variable i dans le corps",
+        "Initialiser i à 1 juste avant le TantQue",
+        "Afficher la valeur de i à chaque passage"
       ],
-      "correct": 1,
-      "exp": "À partir d'un entier naturel, soustraire 1 à chaque appel atteint le cas de base 0.\n      La longueur du code ne prouve rien, et un appel qui augmente n peut s'éloigner indéfiniment du cas de base."
+      "correct": 0,
+      "exp": "Si aucune instruction du corps ne rapproche i de la borne 10, la condition i <= 10 reste toujours vraie."
     }
   ]
 };

@@ -12,10 +12,14 @@ const exercises = require('./chapitre8-exercices');
 const chapter = {
   template: 2,
   n: 8,
-  title: 'Tableaux à deux dimensions et chaînes',
-  short: 'Matrices & Chaînes',
-  toc: 'Matrices 2D M[1..L][1..C], double boucle vs contre-exemple à une boucle, diagonales d’une matrice carrée et parcours de chaînes.',
+  title: 'Tableaux à deux dimensions et chaînes (complément hors programme)',
+  short: 'Matrices & Chaînes (complément)',
+  toc: 'Complément hors support B1 (non évalué à l’examen) : matrices 2D M[1..L][1..C], double boucle vs une boucle, diagonales d’une matrice carrée et parcours de chaînes.',
   time: '≈ 2 h 30 de travail',
+  complement: {
+    label: 'Complément hors programme — hors supports B1 Algorithmique',
+    detail: 'Les supports enseignants B1 s’arrêtent aux boucles (fascicule 0006). Ce chapitre 8 est proposé comme complément : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     why:

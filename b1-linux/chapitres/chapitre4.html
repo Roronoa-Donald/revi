@@ -205,24 +205,24 @@ NAME      TYPE      SIZE USED PRIO
 │   │                            │        └── composante : main
 │   │                            └── suite : bookworm (la version)
 │   └── adresse du dépôt
-└── deb : paquets binaires (deb-src désigne les sources)</pre><p>La <strong>suite</strong> nomme la version : on trouve aussi <code>bookworm-updates</code> et, sur le serveur de sécurité, <code>bookworm-security</code>. Les <strong>composantes</strong> sont <code>main</code> (les logiciels libres de Debian), <code>contrib</code>, <code>non-free</code> et, depuis Debian 12, <code>non-free-firmware</code> (microprogrammes non libres de certains matériels).</p><p><code>apt</code> gère les paquets. Ces commandes modifient le système : elles s’exécutent en root, ou avec <code>sudo</code> depuis un compte ordinaire. <code>apt update</code> <strong>rafraîchit la liste</strong> des paquets disponibles (il relit les dépôts de sources.list) ; <code>apt upgrade</code> <strong>installe les nouvelles versions</strong> des paquets déjà installés ; <code>apt install paquet</code> installe un paquet et ses dépendances (<code>sudo apt install vim</code> installe l’éditeur de texte vim, dont l’usage n’est pas au programme de ce chapitre). Après une installation, le rituel est : <code>apt update</code>, puis <code>apt upgrade</code>. Avant de modifier sources.list, on en garde une copie avec <code>cp</code>.</p></div>
-<div class="tpl-analogy"><strong>Analogie :</strong> un catalogue de libraire. <code>sources.list</code> : les adresses des librairies où l’on commande. <code>apt update</code> : recevoir le catalogue à jour de chacune. <code>apt upgrade</code> : remplacer les livres que l’on possède par leur dernière édition. <code>apt install</code> : commander un nouveau livre, avec les tomes dont il dépend.</div>
+└── deb : paquets binaires (deb-src désigne les sources)</pre><p>La <strong>suite</strong> nomme la version : on trouve aussi <code>bookworm-updates</code> et, sur le serveur de sécurité, <code>bookworm-security</code>. Les <strong>composantes</strong> sont <code>main</code> (les logiciels libres de Debian), <code>contrib</code>, <code>non-free</code> et, depuis Debian 12, <code>non-free-firmware</code> (microprogrammes non libres de certains matériels).</p><p><code>apt</code> gère les paquets. Ces commandes modifient le système : elles s’exécutent en root, ou avec <code>sudo</code> depuis un compte ordinaire. <code>apt update</code> <strong>rafraîchit la liste</strong> des paquets disponibles (il relit les dépôts de sources.list) ; <code>apt full-upgrade</code> <strong>installe les nouvelles versions</strong> des paquets déjà installés (en gérant aussi les changements de dépendances) ; <code>apt install paquet</code> installe un paquet et ses dépendances (<code>sudo apt install vim</code> installe l’éditeur de texte vim, dont l’usage n’est pas au programme de ce chapitre). Après une installation, le rituel du support (Chap. 3, p. 15) est : <code>apt update</code>, puis <code>apt full-upgrade</code>. Avant de modifier sources.list, on en garde une copie avec <code>cp</code>.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un catalogue de libraire. <code>sources.list</code> : les adresses des librairies où l’on commande. <code>apt update</code> : recevoir le catalogue à jour de chacune. <code>apt full-upgrade</code> : remplacer les livres que l’on possède par leur dernière édition. <code>apt install</code> : commander un nouveau livre, avec les tomes dont il dépend.</div>
 <div class="tpl-worked">
   <h3>Exemple résolu — mettre à jour un poste fraîchement installé</h3>
   <ol>
       <li><span class="tpl-step__label">Lire les dépôts</span> <span class="tpl-step__state">Avant : <code>cat /etc/apt/sources.list</code> · Après : <code>une ligne par dépôt (extrait simplifié) : deb http://deb.debian.org/debian bookworm main</code></span></li>
       <li><span class="tpl-step__label">Rafraîchir la liste</span> <span class="tpl-step__state">Avant : <code>sudo apt update</code> · Après : <code>la liste des paquets disponibles est à jour</code></span></li>
-      <li><span class="tpl-step__label">Mettre à jour</span> <span class="tpl-step__state">Avant : <code>sudo apt upgrade</code> · Après : <code>les paquets installés passent à leur version récente</code></span></li>
+      <li><span class="tpl-step__label">Mettre à jour</span> <span class="tpl-step__state">Avant : <code>sudo apt full-upgrade</code> · Après : <code>les paquets installés passent à leur version récente</code></span></li>
       <li><span class="tpl-step__label">Installer un outil</span> <span class="tpl-step__state">Avant : <code>sudo apt install vim</code> · Après : <code>vim et ses dépendances sont installés</code></span></li>
   </ol>
 </div>
 <div class="tpl-pitfall">
   <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
-  <p><strong>Symptôme :</strong> <span>Après avoir changé de dépôt, l’élève lance <code>apt upgrade</code> directement : apt ne propose aucune mise à jour alors qu’il en existe.</span></p>
-  <p><strong>Correction :</strong> <span><code>apt upgrade</code> travaille avec la liste locale des paquets, qui n’est rafraîchie que par <code>apt update</code>. Lancez toujours <code>apt update</code> d’abord.</span></p>
+  <p><strong>Symptôme :</strong> <span>Après avoir changé de dépôt, l’élève lance <code>apt full-upgrade</code> directement : apt ne propose aucune mise à jour alors qu’il en existe.</span></p>
+  <p><strong>Correction :</strong> <span><code>apt full-upgrade</code> travaille avec la liste locale des paquets, qui n’est rafraîchie que par <code>apt update</code>. Lancez toujours <code>apt update</code> d’abord.</span></p>
   <p class="tpl-pitfall__source"><strong>Source :</strong> <span>hypothèse du rédacteur, à confronter à des copies d’élèves</span></p>
 </div>
-<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>update</strong> = actualiser le catalogue ; <strong>upgrade</strong> = améliorer ce que l’on possède ; <strong>install</strong> = ajouter. Toujours le catalogue d’abord : update, puis upgrade.</p>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> <strong>update</strong> = actualiser le catalogue ; <strong>full-upgrade</strong> = mettre à niveau tout ce que l’on possède ; <strong>install</strong> = ajouter. Toujours le catalogue d’abord : update, puis full-upgrade.</p>
 <p class="tpl-practice">Pratique guidée : lx-c4-e5, lx-c4-e9, lx-c4-e10</p>
 </section>
 
@@ -236,7 +236,7 @@ NAME      TYPE      SIZE USED PRIO
       <li><strong>Partitionnement</strong> — guidé ou manuel ; /, /home en ext4 ; swap initialisé puis activé, non monté ; UEFI : partition système EFI sur /boot/efi <code>/dev/sda1 /, /dev/sda2 swap</code></li>
       <li><strong>Vérifier</strong> — lsblk : arbre des disques ([SWAP]) · swapon --show : swap actif · /etc/fstab : montages au démarrage · df -h : montés seulement <code>swapon --show</code></li>
       <li><strong>Dépôts</strong> — deb adresse suite composantes, dans /etc/apt/sources.list ; composantes main, contrib, non-free, non-free-firmware <code>deb http://deb.debian.org/debian bookworm main</code></li>
-      <li><strong>apt</strong> — update rafraîchit la liste · upgrade met à jour ce qui est installé · install ajoute un paquet ; root ou sudo <code>sudo apt update</code></li>
+      <li><strong>apt</strong> — update rafraîchit la liste · full-upgrade met à jour ce qui est installé · install ajoute un paquet ; root ou sudo <code>sudo apt update</code></li>
     </ul>
     <h3>Pièges à éviter</h3>
     <ul>
@@ -244,7 +244,7 @@ NAME      TYPE      SIZE USED PRIO
       <li>su demande le mot de passe de root, sudo celui de l’utilisateur.</li>
       <li>Un /home séparé ne remplace pas une sauvegarde.</li>
       <li>df -h ne montre pas le swap : utilisez swapon --show ou lsblk.</li>
-      <li>apt upgrade sans apt update : la liste des paquets est périmée.</li>
+      <li>apt full-upgrade sans apt update : la liste des paquets est périmée.</li>
     </ul>
 </div>
 </section>
@@ -461,10 +461,10 @@ NAME      TYPE      SIZE USED PRIO
         <button class="opt">Il supprime les paquets que l’on n’utilise plus</button>
       </div>
       <div class="q__exp">
-        <div>apt update relit les dépôts et rafraîchit la liste des paquets disponibles ; apt upgrade applique ensuite les mises à jour.</div>
+        <div>apt update relit les dépôts et rafraîchit la liste des paquets disponibles ; apt full-upgrade applique ensuite les mises à jour.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« Il installe les nouvelles versions… »</span> Faux : installer les nouvelles versions des paquets installés est le rôle de apt upgrade.</li>
+        <li><span class="q__refut-label">« Il installe les nouvelles versions… »</span> Faux : installer les nouvelles versions des paquets installés est le rôle de apt full-upgrade.</li>
         <li><span class="q__refut-label">« Il ajoute un nouveau dépôt… »</span> Faux : apt update lit sources.list, il ne l’écrit pas ; on ajoute un dépôt en éditant le fichier.</li>
         <li><span class="q__refut-label">« Il supprime les paquets que l’on… »</span> Faux : apt update ne supprime aucun paquet : il met à jour une liste.</li>
         </ul>
@@ -491,7 +491,7 @@ NAME      TYPE      SIZE USED PRIO
     <div class="q" id="q14">
       <p class="q__stem">Quelle commande, lancée en root, installe le paquet git avec ses dépendances ?</p>
       <div class="opts">
-        <button class="opt">apt upgrade</button>
+        <button class="opt">apt full-upgrade</button>
         <button class="opt">apt update git</button>
         <button class="opt" data-correct="1">apt install git</button>
         <button class="opt">apt git</button>
@@ -500,9 +500,9 @@ NAME      TYPE      SIZE USED PRIO
         <div>apt install suivi du nom du paquet installe ce paquet et les paquets dont il dépend.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« apt upgrade »</span> Faux : apt upgrade met à jour les paquets déjà installés ; il n’installe pas un nouveau paquet comme git.</li>
+        <li><span class="q__refut-label">« apt full-upgrade »</span> Faux : apt full-upgrade met à jour les paquets déjà installés ; il n’installe pas un nouveau paquet comme git.</li>
         <li><span class="q__refut-label">« apt update git »</span> Faux : apt update rafraîchit la liste des paquets ; il n’installe rien.</li>
-        <li><span class="q__refut-label">« apt git »</span> Faux : apt attend une sous-commande (install, update, upgrade…) avant le nom du paquet.</li>
+        <li><span class="q__refut-label">« apt git »</span> Faux : apt attend une sous-commande (install, update, full-upgrade…) avant le nom du paquet.</li>
         </ul>
       </div>
     </div>
@@ -836,7 +836,7 @@ nom.sauv</pre></div>
 
 [Cas 1 — Trois éléments]
 # Données : Reliez chaque élément à sa description. Une description est un intrus.
-# @widget:assoc {"left":["apt update","apt upgrade","sources.list"],"right":["Installe les nouvelles versions des paquets déjà installés","Supprime le système installé","Rafraîchit la liste des paquets disponibles","Le fichier qui décrit les dépôts"],"allowNone":true}
+# @widget:assoc {"left":["apt update","apt full-upgrade","sources.list"],"right":["Installe les nouvelles versions des paquets déjà installés","Supprime le système installé","Rafraîchit la liste des paquets disponibles","Le fichier qui décrit les dépôts"],"allowNone":true}
 A_COMPLETER
 
 [Cas 2 — Lire une ligne de dépôt]
@@ -848,7 +848,7 @@ A_COMPLETER
 [Cas 3 — Installer un paquet]
 # Données : Vous voulez installer le paquet tree et ses dépendances.
 # Données : Choisissez la commande.
-# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["apt update tree","apt upgrade tree","apt install tree"]}
+# @widget:select {"value":"index","placeholder":"Choisir une commande…","options":["apt update tree","apt full-upgrade tree","apt install tree"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
@@ -863,7 +863,7 @@ A_COMPLETER
     <p class="lab__formative-notice" id="lx-c4-e10-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
     <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.</p>
     <div class="lab__brief"><p><strong>Contexte.</strong> Vous venez d’installer Debian 12 : il faut lire la liste des dépôts, puis mettre à jour et enrichir le système.</p>
-<p><strong>Donnée.</strong> Cas 1 : trois éléments (apt update, apt upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.</p>
+<p><strong>Donnée.</strong> Cas 1 : trois éléments (apt update, apt full-upgrade, le fichier sources.list) et quatre descriptions dont une est un intrus. Cas 2 : la ligne « deb http://ftp.nl.debian.org/debian bookworm main » de sources.list. Cas 3 : le paquet tree, que l’on veut installer.</p>
 <p><strong>Attendu.</strong> Cas 1 : associez chaque élément à sa description, la description en trop reste non associée. Cas 2 : choisissez le mot de la ligne qui désigne la version de Debian. Cas 3 : choisissez la commande qui installe tree avec ses dépendances.</p>
 <p><strong>Exemple.</strong> Pour la ligne « deb http://deb.exemple.org/debian bullseye main » et la question « quel mot est l’adresse du dépôt ? », on choisit le deuxième mot, qui commence par http. Ce cas voisin n’est pas celui évalué.</p>
 <p><strong>Réussite.</strong> Cas 1 : trois éléments reliés au bon rôle, l’intrus laissé de côté ; cas 2 : le mot qui nomme la version ; cas 3 : la commande apt qui installe un paquet.</p></div>
@@ -873,7 +873,7 @@ A_COMPLETER
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>apt update ne change aucun logiciel : il rafraîchit une liste ; apt upgrade met à jour les logiciels déjà installés.</li>
+        <li>apt update ne change aucun logiciel : il rafraîchit une liste ; apt full-upgrade met à jour les logiciels déjà installés.</li>
         <li>Une ligne de sources.list s’écrit : deb, adresse, suite (la version), composantes.</li>
         <li>Pour ajouter un logiciel, on utilise la sous-commande d’apt dont le nom veut dire « installer ».</li>
       </ol>
@@ -1099,7 +1099,7 @@ A_COMPLETER
     <div class="bands">
       <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Relisez les blocs 1 et 2, puis refaites l’installation sur papier : support, étapes de l’installateur, comptes.</div>
       <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Refaites le schéma de partitionnement avec ses points de montage, puis relisez lsblk et /etc/fstab.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez ligne par ligne une ligne de sources.list et le couple apt update, apt upgrade.</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : expliquez ligne par ligne une ligne de sources.list et le couple apt update, apt full-upgrade.</div>
       <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise : passez au chapitre 5, « Utilisateurs, groupes et fichiers de comptes ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>

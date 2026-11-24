@@ -75,27 +75,26 @@ const exercises = [
       level: 'guidé',
       notions: ['concept.csv', 'py.json'],
       format: 'Menus fermés et association',
-      context: 'Vous choisissez le format de stockage adapté et la bonne fonction du module json (fichier vs chaîne de caractères).',
-      given: 'Cas 1 : associez json.dump, json.load, json.dumps et json.loads à leur rôle.\nCas 2 : vous devez sauvegarder un dictionnaire imbriqué (avec listes et booléens) pour le recharger à l’identique en Python : quel format choisir ?\nCas 3 : dans un fichier CSV où la première ligne est "produit,prix", comment ignorer cet en-tête avant de sommer les prix ?',
-      expected: 'Cas 1 : quatre associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.',
+      context: 'Vous choisissez le format de stockage adapté et la bonne fonction de lecture/écriture fichier (CSV et module json).',
+      given: 'Cas 1 : associez json.dump(obj, f), json.load(f) et f.readline() à leur rôle.\nCas 2 : vous devez sauvegarder un dictionnaire imbriqué (avec listes et booléens) pour le recharger à l’identique en Python : quel format choisir ?\nCas 3 : dans un fichier CSV où la première ligne est "produit,prix", comment ignorer cet en-tête avant de sommer les prix ?',
+      expected: 'Cas 1 : trois associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.',
       example: 'Pour un simple tableau de deux colonnes (nom, âge) sans imbrication, un fichier tabulaire séparé par virgules suffit. Ce cas voisin n’est pas celui évalué.',
-      success: 'Quatre fonctions JSON associées et les deux choix exacts.',
+      success: 'Trois fonctions associées et les deux choix exacts.',
       hints: [
-        'Pour chaque nom de fonction du module, distinguez deux axes : le sens (écrire vers l’extérieur vs charger vers Python) et le support (fichier ouvert vs chaîne en mémoire, signalé par la lettre finale).',
+        'Pour le module json sur fichier ouvert, distinguez l’écriture (dump) de la lecture (load) ; readline() lit une seule ligne d’un fichier texte.',
         'Demandez-vous quel format du cours conserve directement les structures imbriquées et les types numériques ou booléens.'
       ]
     },
     starter: grid('py-c5-e5', 'CSV et module json', [
       {
-        label: 'Les quatre fonctions de base du module json',
+        label: 'Trois fonctions essentielles sur fichiers',
         data: ['Associez chaque fonction à son rôle exact.'],
         widget: 'assoc ' + JSON.stringify({
-          left: ['json.dump(obj, f)', 'json.load(f)', 'json.dumps(obj)', 'json.loads(texte)'],
+          left: ['json.dump(obj, f)', 'json.load(f)', 'f.readline()'],
           right: [
-            'Lit du JSON depuis un fichier ouvert',
-            'Convertit une chaîne JSON en objet Python',
-            'Écrit un objet Python en JSON dans un fichier',
-            'Convertit un objet Python en chaîne JSON'
+            'Lit un objet Python depuis un fichier JSON ouvert',
+            'Lit une seule ligne d’un fichier texte (utile pour sauter un en-tête)',
+            'Écrit un objet Python au format JSON dans un fichier ouvert'
           ]
         })
       },
@@ -120,12 +119,12 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Pour un tableau plat à deux colonnes, le format CSV suffit.', expected: 'CSV' }],
     tests: [
-      { label: 'Fonctions json', stdin: 'cas:1', expected: '1=3 2=1 3=4 4=2' },
+      { label: 'Fonctions json et fichier', stdin: 'cas:1', expected: '1=3 2=1 3=2' },
       { label: 'Choix du format JSON', stdin: 'cas:2', expected: '3' },
       { label: 'Saut de l’en-tête CSV', stdin: 'cas:3', expected: '2' }
     ],
-    solution: gridSolution(['1=3 2=1 3=4 4=2', '3', '2']),
-    takeaway: 'dump/load travaillent avec un fichier ouvert ; dumps/loads avec une chaîne str ; JSON préserve dictionnaires, listes et types.'
+    solution: gridSolution(['1=3 2=1 3=2', '3', '2']),
+    takeaway: 'json.dump(obj, f) écrit dans un fichier ouvert, json.load(f) le recharge ; JSON préserve dictionnaires, listes et types.'
   }),
 
   entry({
@@ -143,7 +142,7 @@ const exercises = [
       success: 'Nombre exact de lignes relues puis texte exact de la première ligne.',
       hints: [
         'Utilisez deux blocs with open("message.txt", ..., encoding="utf-8") as f: successifs : le premier en "w", le second en "r".',
-        'Utilisez .rstrip("\\n") pour retirer uniquement le saut de ligne final sans altérer d’éventuels espaces en début ou fin de ligne.'
+        'Utilisez .strip() pour retirer le saut de ligne final (et les éventuels blancs superflus aux bords).'
       ]
     },
     starter: `n = int(input())
@@ -173,12 +172,12 @@ with open("message.txt", "w", encoding="utf-8") as f:
 lignes = []
 with open("message.txt", "r", encoding="utf-8") as f:
     for ligne in f:
-        lignes.append(ligne.rstrip("\\n"))
+        lignes.append(ligne.strip())
 
 print(len(lignes))
 print(lignes[0])
 `,
-    takeaway: 'with open(..., "w", encoding="utf-8") écrit puis ferme ; relire avec for ligne in f: et rstrip("\\n") récupère chaque ligne proprement.'
+    takeaway: 'with open(..., "w", encoding="utf-8") écrit puis ferme ; relire avec for ligne in f: et strip() récupère chaque ligne sans \\n final.'
   }),
 
   /* ---------- niveau semi-guidé ---------- */
@@ -231,7 +230,7 @@ total = 0
 with open("produits.csv", "r", encoding="utf-8") as f:
     f.readline()
     for ligne in f:
-        ligne_propre = ligne.rstrip("\\n")
+        ligne_propre = ligne.strip()
         if ligne_propre:
             champs = ligne_propre.split(",")
             total += int(champs[1])
@@ -243,19 +242,19 @@ print(total)
 
   entry({
     id: 'py-c5-e8',
-    title: 'Sérialiser et recharger une fiche en chaîne JSON',
+    title: 'Sauvegarder et recharger une fiche dans un fichier JSON',
     language: 'python',
     contract: {
       level: 'semi-guidé',
-      notions: ['py.json', 'py.dict'],
+      notions: ['py.open', 'py.json', 'py.dict'],
       format: 'Éditeur Python',
-      context: 'Un service échange des fiches d’étudiants sous forme de chaînes JSON ; vous encodez un dictionnaire avec json.dumps() puis vous le reconstruisez avec json.loads().',
+      context: 'Vous archivez la fiche d’un étudiant dans fiche.json avec json.dump() puis vous la rechargez avec json.load().',
       given: 'Deux lignes : un nom d’étudiant (str) puis sa note entière (int).',
-      expected: 'Construisez le dictionnaire {"nom": nom, "note": note}, convertissez-le en chaîne JSON avec json.dumps(), rechargez-le dans un nouveau dictionnaire avec json.loads(), puis affichez « <nom> : <note>/20 » à partir du dictionnaire rechargé.',
+      expected: 'Construisez le dictionnaire {"nom": nom, "note": note}, enregistrez-le dans fiche.json avec json.dump(), rechargez-le dans un nouveau dictionnaire avec json.load(), puis affichez « <nom> : <note>/20 » à partir du dictionnaire rechargé.',
       example: 'Pour « Awa » et « 17 », le programme affiche « Awa : 17/20 ». Ce cas voisin n’est pas celui évalué.',
-      success: 'Chaîne reformatée exacte issue du dictionnaire reconstruit par json.loads().',
+      success: 'Chaîne reformatée exacte issue du dictionnaire reconstruit par json.load().',
       hints: [
-        'Importez json en tête de fichier : json.dumps(d) produit un str JSON, et json.loads(texte) reconstruit le dict Python.',
+        'Importez json en tête de fichier : écrivez dans fiche.json avec with open("fiche.json", "w", encoding="utf-8") as f: json.dump(fiche, f), puis relisez en mode "r" avec json.load(f).',
         'Accédez aux clés "nom" et "note" du dictionnaire rechargé pour construire l’affichage final avec un f-string.'
       ]
     },
@@ -264,10 +263,10 @@ print(total)
 nom = input()
 note = int(input())
 
-# À compléter : construire le dict, passer par json.dumps puis json.loads, et afficher "<nom> : <note>/20".
+# À compléter : construire le dict, sauvegarder dans fiche.json avec json.dump puis relire avec json.load, et afficher "<nom> : <note>/20".
 `,
     examples: [
-      { stdin: 'Awa\n17', expected: 'Awa : 17/20', note: 'Sérialisé en JSON puis rechargé en dictionnaire.' }
+      { stdin: 'Awa\n17', expected: 'Awa : 17/20', note: 'Sauvegardé dans fiche.json puis rechargé en dictionnaire.' }
     ],
     tests: [
       { label: 'Note moyenne', stdin: 'Tom\n12', expected: 'Tom : 12/20' },
@@ -280,12 +279,15 @@ nom = input()
 note = int(input())
 
 fiche = {"nom": nom, "note": note}
-texte_json = json.dumps(fiche)
-rechargee = json.loads(texte_json)
+with open("fiche.json", "w", encoding="utf-8") as f:
+    json.dump(fiche, f)
+
+with open("fiche.json", "r", encoding="utf-8") as f:
+    rechargee = json.load(f)
 
 print(f"{rechargee['nom']} : {rechargee['note']}/20")
 `,
-    takeaway: 'json.dumps() et json.loads() assurent l’aller-retour entre un dictionnaire Python et une chaîne JSON.'
+    takeaway: 'json.dump(obj, f) et json.load(f) assurent l’aller-retour entre un dictionnaire Python et un fichier JSON.'
   }),
 
   entry({

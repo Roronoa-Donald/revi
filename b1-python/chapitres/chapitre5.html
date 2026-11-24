@@ -100,23 +100,23 @@
 
 <section class="sec tpl-block" id="bloc-2">
 <h2>4. Lire ligne par ligne et nettoyer les extrémités sans piège</h2>
-<div class="tpl-explain"><p>Quand on parcourt un fichier avec <code>for ligne in f:</code>, une ligne conserve son saut de ligne final <code>"\n"</code> <strong>s’il est présent</strong> dans le fichier (la dernière ligne d’un fichier peut très bien ne pas contenir de <code>"\n"</code>).</p><div class="box box--method"><div class="box__title">Nettoyer les extrémités</div><p>La méthode <code>ligne.rstrip("\n")</code> (ou <code>ligne.rstrip("\r\n")</code>) retire uniquement la fin de ligne éventuelle, tout en préservant les espaces volontaires au début ou à la fin du champ — et reste sans danger sur une <strong>dernière ligne sans</strong> saut de ligne final. En revanche, <code>ligne.strip()</code> supprime tous les blancs (espaces, tabulations, <code>\n</code>) aux deux extrémités : on l’emploie lorsque l’on veut aussi écarter les blancs parasites de bord, pas quand l’indentation ou les espaces de bord ont un sens.</p></div><div class="item"><div class="item__head">&lt;span class="item__num"&gt;Vérification&lt;/span&gt;&lt;span class="badge"&gt;int() et les blancs&lt;/span&gt;</div><p>Que produit <code>int("Jean, 15\n".split(",")[1])</code> ? Le découpage donne <code>" 15\n"</code>, et <code>int()</code> ignore nativement les espaces et le saut de ligne autour des chiffres : l’expression renvoie directement l’entier <strong><code>15</code></strong> sans aucune erreur.</p></div><div class="box box--revision"><div class="box__title">Résumé essentiel</div><p>Utilisez <code>rstrip("\n")</code> pour retirer la seule fin de ligne sans toucher aux espaces significatifs ; n’appelez <code>strip()</code> que lorsque vous souhaitez effectivement supprimer les blancs superflus aux extrémités.</p></div></div>
-<div class="tpl-analogy"><strong>Analogie :</strong> découper le bord perforé d’une feuille d’imprimante (<code>rstrip("\n")</code>) au lieu de rogner toute la marge gauche où l’alignement du texte avait de l’importance (<code>strip()</code>).</div>
+<div class="tpl-explain"><p>Quand on parcourt un fichier avec <code>for ligne in f:</code>, une ligne conserve son saut de ligne final <code>"\n"</code> <strong>s’il est présent</strong> dans le fichier (la dernière ligne d’un fichier peut très bien ne pas contenir de <code>"\n"</code>).</p><div class="box box--method"><div class="box__title">Nettoyer les extrémités</div><p>La méthode <code>ligne.strip()</code> (enseignée au support) supprime les blancs (espaces, tabulations, <code>\n</code>) aux deux extrémités : on l’emploie lorsque l’on souhaite retirer le saut de ligne final et les blancs superflus de bord, et elle reste sans danger sur une <strong>dernière ligne sans</strong> saut de ligne final. <em>Complément hors programme (non évalué) :</em> lorsque les espaces volontaires en début ou fin de champ ont un sens, <code>ligne.rstrip("\n")</code> retire uniquement la fin de ligne éventuelle sans toucher aux blancs significatifs.</p></div><div class="item"><div class="item__head">&lt;span class="item__num"&gt;Vérification&lt;/span&gt;&lt;span class="badge"&gt;int() et les blancs&lt;/span&gt;</div><p>Que produit <code>int("Jean, 15\n".split(",")[1])</code> ? Le découpage donne <code>" 15\n"</code>, et <code>int()</code> ignore nativement les espaces et le saut de ligne autour des chiffres : l’expression renvoie directement l’entier <strong><code>15</code></strong> sans aucune erreur.</p></div><div class="box box--revision"><div class="box__title">Résumé essentiel</div><p>Appelez <code>strip()</code> lorsque vous souhaitez retirer le <code>\n</code> final et les blancs superflus aux extrémités ; inutile de l’appeler avant <code>int()</code>, et abstenez-vous de l’appliquer si les blancs de bord sont significatifs <em>(en complément hors programme, <code>rstrip("\n")</code> ne retire que la fin de ligne)</em>.</p></div></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> retirer les marges blanches autour d’une étiquette découpée (<code>strip()</code>), tout en vérifiant d’abord que ces espaces de bord ne font pas partie de l’information utile.</div>
 <div class="tpl-worked">
   <h3>Exemple résolu — extraire nom et note de la ligne &quot;  Jean, 15\n&quot;</h3>
   <ol>
       <li><span class="tpl-step__label">Découpage brut</span> <span class="tpl-step__state">Avant : <code>ligne = &quot;  Jean, 15\n&quot;</code> · Après : <code>ligne.split(&quot;,&quot;) donne [&quot;  Jean&quot;, &quot; 15\n&quot;].</code></span></li>
       <li><span class="tpl-step__label">Conversion de la note</span> <span class="tpl-step__state">Avant : <code>int(&quot; 15\n&quot;)</code> · Après : <code>int() ignore espaces et \n et renvoie 15.</code></span></li>
-      <li><span class="tpl-step__label">Choix pour le nom</span> <span class="tpl-step__state">Avant : <code>&quot;  Jean&quot; vs &quot;Jean&quot;</code> · Après : <code>rstrip(&quot;\n&quot;) garde &quot;  Jean&quot; (blancs préservés) ; strip() donne &quot;Jean&quot; (blancs de bord retirés).</code></span></li>
+      <li><span class="tpl-step__label">Nettoyage des bords</span> <span class="tpl-step__state">Avant : <code>&quot;  Jean&quot;.strip()</code> · Après : <code>strip() retire les espaces de bord et renvoie &quot;Jean&quot; (les espaces internes éventuels restent intacts).</code></span></li>
   </ol>
 </div>
 <div class="tpl-pitfall">
   <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
-  <p><strong>Symptôme :</strong> <span>Croire à tort que <code>int(" 15\n")</code> provoque une erreur, ou appliquer aveuglément <code>.strip()</code> sur des fichiers où les espaces de début de ligne comptent.</span></p>
-  <p><strong>Correction :</strong> <span>Préférez <code>rstrip("\n")</code> quand vous ne voulez enlever que le retour à la ligne ; utilisez <code>strip()</code> seulement si les blancs de bord sont indésirables.</span></p>
+  <p><strong>Symptôme :</strong> <span>Croire à tort que <code>int(" 15\n")</code> provoque une erreur, ou appeler <code>.strip()</code> aveuglément sur des lignes où l’indentation de début compte.</span></p>
+  <p><strong>Correction :</strong> <span>N’appelez <code>strip()</code> que lorsque les blancs de bord et le <code>\n</code> final sont indésirables ; pour un entier, <code>int()</code> gère déjà espaces et <code>\n</code>.</span></p>
   <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs fréquentes en TP B1</span></p>
 </div>
-<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>rstrip("\n")</code> retire la seule fin de ligne ; <code>int()</code> digère déjà espaces et <code>\n</code>. »</p>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>strip()</code> nettoie les deux bords (espaces et <code>\n</code>) ; <code>int()</code> les ignore déjà tout seul. »</p>
 <p class="tpl-practice">Pratique guidée : py-c5-e4, py-c5-e6, py-c5-e1</p>
 </section>
 
@@ -126,15 +126,15 @@
     entete = f.readline()       # consomme "produit,prix\n"
     total = 0
     for ligne in f:
-        champs = ligne.rstrip("\n").split(",")
+        champs = ligne.strip().split(",")
         total += int(champs[1])</code></pre><p>Le CSV convient très bien aux tableaux plats (lignes × colonnes), mais ne stocke ni dictionnaires imbriqués ni types (tout est lu sous forme de texte <code>str</code> qu’il faut reconvertir).</p></div>
 <div class="tpl-analogy"><strong>Analogie :</strong> un tableau Excel enregistré sans mise en forme : chaque ligne est une rangée, chaque virgule est la barre verticale entre deux colonnes, et la première rangée porte les titres de colonnes qu’on ne met pas dans la somme.</div>
 <div class="tpl-worked">
   <h3>Exemple résolu — lire un CSV à 2 articles après l’en-tête</h3>
   <ol>
       <li><span class="tpl-step__label">Saut d’en-tête</span> <span class="tpl-step__state">Avant : <code>f.readline()</code> · Après : <code>Lit &quot;produit,prix\n&quot; ; le curseur est maintenant sur la ligne 2.</code></span></li>
-      <li><span class="tpl-step__label">Ligne 2 : &quot;stylo,3\n&quot;</span> <span class="tpl-step__state">Avant : <code>rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;stylo&quot;, &quot;3&quot;] → total += int(&quot;3&quot;) → 3.</code></span></li>
-      <li><span class="tpl-step__label">Ligne 3 : &quot;cahier,7\n&quot;</span> <span class="tpl-step__state">Avant : <code>rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;cahier&quot;, &quot;7&quot;] → total += int(&quot;7&quot;) → 10.</code></span></li>
+      <li><span class="tpl-step__label">Ligne 2 : &quot;stylo,3\n&quot;</span> <span class="tpl-step__state">Avant : <code>ligne.strip().split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;stylo&quot;, &quot;3&quot;] → total += int(&quot;3&quot;) → 3.</code></span></li>
+      <li><span class="tpl-step__label">Ligne 3 : &quot;cahier,7\n&quot;</span> <span class="tpl-step__state">Avant : <code>ligne.strip().split(&quot;,&quot;)</code> · Après : <code>champs = [&quot;cahier&quot;, &quot;7&quot;] → total += int(&quot;7&quot;) → 10.</code></span></li>
   </ol>
 </div>
 <div class="tpl-pitfall">
@@ -148,8 +148,8 @@
 </section>
 
 <section class="sec tpl-block" id="bloc-4">
-<h2>6. Format JSON et module standard json (dump, load, dumps, loads)</h2>
-<div class="tpl-explain"><p>Dès que vos données sont des <strong>dictionnaires</strong>, des <strong>listes</strong> ou des structures imbriquées (avec nombres, booléens et <code>None</code>), le format <strong>JSON</strong> (<em>JavaScript Object Notation</em>) préserve fidèlement la structure et les types. Le module standard <code>import json</code> offre deux paires de fonctions symétriques (entièrement disponibles en Python 3 et dans l’éditeur Skulpt de ce cours) :</p><table><thead><tr><th>Fonction</th><th>Direction</th><th>Cible / source</th></tr></thead><tbody><tr><td><code>json.dump(obj, fichier)</code></td><td>Python → JSON</td><td>Un fichier ouvert en écriture (<code>"w"</code>)</td></tr><tr><td><code>json.load(fichier)</code></td><td>JSON → Python</td><td>Un fichier ouvert en lecture (<code>"r"</code>)</td></tr><tr><td><code>json.dumps(obj)</code></td><td>Python → JSON</td><td>Renvoie une chaîne <code>str</code> (<em>s = string</em>)</td></tr><tr><td><code>json.loads(texte)</code></td><td>JSON → Python</td><td>Reconstruit l’objet Python depuis un <code>str</code></td></tr></tbody></table><pre><code>import json
+<h2>6. Format JSON et module standard json (dump et load)</h2>
+<div class="tpl-explain"><p>Dès que vos données sont des <strong>dictionnaires</strong>, des <strong>listes</strong> ou des structures imbriquées (avec nombres, booléens et <code>None</code>), le format <strong>JSON</strong> (<em>JavaScript Object Notation</em>) préserve fidèlement la structure et les types. Le module standard <code>import json</code> fournit la paire de fonctions fichier enseignée dans le support (disponible en Python 3 et dans l’éditeur Skulpt de ce cours) :</p><table><thead><tr><th>Fonction</th><th>Direction</th><th>Cible / source</th></tr></thead><tbody><tr><td><code>json.dump(obj, fichier)</code></td><td>Python → JSON</td><td>Un fichier ouvert en écriture (<code>"w"</code>)</td></tr><tr><td><code>json.load(fichier)</code></td><td>JSON → Python</td><td>Un fichier ouvert en lecture (<code>"r"</code>)</td></tr></tbody></table><div class="box box--warning"><div class="box__title">Complément hors programme (non évalué)</div><p>Pour sérialiser vers ou depuis une chaîne <code>str</code> en mémoire (sans fichier), Python propose aussi <code>json.dumps(obj)</code> et <code>json.loads(texte)</code> (<em>s = string</em>). Ces variantes ne figurent pas dans le support PDF B1 et ne sont pas évaluées.</p></div><pre><code>import json
 
 notes = {"Jean": 15, "Marie": 18}
 with open("notes.json", "w", encoding="utf-8") as f:
@@ -169,11 +169,11 @@ print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
 </div>
 <div class="tpl-pitfall">
   <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
-  <p><strong>Symptôme :</strong> <span>Confondre <code>json.dump(obj, f)</code> (fichier) avec <code>json.dumps(obj)</code> (chaîne), ou oublier de passer l’objet fichier en second argument à <code>json.dump</code>.</span></p>
-  <p><strong>Correction :</strong> <span>Retenez le « s » final : avec <code>s</code> = <em>string</em> (chaîne), sans <code>s</code> = fichier ouvert.</span></p>
+  <p><strong>Symptôme :</strong> <span>Oublier l’objet fichier en second argument de <code>json.dump(obj, f)</code>, ou ouvrir le fichier en mode <code>"r"</code> au lieu de <code>"w"</code> pour écrire.</span></p>
+  <p><strong>Correction :</strong> <span>Passez toujours les deux arguments dans l’ordre <code>json.dump(objet, fichier)</code> dans un bloc <code>with open(..., "w", encoding="utf-8")</code>, puis relisez avec <code>json.load(fichier)</code> en mode <code>"r"</code>.</span></p>
   <p class="tpl-pitfall__source"><strong>Source :</strong> <span>erreurs fréquentes en TP B1 sur le module json</span></p>
 </div>
-<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>dump</code> dépose, <code>load</code> recharge ; ajoutez un <code>s</code> (<code>dumps</code>/<code>loads</code>) pour une <em>string</em>. »</p>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « <code>dump(obj, f)</code> dépose dans le fichier, <code>load(f)</code> recharge depuis le fichier. »</p>
 <p class="tpl-practice">Pratique guidée : py-c5-e5, py-c5-e8, py-c5-e3</p>
 </section>
 
@@ -183,16 +183,16 @@ print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
     <ul>
       <li><strong>with open(...)</strong> — with open("f.txt", mode, encoding="utf-8") as f: ferme automatiquement le fichier. <code>with open(&quot;a.txt&quot;, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:</code></li>
       <li><strong>Modes</strong> — "r" lit (erreur si absent) · "w" écrase/crée · "a" ajoute à la fin sans effacer. <code>f.write(ligne + &quot;\n&quot;)</code></li>
-      <li><strong>Nettoyage &amp; int()</strong> — rstrip("\n") retire la fin de ligne sans toucher aux blancs utiles ; int(" 15\n") vaut 15. <code>ligne.rstrip(&quot;\n&quot;).split(&quot;,&quot;)</code></li>
+      <li><strong>Nettoyage &amp; int()</strong> — strip() retire blancs de bord et \n final ; int(" 15\n") vaut 15 sans nettoyage préalable. <code>ligne.strip().split(&quot;,&quot;)</code></li>
       <li><strong>CSV</strong> — f.readline() saute l’en-tête ; split(",") découpe les colonnes (tout est str). <code>int(champs[1])</code></li>
-      <li><strong>JSON</strong> — import json : dump/load sur fichier ouvert ; dumps/loads sur str. Conserve dict, list et types. <code>json.dump(notes, f) ; relues = json.load(f)</code></li>
+      <li><strong>JSON</strong> — import json : json.dump(obj, f) écrit dans un fichier ; json.load(f) relit dict, list et types. <code>json.dump(notes, f) ; relues = json.load(f)</code></li>
     </ul>
     <h3>Pièges à éviter</h3>
     <ul>
       <li>Ouvrir un journal existant en mode "w" alors qu’on voulait ajouter des lignes (tout l’historique est effacé) ou oublier "\n" dans f.write() (tout est collé sur une seule ligne).</li>
-      <li>Croire à tort que int(" 15\n") provoque une erreur, ou appliquer aveuglément .strip() sur des fichiers où les espaces de début de ligne comptent.</li>
+      <li>Croire à tort que int(" 15\n") provoque une erreur, ou appeler .strip() aveuglément sur des lignes où l’indentation de début compte.</li>
       <li>Oublier de sauter la ligne d’en-tête et exécuter int("prix"), ce qui déclenche ValueError.</li>
-      <li>Confondre json.dump(obj, f) (fichier) avec json.dumps(obj) (chaîne), ou oublier de passer l’objet fichier en second argument à json.dump.</li>
+      <li>Oublier l’objet fichier en second argument de json.dump(obj, f), ou ouvrir le fichier en mode "r" au lieu de "w" pour écrire.</li>
     </ul>
 </div>
 </section>
@@ -286,27 +286,27 @@ print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
         <div>for ligne in f: conserve le "\n" tel qu’il existe dans le fichier ; la dernière ligne peut ne pas en avoir si le fichier ne finit pas par un retour ligne.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« Python retire automatiquement… »</span> Python ne retire jamais "\n" automatiquement : c’est à vous d’appeler rstrip("\n") si besoin.</li>
+        <li><span class="q__refut-label">« Python retire automatiquement… »</span> Python ne retire jamais "\n" automatiquement : c’est à vous d’appeler strip() si les blancs de bord sont superflus.</li>
         <li><span class="q__refut-label">« La boucle for ligne… »</span> La lecture d’un fichier ne rajoute jamais de caractères absents du fichier.</li>
         <li><span class="q__refut-label">« Seule la toute première ligne… »</span> Toutes les lignes suivies d’un retour ligne dans le fichier conservent leur "\n", pas seulement la première.</li>
         </ul>
       </div>
     </div>
     <div class="q" id="q6">
-      <p class="q__stem">Pourquoi préférer <code>ligne.rstrip("\n")</code> à <code>ligne.strip()</code> quand les espaces de début de ligne ont un sens ?</p>
+      <p class="q__stem">Que renvoie <code>"  Bonjour Python\n".strip()</code> ?</p>
       <div class="opts">
-        <button class="opt">Parce que strip() ne fonctionne que sur les nombres entiers</button>
-        <button class="opt">Parce que rstrip("\n") retire aussi toutes les virgules de la ligne</button>
-        <button class="opt">Parce que strip() modifie le fichier directement sur le disque</button>
-        <button class="opt" data-correct="1">Parce que rstrip("\n") retire la fin de ligne sans toucher aux blancs significatifs</button>
+        <button class="opt">"BonjourPython" (sans aucun espace)</button>
+        <button class="opt">"  Bonjour Python" (seul le \n est retiré)</button>
+        <button class="opt">"Bonjour Python\n" (les espaces internes disparaissent)</button>
+        <button class="opt" data-correct="1">"Bonjour Python" (blancs et \n retirés aux deux bords)</button>
       </div>
       <div class="q__exp">
-        <div>rstrip("\n") supprime uniquement le retour ligne à droite et laisse intacts les espaces de début ou de fin utiles.</div>
+        <div>strip() supprime les espaces, tabulations et sauts de ligne situés au début et à la fin de la chaîne, sans toucher aux espaces au milieu.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« Parce que strip() ne fonctionne… »</span> strip() est une méthode des chaînes de caractères (str), jamais des entiers.</li>
-        <li><span class="q__refut-label">« Parce que rstrip(&quot;\n&quot;) retire aussi toutes… »</span> rstrip("\n") ne retire que le caractère indiqué en argument ("\n"), jamais les virgules.</li>
-        <li><span class="q__refut-label">« Parce que strip() modifie le fichier… »</span> Une méthode de str renvoie une nouvelle chaîne en mémoire et ne modifie jamais le fichier.</li>
+        <li><span class="q__refut-label">« &quot;BonjourPython&quot; (sans aucun espace) »</span> strip() ne supprime jamais les espaces situés entre deux mots à l’intérieur de la chaîne.</li>
+        <li><span class="q__refut-label">« &quot; Bonjour Python&quot; (seul… »</span> strip() nettoie les deux extrémités, donc les espaces initiaux sont aussi retirés.</li>
+        <li><span class="q__refut-label">« &quot;Bonjour Python\n&quot; (les espaces internes… »</span> Le saut de ligne \n en fin de chaîne est bien supprimé par strip(), tandis que l’espace interne reste intact.</li>
         </ul>
       </div>
     </div>
@@ -329,18 +329,18 @@ print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
       </div>
     </div>
     <div class="q" id="q8">
-      <p class="q__stem">Quelle paire de fonctions du module <code>json</code> lit et écrit directement dans un <strong>fichier ouvert</strong> ?</p>
+      <p class="q__stem">Quelle paire de fonctions du module <code>json</code> écrit puis relit un objet Python dans un <strong>fichier ouvert</strong> ?</p>
       <div class="opts">
         <button class="opt" data-correct="1"><code>json.dump</code> et <code>json.load</code></button>
-        <button class="opt"><code>json.dumps</code> et <code>json.loads</code></button>
+        <button class="opt"><code>json.store</code> et <code>json.fetch</code></button>
         <button class="opt"><code>json.write</code> et <code>json.read</code></button>
         <button class="opt"><code>json.save</code> et <code>json.open</code></button>
       </div>
       <div class="q__exp">
-        <div>Sans le suffixe s, json.dump(obj, f) écrit dans le fichier f et json.load(f) relit un objet Python depuis le fichier f.</div>
+        <div>json.dump(obj, f) écrit l’objet Python au format JSON dans le fichier f et json.load(f) reconstruit l’objet depuis f.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« json.dumps et json.loads »</span> Le suffixe s désigne string : dumps/loads travaillent sur des chaînes en mémoire, pas sur un fichier ouvert.</li>
+        <li><span class="q__refut-label">« json.store et json.fetch »</span> json.store et json.fetch n’existent pas dans le module standard json.</li>
         <li><span class="q__refut-label">« json.write et json.read »</span> Les fonctions json.write et json.read n’existent pas dans la bibliothèque standard Python.</li>
         <li><span class="q__refut-label">« json.save et json.open »</span> Les fonctions json.save et json.open n’existent pas dans le module json.</li>
         </ul>
@@ -365,20 +365,20 @@ print(len(relues), max(relues.values()))   # 2 18</code></pre></div>
       </div>
     </div>
     <div class="q" id="q10">
-      <p class="q__stem">Que renvoie <code>json.dumps({"a": 1})</code> ?</p>
+      <p class="q__stem">Dans quel ordre passe-t-on les deux arguments à <code>json.dump(...)</code> ?</p>
       <div class="opts">
-        <button class="opt">Un dictionnaire Python identique à l’argument</button>
-        <button class="opt">None, après avoir écrit dans un fichier par défaut</button>
-        <button class="opt" data-correct="1">Une chaîne de caractères str au format JSON</button>
-        <button class="opt">Une liste de tuples contenant les paires clé-valeur</button>
+        <button class="opt">Le fichier ouvert en premier, puis l’objet Python</button>
+        <button class="opt">Le nom de fichier (str) seul, sans ouvrir le fichier</button>
+        <button class="opt" data-correct="1">L’objet Python en premier, puis le fichier ouvert</button>
+        <button class="opt">Deux chaînes de caractères représentant clé et valeur</button>
       </div>
       <div class="q__exp">
-        <div>Le « s » de dumps signifie string : json.dumps() sérialise l’objet Python en une chaîne str JSON ('{"a": 1}').</div>
+        <div>La signature officielle est json.dump(objet, fichier) : d’abord la donnée Python à sauvegarder, puis l’objet fichier ouvert en écriture.</div>
         <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
         <ul class="q__refut">
-        <li><span class="q__refut-label">« Un dictionnaire Python identique à l’argument »</span> json.dumps() transforme le dictionnaire en texte str, pas en un second dictionnaire.</li>
-        <li><span class="q__refut-label">« None, après avoir écrit dans… »</span> C’est json.dump(obj, f) qui écrit dans un fichier et renvoie None ; dumps() renvoie un str.</li>
-        <li><span class="q__refut-label">« Une liste de tuples contenant… »</span> dumps() renvoie une chaîne de caractères JSON, jamais une liste de tuples.</li>
+        <li><span class="q__refut-label">« Le fichier ouvert en premier, puis… »</span> Inverser les arguments provoque une erreur car json.dump() attend l’objet Python en premier paramètre.</li>
+        <li><span class="q__refut-label">« Le nom de fichier (str) seul… »</span> json.dump() exige un objet fichier déjà ouvert avec open(..., "w"), jamais un simple nom de fichier.</li>
+        <li><span class="q__refut-label">« Deux chaînes de caractères représentant… »</span> json.dump() accepte une structure Python complète (dict, list…) et un flux fichier, pas deux chaînes clé/valeur.</li>
         </ul>
       </div>
     </div>
@@ -588,9 +588,9 @@ Cas 3 : que renvoie l’expression Python int("Awa, 14\n".split(",")[1]) ?</pre>
   <script type="text/plain" data-lab-starter># Grille de saisie (py-c5-e5) — CSV et module json
 # Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Cas 1 — Les quatre fonctions de base du module json]
+[Cas 1 — Trois fonctions essentielles sur fichiers]
 # Données : Associez chaque fonction à son rôle exact.
-# @widget:assoc {"left":["json.dump(obj, f)","json.load(f)","json.dumps(obj)","json.loads(texte)"],"right":["Lit du JSON depuis un fichier ouvert","Convertit une chaîne JSON en objet Python","Écrit un objet Python en JSON dans un fichier","Convertit un objet Python en chaîne JSON"]}
+# @widget:assoc {"left":["json.dump(obj, f)","json.load(f)","f.readline()"],"right":["Lit un objet Python depuis un fichier JSON ouvert","Lit une seule ligne d’un fichier texte (utile pour sauter un en-tête)","Écrit un objet Python au format JSON dans un fichier ouvert"]}
 A_COMPLETER
 
 [Cas 2 — Format adapté pour un dictionnaire avec listes et booléens]
@@ -613,21 +613,21 @@ A_COMPLETER
   </div>
   <div class="lab__body">
     <p class="lab__formative-notice" id="py-c5-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : quatre associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
-    <div class="lab__brief"><p><strong>Contexte.</strong> Vous choisissez le format de stockage adapté et la bonne fonction du module json (fichier vs chaîne de caractères).</p>
-<p><strong>Donnée.</strong> Cas 1 : associez json.dump, json.load, json.dumps et json.loads à leur rôle.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : trois associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous choisissez le format de stockage adapté et la bonne fonction de lecture/écriture fichier (CSV et module json).</p>
+<p><strong>Donnée.</strong> Cas 1 : associez json.dump(obj, f), json.load(f) et f.readline() à leur rôle.</p>
 <pre>Cas 2 : vous devez sauvegarder un dictionnaire imbriqué (avec listes et booléens) pour le recharger à l’identique en Python : quel format choisir ?
 Cas 3 : dans un fichier CSV où la première ligne est "produit,prix", comment ignorer cet en-tête avant de sommer les prix ?</pre>
-<p><strong>Attendu.</strong> Cas 1 : quatre associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
+<p><strong>Attendu.</strong> Cas 1 : trois associations exactes. Cas 2 et 3 : choisissez la bonne option dans chaque menu.</p>
 <p><strong>Exemple.</strong> Pour un simple tableau de deux colonnes (nom, âge) sans imbrication, un fichier tabulaire séparé par virgules suffit. Ce cas voisin n’est pas celui évalué.</p>
-<p><strong>Réussite.</strong> Quatre fonctions JSON associées et les deux choix exacts.</p></div>
+<p><strong>Réussite.</strong> Trois fonctions associées et les deux choix exacts.</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Pour un tableau plat à deux colonnes, le format CSV suffit.</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Pour chaque nom de fonction du module, distinguez deux axes : le sens (écrire vers l’extérieur vs charger vers Python) et le support (fichier ouvert vs chaîne en mémoire, signalé par la lettre finale).</li>
+        <li>Pour le module json sur fichier ouvert, distinguez l’écriture (dump) de la lecture (load) ; readline() lit une seule ligne d’un fichier texte.</li>
         <li>Demandez-vous quel format du cours conserve directement les structures imbriquées et les types numériques ou booléens.</li>
       </ol>
     </details>
@@ -672,7 +672,7 @@ Bonjour</pre></div>
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
         <li>Utilisez deux blocs with open("message.txt", ..., encoding="utf-8") as f: successifs : le premier en "w", le second en "r".</li>
-        <li>Utilisez .rstrip("\n") pour retirer uniquement le saut de ligne final sans altérer d’éventuels espaces en début ou fin de ligne.</li>
+        <li>Utilisez .strip() pour retirer le saut de ligne final (et les éventuels blancs superflus aux bords).</li>
       </ol>
     </details>
   </div>
@@ -733,32 +733,32 @@ cahier,7</pre></div>
 nom = input()
 note = int(input())
 
-# À compléter : construire le dict, passer par json.dumps puis json.loads, et afficher "<nom> : <note>/20".
+# À compléter : construire le dict, sauvegarder dans fiche.json avec json.dump puis relire avec json.load, et afficher "<nom> : <note>/20".
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 8 — Sérialiser et recharger une fiche en chaîne JSON</h3>
+    <h3 class="lab__title">Exercice 8 — Sauvegarder et recharger une fiche dans un fichier JSON</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-terminal"></use></svg> Python</span>
       <span class="badge badge--n2">Niveau 2 — Application</span>
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__goal"><strong>Objectif :</strong> Construisez le dictionnaire {"nom": nom, "note": note}, convertissez-le en chaîne JSON avec json.dumps(), rechargez-le dans un nouveau dictionnaire avec json.loads(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
-    <div class="lab__brief"><p><strong>Contexte.</strong> Un service échange des fiches d’étudiants sous forme de chaînes JSON ; vous encodez un dictionnaire avec json.dumps() puis vous le reconstruisez avec json.loads().</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Construisez le dictionnaire {"nom": nom, "note": note}, enregistrez-le dans fiche.json avec json.dump(), rechargez-le dans un nouveau dictionnaire avec json.load(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous archivez la fiche d’un étudiant dans fiche.json avec json.dump() puis vous la rechargez avec json.load().</p>
 <p><strong>Donnée.</strong> Deux lignes : un nom d’étudiant (str) puis sa note entière (int).</p>
-<p><strong>Attendu.</strong> Construisez le dictionnaire {"nom": nom, "note": note}, convertissez-le en chaîne JSON avec json.dumps(), rechargez-le dans un nouveau dictionnaire avec json.loads(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
+<p><strong>Attendu.</strong> Construisez le dictionnaire {"nom": nom, "note": note}, enregistrez-le dans fiche.json avec json.dump(), rechargez-le dans un nouveau dictionnaire avec json.load(), puis affichez « &lt;nom&gt; : &lt;note&gt;/20 » à partir du dictionnaire rechargé.</p>
 <p><strong>Exemple.</strong> Pour « Awa » et « 17 », le programme affiche « Awa : 17/20 ». Ce cas voisin n’est pas celui évalué.</p>
-<p><strong>Réussite.</strong> Chaîne reformatée exacte issue du dictionnaire reconstruit par json.loads().</p></div>
+<p><strong>Réussite.</strong> Chaîne reformatée exacte issue du dictionnaire reconstruit par json.load().</p></div>
     <div class="lab__sample">
       <div class="lab__sample-part"><b>Entrée du programme</b><pre>Awa
 17</pre></div>
       <div class="lab__sample-part"><b>Sortie attendue</b><pre>Awa : 17/20</pre></div>
     </div>
-    <p class="lab__note">Sérialisé en JSON puis rechargé en dictionnaire.</p>
+    <p class="lab__note">Sauvegardé dans fiche.json puis rechargé en dictionnaire.</p>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
       <ol>
-        <li>Importez json en tête de fichier : json.dumps(d) produit un str JSON, et json.loads(texte) reconstruit le dict Python.</li>
+        <li>Importez json en tête de fichier : écrivez dans fiche.json avec with open("fiche.json", "w", encoding="utf-8") as f: json.dump(fiche, f), puis relisez en mode "r" avec json.load(f).</li>
         <li>Accédez aux clés "nom" et "note" du dictionnaire rechargé pour construire l’affichage final avec un f-string.</li>
       </ol>
     </details>

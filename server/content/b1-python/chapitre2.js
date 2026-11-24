@@ -105,7 +105,8 @@ const chapter = {
         '</ul>' +
         '<p>Pour accumuler une somme ou un compte, on initialise une variable <strong>avant</strong> la boucle (<code>total = 0</code>) et on l’enrichit dedans avec <code>total += valeur</code> (raccourci de <code>total = total + valeur</code>). ' +
         'On peut aussi <strong>imbriquer</strong> deux boucles <code>for</code> (une boucle interne exécutée en entier pour chaque tour de la boucle externe : <code>2</code> tours externes × <code>3</code> tours internes = <code>6</code> exécutions). ' +
-        'Sur une chaîne, les méthodes <code>.lower()</code> (tout en minuscules) et <code>.upper()</code> (tout en majuscules) renvoient une nouvelle chaîne normalisée, très utile pour comparer sans souci de casse.</p>' +
+        'Sur une chaîne, la méthode <code>.lower()</code> (tout en minuscules) renvoie une nouvelle chaîne normalisée, très utile pour comparer sans souci de casse. ' +
+        '<em>(Complément hors programme, non évalué : <code>.upper()</code> effectue la conversion inverse en majuscules.)</em></p>' +
         '<div class="item"><div class="item__head"><span class="item__num">Exemple</span><span class="badge">Compter les voyelles</span></div>' +
         '<p>Le programme ci-dessous compte les <strong>voyelles non accentuées</strong> (<code>a, e, i, o, u, y</code>, en incluant <code>Y</code>/<code>y</code>) dans une phrase, sans dépendre des majuscules grâce à <code>.lower()</code>. ' +
         'Dans <code>"Bonjour Python"</code>, les lettres retenues sont <code>o, o, u, y, o</code> (soit 5 voyelles, dont le <code>y</code>). Les lettres accentuées comme <code>É</code> ou <code>é</code> ne figurent pas dans <code>"aeiouy"</code>.</p>' +

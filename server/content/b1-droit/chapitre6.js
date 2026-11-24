@@ -18,6 +18,10 @@ module.exports = {
   short: 'Contrats (complément)',
   toc: 'Complément hors support PDF MILILA 2026 (non évalué à l’examen) : conditions de validité (C-C-O-C), vices du consentement, force majeure, responsabilités.',
   time: '≈ 2 h de travail',
+  complement: {
+    label: 'Complément hors programme — hors support PDF MILILA 2026',
+    detail: 'Le support officiel « Introduction au Droit » (M. MILILA, 2026) s’arrête au chapitre 4 (p. 49). Ce chapitre 6 est proposé comme ouverture : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     prereqs: [

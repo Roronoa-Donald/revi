@@ -349,14 +349,14 @@ function formules(course) {
 function examens(course) {
   const sujets = [
     {
-      title: 'Examen blanc n°1 — Fondamentaux, boucles et tableaux',
-      intro: 'Sujet type examen (durée 2 h, /20) — trace écrite, conditions, boucle conditionnelle et tableau 1D en base 1.',
+      title: 'Examen blanc n°1 — Fondamentaux, conditions et boucles (Ch. 1 à 5)',
+      intro: 'Sujet type examen (durée 2 h, /20) portant uniquement sur les chapitres sourcés (Ch. 1 à 5 : variables, affectation, conditions et boucles). Les chapitres 6 à 10 sont des compléments hors programme exclus de l’évaluation.',
       items: [
         {
           num: 'Exercice 1',
-          badge: '/5 — Trace & DIV/MOD',
-          text: 'Dresser la table de trace de : <code>a ← 17 ; b ← 5 ; q ← a DIV b ; r ← a MOD b ; a ← q + r ; b ← a * 2</code>. Puis donner le résultat de <code>-7 DIV 3</code> et <code>-7 MOD 3</code> en quotient plancher.',
-          sol: '<code>q = 3</code>, <code>r = 2</code>, puis <code>a = 5</code> et <code>b = 10</code>. En quotient plancher (interpréteur du cours) : <code>-7 DIV 3 = -3</code> et <code>-7 MOD 3 = 2</code> (car <code>3 × (-3) + 2 = -7</code> avec <code>0 ≤ 2 &lt; 3</code>).'
+          badge: '/5 — Trace & affectation',
+          text: 'Dresser la table de trace de : <code>a ← 17 ; b ← 5 ; r ← a MOD b ; a ← a - r ; b ← b * 2</code>. Indiquer ensuite comment permuter deux variables <code>x</code> et <code>y</code> sans perdre de valeur.',
+          sol: '<code>r = 2</code>, puis <code>a = 15</code> et <code>b = 10</code>. Pour permuter <code>x</code> et <code>y</code>, passer par une variable temporaire : <code>tmp ← x ; x ← y ; y ← tmp</code>.'
         },
         {
           num: 'Exercice 2',
@@ -372,39 +372,39 @@ function examens(course) {
         },
         {
           num: 'Exercice 4',
-          badge: '/5 — Tableau 1D & recherche',
-          text: 'Écrire un algorithme qui lit <code>n ≥ 1</code>, remplit <code>Tableau T[1..n] : Entiers</code>, puis affiche le maximum (initialisé correctement) et la première position d’une <code>cible</code> lue ensuite (ou <code>absent</code>).',
-          sol: 'Initialiser <code>maxi ← T[1]</code> (jamais 0) et <code>position ← 0</code>. Parcourir <code>i</code> de <code>1</code> à <code>n</code> pour le maximum, puis chercher la cible avec <code>SortirDeBoucle</code> dès <code>T[i] = cible</code> afin de conserver la première occurrence.'
+          badge: '/5 — Boucle Pour & cumul',
+          text: 'Écrire un algorithme qui lit un entier <code>n ≥ 1</code> puis utilise une boucle <code>Pour</code> pour calculer et afficher la somme des entiers pairs compris entre <code>1</code> et <code>n</code>, ainsi que le nombre d’entiers pairs comptés.',
+          sol: '<pre><code>Algorithme SommePairs\nVariable n, i, somme, nb : Entier\nDébut\n  Lire n\n  somme ← 0\n  nb ← 0\n  Pour i De 1 À n Faire\n    Si i MOD 2 = 0 Alors\n      somme ← somme + i\n      nb ← nb + 1\n    FinSi\n  FinPour\n  Écrire somme, " ", nb\nFin</code></pre>'
         }
       ]
     },
     {
-      title: 'Examen blanc n°2 — Fonctions, matrices, tris et récursivité',
-      intro: 'Sujet complet de fin de semestre (durée 2 h, /20) — conception modulaire, matrice carrée, dichotomie et fonction récursive.',
+      title: 'Examen blanc n°2 — Conditions composées et boucles (Ch. 1 à 5)',
+      intro: 'Second sujet chronométré (durée 2 h, /20) couvrant exclusivement le programme sourcé B1 (Ch. 1 à 5) : lecture/écriture, logique booléenne, boucles Pour imbriquées et boucle TantQue avec sentinelle.',
       items: [
         {
           num: 'Exercice 1',
-          badge: '/5 — Fonctions & portée',
-          text: 'Expliquer la différence entre (a) réaffecter un paramètre tableau <code>L ← autre</code> dans une procédure et (b) modifier une case <code>L[1] ← 42</code>. Illustrer par un court exemple en pseudo-code.',
-          sol: '(a) La réaffectation du nom <code>L</code> reste purement locale : le tableau de l’appelant ne change pas. (b) Modifier une case <code>L[1] ← 42</code> agit sur le tableau partagé et reste visible par l’appelant après le retour.'
+          badge: '/5 — Lecture, écriture & types',
+          text: 'Écrire un algorithme qui lit un prix unitaire hors taxes (<code>Réel</code>) et une quantité entière (<code>Entier</code>), applique une TVA de 18 %, puis affiche le montant HT et le montant TTC.',
+          sol: '<pre><code>Algorithme FactureTTC\nVariable prixHT, totalHT, totalTTC : Réel\nVariable qte : Entier\nDébut\n  Lire prixHT\n  Lire qte\n  totalHT ← prixHT * qte\n  totalTTC ← totalHT * 1.18\n  Écrire totalHT\n  Écrire totalTTC\nFin</code></pre>'
         },
         {
           num: 'Exercice 2',
-          badge: '/5 — Matrice carrée',
-          text: 'Soit <code>Tableau M[1..n][1..n] : Entiers</code> déjà rempli. Écrire en une seule boucle le calcul de la somme de la diagonale principale et de l’anti-diagonale.',
-          sol: '<pre><code>diag ← 0\nanti ← 0\nPour i De 1 À n Faire\n  diag ← diag + M[i][i]\n  anti ← anti + M[i][n + 1 - i]\nFinPour</code></pre>En base 1, la somme <code>ligne + colonne</code> sur l’anti-diagonale vaut toujours <code>n + 1</code>.'
+          badge: '/5 — Conditions ET / OU / NON',
+          text: 'Une bourse est accordée si la moyenne est supérieure ou égale à 14 ET que le nombre d’absences est inférieur ou égal à 3, OU si la moyenne est supérieure ou égale à 16. Écrire le test complet et vérifier son résultat pour <code>(moyenne=15, absences=4)</code> et <code>(moyenne=16, absences=5)</code>.',
+          sol: '<pre><code>Si (moyenne &gt;= 14 ET absences &lt;= 3) OU moyenne &gt;= 16 Alors\n  Écrire "Accordée"\nSinon\n  Écrire "Refusée"\nFinSi</code></pre>Pour <code>(15, 4)</code> : refusée. Pour <code>(16, 5)</code> : accordée.'
         },
         {
           num: 'Exercice 3',
-          badge: '/5 — Recherche dichotomique',
-          text: 'Écrire la recherche dichotomique d’une <code>cible</code> dans un tableau trié <code>T[1..n]</code>. Pourquoi doit-on écrire <code>gauche ← milieu + 1</code> (et pas <code>gauche ← milieu</code>) ?',
-          sol: 'Avec <code>gauche ← 1</code>, <code>droite ← n</code>, <code>TantQue gauche &lt;= droite</code>, <code>milieu ← (gauche + droite) DIV 2</code> : exclure <code>milieu</code> (déjà comparé) assure que <code>droite - gauche</code> diminue strictement à chaque tour, évitant une boucle infinie quand <code>gauche = droite</code>.'
+          badge: '/5 — Boucles Pour imbriquées',
+          text: 'Écrire un algorithme qui lit un entier <code>n ≥ 1</code> et affiche la table de multiplication de <code>1</code> à <code>n</code> sous forme de lignes à l’aide de deux boucles <code>Pour</code> imbriquées.',
+          sol: '<pre><code>Pour i De 1 À n Faire\n  Pour j De 1 À n Faire\n    Écrire i, " x ", j, " = ", i * j\n  FinPour\nFinPour</code></pre>Les deux boucles utilisent des compteurs distincts (<code>i</code> et <code>j</code>) pour éviter tout écrasement.'
         },
         {
           num: 'Exercice 4',
-          badge: '/5 — Récursivité & PGCD',
-          text: 'Écrire la fonction récursive <code>pgcd(a : Entier, b : Entier) : Entier</code> gérant aussi les entiers négatifs et <code>(0, 0)</code>. Citer les deux conditions qui garantissent l’arrêt d’une fonction récursive.',
-          sol: '<pre><code>Fonction pgcd(a : Entier, b : Entier) : Entier\nDébut\n  Si b = 0 Alors\n    Retourner Abs(a)\n  FinSi\n  Retourner pgcd(b, a MOD b)\nFinFonction</code></pre>Terminaison : un cas de base terminal (<code>b = 0</code>) et une quantité entière bornée inférieurement qui diminue strictement vers ce cas à chaque appel.'
+          badge: '/5 — Boucle TantQue avec sentinelle',
+          text: 'Écrire un algorithme qui lit une suite d’entiers positifs terminée par <code>0</code> (sentinelle non comptée) avec une boucle <code>TantQue</code>, puis affiche la somme et le nombre de valeurs saisies. Expliquer quelle condition évite la boucle infinie.',
+          sol: '<pre><code>Algorithme SommeSentinelle\nVariable x, somme, nb : Entier\nDébut\n  somme ← 0\n  nb ← 0\n  Lire x\n  TantQue x &lt;&gt; 0 Faire\n    somme ← somme + x\n    nb ← nb + 1\n    Lire x\n  FinTantQue\n  Écrire somme, " ", nb\nFin</code></pre>Relire <code>x</code> en fin de boucle permet à la condition <code>x &lt;&gt; 0</code> de devenir fausse dès la saisie de <code>0</code>.'
         }
       ]
     }
@@ -421,7 +421,7 @@ function examens(course) {
   const body = [
     crumb(course, [{ href: '../index.html', label: course.brand }, { href: '../sommaire.html', label: 'Sommaire' }, { label: 'Examens blancs' }]),
     '  <h1>Simulateur d’examen — Algorithmique B1</h1>',
-    '  <p class="lead">Deux sujets blancs chronométrés de 2 h en pseudo-code du cours, suivis d’un QCM final sécurisé couvrant les dix chapitres.</p>',
+    '  <p class="lead">Deux sujets blancs chronométrés de 2 h en pseudo-code du cours et un QCM final sécurisé portant uniquement sur les chapitres sourcés B1 (Ch. 1 à 5). Les chapitres 6 à 10 sont des compléments hors programme exclus de l’examen.</p>',
     [
       '  <div class="box box--method" data-timer data-minutes="120">',
       '    <div class="box__title">' + ic('clock') + ' Chronomètre d’examen — 2 h</div>',
@@ -432,13 +432,13 @@ function examens(course) {
     ].join('\n'),
     sujets.map(sujet => '  <h2>' + sujet.title + '</h2>\n\n  <p class="lead">' + sujet.intro + '</p>\n\n' +
       sujet.items.map(itemHtml).join('\n\n')).join('\n\n'),
-    '  <h2>QCM final — toutes notions</h2>',
+    '  <h2>QCM final — programme sourcé B1 (Ch. 1 à 5)</h2>',
     '  ' + qcm(examQcm, { mastery: true, secure: true }),
     box('method', 'Barème de maîtrise', 'compass', '    ' + bands([
-      { cls: 'low', text: '&lt; 50 % — reprenez les chapitres concernés et leurs exercices guidés avant un nouveau sujet.' },
-      { cls: 'mid', text: '50–69 % — tracez à la main les boucles, indices base 1 et cas limites.' },
-      { cls: 'good', text: '70–94 % — solide ; vérifiez la récursivité et la portée des paramètres.' },
-      { cls: 'top', text: '≥ 95 % — maîtrise complète avant l’examen.' }
+      { cls: 'low', text: '&lt; 50 % — reprenez les chapitres 1 à 5 et leurs exercices guidés avant un nouveau sujet.' },
+      { cls: 'mid', text: '50–69 % — tracez à la main les affectations, conditions et bornes de boucles.' },
+      { cls: 'good', text: '70–94 % — solide ; vérifiez les conditions d’arrêt TantQue et Répéter.' },
+      { cls: 'top', text: '≥ 95 % — maîtrise complète du programme B1 avant l’examen.' }
     ])),
     chnav({ href: '../sommaire.html', label: 'Sommaire' }, { href: '../exercices/exercices.html', label: 'Exercices & projet' }),
     disclaimer(course)

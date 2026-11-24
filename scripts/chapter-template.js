@@ -396,6 +396,20 @@ function renderChapterV2(course, ch, opts = {}) {
   out.push('<p class="crumb"><a href="../index.html">' + esc(course.brand) + '</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre ' + esc(n) + '</p>');
   out.push('<h1>Chapitre ' + esc(n) + ' — ' + esc(ch.title) + '</h1>');
 
+  const complement = ch.complement && (typeof ch.complement === 'object' ? ch.complement : { detail: '' });
+  if (complement) {
+    const compLabel = isText(complement.label) ? complement.label : 'Complément hors programme';
+    const compDetail = isText(complement.detail)
+      ? complement.detail
+      : 'Ce chapitre dépasse le support enseignant de référence : il est proposé à titre de complément, hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.';
+    out.push([
+      '<aside class="box box--warning tpl-complement" role="note" aria-label="Complément hors programme">',
+      '  <div class="box__title">' + ic('info') + ' ' + esc(compLabel) + '</div>',
+      '  <p>' + richHtml(compDetail) + '</p>',
+      '</aside>'
+    ].join('\n'));
+  }
+
   // 1. Avant de commencer
   const before = ch.before || {};
   const prereqs = listOf(before.prereqs);
@@ -426,12 +440,15 @@ function renderChapterV2(course, ch, opts = {}) {
     (memoPitfalls.length ? '\n    <h3>Pièges à éviter</h3>\n    <ul>\n' + memoPitfalls.map((p) => '      <li>' + richHtml(p) + '</li>').join('\n') + '\n    </ul>' : '') +
     '\n</div>\n</section>');
 
-  // 5. QCM de compréhension.
+  // 5. QCM de compréhension (ou d'entraînement facultatif hors évaluation pour un chapitre complément).
   // Ancre attendue par scripts/generate-code-labs.js : deux espaces devant <h2>, titre commençant par « QCM ».
   const questions = listOf(ch.questions);
-  out.push('<section class="sec tpl-qcm" id="qcm">');
-  out.push('  <h2>' + (++num) + '. QCM de compréhension</h2>');
-  out.push('  <div class="qcm"' + (secure ? ' data-secure="1"' : '') + '>\n' + questions.map((q, i) => renderQuestion(q, i, secure)).join('\n') + '\n  </div>');
+  out.push('<section class="sec tpl-qcm' + (complement ? ' tpl-qcm--complement' : '') + '" id="qcm">');
+  out.push('  <h2>' + (++num) + '. ' + (complement ? 'QCM d’entraînement facultatif (complément hors évaluation)' : 'QCM de compréhension') + '</h2>');
+  if (complement) {
+    out.push('  <p class="tpl-complement-note">Auto-entraînement facultatif : ces questions portent sur un complément hors support et ne comptent pas dans l’évaluation ni dans le simulateur d’examen.</p>');
+  }
+  out.push('  <div class="qcm"' + (complement ? ' data-complement="1"' : '') + (secure ? ' data-secure="1"' : '') + '>\n' + questions.map((q, i) => renderQuestion(q, i, secure)).join('\n') + '\n  </div>');
   out.push('  </section>');
 
   // 6. Exercices (A.3 : après le QCM) : insérés par scripts/generate-code-labs.js au marqueur ci-dessous.
@@ -458,19 +475,28 @@ function renderChapterV2(course, ch, opts = {}) {
   }
 
   // 8. Test de maîtrise : case « chapitre maîtrisé » lue par cours.js et progress-sync.js (data-mark-done), comme le kit historique.
-  const mastery = listOf(ch.mastery).length ? ch.mastery : [
-    { cls: 'low', text: '&lt; 50 % — Relisez les blocs du chapitre, puis refaites les exercices guidés.' },
-    { cls: 'mid', text: '50–69 % — Refaites les exercices semi-guidés en vous aidant de la carte mémo.' },
-    { cls: 'good', text: '70–94 % — Solide : refaites les QCM que vous avez ratés et relisez leurs réfutations.' },
-    { cls: 'top', text: '≥ 95 % — Maîtrise : vous pouvez passer au chapitre suivant.' }
-  ];
-  out.push('<section class="sec tpl-mastery" id="maitrise">\n' + heading('Test de maîtrise') + '\n' +
-    '  <div class="box box--tech">\n' +
-    '    <div class="box__title">' + ic('chart') + ' Comment vous auto-évaluer</div>\n' +
-    '    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>\n' +
-    '    ' + bands(mastery, true) + '\n' +
-    '    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>\n' +
-    '  </div>\n</section>');
+  // Un chapitre marqué `complement` est hors évaluation : aucune case `data-mark-done` n'est proposée.
+  if (complement) {
+    out.push('<section class="sec tpl-mastery tpl-mastery--complement" id="maitrise">\n' + heading('Statut hors évaluation') + '\n' +
+      '  <div class="box box--tech">\n' +
+      '    <div class="box__title">' + ic('info') + ' Complément hors programme</div>\n' +
+      '    <p>Ce chapitre est un complément d’ouverture hors support enseignant : il ne comporte pas de case de maîtrise et n’est pas intégré au simulateur d’examen.</p>\n' +
+      '  </div>\n</section>');
+  } else {
+    const mastery = listOf(ch.mastery).length ? ch.mastery : [
+      { cls: 'low', text: '&lt; 50 % — Relisez les blocs du chapitre, puis refaites les exercices guidés.' },
+      { cls: 'mid', text: '50–69 % — Refaites les exercices semi-guidés en vous aidant de la carte mémo.' },
+      { cls: 'good', text: '70–94 % — Solide : refaites les QCM que vous avez ratés et relisez leurs réfutations.' },
+      { cls: 'top', text: '≥ 95 % — Maîtrise : vous pouvez passer au chapitre suivant.' }
+    ];
+    out.push('<section class="sec tpl-mastery" id="maitrise">\n' + heading('Test de maîtrise') + '\n' +
+      '  <div class="box box--tech">\n' +
+      '    <div class="box__title">' + ic('chart') + ' Comment vous auto-évaluer</div>\n' +
+      '    <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>\n' +
+      '    ' + bands(mastery, true) + '\n' +
+      '    <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>\n' +
+      '  </div>\n</section>');
+  }
 
   const next = ch.next && isText(ch.next.href) && isText(ch.next.label)
     ? '\n  <a class="btn btn--primary" href="' + esc(ch.next.href) + '">' + esc(ch.next.label) + ' ' + ic('arrow-right') + '</a>'

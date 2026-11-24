@@ -74,28 +74,28 @@ const chapter = {
       explanation:
         '<p>Quand on parcourt un fichier avec <code>for ligne in f:</code>, une ligne conserve son saut de ligne final <code>"\\n"</code> <strong>s’il est présent</strong> dans le fichier (la dernière ligne d’un fichier peut très bien ne pas contenir de <code>"\\n"</code>).</p>' +
         '<div class="box box--method"><div class="box__title">Nettoyer les extrémités</div>' +
-        '<p>La méthode <code>ligne.rstrip("\\n")</code> (ou <code>ligne.rstrip("\\r\\n")</code>) retire uniquement la fin de ligne éventuelle, tout en préservant les espaces volontaires au début ou à la fin du champ — et reste sans danger sur une <strong>dernière ligne sans</strong> saut de ligne final. ' +
-        'En revanche, <code>ligne.strip()</code> supprime tous les blancs (espaces, tabulations, <code>\\n</code>) aux deux extrémités : on l’emploie lorsque l’on veut aussi écarter les blancs parasites de bord, pas quand l’indentation ou les espaces de bord ont un sens.</p></div>' +
+        '<p>La méthode <code>ligne.strip()</code> (enseignée au support) supprime les blancs (espaces, tabulations, <code>\\n</code>) aux deux extrémités : on l’emploie lorsque l’on souhaite retirer le saut de ligne final et les blancs superflus de bord, et elle reste sans danger sur une <strong>dernière ligne sans</strong> saut de ligne final. ' +
+        '<em>Complément hors programme (non évalué) :</em> lorsque les espaces volontaires en début ou fin de champ ont un sens, <code>ligne.rstrip("\\n")</code> retire uniquement la fin de ligne éventuelle sans toucher aux blancs significatifs.</p></div>' +
         '<div class="item"><div class="item__head"><span class="item__num">Vérification</span><span class="badge">int() et les blancs</span></div>' +
         '<p>Que produit <code>int("Jean, 15\\n".split(",")[1])</code> ? Le découpage donne <code>" 15\\n"</code>, et <code>int()</code> ignore nativement les espaces et le saut de ligne autour des chiffres : l’expression renvoie directement l’entier <strong><code>15</code></strong> sans aucune erreur.</p></div>' +
         '<div class="box box--revision"><div class="box__title">Résumé essentiel</div>' +
-        '<p>Utilisez <code>rstrip("\\n")</code> pour retirer la seule fin de ligne sans toucher aux espaces significatifs ; n’appelez <code>strip()</code> que lorsque vous souhaitez effectivement supprimer les blancs superflus aux extrémités.</p></div>',
+        '<p>Appelez <code>strip()</code> lorsque vous souhaitez retirer le <code>\\n</code> final et les blancs superflus aux extrémités ; inutile de l’appeler avant <code>int()</code>, et abstenez-vous de l’appliquer si les blancs de bord sont significatifs <em>(en complément hors programme, <code>rstrip("\\n")</code> ne retire que la fin de ligne)</em>.</p></div>',
       analogy:
-        'découper le bord perforé d’une feuille d’imprimante (<code>rstrip("\\n")</code>) au lieu de rogner toute la marge gauche où l’alignement du texte avait de l’importance (<code>strip()</code>).',
+        'retirer les marges blanches autour d’une étiquette découpée (<code>strip()</code>), tout en vérifiant d’abord que ces espaces de bord ne font pas partie de l’information utile.',
       worked: {
         title: 'extraire nom et note de la ligne "  Jean, 15\\n"',
         steps: [
           { label: 'Découpage brut', before: 'ligne = "  Jean, 15\\n"', after: 'ligne.split(",") donne ["  Jean", " 15\\n"].' },
           { label: 'Conversion de la note', before: 'int(" 15\\n")', after: 'int() ignore espaces et \\n et renvoie 15.' },
-          { label: 'Choix pour le nom', before: '"  Jean" vs "Jean"', after: 'rstrip("\\n") garde "  Jean" (blancs préservés) ; strip() donne "Jean" (blancs de bord retirés).' }
+          { label: 'Nettoyage des bords', before: '"  Jean".strip()', after: 'strip() retire les espaces de bord et renvoie "Jean" (les espaces internes éventuels restent intacts).' }
         ]
       },
       pitfall: {
-        symptom: 'Croire à tort que <code>int(" 15\\n")</code> provoque une erreur, ou appliquer aveuglément <code>.strip()</code> sur des fichiers où les espaces de début de ligne comptent.',
-        correction: 'Préférez <code>rstrip("\\n")</code> quand vous ne voulez enlever que le retour à la ligne ; utilisez <code>strip()</code> seulement si les blancs de bord sont indésirables.',
+        symptom: 'Croire à tort que <code>int(" 15\\n")</code> provoque une erreur, ou appeler <code>.strip()</code> aveuglément sur des lignes où l’indentation de début compte.',
+        correction: 'N’appelez <code>strip()</code> que lorsque les blancs de bord et le <code>\\n</code> final sont indésirables ; pour un entier, <code>int()</code> gère déjà espaces et <code>\\n</code>.',
         source: 'erreurs fréquentes en TP B1'
       },
-      mnemonic: '« <code>rstrip("\\n")</code> retire la seule fin de ligne ; <code>int()</code> digère déjà espaces et <code>\\n</code>. »',
+      mnemonic: '« <code>strip()</code> nettoie les deux bords (espaces et <code>\\n</code>) ; <code>int()</code> les ignore déjà tout seul. »',
       practice: ['py-c5-e4', 'py-c5-e6', 'py-c5-e1']
     },
     {
@@ -104,7 +104,7 @@ const chapter = {
       explanation:
         '<p>Un fichier <strong>CSV</strong> (<em>Comma-Separated Values</em>) stocke un tableau simple en texte brut : une ligne par enregistrement, des colonnes séparées par une virgule (ou un point-virgule). ' +
         'La première ligne est généralement un <strong>en-tête</strong> qui nomme les colonnes (ex. <code>produit,prix</code>) et qu’il faut sauter avant d’additionner des nombres.</p>' +
-        '<pre><code>with open("produits.csv", "r", encoding="utf-8") as f:\n    entete = f.readline()       # consomme "produit,prix\\n"\n    total = 0\n    for ligne in f:\n        champs = ligne.rstrip("\\n").split(",")\n        total += int(champs[1])</code></pre>' +
+        '<pre><code>with open("produits.csv", "r", encoding="utf-8") as f:\n    entete = f.readline()       # consomme "produit,prix\\n"\n    total = 0\n    for ligne in f:\n        champs = ligne.strip().split(",")\n        total += int(champs[1])</code></pre>' +
         '<p>Le CSV convient très bien aux tableaux plats (lignes × colonnes), mais ne stocke ni dictionnaires imbriqués ni types (tout est lu sous forme de texte <code>str</code> qu’il faut reconvertir).</p>',
       analogy:
         'un tableau Excel enregistré sans mise en forme : chaque ligne est une rangée, chaque virgule est la barre verticale entre deux colonnes, et la première rangée porte les titres de colonnes qu’on ne met pas dans la somme.',
@@ -112,8 +112,8 @@ const chapter = {
         title: 'lire un CSV à 2 articles après l’en-tête',
         steps: [
           { label: 'Saut d’en-tête', before: 'f.readline()', after: 'Lit "produit,prix\\n" ; le curseur est maintenant sur la ligne 2.' },
-          { label: 'Ligne 2 : "stylo,3\\n"', before: 'rstrip("\\n").split(",")', after: 'champs = ["stylo", "3"] → total += int("3") → 3.' },
-          { label: 'Ligne 3 : "cahier,7\\n"', before: 'rstrip("\\n").split(",")', after: 'champs = ["cahier", "7"] → total += int("7") → 10.' }
+          { label: 'Ligne 2 : "stylo,3\\n"', before: 'ligne.strip().split(",")', after: 'champs = ["stylo", "3"] → total += int("3") → 3.' },
+          { label: 'Ligne 3 : "cahier,7\\n"', before: 'ligne.strip().split(",")', after: 'champs = ["cahier", "7"] → total += int("7") → 10.' }
         ]
       },
       pitfall: {
@@ -125,17 +125,17 @@ const chapter = {
       practice: ['py-c5-e7']
     },
     {
-      title: 'Format JSON et module standard json (dump, load, dumps, loads)',
+      title: 'Format JSON et module standard json (dump et load)',
       notions: ['py.json'],
       explanation:
         '<p>Dès que vos données sont des <strong>dictionnaires</strong>, des <strong>listes</strong> ou des structures imbriquées (avec nombres, booléens et <code>None</code>), le format <strong>JSON</strong> (<em>JavaScript Object Notation</em>) préserve fidèlement la structure et les types. ' +
-        'Le module standard <code>import json</code> offre deux paires de fonctions symétriques (entièrement disponibles en Python 3 et dans l’éditeur Skulpt de ce cours) :</p>' +
+        'Le module standard <code>import json</code> fournit la paire de fonctions fichier enseignée dans le support (disponible en Python 3 et dans l’éditeur Skulpt de ce cours) :</p>' +
         '<table><thead><tr><th>Fonction</th><th>Direction</th><th>Cible / source</th></tr></thead><tbody>' +
         '<tr><td><code>json.dump(obj, fichier)</code></td><td>Python → JSON</td><td>Un fichier ouvert en écriture (<code>"w"</code>)</td></tr>' +
         '<tr><td><code>json.load(fichier)</code></td><td>JSON → Python</td><td>Un fichier ouvert en lecture (<code>"r"</code>)</td></tr>' +
-        '<tr><td><code>json.dumps(obj)</code></td><td>Python → JSON</td><td>Renvoie une chaîne <code>str</code> (<em>s = string</em>)</td></tr>' +
-        '<tr><td><code>json.loads(texte)</code></td><td>JSON → Python</td><td>Reconstruit l’objet Python depuis un <code>str</code></td></tr>' +
         '</tbody></table>' +
+        '<div class="box box--warning"><div class="box__title">Complément hors programme (non évalué)</div>' +
+        '<p>Pour sérialiser vers ou depuis une chaîne <code>str</code> en mémoire (sans fichier), Python propose aussi <code>json.dumps(obj)</code> et <code>json.loads(texte)</code> (<em>s = string</em>). Ces variantes ne figurent pas dans le support PDF B1 et ne sont pas évaluées.</p></div>' +
         '<pre><code>import json\n\nnotes = {"Jean": 15, "Marie": 18}\nwith open("notes.json", "w", encoding="utf-8") as f:\n    json.dump(notes, f)\n\nwith open("notes.json", "r", encoding="utf-8") as f:\n    relues = json.load(f)\nprint(len(relues), max(relues.values()))   # 2 18</code></pre>',
       analogy:
         'mettre un meuble en kit dans un carton normalisé avec sa notice (<code>json.dump</code>) pour pouvoir le remonter exactement à l’identique plus tard (<code>json.load</code>), avec toutes ses pièces et types conservés (entiers restant des entiers, dictionnaires restant des dictionnaires).',
@@ -148,11 +148,11 @@ const chapter = {
         ]
       },
       pitfall: {
-        symptom: 'Confondre <code>json.dump(obj, f)</code> (fichier) avec <code>json.dumps(obj)</code> (chaîne), ou oublier de passer l’objet fichier en second argument à <code>json.dump</code>.',
-        correction: 'Retenez le « s » final : avec <code>s</code> = <em>string</em> (chaîne), sans <code>s</code> = fichier ouvert.',
+        symptom: 'Oublier l’objet fichier en second argument de <code>json.dump(obj, f)</code>, ou ouvrir le fichier en mode <code>"r"</code> au lieu de <code>"w"</code> pour écrire.',
+        correction: 'Passez toujours les deux arguments dans l’ordre <code>json.dump(objet, fichier)</code> dans un bloc <code>with open(..., "w", encoding="utf-8")</code>, puis relisez avec <code>json.load(fichier)</code> en mode <code>"r"</code>.',
         source: 'erreurs fréquentes en TP B1 sur le module json'
       },
-      mnemonic: '« <code>dump</code> dépose, <code>load</code> recharge ; ajoutez un <code>s</code> (<code>dumps</code>/<code>loads</code>) pour une <em>string</em>. »',
+      mnemonic: '« <code>dump(obj, f)</code> dépose dans le fichier, <code>load(f)</code> recharge depuis le fichier. »',
       practice: ['py-c5-e5', 'py-c5-e8', 'py-c5-e3']
     }
   ],
@@ -160,9 +160,9 @@ const chapter = {
   memo: [
     { notion: 'with open(...)', line: 'with open("f.txt", mode, encoding="utf-8") as f: ferme automatiquement le fichier.', example: 'with open("a.txt", "r", encoding="utf-8") as f:' },
     { notion: 'Modes', line: '"r" lit (erreur si absent) · "w" écrase/crée · "a" ajoute à la fin sans effacer.', example: 'f.write(ligne + "\\n")' },
-    { notion: 'Nettoyage & int()', line: 'rstrip("\\n") retire la fin de ligne sans toucher aux blancs utiles ; int(" 15\\n") vaut 15.', example: 'ligne.rstrip("\\n").split(",")' },
+    { notion: 'Nettoyage & int()', line: 'strip() retire blancs de bord et \\n final ; int(" 15\\n") vaut 15 sans nettoyage préalable.', example: 'ligne.strip().split(",")' },
     { notion: 'CSV', line: 'f.readline() saute l’en-tête ; split(",") découpe les colonnes (tout est str).', example: 'int(champs[1])' },
-    { notion: 'JSON', line: 'import json : dump/load sur fichier ouvert ; dumps/loads sur str. Conserve dict, list et types.', example: 'json.dump(notes, f) ; relues = json.load(f)' }
+    { notion: 'JSON', line: 'import json : json.dump(obj, f) écrit dans un fichier ; json.load(f) relit dict, list et types.', example: 'json.dump(notes, f) ; relues = json.load(f)' }
   ],
 
   qcm: [
@@ -246,26 +246,26 @@ const chapter = {
       answer: 1,
       why: 'for ligne in f: conserve le "\\n" tel qu’il existe dans le fichier ; la dernière ligne peut ne pas en avoir si le fichier ne finit pas par un retour ligne.',
       refutations: {
-        A: 'Python ne retire jamais "\\n" automatiquement : c’est à vous d’appeler rstrip("\\n") si besoin.',
+        A: 'Python ne retire jamais "\\n" automatiquement : c’est à vous d’appeler strip() si les blancs de bord sont superflus.',
         C: 'La lecture d’un fichier ne rajoute jamais de caractères absents du fichier.',
         D: 'Toutes les lignes suivies d’un retour ligne dans le fichier conservent leur "\\n", pas seulement la première.'
       }
     },
     {
       id: 'q6',
-      stem: 'Pourquoi préférer <code>ligne.rstrip("\\n")</code> à <code>ligne.strip()</code> quand les espaces de début de ligne ont un sens ?',
+      stem: 'Que renvoie <code>"  Bonjour Python\\n".strip()</code> ?',
       options: [
-        'Parce que strip() ne fonctionne que sur les nombres entiers',
-        'Parce que rstrip("\\n") retire aussi toutes les virgules de la ligne',
-        'Parce que strip() modifie le fichier directement sur le disque',
-        'Parce que rstrip("\\n") retire la fin de ligne sans toucher aux blancs significatifs'
+        '"BonjourPython" (sans aucun espace)',
+        '"  Bonjour Python" (seul le \\n est retiré)',
+        '"Bonjour Python\\n" (les espaces internes disparaissent)',
+        '"Bonjour Python" (blancs et \\n retirés aux deux bords)'
       ],
       answer: 3,
-      why: 'rstrip("\\n") supprime uniquement le retour ligne à droite et laisse intacts les espaces de début ou de fin utiles.',
+      why: 'strip() supprime les espaces, tabulations et sauts de ligne situés au début et à la fin de la chaîne, sans toucher aux espaces au milieu.',
       refutations: {
-        A: 'strip() est une méthode des chaînes de caractères (str), jamais des entiers.',
-        B: 'rstrip("\\n") ne retire que le caractère indiqué en argument ("\\n"), jamais les virgules.',
-        C: 'Une méthode de str renvoie une nouvelle chaîne en mémoire et ne modifie jamais le fichier.'
+        A: 'strip() ne supprime jamais les espaces situés entre deux mots à l’intérieur de la chaîne.',
+        B: 'strip() nettoie les deux extrémités, donc les espaces initiaux sont aussi retirés.',
+        C: 'Le saut de ligne \\n en fin de chaîne est bien supprimé par strip(), tandis que l’espace interne reste intact.'
       }
     },
     {
@@ -287,17 +287,17 @@ const chapter = {
     },
     {
       id: 'q8',
-      stem: 'Quelle paire de fonctions du module <code>json</code> lit et écrit directement dans un <strong>fichier ouvert</strong> ?',
+      stem: 'Quelle paire de fonctions du module <code>json</code> écrit puis relit un objet Python dans un <strong>fichier ouvert</strong> ?',
       options: [
         '<code>json.dump</code> et <code>json.load</code>',
-        '<code>json.dumps</code> et <code>json.loads</code>',
+        '<code>json.store</code> et <code>json.fetch</code>',
         '<code>json.write</code> et <code>json.read</code>',
         '<code>json.save</code> et <code>json.open</code>'
       ],
       answer: 0,
-      why: 'Sans le suffixe s, json.dump(obj, f) écrit dans le fichier f et json.load(f) relit un objet Python depuis le fichier f.',
+      why: 'json.dump(obj, f) écrit l’objet Python au format JSON dans le fichier f et json.load(f) reconstruit l’objet depuis f.',
       refutations: {
-        B: 'Le suffixe s désigne string : dumps/loads travaillent sur des chaînes en mémoire, pas sur un fichier ouvert.',
+        B: 'json.store et json.fetch n’existent pas dans le module standard json.',
         C: 'Les fonctions json.write et json.read n’existent pas dans la bibliothèque standard Python.',
         D: 'Les fonctions json.save et json.open n’existent pas dans le module json.'
       }
@@ -321,19 +321,19 @@ const chapter = {
     },
     {
       id: 'q10',
-      stem: 'Que renvoie <code>json.dumps({"a": 1})</code> ?',
+      stem: 'Dans quel ordre passe-t-on les deux arguments à <code>json.dump(...)</code> ?',
       options: [
-        'Un dictionnaire Python identique à l’argument',
-        'None, après avoir écrit dans un fichier par défaut',
-        'Une chaîne de caractères str au format JSON',
-        'Une liste de tuples contenant les paires clé-valeur'
+        'Le fichier ouvert en premier, puis l’objet Python',
+        'Le nom de fichier (str) seul, sans ouvrir le fichier',
+        'L’objet Python en premier, puis le fichier ouvert',
+        'Deux chaînes de caractères représentant clé et valeur'
       ],
       answer: 2,
-      why: 'Le « s » de dumps signifie string : json.dumps() sérialise l’objet Python en une chaîne str JSON (\'{"a": 1}\').',
+      why: 'La signature officielle est json.dump(objet, fichier) : d’abord la donnée Python à sauvegarder, puis l’objet fichier ouvert en écriture.',
       refutations: {
-        A: 'json.dumps() transforme le dictionnaire en texte str, pas en un second dictionnaire.',
-        B: 'C’est json.dump(obj, f) qui écrit dans un fichier et renvoie None ; dumps() renvoie un str.',
-        D: 'dumps() renvoie une chaîne de caractères JSON, jamais une liste de tuples.'
+        A: 'Inverser les arguments provoque une erreur car json.dump() attend l’objet Python en premier paramètre.',
+        B: 'json.dump() exige un objet fichier déjà ouvert avec open(..., "w"), jamais un simple nom de fichier.',
+        D: 'json.dump() accepte une structure Python complète (dict, list…) et un flux fichier, pas deux chaînes clé/valeur.'
       }
     }
   ],
@@ -341,17 +341,17 @@ const chapter = {
   exercises,
 
   flashcards: [
-    { q: 'Faut-il appeler strip() avant int() sur une ligne lue dans un fichier ?', a: 'Ce n’est <strong>pas nécessaire</strong> : <code>int(" 15\\n")</code> ignore nativement les espaces et le saut de ligne final et renvoie <code>15</code>. Utilisez <code>rstrip("\\n")</code> pour préserver les espaces utiles.' },
+    { q: 'Faut-il appeler strip() avant int() sur une ligne lue dans un fichier ?', a: 'Ce n’est <strong>pas nécessaire</strong> : <code>int(" 15\\n")</code> ignore nativement les espaces et le saut de ligne final et renvoie <code>15</code>. Utilisez <code>strip()</code> seulement si les blancs de bord sont indésirables.' },
     { q: 'Différence entre les modes "r", "w" et "a" de open() ?', a: '<code>"r"</code> lit un fichier existant ; <code>"w"</code> crée ou <strong>écrase</strong> tout le contenu ; <code>"a"</code> ajoute à la fin sans rien effacer.' },
     { q: 'Pourquoi toujours écrire with open(...) as f: ?', a: 'Le bloc <code>with</code> ferme automatiquement le fichier dès la sortie du bloc, même si une erreur survient.' },
-    { q: 'Différence entre json.dump/load et json.dumps/loads ?', a: '<code>dump</code>/<code>load</code> travaillent avec un <strong>fichier ouvert</strong> ; <code>dumps</code>/<code>loads</code> (<em>s = string</em>) travaillent avec une <strong>chaîne <code>str</code></strong>.' }
+    { q: 'Comment sauvegarder puis relire un dictionnaire avec le module json ?', a: '<code>json.dump(obj, f)</code> dans un fichier ouvert en <code>"w"</code>, puis <code>json.load(f)</code> dans un fichier ouvert en <code>"r"</code>.' }
   ],
 
   mastery: [
     'J’ouvre mes fichiers en UTF-8 avec with open(...) et le bon mode ("r", "w" ou "a").',
-    'Je distingue rstrip("\\n") de strip() et je sais que int() accepte espaces et \\n.',
+    'Je sais utiliser strip() pour nettoyer blancs de bord et \\n final, et je sais que int() les accepte déjà.',
     'Je sais sauter un en-tête CSV avec readline() et découper chaque ligne avec split(",").',
-    'J’utilise json.dump / json.load (fichier) et json.dumps / json.loads (chaîne) pour persister des structures.'
+    'J’utilise json.dump(obj, f) et json.load(f) pour persister et relire des structures Python.'
   ]
 };
 

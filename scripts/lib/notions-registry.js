@@ -41,6 +41,11 @@ function validateRegistry(reg, opts = {}) {
   if (!reg || typeof reg !== 'object') return ['registre : objet attendu'];
   if (typeof reg.course !== 'string' || !reg.course) err('registre : champ « course » manquant');
   if (typeof reg.lang !== 'string' || !reg.lang) err('registre : champ « lang » manquant');
+  if (reg.langs !== undefined) {
+    if (!Array.isArray(reg.langs) || reg.langs.length === 0 || reg.langs.some((l) => typeof l !== 'string' || !l.trim())) {
+      err('registre : « langs » doit être un tableau non vide de langages');
+    }
+  }
   if (!Number.isInteger(reg.version) || reg.version < 1) err('registre : « version » entière ≥ 1 attendue');
   if (!Array.isArray(reg.notions)) {
     err('registre : « notions » doit être un tableau');

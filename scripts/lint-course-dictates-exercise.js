@@ -30,6 +30,10 @@ const ROOT = path.resolve(__dirname, '..');
 // Langage d'exercice (catalogue) -> langage du registre.
 // « shell-sim » (terminal simulé, Vague 1) : mêmes commandes et options que bash, contrôlées contre le même registre.
 const LANG_OF = { shell: 'bash', 'shell-sim': 'bash', bash: 'bash', algo: 'pseudo', pseudo: 'pseudo', python: 'python', analyse: 'analyse' };
+const SUPPORTED_LANGS = ['bash', 'pseudo', 'python', 'analyse'];
+// Mots français génériques d'un seul mot qui apparaissent dans des phrases courantes de consignes `analyse`
+// hors de leur acception technique ultérieure (ex. « chaque suppression compte », « une option du menu »).
+const MIXED_PROSE_GENERIC = new Set(['compte', 'option', 'options', 'expression', 'expressions', 'chaine', 'chaîne']);
 const FORBIDDEN_NAMES = { python: 'Python', pascal: 'Pascal', bash: 'Bash' };
 const TEXT_SOURCES = [
   { source: 'brief', pick: (ex) => ex.brief },
@@ -145,21 +149,32 @@ function terminalUnitsOf(ex) {
   return units;
 }
 
-function unitsOf(ex, lang) {
+function unitsOf(ex, exLang, primaryLang) {
   const units = [];
+  const mixedAnalyse = exLang === 'analyse' && primaryLang !== 'analyse';
   if (ex.language === 'shell-sim') units.push(...terminalUnitsOf(ex));
   for (const { source, pick } of CODE_SOURCES) {
     const raw = pick(ex);
-    if (typeof raw === 'string' && raw.trim()) units.push({ exercise: ex.id, source, kind: 'code', text: raw });
+    if (typeof raw === 'string' && raw.trim()) {
+      units.push({ exercise: ex.id, source, kind: mixedAnalyse ? 'prose' : 'code', text: raw, lang: exLang });
+    }
   }
   for (const { source, pick } of TEXT_SOURCES) {
     const raw = pick(ex);
     if (typeof raw !== 'string' || !raw.trim()) continue;
     const parts = textParts(raw);
-    parts.spans.forEach((text) => units.push({ exercise: ex.id, source, kind: 'span', text }));
-    if ((lang === 'bash' || lang === 'analyse') && parts.prose.trim()) units.push({ exercise: ex.id, source, kind: 'prose', text: parts.prose });
+    parts.spans.forEach((text) => units.push({ exercise: ex.id, source, kind: 'span', text, lang: exLang }));
+    if ((exLang === 'bash' || exLang === 'analyse') && parts.prose.trim()) {
+      units.push({ exercise: ex.id, source, kind: 'prose', text: parts.prose, lang: exLang });
+    }
   }
   return units;
+}
+
+function escapeTermRe(term) {
+  const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]");
+  const allCaps = term === term.toUpperCase() && /[A-ZÀ-ÖØ-Þ]/.test(term);
+  return new RegExp('(?<![\\p{L}\\p{N}/._-])' + esc + '(?![\\p{L}\\p{N}/._-])', allCaps ? 'gu' : 'giu');
 }
 
 function extractAnalyseConcepts(text, reg) {
@@ -179,8 +194,69 @@ function extractAnalyseConcepts(text, reg) {
   return found;
 }
 
-/** Éléments bruts d'une unité, selon le langage du registre. */
-function elementsOf(unit, lang, index, pyResults, reg) {
+/**
+ * Extraction de concepts du registre pour un exercice `analyse` dans un cours mixte (bash/pseudo/python + analyse) :
+ * - ignore les marqueurs synthétiques (`concept:*`, `feature:*`) et les mots français génériques d'un seul mot ;
+ * - masque d'abord les termes les plus longs déjà enseignés au chapitre <= courant (ex. « compte root » au Ch.4 avant « compte » au Ch.5) ;
+ * - protège les chemins (`/etc/hostname` ne déclenche pas `hostname`).
+ */
+function extractMixedAnalyseConcepts(text, reg, index, chapter) {
+  const terms = [];
+  for (const n of (reg && reg.notions) || []) {
+    if (n.kind !== 'concept') continue;
+    for (const term of n.match || []) {
+      if (!term || term.includes(':')) continue;
+      const low = term.toLowerCase();
+      if (term.length < 3 || MIXED_PROSE_GENERIC.has(low)) continue;
+      const entry = index.lookup(term);
+      const effChapter = entry ? Math.min(entry.chapter, n.chapter) : n.chapter;
+      terms.push({ term, kind: 'concept', chapter: effChapter });
+    }
+  }
+  terms.sort((a, b) => b.term.length - a.term.length);
+  let masked = String(text || '');
+  const found = [];
+  const seen = new Set();
+  for (const t of terms) {
+    const re = escapeTermRe(t.term);
+    if (!re.test(masked)) continue;
+    if (t.chapter <= chapter) {
+      masked = masked.replace(re, ' ');
+    } else if (!seen.has(t.term.toLowerCase())) {
+      seen.add(t.term.toLowerCase());
+      found.push({ kind: t.kind, item: t.term });
+    }
+  }
+  return found;
+}
+
+function looksLikePseudoCode(span) {
+  const s = String(span || '');
+  return /←|\b(?:Algorithme|Variables?|Début|Fin(?:Si|Pour|TantQue|Selon|Fonction|Procédure)?|Écrire|Lire|Alors|Sinon|Pour\b.*\bFaire|TantQue|Répéter|Jusqu['’]à|Selon|Fonction|Procédure|Retourner|Tableau|Échanger|SortirDeBoucle|Formater|DIV|MOD)\b/.test(s);
+}
+
+function extractPythonSpanTerms(span, reg) {
+  const src = String(span || '');
+  const found = [];
+  const seen = new Set();
+  for (const n of (reg && reg.notions) || []) {
+    if (n.kind === 'concept') continue;
+    for (const term of n.match || []) {
+      if (!term || term.includes(':')) continue;
+      const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(?<![A-Za-z0-9_])' + esc + '(?![A-Za-z0-9_])');
+      if (re.test(src) && !seen.has(term)) {
+        seen.add(term);
+        found.push({ kind: n.kind || 'command', item: term });
+      }
+    }
+  }
+  return found;
+}
+
+/** Éléments bruts d'une unité, selon le langage effectif de l'exercice et le langage principal du registre. */
+function elementsOf(unit, primaryLang, index, pyResults, reg) {
+  const lang = unit.lang || primaryLang;
   if (lang === 'bash') {
     if (unit.kind === 'code') return { elements: bash.extractBashCode(unit.text) };
     if (unit.kind === 'span') return { elements: bash.extractBashSpan(unit.text) };
@@ -190,7 +266,23 @@ function elementsOf(unit, lang, index, pyResults, reg) {
     return { elements: pseudo.extractPseudo(unit.text, { isPhrase: (p) => index.lookup(p) !== null }) };
   }
   if (lang === 'analyse') {
-    return { elements: extractAnalyseConcepts(unit.text, reg) };
+    if (primaryLang === 'analyse') {
+      return { elements: extractAnalyseConcepts(unit.text, reg) };
+    }
+    const elements = [];
+    const ch = unit.ex ? unit.ex.chapter : 0;
+    if (unit.kind === 'span') {
+      if (primaryLang === 'bash') elements.push(...bash.extractBashSpan(unit.text));
+      else if (primaryLang === 'pseudo' && looksLikePseudoCode(unit.text)) {
+        elements.push(...pseudo.extractPseudo(unit.text, { isPhrase: (p) => index.lookup(p) !== null }));
+      } else if (primaryLang === 'python') {
+        elements.push(...extractPythonSpanTerms(unit.text, reg));
+      }
+    } else if (primaryLang === 'bash') {
+      elements.push(...bash.extractBashProse(unit.text));
+    }
+    elements.push(...extractMixedAnalyseConcepts(unit.text, reg, index, ch));
+    return { elements };
   }
   const res = pyResults.get(unit.uid);
   if (!res) return { elements: [] };
@@ -214,7 +306,7 @@ function candidatesOf(el, index) {
  * Lint d'un cours (registre + exercices de ce cours).
  * @param {string} course
  * @param {{registry?: object, exercises?: Array, root?: string, now?: Date, python?: string}} [opts]
- * @returns {{course, lang, findings, uncovered, errors, unparsed, exceptions, checked}}
+ * @returns {{course, lang, langs, findings, uncovered, errors, unparsed, exceptions, checked}}
  */
 function lintCourse(course, opts = {}) {
   const root = opts.root || ROOT;
@@ -223,7 +315,7 @@ function lintCourse(course, opts = {}) {
   const allExercises = opts.exercises || defaultExercises(root);
   const exercises = allExercises.filter((e) => e.course === course);
   const result = {
-    course, lang: null, findings: [], uncovered: [], errors, unparsed: [],
+    course, lang: null, langs: [], findings: [], uncovered: [], errors, unparsed: [],
     exceptions: { applied: 0, unused: [] }, checked: 0
   };
 
@@ -248,26 +340,43 @@ function lintCourse(course, opts = {}) {
 
   const lang = reg.lang;
   result.lang = lang || null;
-  if (!['bash', 'pseudo', 'python', 'analyse'].includes(lang)) {
+  if (!SUPPORTED_LANGS.includes(lang)) {
     errors.push(course + " : langage de registre « " + lang + ' » sans extracteur');
     result.uncovered = uncoveredOf(exercises);
     return result;
   }
 
+  // Cours mixtes : un registre couvre son langage principal, les langages déclarés dans `reg.langs`
+  // et systématiquement les exercices `analyse` du cours.
+  const courseLangs = new Set([lang, 'analyse']);
+  if (Array.isArray(reg.langs)) {
+    for (const extra of reg.langs) {
+      if (!SUPPORTED_LANGS.includes(extra)) {
+        errors.push(course + " : langage déclaré « " + extra + ' » sans extracteur');
+      } else {
+        courseLangs.add(extra);
+      }
+    }
+  }
+  result.langs = [...courseLangs];
+
   const index = notions.buildIndex(reg, { ci: lang === 'pseudo' || lang === 'analyse' });
-  const linted = exercises.filter((e) => LANG_OF[e.language] === lang);
-  result.uncovered = uncoveredOf(exercises.filter((e) => LANG_OF[e.language] !== lang));
+  const ciIndex = notions.buildIndex(reg, { ci: true });
+  const linted = exercises.filter((e) => courseLangs.has(LANG_OF[e.language]));
+  result.uncovered = uncoveredOf(exercises.filter((e) => !courseLangs.has(LANG_OF[e.language])));
   result.checked = linted.length;
 
   // Unités : identifiant unique (utile au lot Python).
   const units = [];
   for (const ex of linted) {
-    unitsOf(ex, lang).forEach((u, i) => units.push({ ...u, uid: ex.id + '#' + i, ex }));
+    const exLang = LANG_OF[ex.language];
+    unitsOf(ex, exLang, lang).forEach((u, i) => units.push({ ...u, uid: ex.id + '#' + i, ex }));
   }
 
   let pyResults = new Map();
-  if (lang === 'python') {
-    const batch = units.map((u) => ({ id: u.uid, code: u.text }));
+  const pyUnits = units.filter((u) => u.lang === 'python');
+  if (pyUnits.length) {
+    const batch = pyUnits.map((u) => ({ id: u.uid, code: u.text }));
     const run = python.extractPython(batch, { python: opts.python });
     pyResults = run.results;
     if (run.fatal) errors.push(course + ' : ' + run.fatal);
@@ -299,14 +408,16 @@ function lintCourse(course, opts = {}) {
   for (const unit of units) {
     const ex = unit.ex;
     const migrated = isMigrated(reg, ex.chapter) && !legacy.has(ex.id);
-    const { elements, parseError } = elementsOf(unit, lang, index, pyResults, reg);
+    const lookupIndex = unit.lang === 'analyse' ? ciIndex : index;
+    const { elements, parseError } = elementsOf(unit, lang, lookupIndex, pyResults, reg);
     if (parseError) {
       const message = ex.id + ' (' + unit.source + ') : ' + parseError;
       if (migrated && unit.kind === 'code') errors.push(course + ' : non analysable, ' + message);
       else result.unparsed.push({ exercise: ex.id, source: unit.source, message: parseError });
     }
     for (const el of elements) {
-      for (const cand of candidatesOf(el, index)) {
+      const elIndex = el.kind === 'concept' ? ciIndex : index;
+      for (const cand of candidatesOf(el, elIndex)) {
         if (cand.entry && cand.entry.chapter <= ex.chapter) continue;
         const exc = exceptions.find((e) => e && e.exercise === ex.id && e.item === cand.item);
         if (exc) {
@@ -397,6 +508,17 @@ function forbiddenPageFindings(root, course, reg, forbiddenLangs) {
   return out;
 }
 
+function courseLangsOf(reg) {
+  if (!reg || !SUPPORTED_LANGS.includes(reg.lang)) return null;
+  const set = new Set([reg.lang, 'analyse']);
+  if (Array.isArray(reg.langs)) {
+    for (const extra of reg.langs) {
+      if (SUPPORTED_LANGS.includes(extra)) set.add(extra);
+    }
+  }
+  return set;
+}
+
 /**
  * Lint de tous les cours ayant un registre (ou des cours donnés).
  * La couverture (uncovered) est calculée sur tout le catalogue.
@@ -408,12 +530,15 @@ function lintAll(opts = {}) {
   const courses = opts.courses || registered;
   const per = courses.map((course) => lintCourse(course, { ...opts, root, exercises }));
 
-  const regLang = new Map(registered.map((c) => {
-    let lang = null;
-    try { lang = (readRegistry(root, c) || {}).lang || null; } catch (_err) { lang = null; }
-    return [c, lang];
+  const regLangs = new Map(registered.map((c) => {
+    let langs = null;
+    try { langs = courseLangsOf(readRegistry(root, c)); } catch (_err) { langs = null; }
+    return [c, langs];
   }));
-  const notLinted = exercises.filter((e) => !(regLang.has(e.course) && regLang.get(e.course) === LANG_OF[e.language]));
+  const notLinted = exercises.filter((e) => {
+    const langs = regLangs.get(e.course);
+    return !(langs && langs.has(LANG_OF[e.language]));
+  });
   const catalogueCourses = [...new Set(exercises.map((e) => e.course))];
   return {
     courses: per,
@@ -421,7 +546,7 @@ function lintAll(opts = {}) {
     errors: per.flatMap((r) => r.errors),
     unparsed: per.flatMap((r) => r.unparsed.map((u) => ({ course: r.course, ...u }))),
     uncovered: uncoveredOf(notLinted),
-    unregistered: catalogueCourses.filter((c) => !regLang.has(c)).sort(),
+    unregistered: catalogueCourses.filter((c) => !regLangs.has(c)).sort(),
     checked: per.reduce((n, r) => n + r.checked, 0)
   };
 }

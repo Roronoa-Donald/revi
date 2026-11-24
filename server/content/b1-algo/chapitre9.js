@@ -15,10 +15,14 @@ const exercises = require('./chapitre9-exercices');
 const chapter = {
   template: 2,
   n: 9,
-  title: 'Algorithmes classiques : tris, dichotomie, récursivité',
-  short: 'Tris & Récursivité',
-  toc: 'Tri à bulles avec arrêt anticipé, recherche dichotomique sur tableau trié, récursivité (pile d’appels, factorielle, PGCD d’Euclide avec Abs).',
+  title: 'Algorithmes classiques : tris, dichotomie, récursivité (complément hors programme)',
+  short: 'Tris & Récursivité (complément)',
+  toc: 'Complément hors support B1 (non évalué à l’examen) : tri à bulles avec arrêt anticipé, recherche dichotomique sur tableau trié, récursivité (pile d’appels, factorielle, PGCD).',
   time: '≈ 3 h de travail',
+  complement: {
+    label: 'Complément hors programme — hors supports B1 Algorithmique',
+    detail: 'Les supports enseignants B1 s’arrêtent aux boucles (fascicule 0006). Ce chapitre 9 est proposé comme complément : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     why:

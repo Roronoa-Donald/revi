@@ -4,7 +4,7 @@
  * Chapitre 4 de « Linux B1 » au gabarit V2 (Vague 2).
  * Matière : l'ancien chapitre 4 (faits conservés : image ISO et netinst, étapes de l'installateur, comptes root et ordinaire, schéma
  * de partitionnement / + swap + /home, ext4, swap initialisé puis activé et non monté, /home séparé qui ne remplace pas une sauvegarde,
- * df -h / lsblk / swapon --show / /etc/fstab, dépôts et sources.list, apt update puis apt upgrade), restructurée en blocs (analogie, exemple
+ * df -h / lsblk / swapon --show / /etc/fstab, dépôts et sources.list, apt update puis apt full-upgrade), restructurée en blocs (analogie, exemple
  * résolu, piège, mnémonique). Ajouts : partitionnement guidé ou manuel, BIOS et UEFI (partition système EFI), su et sudo, mot de passe root
  * vide, composantes et suites d'une ligne de sources.list.
  * L'ancien chapitre 4 ne portait aucune leçon que les ateliers lx-c4-e1..e3 (scripts chmod, hors programme) supposent : rien n'a été déplacé
@@ -201,28 +201,28 @@ const chapter = {
         '<p>La <strong>suite</strong> nomme la version : on trouve aussi <code>bookworm-updates</code> et, sur le serveur de sécurité, <code>bookworm-security</code>. ' +
         'Les <strong>composantes</strong> sont <code>main</code> (les logiciels libres de Debian), <code>contrib</code>, <code>non-free</code> et, depuis Debian 12, <code>non-free-firmware</code> (microprogrammes non libres de certains matériels).</p>' +
         '<p><code>apt</code> gère les paquets. Ces commandes modifient le système : elles s’exécutent en root, ou avec <code>sudo</code> depuis un compte ordinaire. ' +
-        '<code>apt update</code> <strong>rafraîchit la liste</strong> des paquets disponibles (il relit les dépôts de sources.list) ; <code>apt upgrade</code> <strong>installe les nouvelles versions</strong> des paquets déjà installés ; ' +
+        '<code>apt update</code> <strong>rafraîchit la liste</strong> des paquets disponibles (il relit les dépôts de sources.list) ; <code>apt full-upgrade</code> <strong>installe les nouvelles versions</strong> des paquets déjà installés (en gérant aussi les changements de dépendances) ; ' +
         '<code>apt install paquet</code> installe un paquet et ses dépendances (<code>sudo apt install vim</code> installe l’éditeur de texte vim, dont l’usage n’est pas au programme de ce chapitre). ' +
-        'Après une installation, le rituel est : <code>apt update</code>, puis <code>apt upgrade</code>. Avant de modifier sources.list, on en garde une copie avec <code>cp</code>.</p>',
+        'Après une installation, le rituel du support (Chap. 3, p. 15) est : <code>apt update</code>, puis <code>apt full-upgrade</code>. Avant de modifier sources.list, on en garde une copie avec <code>cp</code>.</p>',
       analogy:
         'un catalogue de libraire. <code>sources.list</code> : les adresses des librairies où l’on commande. <code>apt update</code> : recevoir le catalogue à jour de chacune. ' +
-        '<code>apt upgrade</code> : remplacer les livres que l’on possède par leur dernière édition. <code>apt install</code> : commander un nouveau livre, avec les tomes dont il dépend.',
+        '<code>apt full-upgrade</code> : remplacer les livres que l’on possède par leur dernière édition. <code>apt install</code> : commander un nouveau livre, avec les tomes dont il dépend.',
       worked: {
         title: 'mettre à jour un poste fraîchement installé',
         steps: [
           { label: 'Lire les dépôts', before: 'cat /etc/apt/sources.list', after: 'une ligne par dépôt (extrait simplifié) : deb http://deb.debian.org/debian bookworm main' },
           { label: 'Rafraîchir la liste', before: 'sudo apt update', after: 'la liste des paquets disponibles est à jour' },
-          { label: 'Mettre à jour', before: 'sudo apt upgrade', after: 'les paquets installés passent à leur version récente' },
+          { label: 'Mettre à jour', before: 'sudo apt full-upgrade', after: 'les paquets installés passent à leur version récente' },
           { label: 'Installer un outil', before: 'sudo apt install vim', after: 'vim et ses dépendances sont installés' }
         ]
       },
       pitfall: {
-        symptom: 'Après avoir changé de dépôt, l’élève lance <code>apt upgrade</code> directement : apt ne propose aucune mise à jour alors qu’il en existe.',
-        correction: '<code>apt upgrade</code> travaille avec la liste locale des paquets, qui n’est rafraîchie que par <code>apt update</code>. Lancez toujours <code>apt update</code> d’abord.',
+        symptom: 'Après avoir changé de dépôt, l’élève lance <code>apt full-upgrade</code> directement : apt ne propose aucune mise à jour alors qu’il en existe.',
+        correction: '<code>apt full-upgrade</code> travaille avec la liste locale des paquets, qui n’est rafraîchie que par <code>apt update</code>. Lancez toujours <code>apt update</code> d’abord.',
         source: 'hypothèse du rédacteur, à confronter à des copies d’élèves'
       },
       mnemonic:
-        '<strong>update</strong> = actualiser le catalogue ; <strong>upgrade</strong> = améliorer ce que l’on possède ; <strong>install</strong> = ajouter. Toujours le catalogue d’abord : update, puis upgrade.',
+        '<strong>update</strong> = actualiser le catalogue ; <strong>full-upgrade</strong> = mettre à niveau tout ce que l’on possède ; <strong>install</strong> = ajouter. Toujours le catalogue d’abord : update, puis full-upgrade.',
       practice: ['lx-c4-e5', 'lx-c4-e9', 'lx-c4-e10']
     }
   ],
@@ -235,14 +235,14 @@ const chapter = {
       { term: 'Partitionnement', line: 'guidé ou manuel ; /, /home en ext4 ; swap initialisé puis activé, non monté ; UEFI : partition système EFI sur /boot/efi', example: '/dev/sda1 /, /dev/sda2 swap' },
       { term: 'Vérifier', line: 'lsblk : arbre des disques ([SWAP]) · swapon --show : swap actif · /etc/fstab : montages au démarrage · df -h : montés seulement', example: 'swapon --show' },
       { term: 'Dépôts', line: 'deb adresse suite composantes, dans /etc/apt/sources.list ; composantes main, contrib, non-free, non-free-firmware', example: 'deb http://deb.debian.org/debian bookworm main' },
-      { term: 'apt', line: 'update rafraîchit la liste · upgrade met à jour ce qui est installé · install ajoute un paquet ; root ou sudo', example: 'sudo apt update' }
+      { term: 'apt', line: 'update rafraîchit la liste · full-upgrade met à jour ce qui est installé · install ajoute un paquet ; root ou sudo', example: 'sudo apt update' }
     ],
     pitfalls: [
       'netinst sans réseau : les paquets absents de l’image restent introuvables.',
       'su demande le mot de passe de root, sudo celui de l’utilisateur.',
       'Un /home séparé ne remplace pas une sauvegarde.',
       'df -h ne montre pas le swap : utilisez swapon --show ou lsblk.',
-      'apt upgrade sans apt update : la liste des paquets est périmée.'
+      'apt full-upgrade sans apt update : la liste des paquets est périmée.'
     ]
   },
 
@@ -443,9 +443,9 @@ const chapter = {
         'Il supprime les paquets que l’on n’utilise plus'
       ],
       answer: 1,
-      exp: 'apt update relit les dépôts et rafraîchit la liste des paquets disponibles ; apt upgrade applique ensuite les mises à jour.',
+      exp: 'apt update relit les dépôts et rafraîchit la liste des paquets disponibles ; apt full-upgrade applique ensuite les mises à jour.',
       refutations: {
-        '0': 'Faux : installer les nouvelles versions des paquets installés est le rôle de apt upgrade.',
+        '0': 'Faux : installer les nouvelles versions des paquets installés est le rôle de apt full-upgrade.',
         '2': 'Faux : apt update lit sources.list, il ne l’écrit pas ; on ajoute un dépôt en éditant le fichier.',
         '3': 'Faux : apt update ne supprime aucun paquet : il met à jour une liste.'
       },
@@ -471,7 +471,7 @@ const chapter = {
     {
       stem: 'Quelle commande, lancée en root, installe le paquet git avec ses dépendances ?',
       opts: [
-        'apt upgrade',
+        'apt full-upgrade',
         'apt update git',
         'apt install git',
         'apt git'
@@ -479,9 +479,9 @@ const chapter = {
       answer: 2,
       exp: 'apt install suivi du nom du paquet installe ce paquet et les paquets dont il dépend.',
       refutations: {
-        '0': 'Faux : apt upgrade met à jour les paquets déjà installés ; il n’installe pas un nouveau paquet comme git.',
+        '0': 'Faux : apt full-upgrade met à jour les paquets déjà installés ; il n’installe pas un nouveau paquet comme git.',
         '1': 'Faux : apt update rafraîchit la liste des paquets ; il n’installe rien.',
-        '3': 'Faux : apt attend une sous-commande (install, update, upgrade…) avant le nom du paquet.'
+        '3': 'Faux : apt attend une sous-commande (install, update, full-upgrade…) avant le nom du paquet.'
       },
       notions: ['opt.apt-install', 'cmd.apt']
     }
@@ -490,7 +490,7 @@ const chapter = {
   mastery: [
     { cls: 'low', text: '&lt; 50 % — Relisez les blocs 1 et 2, puis refaites l’installation sur papier : support, étapes de l’installateur, comptes.' },
     { cls: 'mid', text: '50–69 % — Refaites le schéma de partitionnement avec ses points de montage, puis relisez lsblk et /etc/fstab.' },
-    { cls: 'good', text: '70–94 % — Solide : expliquez ligne par ligne une ligne de sources.list et le couple apt update, apt upgrade.' },
+    { cls: 'good', text: '70–94 % — Solide : expliquez ligne par ligne une ligne de sources.list et le couple apt update, apt full-upgrade.' },
     { cls: 'top', text: '≥ 95 % — Maîtrise : passez au chapitre 5, « Utilisateurs, groupes et fichiers de comptes ».' }
   ],
 
@@ -500,7 +500,7 @@ const chapter = {
     { q: 'Schéma de partitionnement typique d’un TP Debian ?', a: '/ et /home en ext4, un swap initialisé puis activé (non monté) ; en UEFI, une partition système EFI en FAT montée sur /boot/efi.' },
     { q: 'Comment vérifier partitions et swap après l’installation ?', a: 'lsblk (arbre des disques, [SWAP]), swapon --show (swap actif), /etc/fstab (montages au démarrage) ; df -h ne montre que les systèmes de fichiers montés.' },
     { q: 'Comment lire une ligne de sources.list ?', a: 'deb, adresse du dépôt, suite (bookworm), composantes (main, contrib, non-free, non-free-firmware).' },
-    { q: 'apt update ou apt upgrade ?', a: 'update rafraîchit la liste des paquets disponibles ; upgrade installe les nouvelles versions des paquets déjà installés ; update d’abord.' }
+    { q: 'apt update ou apt full-upgrade ?', a: 'update rafraîchit la liste des paquets disponibles ; full-upgrade installe les nouvelles versions des paquets déjà installés ; update d’abord.' }
   ],
 
   /** Contrat des exercices (A.5), extrait de la source unique ./chapitre4-exercices.js. */

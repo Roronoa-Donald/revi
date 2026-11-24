@@ -11,10 +11,14 @@ const exercises = require('./chapitre10-exercices');
 const chapter = {
   template: 2,
   n: 10,
-  title: 'Synthèse et conception d’algorithmes',
-  short: 'Synthèse',
-  toc: 'Méthode de conception (spécification → structures → découpage), débogage sur cas limites, traduction de pseudo-code et projet de synthèse.',
+  title: 'Synthèse et conception d’algorithmes (complément hors programme)',
+  short: 'Synthèse (complément)',
+  toc: 'Complément hors support B1 (non évalué à l’examen) : méthode de conception, débogage sur cas limites, traduction de pseudo-code et projet de synthèse.',
   time: '≈ 3 h de travail',
+  complement: {
+    label: 'Complément hors programme — hors supports B1 Algorithmique',
+    detail: 'Les supports enseignants B1 s’arrêtent aux boucles (fascicule 0006). Ce chapitre 10 est proposé comme complément : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     why:

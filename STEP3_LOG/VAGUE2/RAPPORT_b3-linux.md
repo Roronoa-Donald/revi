@@ -30,15 +30,16 @@ Branche locale `vague-0` (aucun push, aucune fusion dans `main`).
 - **Configurations traitées en `analyse` uniquement — NON VÉRIFIÉ en exécution** : `chmod g+s` (`setgid`), PAM `pam_pwquality.so`, `visudo` / `/etc/sudoers`, `Defaults logfile="/var/log/sudo.log"`, `awk -F: '$3 >= 1000 {print $1}' /etc/passwd`, `/var/log/auth.log` et `journalctl`.
 - **Relecture visuelle humaine des 124 captures PNG** et **exécution PostgreSQL réelle** : hors périmètre local.
 
-## 5. Coût mesuré (JSONL Antigravity : session principale `abfece75-...` + 3 relecteurs)
+## 5. Coût mesuré (JSONL Antigravity : session principale `abfece75-...` steps 0–765 + 3 relecteurs)
 | Poste | Appels LLM | Sortie (`output_tokens`) | Entrée non cachée (`input_tokens`) | Cache lu (`cache_read_tokens`) |
 |---|---:|---:|---:|---:|
-| Préalables (`A_FAIRE.md` + auto Section 4 + audit livrés + PDF `b1-droit`, steps 0–389) | 126 | 160 641 | 1 445 760 | 29 591 124 |
-| `b3-linux` — session principale (steps 390–758 : `shell-sim` + 3 ch. + 1 cycle + tests/build) | 91 | 221 759 | 492 942 | 25 029 255 |
+| Préalables hors `b3-linux` (steps 0–355 : `A_FAIRE.md` `52 818` + recherche/auto §4 `36 035` + nettoyage 28 ch. `10 477` + alignement PDF `b1-droit` `51 331`) | 116 | 150 661 | 1 401 266 | 24 899 403 |
+| `b3-linux` — session principale (steps 356–765 : analyse PPTX/`shell-sim` `14 069` + rédaction Ch. 1–3 `127 287` + cycle correction `58 208` + 12 bancs/vérifs/build/rapport `29 145`) | 103 | 228 709 | 431 298 | 30 523 097 |
 | `b3-linux` — 3 relecteurs indépendants A.6 (Ch. 1 `38 309` / Ch. 2 `35 276` / Ch. 3 `37 372`) | 51 | 110 957 | 695 424 | 7 087 708 |
-| **TOTAL `b3-linux` (3 chapitres + extension `shell-sim` + 12 tests adaptés)** | **142** | **332 716** | **1 188 366** | **32 116 963** |
+| **TOTAL `b3-linux` (3 chapitres + extension `shell-sim` + 12 tests adaptés)** | **154** | **339 666** | **1 126 722** | **37 610 805** |
+| **TOTAL SESSION `abfece75-...` + 3 relecteurs** | **270** | **490 327** | **2 527 988** | **62 510 208** |
 
-- **Moyenne tout compris par chapitre (`b3-linux`, 3 chapitres)** : **110 905 jetons de sortie / chapitre** (incluant l'extension moteur `shell-sim-engine.js`, ses tests dédiés et l'adaptation des 12 bancs Lot 1).
+- **Moyenne tout compris par chapitre (`b3-linux`, 3 chapitres)** : **113 222 jetons de sortie / chapitre** (dont 42 429 rédaction, 36 986 relecture indépendante, 19 403 cycle de correction, 4 690 `shell-sim`, 9 715 tests/vérifications/build). *(Rectificatif 2026-11-24 : la coupure initiale à step 389/758 imputait à tort les steps 356–389 aux préalables et omettait les steps 759–765.)*
 
 ## 6. Points à décider / valider par le propriétaire
 1. **Tests mis à jour (raisons écrites en commentaire dans chaque fichier, 0 exigence relâchée)** : `b3-linux-lot1` (20 nouveaux exercices + retrait des 18 anciens IDs), `enonces-lot1-partie3` (équilibre HTML sur les 20 actifs), `suspendus-oracles-lot1` et `audit-generalisation-paquets` (retrait des 18 anciens `lx3-*` non sourcés), `grading-suspension` (`lx3-c1-e1→lx3-c1-e6`), `hidden-feedback-lot1` (état synthétique mock pour `stateOnly`), `retired-exercises` (IP distinctes face au rate-limit pour 21 IDs retirés), compteurs `484→476` / `947→957` / `304→307` / `50→51` (`grading-prelot3`, `grilles-confidentialite-lot1-partie3`, `code-lab-formative-lot1-partie3`), `check-courses-sync` (seuil chapitres dérivé de `course-config.js`), renforcements `qcm-refutation-citations`, `course-dictates-exercise`, `capture-pages`, `smoke-code-lab`.

@@ -11,10 +11,14 @@ const exercises = require('./chapitre6-exercices');
 const chapter = {
   template: 2,
   n: 6,
-  title: 'Tableaux à une dimension',
-  short: 'Tableaux 1D',
-  toc: 'Déclaration Tableau[1..n], parcours (somme, maximum), Échanger, recherche séquentielle et tri par sélection.',
+  title: 'Tableaux à une dimension (complément hors programme)',
+  short: 'Tableaux 1D (complément)',
+  toc: 'Complément hors support B1 (non évalué à l’examen) : déclaration Tableau[1..n], parcours (somme, maximum), Échanger, recherche séquentielle et tri par sélection.',
   time: '≈ 3 h de travail',
+  complement: {
+    label: 'Complément hors programme — hors supports B1 Algorithmique',
+    detail: 'Les supports enseignants B1 s’arrêtent aux boucles (fascicule 0006). Ce chapitre 6 est proposé comme complément : hors QCM d’évaluation, hors simulateur d’examen et sans case de maîtrise.'
+  },
 
   before: {
     why:
