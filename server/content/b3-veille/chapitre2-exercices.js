@@ -75,11 +75,11 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Cycle complet de cinq étapes ordonnées + deux principes de cadrage.', expected: 'ordre exact + choix conformes' }],
     tests: [
-      { label: 'Ordre des cinq étapes du cycle', stdin: 'cas:1', expected: '3,5,1,4,2' },
+      { label: 'Ordre des cinq étapes du cycle', stdin: 'cas:1', expected: '3 5 1 4 2' },
       { label: 'Recensement documenté des besoins', stdin: 'cas:2', expected: '2' },
       { label: 'Alignement stratégique prioritaire', stdin: 'cas:3', expected: '1' }
     ],
-    solution: gridSolution(['3,5,1,4,2', '2', '1']),
+    solution: gridSolution(['3 5 1 4 2', '2', '1']),
     takeaway: 'Toute démarche de veille suit le cycle en cinq étapes en commençant par documenter ses objectifs et les aligner sur les priorités stratégiques.'
   }),
 

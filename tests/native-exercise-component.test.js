@@ -173,6 +173,15 @@ test('Moteur de correction : dr-c1-e1 (widgets fermés) et tolérance disciplina
   assert.strictEqual(closedReport.passed, 3);
   assert.strictEqual(closedReport.total, 3);
 
+  const closedBadReport = await runTests(ex, '[Cas 1]\n1\n\n[Cas 2]\n2\n\n[Cas 3]\n1=2 2=1 3=2 4=1 5=2\n', {
+    execute: async ({ code, stdin }) => {
+      const res = await localRunner.runAnalyse(code, stdin);
+      return { ok: true, status: 'success', stdout: res.data.stdout, stderr: '' };
+    }
+  });
+  assert.strictEqual(closedBadReport.passed < 3, true);
+  assert.strictEqual(closedBadReport.stop && closedBadReport.stop.reason, 'wrong_output');
+
   const caseInsensitiveEx = {
     id: 'test-case-insensitive',
     language: 'analyse',

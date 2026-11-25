@@ -587,7 +587,7 @@ function formatReport(result, strict) {
   for (const u of result.uncovered) lines.push('  ' + u.language + ' : ' + u.exercises + ' exercice(s) (' + u.courses.join(', ') + ')');
   if (result.unregistered.length) lines.push('== Cours sans registre : ' + result.unregistered.join(', '));
   if (result.v2Quality && result.v2Quality.length) {
-    lines.push('', '== Contrôles qualité V2 (exemple distinct, amorces QCM, fuites HIGH) :');
+    lines.push('', '== Contrôles qualité V2 (exemple distinct, amorces QCM, fuites HIGH, analyse conforme) :');
     for (const q of result.v2Quality) {
       lines.push('  ' + q.course + ' : ' + q.chapters.length + ' chapitre(s), ' + q.errors.length + ' écart(s)');
       for (const e of q.errors) lines.push('    [BLOQUANT] ' + e);

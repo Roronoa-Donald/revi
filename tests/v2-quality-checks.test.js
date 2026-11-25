@@ -109,6 +109,12 @@ test('Contrôle 1 : détecte un nombre ou une date partagé entre exemple résol
   assert.equal(checkWorkedDistinctFromExercises(chapter, exSameNum).ok, false);
   assert.equal(checkWorkedDistinctFromExercises(chapter, exSameThousands).ok, false);
   assert.equal(checkWorkedDistinctFromExercises(chapter, exSameDate).ok, false);
+  const exOverlapExample = [{
+    id: 'fx-c1-e5',
+    title: 'Cas annexe',
+    contract: { context: 'Serveur isolé.', given: 'Disque de 512 Go.', expected: 'Calculer.', example: 'Sur un bloc de 4096 octets.' }
+  }];
+  assert.equal(checkWorkedDistinctFromExercises(chapter, exOverlapExample).ok, false);
   const rClean = checkWorkedDistinctFromExercises(chapter, exClean);
   assert.equal(rClean.ok, true, JSON.stringify(rClean.violations));
 });
@@ -336,7 +342,7 @@ test('Contrôle 4 : checkAnalyseCases accepte fermés, numériques et saisies co
         '# @widget:order {"items":["Un","Deux"]}',
         'A_COMPLETER',
         '[Cas 3 — Assoc]',
-        '# @widget:assoc {"left":["x"],"right":["y"]}',
+        '# @widget:assoc {"left":["x1","x2"],"right":["y1","y2"]}',
         'A_COMPLETER',
         '[Cas 4 — Nombre]',
         '# @widget:number',
@@ -345,7 +351,7 @@ test('Contrôle 4 : checkAnalyseCases accepte fermés, numériques et saisies co
       tests: [
         { stdin: 'cas:1', expected: '1' },
         { stdin: 'cas:2', expected: '2 1' },
-        { stdin: 'cas:3', expected: '1=1' },
+        { stdin: 'cas:3', expected: '1=1 2=2' },
         { stdin: 'cas:4', expected: '-3.5' }
       ]
     },
@@ -413,6 +419,26 @@ test('Contrôle 4 : checkAnalyseCases rejette multi-axes, > 3 mots, sans variant
       name: 'widget number avec valeur non numérique',
       ex: { id: 'bad-num', language: 'analyse', starter: '[Cas 1]\n# @widget:number\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'deux' }] },
       kind: 'number-invalid'
+    },
+    {
+      name: 'widget number en mode exact avec virgule décimale',
+      ex: { id: 'bad-num-comma', language: 'analyse', starter: '[Cas 1]\n# @widget:number\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: '3,5', mode: 'exact' }] },
+      kind: 'number-invalid'
+    },
+    {
+      name: 'widget fermé avec spécification JSON invalide (1 seul élément)',
+      ex: { id: 'bad-spec', language: 'analyse', starter: '[Cas 1]\n# @widget:assoc {"left":["x"],"right":["y"]}\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: '1=1' }] },
+      kind: 'widget-invalid'
+    },
+    {
+      name: 'widget order avec attendu séparé par virgules',
+      ex: { id: 'bad-order-exp', language: 'analyse', starter: '[Cas 1]\n# @widget:order {"items":["A","B","C"]}\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: '2,3,1' }] },
+      kind: 'widget-expected-mismatch'
+    },
+    {
+      name: 'widget assoc avec attendu sans format 1=k',
+      ex: { id: 'bad-assoc-exp', language: 'analyse', starter: '[Cas 1]\n# @widget:assoc {"left":["L1","L2"],"right":["R1","R2"]}\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: '2 1' }] },
+      kind: 'widget-expected-mismatch'
     }
   ];
 

@@ -387,7 +387,7 @@ const exercises = [
       context: 'Vous gérez deux départs : le poste de chloe a été perdu (verrouillage immédiat, Diapo 12), et la mission d’idriss se termine le 31 octobre 2026 (expiration de compte vue au Ch. 1, Diapo 5).',
       given: 'Vous êtes connecté en tant que amina (sudo). Les comptes chloe et idriss sont actifs dans /etc/shadow.',
       expected: 'En administrateur, verrouillez le mot de passe du compte chloe avec passwd, puis programmez la date d’expiration du compte idriss au 2026-10-31 avec usermod.',
-      example: 'Sur demo-voisin, pour verrouiller rita et fixer la fin de compte au 2027-03-15, on lance sudo passwd -l rita et sudo usermod -e 2027-03-15 rita. ' + ANSWER_NOTE,
+      example: 'Sur demo-voisin, pour verrouiller rita et fixer la fin de compte au 2028-03-19, on lance sudo passwd -l rita et sudo usermod -e 2028-03-19 rita. ' + ANSWER_NOTE,
       success: 'Dans /etc/shadow, l’empreinte de chloe commence par « ! » et le 8e champ d’idriss porte la date d’expiration du 2026-10-31.',
       hints: [
         'passwd -l (lock) place un « ! » devant l’empreinte dans /etc/shadow sans supprimer le compte ni ses fichiers.',
@@ -402,7 +402,7 @@ const exercises = [
         expected:
           'paul@demo-voisin:~$ sudo passwd -l rita\n' +
           'passwd: informations d\'expiration du mot de passe modifiées.\n' +
-          'paul@demo-voisin:~$ sudo usermod -e 2027-03-15 rita'
+          'paul@demo-voisin:~$ sudo usermod -e 2028-03-19 rita'
       }
     ],
     tests: [

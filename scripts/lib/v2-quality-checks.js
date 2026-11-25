@@ -13,6 +13,7 @@
  */
 
 const { checkExercise } = require('../check-test-leaks');
+const LabWidgets = require('../../assets/js/lab-widgets');
 
 // Mots capitalisés qui ne sont pas des noms propres d'entités d'un cas pratique (mots grammaticaux,
 // institutions génériques, technologies ou noms de la discipline enseignée).
@@ -157,6 +158,8 @@ function checkWorkedDistinctFromExercises(chapter, exercises, opts = {}) {
         c.context || '',
         c.given || '',
         c.expected || '',
+        c.example || '',
+        c.success || '',
         (!c.context && !c.given) ? (ex.brief || '') : ''
       ].join('\n');
 
@@ -252,6 +255,7 @@ function checkNoHighLeaks(exercises) {
 
 const CLOSED_ANALYSE_WIDGETS = new Set(['select', 'assoc', 'order']);
 const NUMERIC_EXPECTED_RE = /^[+-]?\d+(?:[.,]\d+)?$/;
+const EXACT_NUMERIC_EXPECTED_RE = /^[+-]?\d+(?:\.\d+)?$/;
 
 /**
  * Extrait les cas `[Cas N ...]` d'un starter d'exercice `analyse` avec leur directive `# @widget:<type>`.
@@ -263,23 +267,69 @@ function parseAnalyseCasesFromStarter(starter) {
   for (const line of lines) {
     const casMatch = line.match(/^\[(?:Cas|Question)\s+(\d+)(?:[^\r\n]*)\]\s*$/i);
     if (casMatch) {
-      current = { index: Number(casMatch[1]), widget: null };
+      current = { index: Number(casMatch[1]), widget: null, widgetLine: null };
       cases.push(current);
       continue;
     }
     if (current && !current.widget) {
-      const wMatch = line.match(/^#\s*@widget:\s*([a-zA-Z0-9_-]+)/);
-      if (wMatch) current.widget = wMatch[1].toLowerCase();
+      const wMatch = line.match(/^#\s*@widget:([a-zA-Z0-9_-]+)/);
+      if (wMatch) {
+        current.widget = wMatch[1].toLowerCase();
+        current.widgetLine = line.trim();
+      }
     }
   }
   return cases;
 }
 
+function validateClosedWidgetExpected(directive, expectedRaw) {
+  const exp = String(expectedRaw == null ? '' : expectedRaw).trim();
+  if (!exp) return 'attendu vide pour widget @widget:' + directive.type;
+  const spec = directive.spec || {};
+  if (directive.type === 'order') {
+    const n = Array.isArray(spec.items) ? spec.items.length : 0;
+    const parts = exp.split(/\s+/);
+    const valid = parts.length === n && new Set(parts).size === n &&
+      parts.every((p) => /^[1-9]\d*$/.test(p) && Number(p) <= n);
+    if (!valid) {
+      return `attendu « ${exp} » incompatible avec @widget:order (attendu : permutation 1..${n} séparée par espaces)`;
+    }
+    return null;
+  }
+  if (directive.type === 'assoc') {
+    const nl = Array.isArray(spec.left) ? spec.left.length : 0;
+    const nr = Array.isArray(spec.right) ? spec.right.length : 0;
+    const allowNone = spec.allowNone !== false;
+    const parts = exp.split(/\s+/);
+    const valid = parts.length === nl && parts.every((p, i) => {
+      const m = /^(\d+)=(\d+|-)$/.exec(p);
+      if (!m || Number(m[1]) !== i + 1) return false;
+      if (m[2] === '-') return allowNone;
+      return /^[1-9]\d*$/.test(m[2]) && Number(m[2]) <= nr;
+    });
+    if (!valid) {
+      return `attendu « ${exp} » incompatible avec @widget:assoc (attendu : 1=k ... ${nl}=k)`;
+    }
+    return null;
+  }
+  if (directive.type === 'select') {
+    const opts = Array.isArray(spec.options) ? spec.options : [];
+    const valid = spec.value === 'index'
+      ? (/^[1-9]\d*$/.test(exp) && Number(exp) <= opts.length)
+      : opts.includes(exp);
+    if (!valid) {
+      return `attendu « ${exp} » incompatible avec @widget:select (${spec.value === 'index' ? `indice 1..${opts.length}` : 'texte exact d’une option'})`;
+    }
+    return null;
+  }
+  return null;
+}
+
 /**
  * Contrôle 4 : pour tout exercice `language === 'analyse'`, chaque cas doit utiliser un widget
- * fermé (`select`, `assoc`, `order`), un champ numérique (`number`) avec attendu purement numérique,
- * ou une saisie texte courte (<= 3 mots, sans attendu multi-axes, avec variantes `||` déclarées
- * sauf `mode: 'exact'`).
+ * fermé (`select`, `assoc`, `order`) conforme à `LabWidgets`, un champ numérique (`number`) avec attendu
+ * purement numérique, ou une saisie texte courte (<= 3 mots, sans attendu multi-axes, avec variantes `||`
+ * déclarées sauf `mode: 'exact'`).
  */
 function checkAnalyseCases(exercises) {
   const violations = [];
@@ -294,25 +344,60 @@ function checkAnalyseCases(exercises) {
       const t = tests[ti] || {};
       const stdinMatch = String(t.stdin || '').match(/^(?:cas|q|question):(\d+)$/i);
       const casNum = stdinMatch ? Number(stdinMatch[1]) : (ti + 1);
-      const caseInfo = byIndex.get(casNum) || cases[ti] || { index: casNum, widget: null };
+      const caseInfo = byIndex.get(casNum) || cases[ti] || { index: casNum, widget: null, widgetLine: null };
       const widget = caseInfo.widget;
-
-      if (widget && CLOSED_ANALYSE_WIDGETS.has(widget)) continue;
-
       const expectedRaw = String(t.expected == null ? '' : t.expected);
       const isExact = t.mode === 'exact' || t.comparator === 'exact';
+
+      if (widget && CLOSED_ANALYSE_WIDGETS.has(widget)) {
+        const parsed = LabWidgets.parseDirective(caseInfo.widgetLine || '');
+        if (!parsed || parsed.error) {
+          violations.push({
+            kind: 'widget-invalid',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: `directive @widget:${widget} invalide : ${(parsed && parsed.error) || 'absente'}`
+          });
+          continue;
+        }
+        const specErrs = LabWidgets.validateSpec(parsed.type, parsed.spec);
+        if (specErrs.length) {
+          violations.push({
+            kind: 'widget-invalid',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: `spécification @widget:${widget} invalide : ${specErrs.join(' ; ')}`
+          });
+          continue;
+        }
+        const mismatch = validateClosedWidgetExpected(parsed, expectedRaw);
+        if (mismatch) {
+          violations.push({
+            kind: 'widget-expected-mismatch',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: mismatch
+          });
+        }
+        continue;
+      }
+
       const variants = isExact
         ? (expectedRaw.trim() ? [expectedRaw.trim()] : [])
         : expectedRaw.split('||').map((v) => v.trim()).filter(Boolean);
 
       if (widget === 'number') {
-        if (!variants.length || variants.some((v) => !NUMERIC_EXPECTED_RE.test(v))) {
+        const re = isExact ? EXACT_NUMERIC_EXPECTED_RE : NUMERIC_EXPECTED_RE;
+        if (!variants.length || variants.some((v) => !re.test(v))) {
           violations.push({
             kind: 'number-invalid',
             exerciseId: exId,
             cas: casNum,
             expected: expectedRaw,
-            detail: `widget @number avec attendu non numérique « ${expectedRaw} »`
+            detail: `widget @number${isExact ? ' (exact)' : ''} avec attendu invalide « ${expectedRaw} »`
           });
         }
         continue;
@@ -406,7 +491,9 @@ function checkV2ChapterQuality(chapter, exercises, opts = {}) {
         ? 'analyse-trop-long'
         : v.kind === 'number-invalid'
           ? 'analyse-number-invalide'
-          : 'analyse-sans-variantes';
+          : (v.kind === 'widget-invalid' || v.kind === 'widget-expected-mismatch')
+            ? 'analyse-widget-invalide'
+            : 'analyse-sans-variantes';
     errors.push(`[${tag}] ${v.exerciseId} Cas ${v.cas} : ${v.detail}`);
   }
 

@@ -1,3 +1,3 @@
-# À faire — corrections décidées par le propriétaire
+# A_FAIRE — corrections décidées par le propriétaire
 
-Aucune correction en attente (les 3 points précédents ont été traités, vérifiés et commités sur `vague-0`).
+*(Aucune correction en attente : les points 1 et 2 ont été traités et vérifiés avant `b3-windows-server`.)*

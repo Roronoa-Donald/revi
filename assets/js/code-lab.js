@@ -523,8 +523,8 @@
         continue;
       }
       if (!escapedAnswer && /^#\s*@widget:/.test(trimmed)) {
-        // Directive de composant (W0.7) : ni donnée affichée, ni réponse ; le champ texte reste la source de vérité.
-        currentCase.widgetLine = trimmed.replace(/^#\s*/, '');
+        // Directive de composant (W0.7) : conserve `# @widget:...` pour LabWidgets.parseDirective.
+        currentCase.widgetLine = trimmed;
       } else if (!escapedAnswer && trimmed.startsWith('#')) {
         var d = trimmed.replace(/^#\s*(?:donn[eé]es?\s*:\s*)?/i, '').trim();
         if (d && !d.toLowerCase().startsWith('complétez') && !d.toLowerCase().startsWith('grille')) {
@@ -1300,8 +1300,14 @@
     this.uid = uid;
 
     var helpId = uid + '-case-help';
+    var hasMultilineTextarea = this.analyseCases.some(function (c) {
+      return !c.widgetLine || /^#\s*@widget:text(?:\s|$)/i.test(c.widgetLine);
+    });
+    var helpText = hasMultilineTextarea
+      ? 'Entrée ajoute une ligne ; Ctrl+Entrée (ou Cmd+Entrée) vérifie les réponses.'
+      : 'Ctrl+Entrée (ou Cmd+Entrée) vérifie les réponses.';
     var html = '<div class="lab__analyse-grid" role="region" aria-label="Étude de cas et exercices d’application">' +
-      '<p id="' + helpId + '" class="lab__case-context">Entrée ajoute une ligne ; Ctrl+Entrée (ou Cmd+Entrée) vérifie les réponses.</p>';
+      '<p id="' + helpId + '" class="lab__case-context">' + helpText + '</p>';
     html += '<div class="lab__cases">';
 
     for (var i = 0; i < this.analyseCases.length; i++) {
@@ -1317,9 +1323,9 @@
           '</div>';
       }
 
-      var isNumberWidget = Boolean(c.widgetLine && /^@widget:number(?:\s|$)/.test(c.widgetLine));
+      var isNumberWidget = Boolean(c.widgetLine && /^#\s*@widget:number(?:\s|$)/i.test(c.widgetLine));
       var inputField = isNumberWidget
-        ? '<input type="number" step="any" inputmode="decimal" id="' + inputId + '" class="lab__case-input lab__case-input--number" data-case-idx="' + i + '" ' +
+        ? '<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="' + inputId + '" class="lab__case-input lab__case-input--number" data-case-idx="' + i + '" ' +
           'aria-describedby="' + helpId + '" placeholder="Le nombre seul…" value="' + esc(c.value || '') + '">'
         : '<textarea id="' + inputId + '" class="lab__case-input lab__case-input--multi" data-case-idx="' + i + '" ' +
           'aria-describedby="' + helpId + '" placeholder="Votre réponse…" rows="3" spellcheck="false">' +
@@ -1363,11 +1369,11 @@
 
     // Composants sans code (W0.7) : ordre, association, menu fermé. Le champ texte reste la source de vérité
     // (repli si le script est absent) ; la correction serveur est inchangée.
-    if (this.analyseCases.some(function (c) { return c.widgetLine && !/^@widget:number(?:\s|$)/.test(c.widgetLine); })) {
+    if (this.analyseCases.some(function (c) { return c.widgetLine && !/^#\s*@widget:(?:number|text)(?:\s|$)/i.test(c.widgetLine); })) {
       loadScript('/assets/js/lab-widgets.js').then(function () {
         if (!window.LabWidgets) return;
         self.analyseCases.forEach(function (c, idx) {
-          if (!c.widgetLine || /^@widget:number(?:\s|$)/.test(c.widgetLine)) return;
+          if (!c.widgetLine || /^#\s*@widget:(?:number|text)(?:\s|$)/i.test(c.widgetLine)) return;
           var directive = window.LabWidgets.parseDirective(c.widgetLine);
           var field = self.editorWrap.querySelector('.lab__case-input[data-case-idx="' + idx + '"]');
           if (!directive || directive.error || !field) return;
@@ -1522,6 +1528,7 @@
 
     for (var i = 0; i < this.analyseCases.length; i++) {
       var c = this.analyseCases[i];
+      if (c.widgetLine && !/^#\s*@widget:text(?:\s|$)/i.test(c.widgetLine)) continue;
       if (!c.value || !c.value.trim()) {
         c.value = '[Question ' + c.index + (c.label ? ' — ' + c.label : '') + '] ';
       } else if (!/\[(?:question|cas)\s*\d+/i.test(c.value)) {
@@ -2240,17 +2247,24 @@
       for (var i = 0; i < this.analyseCases.length; i++) {
         this.analyseCases[i].value = '';
       }
-      var inputs = this.editorWrap.querySelectorAll('.lab__case-input');
-      for (var j = 0; j < inputs.length; j++) {
-        inputs[j].value = '';
-      }
-      var casesEls = this.editorWrap.querySelectorAll('.lab__case');
-      for (var k = 0; k < casesEls.length; k++) {
-        casesEls[k].classList.remove('lab__case--ok', 'lab__case--ko');
-        var ind = casesEls[k].querySelector('[data-case-indicator]');
-        if (ind) ind.innerHTML = '';
-        var fb = casesEls[k].querySelector('[data-case-feedback]');
-        if (fb) { fb.hidden = true; fb.innerHTML = ''; }
+      var hasClosedWidgets = !this.rawMode && this.analyseCases.some(function (c) {
+        return c.widgetLine && !/^#\s*@widget:(?:number|text)(?:\s|$)/i.test(c.widgetLine);
+      });
+      if (hasClosedWidgets) {
+        this.renderAnalyseCases();
+      } else {
+        var inputs = this.editorWrap.querySelectorAll('.lab__case-input');
+        for (var j = 0; j < inputs.length; j++) {
+          inputs[j].value = '';
+        }
+        var casesEls = this.editorWrap.querySelectorAll('.lab__case');
+        for (var k = 0; k < casesEls.length; k++) {
+          casesEls[k].classList.remove('lab__case--ok', 'lab__case--ko');
+          var ind = casesEls[k].querySelector('[data-case-indicator]');
+          if (ind) ind.innerHTML = '';
+          var fb = casesEls[k].querySelector('[data-case-feedback]');
+          if (fb) { fb.hidden = true; fb.innerHTML = ''; }
+        }
       }
       if (this.rawTextarea) {
         this.rawTextarea.value = this.formatAnalyseCode();

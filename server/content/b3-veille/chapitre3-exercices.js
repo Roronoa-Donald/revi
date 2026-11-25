@@ -454,11 +454,11 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Projet biennal : articuler échéance immédiate et suivi dans la durée.', expected: 'ordre et choix cohérents' }],
     tests: [
-      { label: 'Ordre des quatre phases du projet collectif', stdin: 'cas:1', expected: '2,4,1,3' },
+      { label: 'Ordre des quatre phases du projet collectif', stdin: 'cas:1', expected: '2 4 1 3' },
       { label: 'Répartition des 6 membres et combinaison Pull/Push', stdin: 'cas:2', expected: '2' },
       { label: 'Capitalisation KM et restitution adaptée', stdin: 'cas:3', expected: '3' }
     ],
-    solution: gridSolution(['2,4,1,3', '2', '3']),
+    solution: gridSolution(['2 4 1 3', '2', '3']),
     takeaway: 'Un dispositif collectif durable relie objectifs écrits, répartition d’équipe, collecte mixte Pull/Push, capitalisation en knowledge management et restitution adaptée à chaque public.'
   })
 ];

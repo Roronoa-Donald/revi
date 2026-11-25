@@ -129,8 +129,11 @@ const PAGES = [
   { name: 'b1-linux-ch6-qcm-repondu', url: '/b1-linux/chapitres/chapitre6.html', labs: 10, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b1-linux-ch1-terminal-commande-refusee', url: '/b1-linux/chapitres/chapitre1.html', labs: 9, action: 'terminal', shot: '[data-exercise="lx-c1-e6"]' },
   { name: 'b3-linux-ch1', url: '/b3-linux/chapitres/chapitre1.html', labs: 7 },
+  { name: 'b3-linux-ch2', url: '/b3-linux/chapitres/chapitre2.html', labs: 7 },
   { name: 'b3-linux-ch1-qcm-repondu', url: '/b3-linux/chapitres/chapitre1.html', labs: 7, action: 'qcm', shot: '.q >> xpath=..' },
   { name: 'b3-veille-ch1', url: '/b3-veille/chapitres/chapitre1.html', labs: 6, noMonaco: true },
+  { name: 'b3-veille-ch2', url: '/b3-veille/chapitres/chapitre2.html', labs: 6, noMonaco: true },
+  { name: 'b3-veille-ch3', url: '/b3-veille/chapitres/chapitre3.html', labs: 6, noMonaco: true },
   { name: 'b3-veille-ch1-qcm-repondu', url: '/b3-veille/chapitres/chapitre1.html', labs: 6, noMonaco: true, action: 'qcm', shot: '.q >> xpath=..' }
 ];
 const VIEWPORTS = [
@@ -201,17 +204,31 @@ async function main() {
           if (spec.labs > 0 && !spec.noMonaco) {
             await page.waitForSelector('.monaco-editor', { timeout: 25000 }).catch(() => {});
           }
+          const expectedWidgets = await page.evaluate(() => {
+            let closed = 0, numbers = 0;
+            for (const s of document.querySelectorAll('script[data-lab-starter]')) {
+              const txt = s.textContent || '';
+              closed += (txt.match(/^#\s*@widget:(?:select|assoc|order)\b/gmi) || []).length;
+              numbers += (txt.match(/^#\s*@widget:number\b/gmi) || []).length;
+            }
+            return { closed, numbers };
+          });
+          if (expectedWidgets.closed > 0) {
+            await page.waitForSelector('.lab-widget', { timeout: 10000 }).catch(() => {});
+          }
           await page.waitForTimeout(700);
+          const problems = [];
+          if (spec.action) problems.push(...await ACTIONS[spec.action](page).catch(e => ['action en échec : ' + String(e).split('\n')[0]]));
           const metrics = await page.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             labs: document.querySelectorAll('.lab').length,
             monaco: document.querySelectorAll('.monaco-editor').length,
+            widgets: document.querySelectorAll('.lab-widget').length,
+            numberInputs: document.querySelectorAll('.lab__case-input--number').length,
             qcm: document.querySelectorAll('.qcm, .q').length,
             theme: document.documentElement.getAttribute('data-theme')
           }));
           const file = spec.name + '-' + theme + '-' + vp.label + '.png';
-          const problems = [];
-          if (spec.action) problems.push(...await ACTIONS[spec.action](page).catch(e => ['action en échec : ' + String(e).split('\n')[0]]));
           if (spec.shot) await page.locator(spec.shot).first().screenshot({ path: path.join(OUT, file) });
           else await page.screenshot({ path: path.join(OUT, file), fullPage: true });
           if (errors.length) problems.push('erreurs : ' + errors.slice(0, 3).join(' | '));
@@ -219,6 +236,12 @@ async function main() {
           if (spec.labs > 0 && metrics.labs < spec.labs) problems.push('labs attendus ' + spec.labs + ', trouvés ' + metrics.labs);
           if (spec.labs > 0 && !spec.noMonaco && metrics.monaco === 0) problems.push('Monaco non monté');
           if (spec.noMonaco && metrics.monaco > 0) problems.push('éditeur Monaco inattendu sur une page sans éditeur de code (' + metrics.monaco + ')');
+          if (expectedWidgets.closed > 0 && metrics.widgets < expectedWidgets.closed) {
+            problems.push('widgets fermés attendus ' + expectedWidgets.closed + ', montés ' + metrics.widgets);
+          }
+          if (expectedWidgets.numbers > 0 && metrics.numberInputs < expectedWidgets.numbers) {
+            problems.push('champs numériques attendus ' + expectedWidgets.numbers + ', rendus ' + metrics.numberInputs);
+          }
           if (problems.length) anomalies++;
           summary.push(Object.assign({ page: spec.name, file, problems }, metrics));
           process.stdout.write((problems.length ? 'ANOMALIE ' : 'OK       ') + file + ' (labs ' + metrics.labs + ', monaco ' + metrics.monaco + ', débord. ' + metrics.overflow + ')' + (problems.length ? ' — ' + problems.join(' ; ') : '') + '\n');

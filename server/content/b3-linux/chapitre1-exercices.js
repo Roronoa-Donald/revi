@@ -387,7 +387,7 @@ const exercises = [
       context: 'Karim travaille déjà dans le groupe reseau (et parfois dans d’autres groupes selon le serveur). Vous devez l’intégrer à un nouveau groupe projet et borner la durée de son accès temporaire (Diapos 5 et 8).',
       given: 'Vous êtes connecté en tant que nadia (sudo). Le compte karim existe déjà et appartient déjà à au moins un groupe secondaire.',
       expected: 'Créez le groupe design avec le GID 1740, ajoutez karim au groupe secondaire design sans retirer ses groupes existants, puis fixez la date d’expiration du compte karim au 2026-11-15.',
-      example: 'Sur demo-voisin, pour créer un groupe qa de GID 1690, y ajouter rita sans perdre ops et fixer son expiration au 2027-01-31, on enchaîne groupadd -g, usermod -aG et usermod -e en administrateur. ' + ANSWER_NOTE,
+      example: 'Sur demo-voisin, pour créer un groupe qa de GID 1690, y ajouter rita sans perdre ops et fixer son expiration au 2028-01-31, on enchaîne groupadd -g, usermod -aG et usermod -e en administrateur. ' + ANSWER_NOTE,
       success: 'Le groupe design (GID 1740) contient karim, les groupes précédents de karim sont conservés et /etc/shadow enregistre la date d’expiration.',
       hints: [
         'Sans le drapeau -a (append), usermod -G remplace tous les groupes secondaires existants de l’utilisateur.',
@@ -402,7 +402,7 @@ const exercises = [
         expected:
           'paul@demo-voisin:~$ sudo groupadd -g 1690 qa\n' +
           'paul@demo-voisin:~$ sudo usermod -aG qa rita\n' +
-          'paul@demo-voisin:~$ sudo usermod -e 2027-01-31 rita\n' +
+          'paul@demo-voisin:~$ sudo usermod -e 2028-01-31 rita\n' +
           'paul@demo-voisin:~$ id rita\n' +
           'uid=1020(rita) gid=1020(rita) groupes=1020(rita),1650(ops),1690(qa)'
       }
@@ -528,7 +528,7 @@ const exercises = [
           'paul@demo-voisin:~$ sudo groupadd -g 1680 audit\n' +
           'paul@demo-voisin:~$ sudo useradd -m -s /bin/bash -c "Lina Osei" lina\n' +
           'paul@demo-voisin:~$ sudo usermod -aG audit lina\n' +
-          'paul@demo-voisin:~$ sudo usermod -e 2027-02-28 lina\n' +
+          'paul@demo-voisin:~$ sudo usermod -e 2028-02-28 lina\n' +
           'paul@demo-voisin:~$ id lina\n' +
           'uid=1021(lina) gid=1021(lina) groupes=1021(lina),1680(audit)'
       }

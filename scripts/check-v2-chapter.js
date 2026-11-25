@@ -133,14 +133,19 @@ function main() {
     }
   }
 
-  // Linter « le cours dicte l'exercice » en mode --strict
-  const lr = spawnSync(
-    process.execPath,
-    [path.join(ROOT, 'scripts', 'lint-course-dictates-exercise.js'), '--course', course, '--strict'],
-    { encoding: 'utf8' }
-  );
+  // Linter « le cours dicte l'exercice » en mode --strict --v2-checks
+  const lintArgs = [
+    path.join(ROOT, 'scripts', 'lint-course-dictates-exercise.js'),
+    '--course', course,
+    '--strict',
+    '--v2-checks'
+  ];
+  if (arg !== 'all' && chapters.length === 1) {
+    lintArgs.push('--chapter', String(chapters[0]));
+  }
+  const lr = spawnSync(process.execPath, lintArgs, { encoding: 'utf8' });
   if (lr.status !== 0) {
-    console.error(`[FAIL] lint-course-dictates-exercise.js --course ${course} --strict :\n${lr.stdout}${lr.stderr}`);
+    console.error(`[FAIL] lint-course-dictates-exercise.js --course ${course} --strict --v2-checks :\n${lr.stdout}${lr.stderr}`);
     failed++;
   }
   if (failed > 0) process.exit(1);

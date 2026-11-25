@@ -61,11 +61,11 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Pour la valeur 12.50, le type est Réel.', expected: 'Réel' }],
     tests: [
-      { label: 'Quatre types du formulaire', stdin: 'cas:1', expected: '3 4 2 1' },
+      { label: 'Quatre types du formulaire', stdin: 'cas:1', expected: '1=3 2=4 3=2 4=1' },
       { label: 'Chiffres entre guillemets', stdin: 'cas:2', expected: '3' },
       { label: 'Variable VRAI/FAUX', stdin: 'cas:3', expected: '2' }
     ],
-    solution: gridSolution(['3 4 2 1', '3', '2']),
+    solution: gridSolution(['1=3 2=4 3=2 4=1', '3', '2']),
     takeaway: 'Entier (sans virgule), Réel (décimal), Chaîne (entre guillemets, même des chiffres) et Booléen (VRAI ou FAUX).'
   }),
 
