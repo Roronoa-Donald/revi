@@ -141,7 +141,7 @@ function examens(course) {
     '  <h1>Examens blancs — Masterclass Apprendre à apprendre</h1>',
     '  <p class="lead">Deux épreuves complètes corrigées de niveau B2 pour tester votre maîtrise opérationnelle ' +
     'des mécanismes d’apprentissage, de mémorisation spatiale, de programmation d’intervalles et de métacognition.</p>',
-    disclaimer('Ces sujets synthétisent les standards des sciences cognitives modernes (Sweller, Ericsson, Ebbinghaus, Roediger, Paivio, Flavell) appliqués à l’ingénierie et au développement logiciel.'),
+    disclaimer(course, 'Ces sujets synthétisent les standards des sciences cognitives modernes (Sweller, Ericsson, Ebbinghaus, Roediger, Paivio, Flavell) appliqués à l’ingénierie et au développement logiciel. '),
     htmlSujets,
     chnav({ href: 'exercices.html', label: 'Exercices et projet' }, { href: '../sommaire.html', label: 'Sommaire' })
   ].join('\n\n');

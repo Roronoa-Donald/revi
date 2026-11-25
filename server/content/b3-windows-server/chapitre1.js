@@ -59,11 +59,11 @@ const chapter = {
       analogy:
         'une gare ferroviaire comparée à une voiture particulière : la voiture (Windows Client) transporte confortablement un conducteur dans ses déplacements quotidiens ; la gare (Windows Server) coordonne plusieurs quais, aiguillages et voyageurs en simultané grâce à des services permanents.',
       worked: {
-        title: 'arbitrer Client ou Server pour les postes d’un atelier de menuiserie',
+        title: 'arbitrer poste client ou serveur pour un atelier de menuiserie',
         steps: [
-          { label: 'Poste de secrétariat', before: 'Saisie de devis bureautiques par une seule personne connectée localement.', after: 'Windows Client : usage bureautique et 1 utilisateur interactif.' },
-          { label: 'Serveur de fichiers et authentification du domaine', before: 'Gestion centralisée des comptes, partages SMB et politiques GPO pour tout le site.', after: 'Windows Server : seul capable de créer et gérer un domaine ADDS avec rôles intégrés.' },
-          { label: 'Rôle mobilisé lors du suivi CPU/RAM', before: 'L’administrateur contrôle la charge disque et mémoire du serveur.', after: 'Rôle « Supervision et optimisation » (p. 4).' }
+          { label: 'Poste de secrétariat', before: 'Saisie de devis bureautiques par une seule personne connectée localement.', after: 'Poste client Windows : usage bureautique et 1 utilisateur interactif.' },
+          { label: 'Serveur de fichiers et authentification du domaine', before: 'Gestion centralisée des comptes, partages SMB et politiques GPO pour tout le site.', after: 'Serveur Windows : seul capable de créer et gérer un domaine ADDS avec rôles intégrés.' },
+          { label: 'Rôle mobilisé lors du suivi CPU/RAM', before: 'L’administrateur contrôle la charge disque et mémoire du serveur.', after: 'Rôle « supervision et optimisation » (p. 4).' }
         ]
       },
       pitfall: {
@@ -94,8 +94,8 @@ const chapter = {
         title: 'diagnostiquer un blocage d’impression au niveau d’une couche Windows',
         steps: [
           { label: 'Symptôme sur la clinique', before: 'Aucun document ne s’imprime depuis plusieurs postes alors que le bureau graphique répond normalement.', after: 'L’interface utilisateur (explorer.exe) n’est pas en cause.' },
-          { label: 'Couche ciblée', before: 'L’impression repose sur le service d’arrière-plan Print Spooler.', after: 'Couche « Services Windows », gérée via services.msc (p. 7, NON VÉRIFIÉE).' },
-          { label: 'Vérification client-serveur si l’ouverture de session échoue aussi', before: 'Le client demande une authentification à distance.', after: 'C’est le contrôleur de domaine Active Directory qui vérifie utilisateur et mot de passe (modèle client-serveur).' }
+          { label: 'Couche ciblée', before: 'L’impression repose sur le service d’arrière-plan du spouleur d’impression.', after: 'Couche des services Windows, administrée via services.msc (p. 7, NON VÉRIFIÉE).' },
+          { label: 'Vérification client-serveur si l’ouverture de session échoue aussi', before: 'Le client demande une authentification à distance.', after: 'C’est le contrôleur de domaine ADDS qui vérifie utilisateur et mot de passe (modèle client-serveur).' }
         ]
       },
       pitfall: {
@@ -161,8 +161,8 @@ const chapter = {
       worked: {
         title: 'préparer l’édition et le mode d’un serveur sans interface graphique',
         steps: [
-          { label: 'Identifier la contrainte d’hébergement', before: 'Un grand datacenter veut déployer plus de huit VM et activer Storage Spaces Direct.', after: 'Édition Datacenter (virtualisation illimitée + SDN / Storage Spaces Direct, p. 9).' },
-          { label: 'Choisir le mode minimal', before: 'L’équipe souhaite limiter la surface graphique et administrer entièrement en PowerShell.', after: 'Mode Server Core (sans GUI, administration via PowerShell).' },
+          { label: 'Identifier la contrainte d’hébergement', before: 'Un grand datacenter veut déployer plus de huit VM et activer les espaces de stockage directs.', after: 'Édition Datacenter (virtualisation illimitée, réseau SDN et espaces de stockage directs, p. 9).' },
+          { label: 'Choisir le mode minimal', before: 'L’équipe souhaite limiter la surface graphique et administrer entièrement en PowerShell.', after: 'Mode cœur de serveur (sans interface graphique, administration via PowerShell).' },
           { label: 'Fixer la règle d’adressage', before: 'On propose de laisser le serveur en DHCP automatique.', after: 'Refusé : un serveur doit recevoir une adresse IP statique (IP, masque, passerelle, DNS).' }
         ]
       },
@@ -187,11 +187,11 @@ const chapter = {
       analogy:
         'un hôpital : les rôles sont les grands services médicaux (radiologie, chirurgie = DNS, ADDS, IIS), les fonctionnalités sont les équipements d’appoint (générateur, stérilisateur = BitLocker, .NET Framework), l’UAC est le badge à double confirmation avant d’entrer au bloc et <code>eventvwr.msc</code> est le registre des entrées par service.',
       worked: {
-        title: 'classer des ajouts Server Manager et lire un incident dans eventvwr.msc',
+        title: 'classer des ajouts du gestionnaire de serveur et lire un incident dans eventvwr.msc',
         steps: [
-          { label: 'Distinguer service principal et option', before: 'On ajoute Web Server (IIS) puis BitLocker sur le serveur.', after: 'IIS est un rôle (service principal) ; BitLocker est une fonctionnalité (option complémentaire).' },
+          { label: 'Distinguer service principal et option', before: 'On ajoute un serveur web (IIS) puis BitLocker sur la machine.', after: 'IIS est un rôle (service principal) ; BitLocker est une fonctionnalité (option complémentaire).' },
           { label: 'Protéger l’élévation de privilèges', before: 'Un programme tente d’installer un pilote sans demander confirmation.', after: 'Le mécanisme UAC bloque l’élévation silencieuse sans confirmation.' },
-          { label: 'Choisir le journal dans eventvwr.msc', before: 'On enquête sur un échec d’annuaire Active Directory puis sur un échec de résolution DNS côté serveur.', after: 'Respectivement le journal Directory Service (AD) et le journal DNS Server (NON VÉRIFIÉE).' }
+          { label: 'Choisir le journal dans eventvwr.msc', before: 'On enquête sur un échec d’annuaire puis sur un échec de résolution de noms côté serveur.', after: 'Respectivement le journal du service d’annuaire (AD) et le journal du service DNS (NON VÉRIFIÉE).' }
         ]
       },
       pitfall: {

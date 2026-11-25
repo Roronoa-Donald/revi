@@ -58,8 +58,8 @@ const chapter = {
         title: 'classer un projet de virtualisation puis installer Hyper-V sur un serveur neuf',
         steps: [
           { label: 'Classer les briques par type de virtualisation', before: 'Le projet regroupe machines virtuelles Hyper-V, stockage SAN/iSCSI et VLAN réseau.', after: 'Serveurs (Hyper-V), stockage (SAN/iSCSI) et réseau (VLAN) d’après le § 1.2 (p. 3–4).' },
-          { label: 'Contrôler le matériel et le microprogramme', before: 'Un hôte dispose d’un processeur récent mais l’installation refuse Hyper-V.', after: 'On vérifie le support matériel (VT-x/AMD-V, SLAT, RAM minimale), on active VT-x/AMD-V, Virtualization, Hardware-assisted virtualization et DEP dans le BIOS/UEFI, puis on lance la commande de vérification du microprogramme du TP (NON VÉRIFIÉE).' },
-          { label: 'Installer via Server Manager ou PowerShell', before: 'L’assistant propose deux sous-ensembles et on dispose aussi d’un hôte Server Core.', after: 'Server Manager (Hyper-V management tools + Hyper-V platform + switchs + reboot) ou Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉE).' }
+          { label: 'Contrôler le matériel et le microprogramme', before: 'Un hôte dispose d’un processeur récent mais l’installation refuse Hyper-V.', after: 'On vérifie le support matériel (VT-x/AMD-V, SLAT, RAM minimale), on active l’assistance matérielle à la virtualisation et la protection DEP dans le BIOS/UEFI, puis on lance la commande de vérification du microprogramme du TP (NON VÉRIFIÉE).' },
+          { label: 'Installer via le gestionnaire de serveur ou PowerShell', before: 'L’assistant propose deux sous-ensembles et on dispose aussi d’un hôte sans interface graphique.', after: 'Gestionnaire de serveur (outils de gestion + plateforme Hyper-V + commutateurs + redémarrage) ou Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉE).' }
         ]
       },
       pitfall: {
@@ -86,9 +86,9 @@ const chapter = {
       worked: {
         title: 'choisir les commutateurs et les dossiers d’un laboratoire de maquettes',
         steps: [
-          { label: 'Isoler deux VM d’attaque/défense', before: 'Deux VM doivent s’échanger des paquets sans jamais toucher ni l’hôte physique ni le réseau d’entreprise.', after: 'Private Switch : communication uniquement entre VM.' },
-          { label: 'Connecter la VM de mise à jour', before: 'Une VM doit télécharger ses paquets depuis Internet via la carte physique de l’hôte.', after: 'External Switch : relié à la carte réseau physique.' },
-          { label: 'Éviter de remplir C: avec les disques VHDX', before: 'Par défaut les VHDX iraient dans C:\\Users\\Public\\Documents\\Hyper-V et les configs dans C:\\ProgramData\\Microsoft\\Windows\\Hyper-V.', after: 'En entreprise on déplace ces chemins par défaut vers un volume dédié DATA (D:) (Hyper-V Manager NON VÉRIFIÉ).' }
+          { label: 'Isoler deux VM d’attaque/défense', before: 'Deux VM doivent s’échanger des paquets sans jamais toucher ni l’hôte physique ni le réseau d’entreprise.', after: 'Commutateur privé : communication uniquement entre VM.' },
+          { label: 'Connecter la VM de mise à jour', before: 'Une VM doit télécharger ses paquets depuis Internet via la carte physique de l’hôte.', after: 'Commutateur externe : relié à la carte réseau physique.' },
+          { label: 'Éviter de remplir C: avec les disques VHDX', before: 'Par défaut les VHDX et les configurations iraient sur le disque système C:.', after: 'En entreprise on déplace ces chemins par défaut vers un volume dédié aux données D: (console de gestion Hyper-V NON VÉRIFIÉE).' }
         ]
       },
       pitfall: {
@@ -117,9 +117,9 @@ const chapter = {
       worked: {
         title: 'paramétrer une VM serveur moderne et son stockage dans Hyper-V',
         steps: [
-          { label: 'Choisir la génération', before: 'On déploie un système serveur moderne compatible UEFI.', after: 'Génération 2 (UEFI), réservée aux OS récents alors que Gen 1 (BIOS) vise les vieux systèmes (Hyper-V Manager NON VÉRIFIÉ).' },
-          { label: 'Sélectionner le type de disque selon la priorité', before: 'On hésite entre vitesse maximale de production et économie d’espace sur un hôte de test.', after: 'Production rapide → Fixed (alloue tout dès la création) ; économie d’espace → Dynamically expanding ; modèle parent + enfant → Differencing.' },
-          { label: 'Optimiser la mémoire de plusieurs VM', before: 'Les VM n’utilisent pas toute leur RAM en même temps.', after: 'Activer Dynamic Memory pour adapter automatiquement la RAM à la charge.' }
+          { label: 'Choisir la génération', before: 'On déploie un système serveur moderne compatible UEFI.', after: 'Génération 2 (UEFI), réservée aux OS récents alors que la génération 1 (BIOS) vise les vieux systèmes (console de gestion Hyper-V NON VÉRIFIÉE).' },
+          { label: 'Sélectionner le type de disque selon la priorité', before: 'On hésite entre vitesse maximale de production et économie d’espace sur un hôte de test.', after: 'Production rapide → disque de taille fixe (alloue tout dès la création) ; économie d’espace → disque à extension dynamique ; modèle parent + enfant → disque de différenciation.' },
+          { label: 'Optimiser la mémoire de plusieurs VM', before: 'Les VM n’utilisent pas toute leur RAM en même temps.', after: 'Activer la mémoire dynamique pour adapter automatiquement la RAM à la charge.' }
         ]
       },
       pitfall: {
@@ -144,11 +144,11 @@ const chapter = {
       analogy:
         'un chantier de rénovation : le <em>Checkpoint</em> est une photo exacte avant travaux permettant de revenir en arrière si un test échoue ; l’<em>Export</em> emballe plans (config), meubles (VHDX) et photos (snapshots) dans une caisse ; la <em>Live Migration</em> déménage l’équipe pendant qu’elle continue de travailler ; <em>Windows Server Backup</em> archive à chaud chaque soir.',
       worked: {
-        title: 'choisir entre Checkpoint, Export, type de migration et sauvegarde à chaud',
+        title: 'choisir entre point de contrôle, exportation, type de migration et sauvegarde à chaud',
         steps: [
-          { label: 'Avant d’installer un correctif risqué', before: 'On veut revenir en un clic à l’état OS + RAM + disque + config si le test échoue.', after: 'Créer un Checkpoint (snapshot) avant l’installation (NON VÉRIFIÉ).' },
-          { label: 'Déplacer une VM entre deux hôtes sans baie SAN/iSCSI/SMB', before: 'Deux serveurs ne disposent d’aucun stockage partagé.', after: 'Shared Nothing Migration (la Live Migration classique exige même domaine, Failover Clustering et stockage partagé).' },
-          { label: 'Assurer la sauvegarde quotidienne planifiée', before: 'On veut sauvegarder les VM sans les arrêter chaque nuit.', after: 'Installer Windows Server Backup, cibler volume / dossier Hyper-V / VHDX et planifier la tâche à chaud (NON VÉRIFIÉE).' }
+          { label: 'Avant d’installer un correctif risqué', before: 'On veut revenir en un clic à l’état OS + RAM + disque + config si le test échoue.', after: 'Créer un point de contrôle (instantané) avant l’installation (NON VÉRIFIÉ).' },
+          { label: 'Déplacer une VM entre deux hôtes sans baie SAN/iSCSI/SMB', before: 'Deux serveurs ne disposent d’aucun stockage partagé.', after: 'Migration sans stockage partagé (la migration à chaud classique exige même domaine, basculement en cluster et stockage partagé).' },
+          { label: 'Assurer la sauvegarde quotidienne planifiée', before: 'On veut sauvegarder les VM sans les arrêter chaque nuit.', after: 'Installer l’outil de sauvegarde intégré de Windows, cibler volume / dossier dédié / disques virtuels et planifier la tâche à chaud (NON VÉRIFIÉE).' }
         ]
       },
       pitfall: {

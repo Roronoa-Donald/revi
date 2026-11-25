@@ -18,6 +18,8 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const {
+  DEFAULT_IGNORE_PROPER,
+  extractProperNouns,
   parseAnalyseCasesFromStarter,
   checkWorkedDistinctFromExercises,
   checkQcmOptionOpenings,
@@ -529,4 +531,45 @@ test('Contrôle 4 : les 7 cours livrés ont 0 violation analyse et chaque saisie
       }
     }
   }
+});
+
+test('Contrôle 1 : DEFAULT_IGNORE_PROPER est limité aux produits/technologies et ne masque pas Read/Modify ni Torvalds', () => {
+  for (const forbidden of [
+    'Torvalds', 'Carbonnier', 'Montesquieu',
+    'Read', 'Modify', 'Control', 'Nothing', 'Server', 'Client',
+    'Le', 'Cas', 'Pour', 'Togo', 'Loi'
+  ]) {
+    assert.equal(DEFAULT_IGNORE_PROPER.has(forbidden), false, `${forbidden} ne doit pas figurer dans DEFAULT_IGNORE_PROPER`);
+  }
+  assert.equal(DEFAULT_IGNORE_PROPER.size, 19, 'DEFAULT_IGNORE_PROPER doit rester limité aux 19 produits/technologies');
+
+  // Hyper-V doit être reconnu comme un jeton complet (et ignoré en tant que produit), sans scinder en « Hyper »
+  const hyperProps = extractProperNouns('Déployer Hyper-V sur un serveur dédié', { useDefaultIgnore: false });
+  assert.equal(hyperProps.has('Hyper-V'), true);
+  assert.equal(hyperProps.has('Hyper'), false);
+  assert.equal(extractProperNouns('Déployer Hyper-V sur un serveur dédié').has('Hyper-V'), false);
+
+  // Un mot capitalisé après saut de ligne ne doit pas être capturé comme nom propre en milieu de phrase
+  const newlineProps = extractProperNouns('Première ligne.\nCas 2 : suite du texte');
+  assert.equal(newlineProps.has('Cas'), false);
+
+  // Un chevauchement réel sur Read/Modify entre exemple résolu et exercice doit être détecté
+  const ch = {
+    blocks: [{
+      title: 'Bloc ACL',
+      worked: {
+        title: 'Calcul NTFS',
+        steps: [{ label: 'Étape 1', before: 'Un groupe dispose de Read sur le partage et de Modify en NTFS.', after: 'La permission reste Read.' }]
+      }
+    }]
+  };
+  const ex = [{
+    id: 'fx-c1-e9',
+    title: 'Cumul Partage + NTFS',
+    contract: { context: 'Audit.', given: 'Un groupe dispose de Read et de Modify.', expected: 'Qualifier.' }
+  }];
+  const overlap = checkWorkedDistinctFromExercises(ch, ex);
+  assert.equal(overlap.ok, false);
+  assert.ok(overlap.violations.some((v) => v.token === 'Read'));
+  assert.ok(overlap.violations.some((v) => v.token === 'Modify'));
 });

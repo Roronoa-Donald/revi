@@ -1,3 +1,3 @@
 # A_FAIRE — corrections décidées par le propriétaire
 
-*(Aucune correction en attente : les points 1 et 2 ont été traités et vérifiés avant `b3-windows-server`.)*
+*(Aucune correction en attente : les 4 points ont été traités, vérifiés et consignés dans [DIAGNOSTIC_COUT_b3-windows-server.md](DIAGNOSTIC_COUT_b3-windows-server.md).)*

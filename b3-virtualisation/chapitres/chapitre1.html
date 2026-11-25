@@ -494,10 +494,10 @@ WORKLOAD=dev-lab BASE_IOPS=80000 ARCH=TYPE_2 VIRT_IOPS=62000 BASE_LAT_US=250 VIR
   <div class="box box--pitfall">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
     <ul>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
+      <li><strong>Allouer trop de vCPUs à une machine virtuelle (sur-allocation de vCPUs par VM).</strong> — L'ordonnanceur du VMkernel doit synchroniser l'accès à autant de cœurs physiques que de vCPUs ; une VM à 8 vCPUs peu chargée subira plus de CPU Ready Time qu'une VM bien taillée à 2 vCPUs. <em>Correction :</em> Dimensionner les VM au plus juste (commencer par 2 vCPUs) et n'augmenter qu'après analyse des compteurs de charge réels.</li>
+      <li><strong>Ignorer la frontière NUMA lors de l'allocation mémoire d'une base de données critique.</strong> — Dépasser la mémoire d'un socket contraint l'hyperviseur à allouer de la mémoire sur le second socket, entraînant des traversées constantes du bus UPI à haute latence. <em>Correction :</em> Ajuster la RAM de la VM pour qu'elle ne dépasse pas la RAM d'un nœud NUMA, ou configurer explicitement les sockets virtuels vNUMA.</li>
+      <li><strong>Utiliser du Thin Provisioning sans surveillance active de l'espace disponible du Datastore.</strong> — Si plusieurs VM étendent simultanément leurs disques virtuels et saturent le datastore physique, toutes les VM hébergées sont suspendues brutalement par l'hyperviseur. <em>Correction :</em> Configurer des alertes vCenter de seuil d'espace disque à 75% et 85%, ou provisionner en Thick Lazy/Eager Zeroed.</li>
+      <li><strong>Compter les threads Hyper-Threading (SMT) comme de véritables cœurs physiques de calcul.</strong> — Un thread Hyper-Threading n'offre que 20% à 30% de capacité de calcul supplémentaire d'un cœur physique complet ; baser le dimensionnement 1:1 sur les threads crée une sous-capacité masquée. <em>Correction :</em> Calculer le ratio de consolidation strict sur la base des cœurs physiques réels (pCPUs) sans doubler par l'Hyper-Threading.</li>
     </ul>
   </div>
 

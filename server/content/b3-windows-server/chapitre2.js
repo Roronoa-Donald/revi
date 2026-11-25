@@ -60,8 +60,8 @@ const chapter = {
       worked: {
         title: 'paramétrer un compte temporaire dans ADUC en respectant RBAC',
         steps: [
-          { label: 'Identifier l’objet et l’identifiant', before: 'Une nouvelle recrue rejoint le service accueil pour une durée limitée.', after: 'Objet User dans ADUC avec son identifiant unique sAMAccountName (NON VÉRIFIÉ).' },
-          { label: 'Configurer expiration et connexion initiale', before: 'Le compte doit expirer à une date prévue et obliger un nouveau mot de passe au départ.', after: 'Attribut accountExpires et option User must change password at next logon (onglet Account, NON VÉRIFIÉE).' },
+          { label: 'Identifier l’objet et l’identifiant', before: 'Une nouvelle recrue rejoint le service accueil pour une durée limitée.', after: 'Objet utilisateur dans ADUC avec son identifiant unique sAMAccountName (NON VÉRIFIÉ).' },
+          { label: 'Configurer expiration et connexion initiale', before: 'Le compte doit expirer à une date prévue et obliger un nouveau mot de passe au départ.', after: 'Attribut accountExpires et option imposant le changement de mot de passe à la prochaine ouverture de session (onglet compte, NON VÉRIFIÉE).' },
           { label: 'Attribuer les accès', before: 'On propose d’accorder les droits du dossier directement sur le compte.', after: 'Refusé : règle RBAC — on rattache le compte à un groupe via memberOf, jamais de permission directe à un utilisateur.' }
         ]
       },
@@ -93,9 +93,9 @@ const chapter = {
       worked: {
         title: 'organiser une succursale et déléguer le support sans droits domaine',
         steps: [
-          { label: 'Créer la structure d’OU', before: 'On veut séparer postes fixes et portables d’une antenne et ne pas modifier les conteneurs natifs.', after: 'On laisse Built-in et Users intacts et on crée des sous-OU courtes sous le conteneur des machines (modèle p. 6).' },
+          { label: 'Créer la structure d’OU', before: 'On veut séparer postes fixes et portables d’une antenne et ne pas modifier les conteneurs natifs.', after: 'On laisse les conteneurs natifs des comptes intégrés et des utilisateurs intacts et on crée des sous-OU courtes sous le conteneur des machines (modèle p. 6).' },
           { label: 'Ranger les groupes', before: 'Un collègue crée une OU dédiée uniquement aux groupes.', after: 'Correction : on ne crée pas d’OU pour les groupes (on utilise un dossier logique).' },
-          { label: 'Confier l’assistance locale', before: 'Le technicien d’antenne doit réinitialiser les mots de passe des comptes de l’antenne uniquement.', after: 'Usage de Delegate Control Wizard sur l’OU ciblée, sans statut d’administrateur du domaine (NON VÉRIFIÉ).' }
+          { label: 'Confier l’assistance locale', before: 'Le technicien d’antenne doit réinitialiser les mots de passe des comptes de l’antenne uniquement.', after: 'Usage de l’assistant de délégation de contrôle sur l’OU ciblée, sans statut d’administrateur du domaine (NON VÉRIFIÉ).' }
         ]
       },
       pitfall: {
@@ -126,9 +126,9 @@ const chapter = {
       worked: {
         title: 'concevoir la chaîne d’accès vers une imprimante partagée en domaine unique',
         steps: [
-          { label: 'Choisir le type d’utilisation', before: 'On hésite entre un groupe de distribution et un groupe de sécurité.', after: 'Security Group obligatoire : les groupes de distribution ne gèrent que la messagerie Exchange.' },
-          { label: 'Regrouper les utilisateurs du service', before: 'Plusieurs agents d’un même domaine doivent imprimer.', after: 'On place leurs comptes (A) dans un Global Group de fonction (GG).' },
-          { label: 'Rattacher la ressource', before: 'Il faut accorder la permission d’imprimer sur le serveur cible.', after: 'Le GG devient membre d’un Domain Local Group (DL), auquel on attribue la permission (P) : chaîne A → GG → DL → P.' }
+          { label: 'Choisir le type d’utilisation', before: 'On hésite entre un groupe de distribution et un groupe de sécurité.', after: 'Groupe de sécurité obligatoire : les groupes de distribution ne gèrent que la messagerie Exchange.' },
+          { label: 'Regrouper les utilisateurs du service', before: 'Plusieurs agents d’un même domaine doivent imprimer.', after: 'On place leurs comptes (A) dans un groupe global de fonction (GG).' },
+          { label: 'Rattacher la ressource', before: 'Il faut accorder la permission d’imprimer sur le serveur cible.', after: 'Le groupe global devient membre d’un groupe local de domaine (DL), auquel on attribue la permission (P) : chaîne A → GG → DL → P.' }
         ]
       },
       pitfall: {
@@ -153,8 +153,8 @@ const chapter = {
       worked: {
         title: 'déterminer le droit effectif sur un dossier partagé en réseau',
         steps: [
-          { label: 'Lire le verrou de partage et le verrou NTFS', before: 'Un groupe dispose de Read sur le partage réseau et de Modify en NTFS local.', after: 'Les deux niveaux s’appliquent lors d’un accès par le réseau.' },
-          { label: 'Appliquer la règle du plus restrictif', before: 'On compare Read et Modify.', after: 'Read est plus restrictif que Modify → la permission effective est Read.' },
+          { label: 'Lire le verrou de partage et le verrou NTFS', before: 'Un groupe dispose du contrôle total sur le partage réseau et uniquement du droit de lister le contenu du dossier en NTFS local.', after: 'Les deux niveaux s’appliquent lors d’un accès par le réseau.' },
+          { label: 'Appliquer la règle du plus restrictif', before: 'On compare contrôle total en partage et droit de lister le contenu du dossier en NTFS.', after: 'Lister le contenu du dossier est plus restrictif que contrôle total → la permission effective est de lister le contenu du dossier uniquement.' },
           { label: 'Vérifier l’audit éventuel', before: 'On veut aussi tracer les tentatives d’ouverture du dossier.', after: 'La journalisation d’audit se configure dans la SACL (la DACL portant les permissions).' }
         ]
       },
@@ -181,8 +181,8 @@ const chapter = {
       worked: {
         title: 'arbitrer un conflit L-S-D-O et cibler les postes portables dans GPMC',
         steps: [
-          { label: 'Appliquer l’ordre L-S-D-O', before: 'Une GPO liée au Domaine autorise un outil, mais une GPO liée à l’OU du service l’interdit sans exception.', after: 'L’ordre est Local → Site → Domaine → OU : l’OU passe après le Domaine et gagne.' },
-          { label: 'Séparer ordinateur et utilisateur', before: 'On veut bloquer les mises à jour automatiques et configurer un menu Démarrer commun.', after: 'Mises à jour → Computer Configuration ; menu Démarrer → User Configuration (NON VÉRIFIÉE).' },
+          { label: 'Appliquer l’ordre L-S-D-O', before: 'Une GPO liée au niveau domaine autorise un outil, mais une GPO liée à l’OU du service l’interdit sans exception.', after: 'L’ordre est local → site → domaine → OU : l’OU passe après le domaine et gagne.' },
+          { label: 'Séparer ordinateur et utilisateur', before: 'On veut bloquer les mises à jour automatiques et configurer un menu de démarrage commun.', after: 'Mises à jour → configuration ordinateur ; menu de démarrage → configuration utilisateur (NON VÉRIFIÉE).' },
           { label: 'Affiner par critère machine', before: 'Une stratégie ne doit viser que les machines portables du parc.', after: 'Filtrage WMI dans GPMC (critère ordinateur portable uniquement, NON VÉRIFIÉ).' }
         ]
       },
@@ -205,11 +205,11 @@ const chapter = {
       analogy:
         'un employé nomade qui travaille dans plusieurs agences : si tout son bureau le suit dans une lourde valise à chaque trajet (Roaming Profile), le démarrage ralentit ; en laissant ses gros classeurs (Documents, Bureau, Images, AppData) dans une salle d’archives centrale sauvegardée (Folder Redirection), pendant qu’un agent automatique prépare imprimante et dossiers à son arrivée (Logon Script) et qu’un registre à l’entrée note créations de badges et connexions (Security Log), tout reste rapide et traçable.',
       worked: {
-        title: 'déployer un script logon, alléger le profil itinérant et vérifier l’audit AD',
+        title: 'déployer un script d’ouverture de session, alléger le profil itinérant et vérifier l’audit AD',
         steps: [
-          { label: 'Automatiser le montage d’un partage à la connexion', before: 'On doit nettoyer le dossier temp et monter un lecteur réseau dès l’ouverture de session.', after: 'Création d’un Logon Script (.BAT, .CMD, .VBS ou .ps1 — NON VÉRIFIÉ).' },
-          { label: 'Éviter les lenteurs du Roaming Profile', before: 'Les fichiers stockés alourdissent la copie du profil sur chaque poste multi-sites.', after: 'Activer Folder Redirection sur serveur centralisé : accès centralisé, sauvegardes faciles et profil roaming allégé.' },
-          { label: 'Contrôler une création puis suppression de compte', before: 'En TP, on crée un compte dans une OU puis on le supprime et on veut vérifier la trace.', after: 'Consultation de Event Viewer → Security Log (audit AD, NON VÉRIFIÉ).' }
+          { label: 'Automatiser le montage d’un partage à la connexion', before: 'On doit nettoyer le dossier temp et monter un lecteur réseau dès l’ouverture de session.', after: 'Création d’un script d’ouverture de session (.BAT, .CMD, .VBS ou .ps1 — NON VÉRIFIÉ).' },
+          { label: 'Éviter les lenteurs du profil itinérant', before: 'Les fichiers stockés alourdissent la copie du profil sur chaque poste multi-sites.', after: 'Activer la redirection de dossiers sur serveur centralisé : accès centralisé, sauvegardes faciles et profil itinérant allégé.' },
+          { label: 'Contrôler une création puis suppression de compte', before: 'En TP, on crée un compte dans une OU puis on le supprime et on veut vérifier la trace.', after: 'Consultation de l’observateur d’événements → journal de sécurité (audit AD, NON VÉRIFIÉ).' }
         ]
       },
       pitfall: {

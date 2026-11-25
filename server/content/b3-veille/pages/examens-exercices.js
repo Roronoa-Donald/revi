@@ -151,10 +151,10 @@ function exercices(course, chapterList) {
       list.push({
         id: ex.id,
         ch: ch.n,
-        title: ex.title,
+        title: ex.title || ex.id,
         badgeClass,
         badgeLabel,
-        desc: (ex.contract && ex.contract.context) || ex.takeaway || ''
+        desc: ex.context || (ex.contract && ex.contract.context) || ex.takeaway || ''
       });
     }
   }

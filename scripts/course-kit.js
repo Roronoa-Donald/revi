@@ -1046,6 +1046,19 @@ function normalizeNotionsTo8(ch) {
   return raw;
 }
 
+/** Met en forme une entrée de `ch.pitfalls` (chaîne HTML ou objet structuré `{ mistake, why, fix }`). */
+function formatPitfallItem(item) {
+  if (typeof item === 'string') return item;
+  if (!item || typeof item !== 'object') return '';
+  const head = item.mistake || item.symptom || item.title || '';
+  const detail = item.why || item.cause || '';
+  const fix = item.fix || item.correction || '';
+  let html = head ? '<strong>' + head + '</strong>' : '';
+  if (detail) html += (html ? ' — ' : '') + detail;
+  if (fix) html += (html ? ' <em>Correction :</em> ' : '') + fix;
+  return html;
+}
+
 /**
  * Corps d'une page de chapitre, au gabarit complet.
  */
@@ -1096,7 +1109,7 @@ function chapter(course, ch) {
   out.push('<section class="sec">');
   out.push('<h2>' + (qcmNumber + 1) + '. Erreurs classiques — récapitulatif</h2>');
   out.push(box('pitfall', ch.pitfallTitle || 'À reconnaître en examen', 'warning',
-    '    <ul>\n' + ch.pitfalls.map(item => '      <li>' + item + '</li>').join('\n') + '\n    </ul>'));
+    '    <ul>\n' + ch.pitfalls.map(item => '      <li>' + formatPitfallItem(item) + '</li>').join('\n') + '\n    </ul>'));
   out.push('</section>');
 
   out.push('<section class="sec">');

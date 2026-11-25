@@ -484,10 +484,10 @@ IO=500</pre></div>
   <div class="box box--pitfall">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
     <ul>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
+      <li><strong>Configurer le MTU à 9000 sur l'interface VMkernel mais oublier de l'activer sur le commutateur réseau physique.</strong> — Les paquets de plus de 1500 octets sont brutalement rejetés par le switch physique (drop de trames), coupant complètement l'accès au stockage. <em>Correction :</em> Valider impérativement le MTU 9000 de bout en bout à l'aide de la commande `vmkping -d -s 8972 &lt;IP_Cible&gt;`.</li>
+      <li><strong>Saturer l'espace d'un cluster vSAN au-delà de 80% de sa capacité brute.</strong> — Si un disque ou un nœud tombe en panne, vSAN ne dispose plus de l'espace nécessaire pour reconstruire les objets miroirs, entraînant une perte de données potentielle. <em>Correction :</em> Considérer 80% de la capacité brute comme la limite absolue de remplissage du cluster vSAN.</li>
+      <li><strong>Appliquer une politique FTT=1 RAID-5 sur un cluster vSAN ne comportant que 3 hôtes physiques.</strong> — RAID-5 (Erasure Coding 3+1) exige un strict minimum de 4 hôtes distincts pour placer les 3 blocs de données et le bloc de parité sur des nœuds séparés. <em>Correction :</em> Utiliser FTT=1 RAID-1 (miroir) sur 3 nœuds, ou étendre le cluster à 4 hôtes minimum avant d'activer le RAID-5.</li>
+      <li><strong>Laisser la politique de multipathing sur Fixed avec un seul chemin actif sur une baie moderne Actif/Actif.</strong> — En cas de surcharge du lien, le second lien physique reste totalement inactif et la bande passante globale est divisée par deux. <em>Correction :</em> Configurer la politique Path Selection Plugin sur Round Robin (VMW_PSP_RR) pour agréger dynamiquement les flux.</li>
     </ul>
   </div>
 

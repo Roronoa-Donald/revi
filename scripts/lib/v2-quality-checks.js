@@ -15,52 +15,28 @@
 const { checkExercise } = require('../check-test-leaks');
 const LabWidgets = require('../../assets/js/lab-widgets');
 
-// Mots capitalisés qui ne sont pas des noms propres d'entités d'un cas pratique (mots grammaticaux,
-// institutions génériques, technologies ou noms de la discipline enseignée).
+// Liste strictement limitée aux noms propres de produits ou de technologies (hors noms de personnes,
+// lieux, mots-outils ou libellés génériques) : ces termes désignent l'outil ou le système enseigné.
 const DEFAULT_IGNORE_PROPER = new Set([
-  // Articles / mots-outils / débuts de segments fréquents
-  'Le', 'La', 'Les', 'Un', 'Une', 'Des', 'Du', 'De', 'Ce', 'Cet', 'Cette', 'Ces',
-  'Pour', 'Dans', 'Sur', 'Avec', 'Sans', 'Par', 'Mais', 'Donc', 'Or', 'Ni', 'Car',
-  'Oui', 'Non', 'Il', 'Elle', 'On', 'Nous', 'Vous', 'Ils', 'Elles', 'Qui', 'Que',
-  'Quel', 'Quelle', 'Quels', 'Quelles', 'En', 'Au', 'Aux', 'Si', 'Son', 'Sa', 'Ses',
-  'Tout', 'Toute', 'Tous', 'Toutes', 'Chaque', 'Aucun', 'Aucune', 'Selon', 'Avant',
-  'Après', 'Entre', 'Sous', 'Chez', 'Vers', 'Plus', 'Moins', 'Très', 'Bien', 'Faux', 'Vrai',
-  // Libellés structurels
-  'Étape', 'Question', 'Cas', 'Exemple', 'Dossier', 'Litige', 'Article', 'Chapitre',
-  'Bloc', 'Partie', 'Section', 'Niveau', 'Option', 'Commande', 'Sortie', 'Entrée', 'Résultat',
-  // Mois et jours
-  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre',
-  'Octobre', 'Novembre', 'Décembre', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi',
-  'Samedi', 'Dimanche',
-  // Termes génériques de discipline / institutions / technologies
-  'Togo', 'Togolais', 'Togolaise', 'République', 'Constitution', 'Parlement', 'Assemblée',
-  'Sénat', 'Président', 'État', 'Cour', 'Tribunal', 'Tribunaux', 'Suprême', 'Appel',
-  'Conseil', 'Supérieur', 'Magistrature', 'Code', 'Journal', 'Officiel', 'Première',
-  'Instance', 'Travail', 'Police', 'Ministère', 'Public', 'Droit', 'Loi', 'Décret',
-  'Arrêté', 'FCFA', 'OHADA', 'CIMA', 'HAAC', 'CSM', 'TPI',
-  'Linux', 'Unix', 'Debian', 'Ubuntu', 'Red', 'Hat', 'Python', 'Bash', 'Shell', 'Systemd',
-  'Journald', 'Docker', 'Windows', 'Java', 'React', 'SQL', 'PostgreSQL', 'Kernel', 'Space',
-  'User', 'Ring', 'Virtual', 'File', 'System', 'Physical', 'Volume', 'Group', 'Logical',
-  'Extents', 'Copy', 'Write', 'Read', 'Execute', 'Private', 'Cgroups', 'Namespaces',
-  'Policy', 'Routing', 'Bridge', 'Killer', 'Audit', 'Pluggable', 'Authentication', 'Modules',
-  'Algorithme', 'Début', 'Fin', 'Variables', 'Constantes', 'Lire', 'Écrire', 'Afficher',
-  'Sinon', 'FinSi', 'Pour', 'FinPour', 'TantQue', 'FinTantQue', 'Répéter', 'Jusqu',
-  'Fonction', 'Procédure', 'Retourner', 'Tableau', 'Entier', 'Réel', 'Chaîne', 'Booléen',
-  'Montesquieu', 'Carbonnier', 'Cornu', 'Torvalds', 'Stallman', 'Thompson', 'Ritchie',
-  // Termes techniques Windows Server / Active Directory / Hyper-V
-  'Client', 'Server', 'Manager', 'Core', 'Desktop', 'Experience', 'Standard', 'Datacenter',
-  'Essentials', 'Storage', 'Spaces', 'Direct', 'Active', 'Directory', 'Domain', 'Controller',
-  'Controllers', 'Print', 'Spooler', 'Update', 'PowerShell', 'Telnet', 'Defender', 'BitLocker',
-  'Framework', 'Service', 'Services', 'Local', 'Site', 'Global', 'Universal', 'Catalog',
-  'Security', 'Distribution', 'Control', 'Full', 'Modify', 'Write', 'List', 'Delegate', 'Wizard',
-  'Account', 'Accounts', 'Attribute', 'Editor', 'Environment', 'Policy', 'Override', 'Block',
-  'Inheritance', 'Enforced', 'Computer', 'Configuration', 'Roaming', 'Profile', 'Folder',
-  'Redirection', 'Logon', 'Event', 'Viewer', 'Log', 'Hyper', 'Switch', 'External', 'Internal',
-  'Private', 'Internet', 'Dynamic', 'Memory', 'Fixed', 'Differencing', 'Checkpoint', 'Checkpoints',
-  'Snapshot', 'Snapshots', 'Export', 'Import', 'Register', 'Live', 'Migration', 'Nothing',
-  'Backup', 'Failover', 'Clustering', 'Hardware', 'Data', 'Execution', 'Prevention',
-  'Second', 'Level', 'Address', 'Translation', 'Firmware', 'Requirements', 'Yes', 'Enabled',
-  'Host', 'Network', 'Ethernet', 'Remote'
+  'Linux',       // Noyau / OS enseigné (b1-linux, b3-linux)
+  'Unix',        // Famille de systèmes d'exploitation historiques (b1-linux)
+  'Debian',      // Distribution Linux (b1-linux, b3-linux)
+  'Ubuntu',      // Distribution Linux dérivée (b1-linux, b3-linux)
+  'Python',      // Langage de programmation (b1-python)
+  'Bash',        // Interpréteur shell GNU (b1-linux, b3-linux)
+  'Systemd',     // Gestionnaire de services Linux (b1-linux, b3-linux)
+  'Journald',    // Service de journalisation systemd (b1-linux, b3-linux)
+  'Docker',      // Plateforme de conteneurisation (docker)
+  'Windows',     // Système d'exploitation Microsoft (b3-windows-server)
+  'PowerShell',  // Shell et langage d'administration Microsoft (b3-windows-server)
+  'Hyper-V',     // Hyperviseur Microsoft de type 1 (b3-windows-server)
+  'BitLocker',   // Technologie de chiffrement de volume Windows (b3-windows-server)
+  'Defender',    // Solution de protection Microsoft Defender (b3-windows-server)
+  'Telnet',      // Protocole et client réseau historique (b3-windows-server)
+  'Java',        // Langage et plateforme d'exécution (rd_java)
+  'React',       // Bibliothèque d'interfaces web (react)
+  'PostgreSQL',  // SGBD relationnel objet (sql, b3-sql)
+  'Internet'     // Réseau mondial TCP/IP (nom propre technique générique)
 ]);
 
 function stripHtml(raw, { dropCode = false } = {}) {
@@ -79,23 +55,24 @@ function stripHtml(raw, { dropCode = false } = {}) {
 /**
  * Extrait les noms propres candidats d'un texte en prose :
  *  - mots capitalisés précédés d'un titre (M., Mme, Mlle, Me, Dr, Maître, SARL, SA, SAS) ;
- *  - mots capitalisés au milieu d'une phrase (précédés d'une lettre minuscule + espace/virgule,
+ *  - mots capitalisés au milieu d'une phrase (précédés d'une lettre minuscule + espace horizontal/virgule,
  *    éventuellement avec « d' » ou « l' »), hors liste d'exclusion.
  */
 function extractProperNouns(raw, opts = {}) {
-  const ignore = new Set(DEFAULT_IGNORE_PROPER);
+  const ignore = opts.useDefaultIgnore === false ? new Set() : new Set(DEFAULT_IGNORE_PROPER);
   for (const w of opts.ignoreProperNouns || []) ignore.add(w);
   const txt = stripHtml(raw, { dropCode: true });
   const found = new Set();
 
-  // Après un titre ou une forme sociale (même en début de phrase)
-  const titleRe = /(?<![\p{L}\p{N}_])(?:M\.|Mme|Mlle|Me|Dr|Maître|SARL|SA|SAS)\s+([\p{Lu}][\p{Ll}\p{Lu}-]{2,})(?![\p{L}\p{N}_])/gu;
+  // Après un titre ou une forme sociale (même en début de phrase, sur espace horizontal)
+  const titleRe = /(?<![\p{L}\p{N}_])(?:M\.|Mme|Mlle|Me|Dr|Maître|SARL|SA|SAS)[ \t\u00a0]+([\p{Lu}][\p{Ll}\p{Lu}-]{2,})(?![\p{L}\p{N}_])/gu;
   for (const m of txt.matchAll(titleRe)) {
     if (!ignore.has(m[1])) found.add(m[1]);
   }
 
-  // En milieu de phrase (précédé d'une minuscule + espace ou virgule + espace, évent. d'/l')
-  const midRe = /(?<=[\p{Ll}][,\s]+(?:d[’']|l[’'])?)([\p{Lu}][\p{Ll}]{2,}(?:-[\p{Lu}][\p{Ll}]{2,})?)(?![\p{L}\p{N}_])/gu;
+  // En milieu de phrase (précédé d'une minuscule + espace horizontal ou virgule, évent. d'/l')
+  // Accepte un suffixe composé tel que « Hyper-V » pour ne pas scinder le nom de produit.
+  const midRe = /(?<=[\p{Ll}][, \t\u00a0]+(?:d[’']|l[’'])?)([\p{Lu}][\p{Ll}]{2,}(?:-[\p{Lu}][\p{Ll}\p{Lu}]*)?)(?![\p{L}\p{N}_])/gu;
   for (const m of txt.matchAll(midRe)) {
     if (!ignore.has(m[1])) found.add(m[1]);
   }

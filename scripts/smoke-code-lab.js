@@ -72,14 +72,14 @@ const PAGES = [
   { url: '/b1-linux/chapitres/chapitre1.html', labs: 9, marker: 'cas 1' },
   // Vague 2 : Ch.2 reconstruit (11 ateliers : 8 grilles + 3 terminaux simulés) ; le premier, par identifiant, est lx-c2-e4 (grille).
   { url: '/b1-linux/chapitres/chapitre2.html', labs: 11, marker: 'Répertoires et rôles' },
-  // Vague 2 : Ch.3 reconstruit (12 ateliers V2 : 7 grilles + 5 terminaux simulés, affichés en premier par `position`) suivi de l'atelier historique lx-c2-e3 (liens symboliques, décision propriétaire 2026-11-22) : 13 au total ; le premier est lx-c3-e4 (grille).
-  { url: '/b1-linux/chapitres/chapitre3.html', labs: 13, marker: 'Les trois éléments de la ligne' },
+  // Vague 2 : Ch.3 reconstruit (12 ateliers V2 : 7 grilles + 5 terminaux simulés) ; lx-c2-e3 (atelier historique Bash) archivé dans 6bedb4cb : 12 au total ; le premier est lx-c3-e4 (grille).
+  { url: '/b1-linux/chapitres/chapitre3.html', labs: 12, marker: 'Les trois éléments de la ligne' },
   // Vague 2 : Ch.4 reconstruit (10 ateliers : 8 grilles + 2 terminaux simulés) ; le premier, par identifiant, est lx-c4-e4 (grille, premier cas : « Trois termes »).
   { url: '/b1-linux/chapitres/chapitre4.html', labs: 10, marker: 'Trois termes' },
   // Vague 2 : Ch.5 reconstruit (10 ateliers : 6 grilles + 4 terminaux simulés) ; le premier, par identifiant, est lx-c5-e4 (grille, premier cas : « Trois champs de la ligne »).
   { url: '/b1-linux/chapitres/chapitre5.html', labs: 10, marker: 'Trois champs de la ligne' },
-  // Vague 2 : Ch.6 reconstruit (10 ateliers V2 : 5 grilles + 5 terminaux simulés, affichés en premier par `position`) suivis des 17 autres ateliers historiques (lx-c2-e3 est au Ch.3) : 27 au total ; le premier est lx-c6-e4 (grille, premier cas : « Trois éléments de la ligne »).
-  { url: '/b1-linux/chapitres/chapitre6.html', labs: 27, marker: 'Trois éléments de la ligne' },
+  // Vague 2 : Ch.6 reconstruit (10 ateliers V2 : 5 grilles + 5 terminaux simulés) ; les 17 ateliers historiques Bash ont été archivés dans 6bedb4cb : 10 au total ; le premier est lx-c6-e4 (grille, premier cas : « Trois éléments de la ligne »).
+  { url: '/b1-linux/chapitres/chapitre6.html', labs: 10, marker: 'Trois éléments de la ligne' },
   // Premier labo de la page = algo-c1-e4, une grille « analyse » (labos triés par identifiant : e10..e12 suivent e9).
   { url: '/b1-algo/chapitres/chapitre1.html', labs: 9, marker: 'ranger l\'aire dans aire' },
   { url: '/b1-git/atelier.html', labs: 1, marker: 'journal de commits' },
@@ -88,8 +88,9 @@ const PAGES = [
   { url: '/b1-cyber/chapitres/chapitre1.html', labs: 3, marker: 'quatre actifs mixtes' },
   { url: '/b1-merise/atelier.html', labs: 1, marker: 'cas d\'application libre' },
   { url: '/b1-merise/chapitres/chapitre1.html', labs: 3, marker: 'données : 12000' },
-  { url: '/b1-droit/atelier.html', labs: 1, marker: 'données : loi relative aux libertés publiques' },
-  { url: '/b1-droit/chapitres/chapitre1.html', labs: 3, marker: 'données : droit de vote' },
+  // Vague 2 : b1-droit reconstruit au gabarit V2 (6 grilles d'analyse par chapitre, nouveau starter d'atelier).
+  { url: '/b1-droit/atelier.html', labs: 1, marker: 'données : conflit entre un décret et une loi votée par le parlement' },
+  { url: '/b1-droit/chapitres/chapitre1.html', labs: 6, marker: 'associer chaque exemple à sa catégorie' },
   { url: '/b1-anglais/atelier.html', labs: 1, marker: 'données : i am writing to enquire about your' },
   { url: '/b1-anglais/chapitres/chapitre1.html', labs: 3, marker: 'cas 1' },
   { url: '/b1-fr-pro/atelier.html', labs: 1, marker: 'données : nous vous prions d\'agréer nos salut' },
@@ -169,7 +170,8 @@ const PAGES = [
   { url: '/b3-github/atelier.html', labs: 1, marker: 'git_hash_object' },
   { url: '/b3-github/chapitres/chapitre1.html', labs: 3, marker: 'lisez les données sur l\'entrée standard (stdi' },
   { url: '/b3-linux/atelier.html', labs: 1, marker: 'awk -f:' },
-  { url: '/b3-linux/chapitres/chapitre1.html', labs: 7, marker: 'grille de saisie (lx3-c1-e4)' },
+  // Vague 2 b3-linux : .lab__cases rend le libellé du premier cas et non le commentaire d'en-tête du starter.
+  { url: '/b3-linux/chapitres/chapitre1.html', labs: 7, marker: 'reliez chaque principe à son mécanisme concret' },
   { url: '/b3-agile/atelier.html', labs: 1, marker: 'note: validation des prérequis et des critère' },
   { url: '/b3-agile/chapitres/chapitre1.html', labs: 3, marker: 'cas 1' },
   { url: '/b3-pfsense/atelier.html', labs: 1, marker: 'cas d\'application libre' },
@@ -179,8 +181,8 @@ const PAGES = [
   { url: '/b3-sql/atelier.html', labs: 1, marker: 'exemple autonome compatible sqlite' },
   { url: '/b3-sql/chapitres/chapitre1.html', labs: 3, marker: 'sélectionnez les tx_id distincts n’ayant ni c' },
   { url: '/b3-veille/atelier.html', labs: 1, marker: 'note: validation des prérequis et des critère' },
-  // Vague 2 b3-veille : chapitre 1 reconstruit au gabarit V2 avec 6 grilles d'analyse sourcées (p. 1–13)
-  { url: '/b3-veille/chapitres/chapitre1.html', labs: 6, marker: 'grille d’analyse (vt3-c1-e4)' },
+  // Vague 2 b3-veille : chapitre 1 reconstruit au gabarit V2 avec 6 grilles d'analyse sourcées (p. 1–13) ; .lab__cases rend le libellé du premier cas.
+  { url: '/b3-veille/chapitres/chapitre1.html', labs: 6, marker: 'associer chaque profil à sa catégorie d’acteurs (p. 7)' },
   { url: '/b3-windows-server/atelier.html', labs: 1, marker: 'architecture et services' },
   // Vague 2 b3-windows-server (2026-11-25) : chapitre 1 reconstruit au gabarit V2 avec 6 grilles d'analyse sourcées (Module 1, p. 1–16)
   { url: '/b3-windows-server/chapitres/chapitre1.html', labs: 6, marker: 'relier quatre missions à leur rôle' },

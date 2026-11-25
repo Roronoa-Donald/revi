@@ -51,7 +51,7 @@ function entry(spec, chapter) {
     ...(spec.stateOnly ? { stateOnly: true } : {}),
     solution: spec.solution,
     takeaway: spec.takeaway,
-    contract: Object.assign({ id: spec.id }, c)
+    contract: Object.assign({ id: spec.id, title: spec.title, takeaway: spec.takeaway }, c)
   };
 }
 
