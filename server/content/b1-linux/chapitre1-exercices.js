@@ -43,12 +43,12 @@ const exercises = [
     contract: {
       level: 'guidé',
       notions: ['concept.dates'],
-      format: 'Saisie numérique',
+      format: 'Ordre et champ numérique',
       context: 'Un stagiaire a noté quatre événements dans le désordre et vous demande de les remettre en ordre.',
       given: '(a) Linus Torvalds crée le noyau Linux ; (b) UNIX est réécrit en C ; (c) Stallman lance le projet GNU ; (d) UNIX naît aux laboratoires Bell.',
-      expected: 'Cas 1 : saisissez les quatre années dans l’ordre chronologique, séparées par des espaces. Cas 2 : saisissez le nombre d’années entre la naissance d’UNIX et la création du noyau Linux.',
-      example: 'Pour (a) l’an 2000 et (b) l’an 1990, on saisirait « 1990 2000 » ; l’écart entre ces deux années est 10. Ce cas voisin n’est pas celui évalué.',
-      success: 'Cas 1 : quatre années en ordre croissant ; cas 2 : un seul nombre.',
+      expected: 'Cas 1 : replacez les quatre événements dans l’ordre chronologique. Cas 2 : saisissez le nombre seul d’années entre la naissance d’UNIX et la création du noyau Linux.',
+      example: 'Pour « (a) l’an 2000 (b) l’an 1990 », l’ordre est 2 1 ; l’écart entre ces deux années est 10. Ce cas voisin n’est pas celui évalué.',
+      success: 'Cas 1 : quatre événements en ordre chronologique ; cas 2 : un seul nombre.',
       hints: [
         '« naît » désigne le tout début de l’histoire : la date la plus ancienne.',
         'Le noyau (le moteur) vient après les outils du projet GNU.',
@@ -56,15 +56,30 @@ const exercises = [
       ]
     },
     starter: grid('lx-c1-e4', 'Remettre la frise en ordre', [
-      { label: 'Les quatre années dans l’ordre', data: ['(a) noyau Linux · (b) UNIX réécrit en C · (c) projet GNU · (d) naissance d’UNIX', 'Saisissez les quatre années, séparées par des espaces.'] },
-      { label: 'Écart entre deux dates', data: ['Combien d’années séparent la naissance d’UNIX de la création du noyau Linux ?'] }
+      {
+        label: 'Les quatre événements dans l’ordre',
+        data: ['Replacez les quatre événements dans l’ordre chronologique.'],
+        widget: 'order ' + JSON.stringify({
+          items: [
+            'Linus Torvalds crée le noyau Linux',
+            'UNIX est réécrit en C',
+            'Stallman lance le projet GNU',
+            'UNIX naît aux laboratoires Bell'
+          ]
+        })
+      },
+      {
+        label: 'Écart entre deux dates',
+        data: ['Combien d’années séparent la naissance d’UNIX de la création du noyau Linux ? Saisissez le nombre seul.'],
+        widget: 'number'
+      }
     ]),
-    examples: [{ stdin: 'Pour (a) l’an 2000 et (b) l’an 1990, on saisirait « 1990 2000 » ; l’écart entre ces deux années est 10.', expected: '1990 2000' }],
+    examples: [{ stdin: 'Pour « (a) l’an 2000 (b) l’an 1990 », l’ordre est : 2 1 ; l’écart est 10.', expected: '2 1' }],
     tests: [
-      { label: 'Ordre chronologique', stdin: 'cas:1', expected: '1969 1973 1984 1991' },
+      { label: 'Ordre chronologique', stdin: 'cas:1', expected: '4 2 3 1' },
       { label: 'Écart UNIX - noyau Linux', stdin: 'cas:2', expected: '22' }
     ],
-    solution: gridSolution(['1969 1973 1984 1991', '22']),
+    solution: gridSolution(['4 2 3 1', '22']),
     takeaway: 'La frise place UNIX en 1969, le projet GNU en 1984, la FSF en 1985, la première GPL en 1989 et Linux en 1991.'
   }),
 
@@ -178,27 +193,48 @@ const exercises = [
     contract: {
       level: 'semi-guidé',
       notions: ['concept.libertes'],
-      format: 'Saisie numérique',
+      format: 'Association et champ numérique',
       context: 'Quatre situations tirées de licences réelles ou imaginaires doivent être classées.',
       given: '(a) « Interdit d’installer sur plus d’un ordinateur. » (b) « Le code source est secret. » (c) « Interdit de donner une copie à un ami. » (d) « Interdit d’améliorer le programme et de partager l’amélioration. »',
-      expected: 'Cas 1 : saisissez, pour (a) à (d), le numéro de la liberté violée (0, 1, 2 ou 3), séparés par des espaces. Cas 2 : saisissez le numéro de la liberté violée par une licence qui interdit tout usage commercial du programme.',
-      example: 'Pour « Interdit de lancer le programme le week-end », la liberté violée est la 0 (utiliser) : on saisirait « 0 ». Ce cas voisin n’est pas celui évalué.',
-      success: 'Cas 1 : quatre numéros ; cas 2 : un numéro.',
+      expected: 'Cas 1 : associez chaque situation (a) à (d) au numéro de la liberté violée. Cas 2 : saisissez le nombre seul correspondant au numéro de la liberté violée par une licence qui interdit tout usage commercial du programme.',
+      example: 'Pour « Interdit de lancer le programme le week-end », on l’associe à la liberté 0 (utiliser), soit le nombre seul 0. Ce cas voisin n’est pas celui évalué.',
+      success: 'Cas 1 : quatre associations justes ; cas 2 : un nombre seul.',
       hints: [
         'Pour chaque situation : quel verbe est interdit (utiliser, étudier, redistribuer ou améliorer) ?',
         'Les libertés sont numérotées dans l’ordre de l’escalier : utiliser, étudier, partager, améliorer.'
       ]
     },
     starter: grid('lx-c1-e8', 'Quelle liberté est en jeu ?', [
-      { label: 'Quatre situations', data: ['(a) interdit d’installer sur plus d’un ordinateur · (b) code source secret · (c) interdit de donner une copie · (d) interdit d’améliorer et de partager', 'Saisissez le numéro de la liberté violée pour (a), (b), (c), (d), séparés par des espaces.'] },
-      { label: 'Usage commercial', data: ['Une licence interdit tout usage commercial du programme.', 'Saisissez le numéro de la liberté violée.'] }
+      {
+        label: 'Quatre situations',
+        data: ['Associez chaque restriction à la liberté violée.'],
+        widget: 'assoc ' + JSON.stringify({
+          left: [
+            'Interdit d’installer sur plus d’un ordinateur',
+            'Le code source est secret',
+            'Interdit de donner une copie à un ami',
+            'Interdit d’améliorer et de partager l’amélioration'
+          ],
+          right: [
+            'Liberté 2 (redistribuer)',
+            'Liberté 0 (utiliser)',
+            'Liberté 3 (améliorer et diffuser)',
+            'Liberté 1 (étudier et adapter)'
+          ]
+        })
+      },
+      {
+        label: 'Usage commercial',
+        data: ['Une licence interdit tout usage commercial du programme.', 'Saisissez le nombre seul (numéro de la liberté violée).'],
+        widget: 'number'
+      }
     ]),
-    examples: [{ stdin: 'Pour « Interdit de lancer le programme le week-end », la liberté violée est la 0 (utiliser) : on saisirait « 0 ».', expected: '0' }],
+    examples: [{ stdin: 'Pour « Interdit de lancer le programme le week-end », la liberté violée est associée à la liberté 0 : 1=1.', expected: '1=1' }],
     tests: [
-      { label: 'Quatre situations', stdin: 'cas:1', expected: '0 1 2 3' },
+      { label: 'Quatre situations', stdin: 'cas:1', expected: '1=2 2=4 3=1 4=3' },
       { label: 'Usage commercial', stdin: 'cas:2', expected: '0' }
     ],
-    solution: gridSolution(['0 1 2 3', '0']),
+    solution: gridSolution(['1=2 2=4 3=1 4=3', '0']),
     takeaway: 'Chaque liberté de la GPL a un numéro : 0 utiliser, 1 étudier et adapter, 2 redistribuer, 3 améliorer et diffuser.'
   }),
 

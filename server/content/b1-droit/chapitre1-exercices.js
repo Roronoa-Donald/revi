@@ -234,74 +234,75 @@ const exercises = [
     contract: {
       level: 'semi-guidé',
       notions: ['concept.droit-objectif', 'concept.droits-subjectifs'],
-      format: 'Étude de cas — grille structurée',
-      context: 'Un stagiaire au secrétariat juridique de Lomé classe trois fiches de notions vues dans ce chapitre entre règles de droit objectif (notées « regle ») et prérogatives de droits subjectifs (notées « prerogative »), puis établit un bilan chiffré.',
-      given: 'Fiche 1 : droit de vote.\nFiche 2 : droit civil ; droit fiscal.\nFiche 3 : code penal ; droit a l image ; code du travail ; droit de propriete ; droit administratif.',
-      expected: 'Sous chaque cas de la grille, écrivez une ligne par élément au format « libelle : regle » ou « libelle : prerogative » (sans accent), suivie de la ligne « bilan : X regles / Y prerogatives » (laissez « regles » et « prerogatives » au pluriel même pour 0 ou 1).',
-      example: 'Pour une fiche fictive contenant « code civil », « droit au nom » et « droit commercial », on obtient :\ncode civil : regle\ndroit au nom : prerogative\ndroit commercial : regle\nbilan : 2 regles / 1 prerogatives',
-      success: 'Chaque fiche classe exactement ses éléments entre « regle » et « prerogative » et indique le bilan chiffré correspondant.',
+      format: 'Grille de menus fermés et d’appariement',
+      context: 'Un stagiaire au secrétariat juridique de Lomé classe trois fiches de notions vues dans ce chapitre entre règles de droit objectif et prérogatives de droits subjectifs.',
+      given: 'Fiche 1 : droit de vote.\nFiche 2 : droit civil ; droit fiscal.\nFiche 3 : code pénal ; droit à l’image ; code du travail ; droit de propriété ; droit administratif.',
+      expected: 'Cas 1 et Cas 2 : sélectionnez le classement et le bilan correspondants dans le menu. Cas 3 : associez chacun des cinq éléments à sa catégorie exacte.',
+      example: 'Exemple voisin (non évalué) : pour « droit au nom » et « droit commercial », le premier est une prérogative individuelle et le second rassemble des règles générales (bilan : 1 règle, 1 prérogative).',
+      success: 'Deux diagnostics exacts (fiches 1 et 2) et cinq associations justes à la fiche 3.',
       hints: [
-        'Les corps de règles générales applicables à la société (codes, branches du droit objectif) se classent en « regle ».',
-        'Une prérogative reconnue à un titulaire précis commence souvent par « droit de… » ou « droit a… ».',
-        'Vérifiez que la dernière ligne de chaque cas suit exactement le format « bilan : X regles / Y prerogatives » (sans accent, mots au pluriel).'
+        'Les corps de règles générales applicables à la société (codes, branches) relèvent du droit objectif.',
+        'Une prérogative reconnue à un titulaire précis commence souvent par « droit de… » ou « droit à… ».',
+        'À la fiche 3, comptez séparément les codes ou branches générales et les prérogatives individuelles.'
       ]
     },
-    starter:
-      '# Grille d\'analyse (dr-c1-e1) — Droit objectif et droits subjectifs\n' +
-      '# Pour chaque élément, écrivez « libelle : regle » ou « libelle : prerogative » (sans accent),\n' +
-      '# puis terminez chaque cas par « bilan : X regles / Y prerogatives » (au pluriel).\n\n' +
-      '[Cas 1 — Un droit civique]\n' +
-      '# Données : droit de vote\n' +
-      'A_COMPLETER\n\n' +
-      '[Cas 2 — Deux branches de règles générales]\n' +
-      '# Données : droit civil\n' +
-      '# Données : droit fiscal\n' +
-      'A_COMPLETER\n\n' +
-      '[Cas 3 — Cinq éléments mixtes]\n' +
-      '# Données : code penal\n' +
-      '# Données : droit a l image\n' +
-      '# Données : code du travail\n' +
-      '# Données : droit de propriete\n' +
-      '# Données : droit administratif\n' +
-      'A_COMPLETER\n',
+    starter: grid('dr-c1-e1', 'Droit objectif et droits subjectifs', [
+      {
+        label: 'Fiche 1 — Un droit civique : « droit de vote »',
+        data: ['Classez « droit de vote » et indiquez le bilan de la fiche 1.'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Règle de droit objectif (bilan : 1 règle, 0 prérogative)',
+            'Prérogative de droit subjectif (bilan : 0 règle, 1 prérogative)',
+            'Règle morale sans sanction étatique (bilan : 0 règle, 0 prérogative)'
+          ]
+        })
+      },
+      {
+        label: 'Fiche 2 — Deux branches de règles générales : « droit civil » et « droit fiscal »',
+        data: ['Quel bilan obtient la fiche 2 (« droit civil » et « droit fiscal ») ?'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            '2 règles de droit objectif / 0 prérogative de droit subjectif',
+            '1 règle de droit objectif / 1 prérogative de droit subjectif',
+            '0 règle de droit objectif / 2 prérogatives de droit subjectif'
+          ]
+        })
+      },
+      {
+        label: 'Fiche 3 — Cinq éléments mixtes',
+        data: ['Associez chaque élément de la fiche 3 à sa catégorie exacte.'],
+        widget: 'assoc ' + JSON.stringify({
+          left: [
+            'Code pénal',
+            'Droit à l’image',
+            'Code du travail',
+            'Droit de propriété',
+            'Droit administratif'
+          ],
+          right: [
+            'Règle (droit objectif)',
+            'Prérogative (droit subjectif)'
+          ]
+        })
+      }
+    ]),
     examples: [
       {
-        stdin: 'Fiche fictive : code civil ; droit au nom ; droit commercial',
-        expected: 'code civil : regle\ndroit au nom : prerogative\ndroit commercial : regle\nbilan : 2 regles / 1 prerogatives'
+        stdin: 'Fiche fictive : droit au nom ; droit commercial',
+        expected: '1=2 2=1'
       }
     ],
     tests: [
-      {
-        label: 'Un droit civique',
-        stdin: 'cas:1',
-        expected: 'droit de vote : prerogative\nbilan : 0 regles / 1 prerogatives'
-      },
-      {
-        label: 'Deux branches de règles générales',
-        stdin: 'cas:2',
-        expected: 'droit civil : regle\ndroit fiscal : regle\nbilan : 2 regles / 0 prerogatives'
-      },
-      {
-        label: 'Cinq éléments mixtes',
-        stdin: 'cas:3',
-        expected: 'code penal : regle\ndroit a l image : prerogative\ncode du travail : regle\ndroit de propriete : prerogative\ndroit administratif : regle\nbilan : 3 regles / 2 prerogatives'
-      }
+      { label: 'Un droit civique', stdin: 'cas:1', expected: '2' },
+      { label: 'Deux branches de règles générales', stdin: 'cas:2', expected: '1' },
+      { label: 'Cinq éléments mixtes', stdin: 'cas:3', expected: '1=1 2=2 3=1 4=2 5=1' }
     ],
-    solution:
-      '[Cas 1 — Un droit civique]\n' +
-      'droit de vote : prerogative\n' +
-      'bilan : 0 regles / 1 prerogatives\n\n' +
-      '[Cas 2 — Deux branches de règles générales]\n' +
-      'droit civil : regle\n' +
-      'droit fiscal : regle\n' +
-      'bilan : 2 regles / 0 prerogatives\n\n' +
-      '[Cas 3 — Cinq éléments mixtes]\n' +
-      'code penal : regle\n' +
-      'droit a l image : prerogative\n' +
-      'code du travail : regle\n' +
-      'droit de propriete : prerogative\n' +
-      'droit administratif : regle\n' +
-      'bilan : 3 regles / 2 prerogatives\n',
+    solution: gridSolution(['2', '1', '1=1 2=2 3=1 4=2 5=1']),
     takeaway: 'Les corps de normes générales (code pénal, code du travail, droit civil, droit fiscal, droit administratif) forment le droit objectif ; les pouvoirs individuels (vote, image, propriété) sont des droits subjectifs.'
   }),
 
@@ -314,7 +315,7 @@ const exercises = [
     contract: {
       level: 'semi-guidé',
       notions: ['concept.regle-de-droit'],
-      format: 'Étude de cas togolaise — 6 questions',
+      format: 'Étude de cas togolaise — 6 menus fermés',
       context: 'Le samedi 12 avril 2025, M. Abalo Tchaa, conseiller municipal de la commune de Sokodé, recense pour le bureau du maire cinq textes affichés au grand marché afin de distinguer règles de droit, règles morales et mesures individuelles.',
       given: 'Cinq textes du marché de Sokodé :\n' +
         'Texte 1 — Délibération du marché : « tout commerçant qui refuse le contrôle de son registre des ventes est passible d’une amende ».\n' +
@@ -322,7 +323,7 @@ const exercises = [
         'Texte 3 — Autorisation d’occupation : « la société Etex SARL est autorisée à occuper le kiosque n° 12 jusqu’au 31 décembre 2025 ».\n' +
         'Texte 4 — Loi qui interdit le vol et le meurtre sur tout le territoire national sous peine de sanction pénale.\n' +
         'Texte 5 — Note de service : « M. Kwami Adjallé est affecté à la caisse centrale du marché à compter du 1er juin 2025 ».',
-      expected: 'Répondez aux 6 questions dans la grille : pour Q1 à Q5, indiquez « regle de droit », « regle morale » ou « mesure individuelle » ; pour Q6, nommez le second caractère de la règle de droit qui manque au texte 2.',
+      expected: 'Répondez aux 6 questions dans les menus fermés : pour Q1 à Q5, sélectionnez la qualification exacte de chaque texte ; pour Q6, sélectionnez le caractère de la règle de droit qui manque au texte 2.',
       example: 'Exemple voisin (marché de Dapaong, non évalué) : l’interdiction du vol punie par la loi est générale et sanctionnée par l’État ; le respect des anciens est général sans sanction publique ; l’attribution de l’étal n° 7 à M. Tchalim vise une personne nommée.',
       success: 'Les cinq qualifications (Q1 à Q5) et l’identification du caractère manquant au texte 2 (Q6) sont exactes.',
       hints: [
@@ -333,14 +334,19 @@ const exercises = [
     },
     starter:
       '# Exercice — Les affiches du grand marché de Sokodé\n' +
-      '# Questions 1 à 5 : répondez par regle de droit, regle morale ou mesure individuelle.\n' +
-      '# Question 6 : nommez le second caractère de la règle de droit qui manque au texte 2.\n\n' +
-      '[Question 1 — Qualification du texte 1]\nA_COMPLETER\n\n' +
-      '[Question 2 — Qualification du texte 2]\nA_COMPLETER\n\n' +
-      '[Question 3 — Qualification du texte 3]\nA_COMPLETER\n\n' +
-      '[Question 4 — Qualification du texte 4]\nA_COMPLETER\n\n' +
-      '[Question 5 — Qualification du texte 5]\nA_COMPLETER\n\n' +
-      '[Question 6 — Le caractère manquant du texte 2]\nA_COMPLETER\n',
+      '# Questions 1 à 6 : choisissez l’option exacte dans chaque menu.\n\n' +
+      '[Question 1 — Qualification du texte 1]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Règle de droit', 'Règle morale', 'Mesure individuelle'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — Qualification du texte 2]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Règle de droit', 'Règle morale', 'Mesure individuelle'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 3 — Qualification du texte 3]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Règle de droit', 'Règle morale', 'Mesure individuelle'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 4 — Qualification du texte 4]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Règle de droit', 'Règle morale', 'Mesure individuelle'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 5 — Qualification du texte 5]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Règle de droit', 'Règle morale', 'Mesure individuelle'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — Le caractère manquant du texte 2]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Général et abstrait', 'Obligatoire et coercitif', 'Facultatif et individuel'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Marché de Dapaong : interdiction légale du vol ; respect des anciens ; autorisation nominative de l’étal n° 7.',
@@ -348,20 +354,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Qualification du texte 1', stdin: 'q:1', expected: 'regle de droit||une regle de droit' },
-      { label: 'Question 2 — Qualification du texte 2', stdin: 'q:2', expected: 'regle morale||une regle morale' },
-      { label: 'Question 3 — Qualification du texte 3', stdin: 'q:3', expected: 'mesure individuelle||une mesure individuelle' },
-      { label: 'Question 4 — Qualification du texte 4', stdin: 'q:4', expected: 'regle de droit||une regle de droit' },
-      { label: 'Question 5 — Qualification du texte 5', stdin: 'q:5', expected: 'mesure individuelle||une mesure individuelle' },
-      { label: 'Question 6 — Le caractère manquant du texte 2', stdin: 'q:6', expected: 'obligatoire et coercitive||coercitive||obligatoire||le caractere obligatoire et coercitif||caractere obligatoire et coercitif||caractere coercitif||le caractere coercitif||coercitif' }
+      { label: 'Question 1 — Qualification du texte 1', stdin: 'q:1', expected: '1' },
+      { label: 'Question 2 — Qualification du texte 2', stdin: 'q:2', expected: '2' },
+      { label: 'Question 3 — Qualification du texte 3', stdin: 'q:3', expected: '3' },
+      { label: 'Question 4 — Qualification du texte 4', stdin: 'q:4', expected: '1' },
+      { label: 'Question 5 — Qualification du texte 5', stdin: 'q:5', expected: '3' },
+      { label: 'Question 6 — Le caractère manquant du texte 2', stdin: 'q:6', expected: '2' }
     ],
     solution:
-      '[Question 1 — Qualification du texte 1]\nregle de droit\n\n' +
-      '[Question 2 — Qualification du texte 2]\nregle morale\n\n' +
-      '[Question 3 — Qualification du texte 3]\nmesure individuelle\n\n' +
-      '[Question 4 — Qualification du texte 4]\nregle de droit\n\n' +
-      '[Question 5 — Qualification du texte 5]\nmesure individuelle\n\n' +
-      '[Question 6 — Le caractère manquant du texte 2]\nobligatoire et coercitive',
+      '[Question 1 — Qualification du texte 1]\n1\n\n' +
+      '[Question 2 — Qualification du texte 2]\n2\n\n' +
+      '[Question 3 — Qualification du texte 3]\n3\n\n' +
+      '[Question 4 — Qualification du texte 4]\n1\n\n' +
+      '[Question 5 — Qualification du texte 5]\n3\n\n' +
+      '[Question 6 — Le caractère manquant du texte 2]\n2',
     takeaway: 'Textes 1 et 4 : règles de droit (générales et coercitives). Texte 2 : règle morale (générale mais sans sanction étatique). Textes 3 et 5 : mesures individuelles (destinataires nommés).'
   }),
 

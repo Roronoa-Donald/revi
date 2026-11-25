@@ -19,10 +19,10 @@ const exercises = [
     contract: {
       level: 'guidé',
       notions: ['concept.tri-bulles'],
-      format: 'Saisie de trace',
+      format: 'Menus fermés et champ numérique',
       context: 'Vous déroulez le tri à bulles (avec réduction de la zone comparée et drapeau d’arrêt anticipé) sur de petits tableaux avant de le coder.',
-      given: 'Cas 1 : sur T[1..4] = [4, 2, 7, 1], contenu complet du tableau après la passe 1 (4 entiers séparés par une espace).\nCas 2 : à partir du résultat de la passe 1, contenu complet du tableau après la passe 2 (4 entiers séparés par une espace).\nCas 3 : sur le tableau déjà trié [1, 3, 5, 9], combien de passages effectue le tri à bulles avec arrêt anticipé ?',
-      expected: 'Cas 1 et 2 : quatre entiers séparés par une espace. Cas 3 : un entier.',
+      given: 'Cas 1 : sur T[1..4] = [4, 2, 7, 1], contenu complet du tableau après la passe 1.\nCas 2 : à partir du résultat de la passe 1, contenu complet du tableau après la passe 2.\nCas 3 : sur le tableau déjà trié [1, 3, 5, 9], combien de passages effectue le tri à bulles avec arrêt anticipé ?',
+      expected: 'Cas 1 et Cas 2 : choisissez l’état du tableau dans la liste. Cas 3 : saisissez le nombre seul.',
       example: 'Sur [3, 1, 2], la passe 1 compare (3,1) → échange [1,3,2], puis (3,2) → échange [1,2,3]. Ce cas voisin n’est pas celui évalué.',
       success: 'Les deux états intermédiaires exacts et le nombre de passages sur tableau déjà trié.',
       hints: [
@@ -31,17 +31,43 @@ const exercises = [
       ]
     },
     starter: grid('algo-c9-e4', 'Trace du tri à bulles', [
-      { label: 'Tableau [4, 2, 7, 1] après passe 1', data: ['Quatre entiers séparés par une espace :'], widget: 'text' },
-      { label: 'Tableau [4, 2, 7, 1] après passe 2', data: ['À partir du résultat de la passe 1, quatre entiers séparés par une espace :'], widget: 'text' },
-      { label: 'Passages sur [1, 3, 5, 9] (arrêt anticipé)', data: ['Nombre de passages :'], widget: 'number' }
+      {
+        label: 'Tableau [4, 2, 7, 1] après passe 1',
+        data: ['Choisissez l’état complet du tableau après la passe 1 :'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            '[2, 4, 7, 1]',
+            '[2, 4, 1, 7]',
+            '[1, 2, 4, 7]',
+            '[4, 2, 1, 7]'
+          ]
+        })
+      },
+      {
+        label: 'Tableau [4, 2, 7, 1] après passe 2',
+        data: ['À partir du résultat de la passe 1, choisissez l’état du tableau après la passe 2 :'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            '[1, 2, 4, 7]',
+            '[2, 4, 1, 7]',
+            '[2, 1, 4, 7]',
+            '[2, 1, 7, 4]'
+          ]
+        })
+      },
+      { label: 'Passages sur [1, 3, 5, 9] (arrêt anticipé)', data: ['Saisissez le nombre seul de passages :'], widget: 'number' }
     ]),
-    examples: [{ stdin: 'Sur [3, 1, 2], après passe 1 : 1 2 3.', expected: '1 2 3' }],
+    examples: [{ stdin: 'Sur [3, 1, 2], après passe 1 : [1, 2, 3].', expected: '[1, 2, 3]' }],
     tests: [
-      { label: 'Après passe 1', stdin: 'cas:1', expected: '2 4 1 7', mode: 'exact' },
-      { label: 'Après passe 2', stdin: 'cas:2', expected: '2 1 4 7', mode: 'exact' },
+      { label: 'Après passe 1', stdin: 'cas:1', expected: '2' },
+      { label: 'Après passe 2', stdin: 'cas:2', expected: '3' },
       { label: 'Déjà trié', stdin: 'cas:3', expected: '1', mode: 'exact' }
     ],
-    solution: gridSolution(['2 4 1 7', '2 1 4 7', '1']),
+    solution: gridSolution(['2', '3', '1']),
     takeaway: 'À chaque passage du tri à bulles, le plus grand élément de la zone restante remonte en fin de zone ; sans échange, le tri s’arrête.'
   }),
 

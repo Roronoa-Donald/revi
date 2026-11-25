@@ -102,7 +102,7 @@ const exercises = [
       format: 'Grille de menus fermés et saisie courte',
       context: 'Vous vérifiez les règles exactes du double degré de juridiction (finalité, étendue de l’appel, limite du nombre de degrés).',
       given: 'Cas 1 : finalité principale du double degré.\nCas 2 : étendue du contrôle au second degré.\nCas 3 : nombre maximal de degrés qui examinent les faits d’un litige (un chiffre).',
-      expected: 'Cas 1 et Cas 2 : choisissez l’option exacte. Cas 3 : saisissez un seul chiffre.',
+      expected: 'Cas 1 et Cas 2 : choisissez l’option exacte. Cas 3 : saisissez le nombre seul.',
       example: 'Exemple voisin (non évalué) : si un premier juge condamne à 500 000 FCFA, l’appel permet un second examen complet qui peut confirmer ou modifier la somme.',
       success: 'Les deux diagnostics fermés et le chiffre exact sont validés.',
       hints: [
@@ -140,8 +140,8 @@ const exercises = [
       },
       {
         label: 'Nombre de degrés examinant les faits',
-        data: ['Combien de degrés au maximum examinent les faits d’un litige ? (un chiffre)'],
-        widget: 'text'
+        data: ['Combien de degrés au maximum examinent les faits d’un litige ? Saisissez le nombre seul.'],
+        widget: 'number'
       }
     ]),
     examples: [{ stdin: 'Condamnation contestée en appel', expected: 'second examen complet du litige' }],
@@ -242,7 +242,7 @@ const exercises = [
         'Dossier B — La SARL Mawuli Trans, condamnée par le premier juge de Lomé le 3 juin 2025, veut faire réexaminer le litige par la juridiction supérieure.\n' +
         'Dossier C — Après la décision du second degré, une question de droit a été tranchée de façon divergente : une partie veut saisir le juge suprême.\n' +
         'Dossier D — Un vol simple a été commis au marché d’Adawlato : des poursuites pénales sont engagées pour la première fois.',
-      expected: 'Questions 1 à 4 : nommez la juridiction compétente à Lomé (forme courte, sans accent si vous préférez). Question 5 : nommez le principe qui permet à un plaideur insatisfait de saisir une juridiction supérieure.',
+      expected: 'Questions 1 à 4 : sélectionnez la juridiction compétente à Lomé dans chaque menu. Question 5 : sélectionnez le principe qui permet à un plaideur insatisfait de saisir une juridiction supérieure.',
       example: 'Exemple voisin (bureau d’ordre de Kara, non évalué) : une demande jamais jugée va au 1er degré ; un recours contre ce jugement va au 2e degré ; un pourvoi sur le droit va au juge suprême.',
       success: 'Les quatre juridictions compétentes (Q1 à Q4) et le nom exact du principe (Q5) sont validés.',
       hints: [
@@ -253,13 +253,17 @@ const exercises = [
     },
     starter:
       '# Exercice — Quatre dossiers au bureau d’ordre de Lomé\n' +
-      '# Questions 1 à 4 : nommez la juridiction compétente.\n' +
-      '# Question 5 : nommez le principe du recours au degré supérieur.\n\n' +
-      '[Question 1 — Juridiction compétente pour le dossier A]\nA_COMPLETER\n\n' +
-      '[Question 2 — Juridiction compétente pour le dossier B]\nA_COMPLETER\n\n' +
-      '[Question 3 — Juridiction compétente pour le dossier C]\nA_COMPLETER\n\n' +
-      '[Question 4 — Juridiction compétente pour le dossier D]\nA_COMPLETER\n\n' +
-      '[Question 5 — Le principe du recours au degré supérieur]\nA_COMPLETER\n',
+      '# Questions 1 à 5 : sélectionnez l’option exacte dans chaque menu.\n\n' +
+      '[Question 1 — Juridiction compétente pour le dossier A]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tribunal de première instance de Lomé (TPI)', 'Cour d’Appel de Lomé', 'Cour Suprême', 'Conseil supérieur de la magistrature'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — Juridiction compétente pour le dossier B]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tribunal de première instance de Lomé (TPI)', 'Cour d’Appel de Lomé', 'Cour Suprême', 'Conseil supérieur de la magistrature'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 3 — Juridiction compétente pour le dossier C]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tribunal de première instance de Lomé (TPI)', 'Cour d’Appel de Lomé', 'Cour Suprême', 'Conseil supérieur de la magistrature'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 4 — Juridiction compétente pour le dossier D]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tribunal de première instance de Lomé (TPI)', 'Cour d’Appel de Lomé', 'Cour Suprême', 'Conseil supérieur de la magistrature'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 5 — Le principe du recours au degré supérieur]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Primauté de la coutume locale', 'Double degré de juridiction', 'Séparation des pouvoirs', 'Inamovibilité des juges'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Bureau d’ordre de Kara : affaire neuve → 1er degré ; appel → 2e degré ; pourvoi → juge suprême.',
@@ -267,18 +271,18 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Juridiction compétente pour le dossier A', stdin: 'q:1', expected: 'tpi de lome||tribunal de premiere instance de lome||le tpi de lome||tpi' },
-      { label: 'Question 2 — Juridiction compétente pour le dossier B', stdin: 'q:2', expected: 'cour d\'appel de lome||cour d appel de lome||la cour d\'appel de lome||cour d\'appel||la cour d\'appel' },
-      { label: 'Question 3 — Juridiction compétente pour le dossier C', stdin: 'q:3', expected: 'cour supreme||la cour supreme' },
-      { label: 'Question 4 — Juridiction compétente pour le dossier D', stdin: 'q:4', expected: 'tpi de lome||tribunal de premiere instance de lome||le tpi de lome||tpi' },
-      { label: 'Question 5 — Le principe du recours au degré supérieur', stdin: 'q:5', expected: 'double degre||le double degre de juridiction||double degre de juridiction' }
+      { label: 'Question 1 — Juridiction compétente pour le dossier A', stdin: 'q:1', expected: '1' },
+      { label: 'Question 2 — Juridiction compétente pour le dossier B', stdin: 'q:2', expected: '2' },
+      { label: 'Question 3 — Juridiction compétente pour le dossier C', stdin: 'q:3', expected: '3' },
+      { label: 'Question 4 — Juridiction compétente pour le dossier D', stdin: 'q:4', expected: '1' },
+      { label: 'Question 5 — Le principe du recours au degré supérieur', stdin: 'q:5', expected: '2' }
     ],
     solution:
-      '[Question 1 — Juridiction compétente pour le dossier A]\ntpi de lome\n\n' +
-      '[Question 2 — Juridiction compétente pour le dossier B]\ncour d\'appel de lome\n\n' +
-      '[Question 3 — Juridiction compétente pour le dossier C]\ncour supreme\n\n' +
-      '[Question 4 — Juridiction compétente pour le dossier D]\ntpi de lome\n\n' +
-      '[Question 5 — Le principe du recours au degré supérieur]\ndouble degre',
+      '[Question 1 — Juridiction compétente pour le dossier A]\n1\n\n' +
+      '[Question 2 — Juridiction compétente pour le dossier B]\n2\n\n' +
+      '[Question 3 — Juridiction compétente pour le dossier C]\n3\n\n' +
+      '[Question 4 — Juridiction compétente pour le dossier D]\n1\n\n' +
+      '[Question 5 — Le principe du recours au degré supérieur]\n2',
     takeaway: 'Dossiers A et D (jamais jugés, civil et pénal) : TPI de Lomé. Dossier B (appel) : Cour d’Appel de Lomé. Dossier C (pourvoi) : Cour Suprême. Principe : double degré de juridiction.'
   }),
 
@@ -297,11 +301,11 @@ const exercises = [
         '15 mars 2024 — La juridiction de droit commun du premier degré à Lomé condamne M. Kodjo à rembourser 1 200 000 FCFA à M. Adjo.\n' +
         '20 février 2025 — Saisie de l’appel, la Cour d’Appel de Lomé reprend l’entier dossier et ramène la condamnation à 800 000 FCFA.\n' +
         '25 février 2025 — M. Kodjo demande à son avocat « une troisième instance pour faire rejuger les faits une dernière fois ».',
-      expected: 'Répondez aux 6 questions : Q1 nom de la juridiction du 1er degré à Lomé ; Q2 action essentielle de la Cour d’Appel sur le fond du dossier (3 mots) ; Q3 juridiction compétente pour l’étape suivante ; Q4 existence d’une 3e instance sur les faits (oui/non) ; Q5 ce que contrôle uniquement la juridiction suivante (2 mots) ; Q6 utilité du double degré face aux premiers juges (expression courte du cours).',
+      expected: 'Répondez aux 6 questions : Q1, Q2, Q4, Q5 et Q6 dans les menus fermés ; Q3 nom de la juridiction compétente pour l’étape suivante.',
       example: 'Exemple voisin (Kpalimé, non évalué) : un litige passe par le 1er degré, puis un second examen complet au 2e degré, avant un ultime contrôle juridique au sommet.',
       success: 'Les six réponses décrivent sans erreur le rôle de chaque juridiction et les limites du double degré.',
       hints: [
-        'Pour Q1, nommez la juridiction togolaise de droit commun du 1er degré à Lomé ; pour Q2, dites ce que la Cour d’Appel fait du litige.',
+        'Pour Q1, identifiez la juridiction togolaise de droit commun du 1er degré à Lomé ; pour Q2, choisissez ce que la Cour d’Appel fait du litige.',
         'Au-delà du second degré, une seule juridiction existe au sommet : elle ne revoit plus les faits.',
         'Pour Q6, relisez dans le cours le bénéfice concret du second examen face aux décisions des premiers juges.'
       ]
@@ -309,12 +313,17 @@ const exercises = [
     starter:
       '# Exercice — Affaire Adjo contre Kodjo : le parcours judiciaire d’un litige civil\n' +
       '# Lisez la chronologie ci-dessus, puis répondez à chaque question.\n\n' +
-      '[Question 1 — La juridiction du premier degré]\nA_COMPLETER\n\n' +
-      '[Question 2 — Le rôle de la Cour d’Appel]\nA_COMPLETER\n\n' +
+      '[Question 1 — La juridiction du premier degré]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tribunal de première instance de Lomé (TPI)', 'Cour d’Appel de Lomé', 'Cour Suprême'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — Le rôle de la Cour d’Appel]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Contrôler uniquement la forme sans relire les faits', 'Réexaminer entièrement le litige (faits et droit)', 'Promulguer une nouvelle loi'] }) + '\nA_COMPLETER\n\n' +
       '[Question 3 — La juridiction de l’étape suivante]\nA_COMPLETER\n\n' +
-      '[Question 4 — L’existence d’une troisième instance sur les faits (oui/non)]\nA_COMPLETER\n\n' +
-      '[Question 5 — Ce que contrôle la juridiction suivante]\nA_COMPLETER\n\n' +
-      '[Question 6 — L’utilité du double degré]\nA_COMPLETER\n',
+      '[Question 4 — L’existence d’une troisième instance sur les faits]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
+      '[Question 5 — Ce que contrôle la juridiction suivante]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Les faits seuls sans les règles', 'Uniquement le droit (l’application de la loi)', 'Les motifs moraux des parties'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — L’utilité du double degré]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Supprimer tout recours possible', 'Permettre de rattraper les erreurs éventuelles des premiers juges', 'Accélérer l’exécution sans examen'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Litige à Kpalimé passant par le 1er degré, l’appel, puis un pourvoi.',
@@ -322,20 +331,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — La juridiction du premier degré', stdin: 'q:1', expected: 'tpi de lome||tribunal de premiere instance de lome||le tpi de lome||tpi' },
-      { label: 'Question 2 — Le rôle de la Cour d’Appel', stdin: 'q:2', expected: 'reexaminer le litige||reexamine le litige||elle reexamine le litige||examiner a nouveau le litige||reexamen du litige' },
-      { label: 'Question 3 — La juridiction de l’étape suivante', stdin: 'q:3', expected: 'cour supreme||la cour supreme' },
-      { label: 'Question 4 — L’existence d’une troisième instance sur les faits', stdin: 'q:4', expected: 'non' },
-      { label: 'Question 5 — Ce que contrôle la juridiction suivante', stdin: 'q:5', expected: 'le droit||droit||seul le droit||l application du droit' },
-      { label: 'Question 6 — L’utilité du double degré', stdin: 'q:6', expected: 'rattraper les erreurs||le rattrapage des erreurs||rattrapage des erreurs||rattraper les erreurs des premiers juges||corriger les erreurs' }
+      { label: 'Question 1 — La juridiction du premier degré', stdin: 'q:1', expected: '1' },
+      { label: 'Question 2 — Le rôle de la Cour d’Appel', stdin: 'q:2', expected: '2' },
+      { label: 'Question 3 — La juridiction de l’étape suivante', stdin: 'q:3', expected: 'cour supreme||la cour supreme||haute juridiction' },
+      { label: 'Question 4 — L’existence d’une troisième instance sur les faits', stdin: 'q:4', expected: 'Non' },
+      { label: 'Question 5 — Ce que contrôle la juridiction suivante', stdin: 'q:5', expected: '2' },
+      { label: 'Question 6 — L’utilité du double degré', stdin: 'q:6', expected: '2' }
     ],
     solution:
-      '[Question 1 — La juridiction du premier degré]\ntpi de lome\n\n' +
-      '[Question 2 — Le rôle de la Cour d’Appel]\nreexaminer le litige\n\n' +
+      '[Question 1 — La juridiction du premier degré]\n1\n\n' +
+      '[Question 2 — Le rôle de la Cour d’Appel]\n2\n\n' +
       '[Question 3 — La juridiction de l’étape suivante]\ncour supreme\n\n' +
-      '[Question 4 — L’existence d’une troisième instance sur les faits]\nnon\n\n' +
-      '[Question 5 — Ce que contrôle la juridiction suivante]\nle droit\n\n' +
-      '[Question 6 — L’utilité du double degré]\nrattraper les erreurs',
+      '[Question 4 — L’existence d’une troisième instance sur les faits]\nNon\n\n' +
+      '[Question 5 — Ce que contrôle la juridiction suivante]\n2\n\n' +
+      '[Question 6 — L’utilité du double degré]\n2',
     takeaway: 'TPI de Lomé (1er degré) → Cour d’Appel (réexamine le litige) → Cour Suprême (vérifie seul le droit, pas de 3e instance sur les faits). Utilité du double degré : rattraper les erreurs des premiers juges.'
   }),
 
@@ -354,7 +363,7 @@ const exercises = [
         '1. Saisie forcée des appareils du locataire par la bailleuse sans décision de justice.\n' +
         '2. Proposition d’un comité de quartier de rendre des jugements obligatoires entre habitants.\n' +
         '3. Rappel des garanties d’indépendance de la justice étatique (Montesquieu, statut des juges, organe gardien).',
-      expected: 'Répondez aux 6 questions : Q1 maxime violée par Mme Tchandi ; Q2 titulaire de la fonction de juger (un mot) ; Q3 le comité de quartier peut-il juger et imposer ses décisions ? (oui/non) ; Q4 garantie interdisant de déplacer ou suspendre arbitrairement un juge (un mot) ; Q5 organe veillant à l’indépendance de la magistrature ; Q6 nom du principe formulé par Montesquieu (« le pouvoir arrête le pouvoir »).',
+      expected: 'Répondez aux 6 questions : Q1, Q3, Q5 et Q6 dans les menus fermés ; Q2 titulaire de la fonction de juger (un mot) ; Q4 garantie interdisant de déplacer ou suspendre arbitrairement un juge (un mot).',
       example: 'Exemple voisin (Dapaong, non évalué) : un voisin qui abat de nuit un mur empiétant sur son terrain agit hors du service public de la justice et s’expose à des poursuites.',
       success: 'Les six réponses identifient exactement la maxime, le titulaire du pouvoir de juger, le statut du comité de quartier et les trois garanties d’indépendance.',
       hints: [
@@ -366,12 +375,16 @@ const exercises = [
     starter:
       '# Exercice — La bailleuse d’Atakpamé et la justice privée\n' +
       '# Lisez le cas complet ci-dessus, puis répondez à chaque question dans son bloc.\n\n' +
-      '[Question 1 — La maxime violée]\nA_COMPLETER\n\n' +
+      '[Question 1 — La maxime violée]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Nul ne peut se faire justice à soi-même', 'La coutume l’emporte sur la loi écrite', 'Nul n’est censé ignorer la loi'] }) + '\nA_COMPLETER\n\n' +
       '[Question 2 — Le titulaire de la fonction de juger]\nA_COMPLETER\n\n' +
-      '[Question 3 — Le pouvoir du comité de quartier (oui/non)]\nA_COMPLETER\n\n' +
+      '[Question 3 — Le pouvoir du comité de quartier]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
       '[Question 4 — La garantie des juges contre l’arbitraire]\nA_COMPLETER\n\n' +
-      '[Question 5 — L’organe gardien de l’indépendance]\nA_COMPLETER\n\n' +
-      '[Question 6 — Le nom du principe de Montesquieu]\nA_COMPLETER\n',
+      '[Question 5 — L’organe gardien de l’indépendance]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Le ministère du Commerce', 'Le Conseil supérieur de la magistrature (CSM)', 'Le bureau d’ordre du TPI', 'Le comité de quartier'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — Le nom du principe de Montesquieu]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['La hiérarchie des normes', 'La séparation des pouvoirs', 'La coutume internationale'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Voisin de Dapaong qui démolit un mur sans jugement.',
@@ -379,20 +392,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — La maxime violée', stdin: 'q:1', expected: 'nul ne peut se faire justice||nul ne peut se faire justice a soi-meme||nul ne peut se rendre justice a soi-meme' },
+      { label: 'Question 1 — La maxime violée', stdin: 'q:1', expected: '1' },
       { label: 'Question 2 — Le titulaire de la fonction de juger', stdin: 'q:2', expected: 'etat||l\'etat||l etat' },
-      { label: 'Question 3 — Le pouvoir du comité de quartier', stdin: 'q:3', expected: 'non' },
+      { label: 'Question 3 — Le pouvoir du comité de quartier', stdin: 'q:3', expected: 'Non' },
       { label: 'Question 4 — La garantie des juges contre l’arbitraire', stdin: 'q:4', expected: 'inamovibilite||l\'inamovibilite||l inamovibilite' },
-      { label: 'Question 5 — L’organe gardien de l’indépendance', stdin: 'q:5', expected: 'conseil superieur de la magistrature||csm||le conseil superieur de la magistrature' },
-      { label: 'Question 6 — Le nom du principe de Montesquieu', stdin: 'q:6', expected: 'separation des pouvoirs||la separation des pouvoirs' }
+      { label: 'Question 5 — L’organe gardien de l’indépendance', stdin: 'q:5', expected: '2' },
+      { label: 'Question 6 — Le nom du principe de Montesquieu', stdin: 'q:6', expected: '2' }
     ],
     solution:
-      '[Question 1 — La maxime violée]\nnul ne peut se faire justice\n\n' +
+      '[Question 1 — La maxime violée]\n1\n\n' +
       '[Question 2 — Le titulaire de la fonction de juger]\netat\n\n' +
-      '[Question 3 — Le pouvoir du comité de quartier]\nnon\n\n' +
+      '[Question 3 — Le pouvoir du comité de quartier]\nNon\n\n' +
       '[Question 4 — La garantie des juges contre l’arbitraire]\ninamovibilite\n\n' +
-      '[Question 5 — L’organe gardien de l’indépendance]\nconseil superieur de la magistrature\n\n' +
-      '[Question 6 — Le nom du principe de Montesquieu]\nseparation des pouvoirs',
+      '[Question 5 — L’organe gardien de l’indépendance]\n2\n\n' +
+      '[Question 6 — Le nom du principe de Montesquieu]\n2',
     takeaway: '« Nul ne peut se faire justice » : juger appartient à l’État, jamais à un créancier ni à un comité de quartier. L’indépendance du juge est protégée par l’inamovibilité, le CSM et la séparation des pouvoirs.'
   })
 ];

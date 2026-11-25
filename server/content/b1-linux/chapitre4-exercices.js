@@ -347,13 +347,13 @@ const exercises = [
           allowNone: true
         })
       },
-      { label: 'Taille de la racine', data: ['Dans le même résultat de lsblk, quelle est la taille de la partition montée sur la racine ?', 'Saisissez-la telle qu’elle est écrite.'] }
+      { label: 'Taille de la racine', data: ['Dans le même résultat de lsblk, quelle est la taille de la partition montée sur la racine ?', 'Saisissez la taille (ex. 8G ou 8 Go).'] }
     ]),
     examples: [{ stdin: 'Pour une ligne « └─sdc1   8:33   0   8G  0 part /mnt/cle », la partition sdc1 fait 8G : on saisit 8G.', expected: '8G' }],
     tests: [
       { label: 'Partition d’échange', stdin: 'cas:1', expected: '/dev/sda2', mode: 'exact' },
       { label: 'Trois commandes', stdin: 'cas:2', expected: '1=2 2=3 3=1' },
-      { label: 'Taille de la racine', stdin: 'cas:3', expected: '36G', mode: 'exact' }
+      { label: 'Taille de la racine', stdin: 'cas:3', expected: '36G||36 Go||36 G||36Go' }
     ],
     solution: gridSolution(['/dev/sda2', '1=2 2=3 3=1', '36G']),
     takeaway: 'lsblk montre l’arbre des disques, avec [SWAP] pour l’échange actif ; swapon --show liste les espaces d’échange actifs ; df -h ne montre que les systèmes de fichiers montés.'
@@ -609,7 +609,7 @@ const exercises = [
           'Saisissez le point de montage de la partition de type vfat.'
         ]
       },
-      { label: 'Lignes montées sur un répertoire', data: ['Dans le même fichier, combien de lignes montent un système de fichiers sur un répertoire ?', 'Saisissez un nombre.'] },
+      { label: 'Lignes montées sur un répertoire', data: ['Dans le même fichier, combien de lignes montent un système de fichiers sur un répertoire ?', 'Saisissez le nombre seul.'], widget: 'number' },
       {
         label: 'Si la machine démarrait en BIOS',
         data: ['La même machine est réinstallée en démarrage BIOS.', 'Laquelle de ces lignes n’aurait plus lieu d’être ?'],

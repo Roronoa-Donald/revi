@@ -248,22 +248,25 @@ const exercises = [
       given: 'Deux engagements à vérifier :\n' +
         '1 — Le 5 avril 2025, Mme Akouvi Dede (propriétaire majeure) loue par écrit un appartement précis de trois pièces à Tokoin à M. Sename Kpodjé (salarié de 30 ans) pour 120 000 FCFA/mois pendant deux ans ; les deux parties s’engagent librement et sans tromperie sur un logement déterminé et légal, pour une finalité légale.\n' +
         '2 — Le 12 avril 2025, Gbémassi, lycéen de 16 ans, signe seul sans ses parents l’achat d’un scooter de 800 000 FCFA ; son père refuse de ratifier.',
-      expected: 'Q1 : citez dans l’ordre du sigle C-C-O-C les quatre conditions de validité (quatre mots séparés par des espaces). Q2 : le bail du 5 avril 2025 est-il valablement formé ? (oui/non). Q3 : quelle condition parmi les quatre manque pour l’achat du scooter ? (un mot). Q4 : l’objet doit être certain et… ? (un mot). Q5 : quel troisième maillon achève la chaîne logique qui part de la personnalité juridique ? (un mot).',
+      expected: 'Q1 : ordonnez les quatre conditions de validité selon le sigle C-C-O-C. Q2 et Q4 : sélectionnez l’option exacte dans le menu. Q3 : quelle condition parmi les quatre manque pour l’achat du scooter ? (un mot). Q5 : quel troisième maillon achève la chaîne logique qui part de la personnalité juridique ? (un mot).',
       example: 'Exemple voisin (Kpalimé, non évalué) : un bail signé entre deux majeurs sur une parcelle clôturée réunit les quatre conditions ; une mineure de 15 ans qui achète seule une montre sans son tuteur en manque d’une.',
       success: 'Les quatre conditions dans l’ordre (Q1), la validité du bail (Q2), la condition manquante (Q3), le second caractère de l’objet (Q4) et le dernier maillon de la chaîne (Q5) sont validés.',
       hints: [
-        'Dépliez le sigle C-C-O-C dans l’ordre exact (les quatre noms communs sans article).',
+        'Dépliez le sigle C-C-O-C dans l’ordre exact.',
         'Pour Q3, comparez l’âge de Gbémassi (16 ans) à la première lettre du sigle C-C-O-C.',
         'Pour Q4, retrouvez le second adjectif exigé pour l’objet (qui signifie « conforme à la loi ») ; pour Q5, rappelez-vous la chaîne qui relie le chapitre 4 à ce chapitre.'
       ]
     },
     starter:
       '# Exercice — Le bail de Tokoin et le scooter de Gbémassi\n' +
-      '# Question 1 : quatre mots dans l’ordre C-C-O-C, séparés par des espaces.\n\n' +
-      '[Question 1 — Les quatre conditions de validité]\nA_COMPLETER\n\n' +
-      '[Question 2 — La validité du bail (oui/non)]\nA_COMPLETER\n\n' +
+      '# Question 1 : replacez les quatre conditions dans l’ordre C-C-O-C.\n\n' +
+      '[Question 1 — Les quatre conditions de validité]\n' +
+      '# @widget:order ' + JSON.stringify({ items: ['Objet', 'Capacité', 'Cause', 'Consentement'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — La validité du bail]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
       '[Question 3 — La condition manquante pour le scooter (un mot)]\nA_COMPLETER\n\n' +
-      '[Question 4 — Le second caractère de l’objet (un mot)]\nA_COMPLETER\n\n' +
+      '[Question 4 — Le second caractère de l’objet]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Secret', 'Licite', 'Aléatoire', 'Unilatéral'] }) + '\nA_COMPLETER\n\n' +
       '[Question 5 — Le dernier maillon de la chaîne (un mot)]\nA_COMPLETER\n',
     examples: [
       {
@@ -272,17 +275,17 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Les quatre conditions de validité', stdin: 'q:1', expected: 'capacite consentement objet cause||capacite consentement objet et cause' },
-      { label: 'Question 2 — La validité du bail (oui/non)', stdin: 'q:2', expected: 'oui' },
-      { label: 'Question 3 — La condition manquante pour le scooter (un mot)', stdin: 'q:3', expected: 'capacite||la capacite' },
-      { label: 'Question 4 — Le second caractère de l’objet (un mot)', stdin: 'q:4', expected: 'licite' },
-      { label: 'Question 5 — Le dernier maillon de la chaîne (un mot)', stdin: 'q:5', expected: 'contrat||le contrat' }
+      { label: 'Question 1 — Les quatre conditions de validité', stdin: 'q:1', expected: '2 4 1 3' },
+      { label: 'Question 2 — La validité du bail', stdin: 'q:2', expected: 'Oui' },
+      { label: 'Question 3 — La condition manquante pour le scooter (un mot)', stdin: 'q:3', expected: 'capacite||la capacite||capacite juridique' },
+      { label: 'Question 4 — Le second caractère de l’objet', stdin: 'q:4', expected: '2' },
+      { label: 'Question 5 — Le dernier maillon de la chaîne (un mot)', stdin: 'q:5', expected: 'contrat||le contrat||un contrat' }
     ],
     solution:
-      '[Question 1 — Les quatre conditions de validité]\ncapacite consentement objet cause\n\n' +
-      '[Question 2 — La validité du bail (oui/non)]\noui\n\n' +
+      '[Question 1 — Les quatre conditions de validité]\n2 4 1 3\n\n' +
+      '[Question 2 — La validité du bail]\nOui\n\n' +
       '[Question 3 — La condition manquante pour le scooter (un mot)]\ncapacite\n\n' +
-      '[Question 4 — Le second caractère de l’objet (un mot)]\nlicite\n\n' +
+      '[Question 4 — Le second caractère de l’objet]\n2\n\n' +
       '[Question 5 — Le dernier maillon de la chaîne (un mot)]\ncontrat',
     takeaway: 'C-C-O-C : capacité, consentement, objet (certain et licite), cause (licite). Chaîne : personnalité → capacité → contrat.'
   }),
@@ -302,7 +305,7 @@ const exercises = [
         'V1 — Le 10 janvier, M. Bissi vend sa voiture 2 500 000 FCFA en affirmant qu’elle a 60 000 km alors qu’il a lui-même trafiqué le compteur (kilométrage réel : 190 000 km).\n' +
         'V2 — Le 20 février, Mme Awa achète une parcelle qu’elle croit constructible ; elle est en zone inondable non constructible, ce que le vendeur ignorait aussi.\n' +
         'V3 — Le 5 mars, un créancier fait signer une reconnaissance de dette de 900 000 FCFA à M. Kodjo en le menaçant d’une dénonciation calomnieuse auprès de son employeur.',
-      expected: 'Q1, Q2, Q3 : nommez en un mot le vice présent dans V1, V2 puis V3 (« erreur », « dol » ou « violence »). Q4 : sanction commune de ces trois vices (deux mots). Q5 : qui peut agir en nullité ? (réponse courte). Q6 : la lésion annule-t-elle automatiquement un contrat ? (oui/non).',
+      expected: 'Q1, Q2, Q3 : nommez en un mot le vice présent dans V1, V2 puis V3 (« erreur », « dol » ou « violence »). Q4 : sanction commune de ces trois vices (deux mots). Q5 et Q6 : sélectionnez l’option exacte dans chaque menu.',
       example: 'Exemple voisin (Dapaong, non évalué) : un vendeur qui cache volontairement un accident diffère d’un malentendu de bonne foi entre acheteur et vendeur ou d’une signature extorquée sous menace.',
       success: 'Les trois vices (Q1 à Q3), la sanction (Q4), le titulaire de l’action (Q5) et la règle sur la lésion (Q6) sont validés.',
       hints: [
@@ -318,8 +321,10 @@ const exercises = [
       '[Question 2 — Le vice du consentement dans V2]\nA_COMPLETER\n\n' +
       '[Question 3 — Le vice du consentement dans V3]\nA_COMPLETER\n\n' +
       '[Question 4 — La sanction de ces trois vices]\nA_COMPLETER\n\n' +
-      '[Question 5 — Qui peut agir en nullité ?]\nA_COMPLETER\n\n' +
-      '[Question 6 — Effet automatique de la lésion (oui/non)]\nA_COMPLETER\n',
+      '[Question 5 — Qui peut agir en nullité ?]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Tout tiers intéressé', 'Seule la victime du vice', 'Le maire de la commune'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — Effet automatique de la lésion]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Trois cas à Dapaong : accident caché volontairement ; confusion de bonne foi ; menace calomnieuse.',
@@ -327,20 +332,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Le vice du consentement dans V1', stdin: 'q:1', expected: 'dol||le dol' },
+      { label: 'Question 1 — Le vice du consentement dans V1', stdin: 'q:1', expected: 'dol||le dol||un dol' },
       { label: 'Question 2 — Le vice du consentement dans V2', stdin: 'q:2', expected: 'erreur||l\'erreur||l erreur' },
-      { label: 'Question 3 — Le vice du consentement dans V3', stdin: 'q:3', expected: 'violence||la violence' },
-      { label: 'Question 4 — La sanction de ces trois vices', stdin: 'q:4', expected: 'nullite relative||la nullite relative' },
-      { label: 'Question 5 — Qui peut agir en nullité ?', stdin: 'q:5', expected: 'la victime||victime||seule la victime||la victime du vice' },
-      { label: 'Question 6 — Effet automatique de la lésion (oui/non)', stdin: 'q:6', expected: 'non' }
+      { label: 'Question 3 — Le vice du consentement dans V3', stdin: 'q:3', expected: 'violence||la violence||une violence' },
+      { label: 'Question 4 — La sanction de ces trois vices', stdin: 'q:4', expected: 'nullite relative||la nullite relative||une nullite relative' },
+      { label: 'Question 5 — Qui peut agir en nullité ?', stdin: 'q:5', expected: '2' },
+      { label: 'Question 6 — Effet automatique de la lésion', stdin: 'q:6', expected: 'Non' }
     ],
     solution:
       '[Question 1 — Le vice du consentement dans V1]\ndol\n\n' +
       '[Question 2 — Le vice du consentement dans V2]\nerreur\n\n' +
       '[Question 3 — Le vice du consentement dans V3]\nviolence\n\n' +
       '[Question 4 — La sanction de ces trois vices]\nnullite relative\n\n' +
-      '[Question 5 — Qui peut agir en nullité ?]\nla victime\n\n' +
-      '[Question 6 — Effet automatique de la lésion (oui/non)]\nnon',
+      '[Question 5 — Qui peut agir en nullité ?]\n2\n\n' +
+      '[Question 6 — Effet automatique de la lésion]\nNon',
     takeaway: 'V1 = dol (fraude volontaire) ; V2 = erreur (croyance fausse sans fraude) ; V3 = violence (contrainte morale). Sanction : nullité relative (seule la victime agit). La lésion n’est jamais automatique.'
   }),
 
@@ -359,7 +364,7 @@ const exercises = [
         'L1 — Mabo Déco s’était engagée par contrat à livrer 300 chaises le 10 juin 2025 pour un mariage à Lomé ; elle ne livre rien sans excuse ; le client loue en urgence pour 400 000 FCFA.\n' +
         'L2 — Le transporteur Sotraliv devait livrer des vivres à Cinkassé le 15 août 2025 ; des crues exceptionnelles non annoncées coupent la route pendant dix jours, rendant la livraison à date impossible.\n' +
         'L3 — Le 20 juillet 2025, le mur de clôture vétuste et mal entretenu de M. Tetteh s’effondre dans la cour voisine de Mme Dede à Tokoin et détruit son hangar à matériel ; aucun contrat ne lie les deux voisins (réparations estimées à 250 000 FCFA).',
-      expected: 'Q1 : nature de la responsabilité dans L1 (« contractuelle » ou « delictuelle »). Q2 : recours qui contraint le débiteur à accomplir ce qui était promis (deux mots). Q3 : après « imprévisible » et « irrésistible », nommez le troisième critère de la force majeure (un mot). Q4 : dans L2, Sotraliv est-il dispensé par la force majeure ? (oui/non). Q5 : nature de la responsabilité dans L3 (un mot). Q6 : outre le recours de Q2, quel recours pécuniaire le créancier de L1 peut-il demander ? (deux mots).',
+      expected: 'Q1 : nature de la responsabilité dans L1 (« contractuelle » ou « delictuelle »). Q2 : recours qui contraint le débiteur à accomplir ce qui était promis (deux mots). Q3 : après « imprévisible » et « irrésistible », nommez le troisième critère de la force majeure (un mot). Q4 et Q6 : sélectionnez l’option exacte dans chaque menu. Q5 : nature de la responsabilité dans L3 (un mot).',
       example: 'Exemple voisin (Kara / Kpalimé / Atakpamé, non évalué) : un traiteur lié par contrat répond de son manquement, un éboulement imprévu qui coupe toute voie libère le livreur, et un dommage causé entre inconnus s’examine hors contrat.',
       success: 'Les deux régimes de responsabilité (Q1, Q5), les deux recours (Q2, Q6), le troisième critère (Q3) et la dispense dans L2 (Q4) sont exacts.',
       hints: [
@@ -374,9 +379,11 @@ const exercises = [
       '[Question 1 — Nature de la responsabilité dans L1 (un mot)]\nA_COMPLETER\n\n' +
       '[Question 2 — Recours qui contraint le débiteur (deux mots)]\nA_COMPLETER\n\n' +
       '[Question 3 — Troisième critère de la force majeure (un mot)]\nA_COMPLETER\n\n' +
-      '[Question 4 — Sotraliv est-il dispensé dans L2 ? (oui/non)]\nA_COMPLETER\n\n' +
+      '[Question 4 — Sotraliv est-il dispensé dans L2 ?]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
       '[Question 5 — Nature de la responsabilité dans L3 (un mot)]\nA_COMPLETER\n\n' +
-      '[Question 6 — Recours pécuniaire du créancier (deux mots)]\nA_COMPLETER\n',
+      '[Question 6 — Recours pécuniaire du créancier]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Une peine d’emprisonnement', 'Des dommages-intérêts', 'Une abrogation du contrat'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Traiteur à Kara ; éboulement à Kpalimé ; étal renversé à Atakpamé.',
@@ -387,17 +394,17 @@ const exercises = [
       { label: 'Question 1 — Nature de la responsabilité dans L1 (un mot)', stdin: 'q:1', expected: 'contractuelle||responsabilite contractuelle||la responsabilite contractuelle' },
       { label: 'Question 2 — Recours qui contraint le débiteur (deux mots)', stdin: 'q:2', expected: 'execution forcee||l\'execution forcee||l execution forcee' },
       { label: 'Question 3 — Troisième critère de la force majeure (un mot)', stdin: 'q:3', expected: 'exterieur||exterieure||exteriorite||l\'exteriorite||l exteriorite' },
-      { label: 'Question 4 — Sotraliv est-il dispensé dans L2 ? (oui/non)', stdin: 'q:4', expected: 'oui' },
+      { label: 'Question 4 — Sotraliv est-il dispensé dans L2 ?', stdin: 'q:4', expected: 'Oui' },
       { label: 'Question 5 — Nature de la responsabilité dans L3 (un mot)', stdin: 'q:5', expected: 'delictuelle||responsabilite delictuelle||la responsabilite delictuelle' },
-      { label: 'Question 6 — Recours pécuniaire du créancier (deux mots)', stdin: 'q:6', expected: 'dommages-interets||dommages interets||des dommages-interets||des dommages et interets||dommages et interets' }
+      { label: 'Question 6 — Recours pécuniaire du créancier', stdin: 'q:6', expected: '2' }
     ],
     solution:
       '[Question 1 — Nature de la responsabilité dans L1 (un mot)]\ncontractuelle\n\n' +
       '[Question 2 — Recours qui contraint le débiteur (deux mots)]\nexecution forcee\n\n' +
       '[Question 3 — Troisième critère de la force majeure (un mot)]\nexterieur\n\n' +
-      '[Question 4 — Sotraliv est-il dispensé dans L2 ? (oui/non)]\noui\n\n' +
+      '[Question 4 — Sotraliv est-il dispensé dans L2 ?]\nOui\n\n' +
       '[Question 5 — Nature de la responsabilité dans L3 (un mot)]\ndelictuelle\n\n' +
-      '[Question 6 — Recours pécuniaire du créancier (deux mots)]\ndommages-interets',
+      '[Question 6 — Recours pécuniaire du créancier]\n2',
     takeaway: 'L1 : responsabilité contractuelle (exécution forcée et/ou dommages-intérêts). L2 : force majeure (imprévisible, irrésistible, extérieur → dispense). L3 : responsabilité délictuelle (sans contrat).'
   })
 ];

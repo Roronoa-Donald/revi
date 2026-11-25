@@ -85,14 +85,14 @@ const exercises = [
       ]
     },
     starter: grid('algo-c1-e5', 'Qu’affiche cet algorithme ?', [
-      { label: 'Deux textes', data: ['Écrire "Bonjour ", "Awa"', 'Saisissez l’affichage.'] },
-      { label: 'Un texte qui ressemble à un calcul', data: ['Écrire "2 + 3"', 'Saisissez l’affichage.'] },
-      { label: 'Un vrai calcul', data: ['Écrire 2 + 3', 'Saisissez l’affichage.'] }
+      { label: 'Deux textes', data: ['Écrire "Bonjour ", "Awa"', 'Saisissez exactement le texte affiché (sans guillemets).'] },
+      { label: 'Un texte qui ressemble à un calcul', data: ['Écrire "2 + 3"', 'Saisissez exactement le texte affiché (sans guillemets).'] },
+      { label: 'Un vrai calcul', data: ['Écrire 2 + 3', 'Saisissez l’affichage (le nombre seul).'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Pour Écrire "Salut ", "Tom", l’écran affiche : Salut Tom.', expected: 'Salut Tom' }],
     tests: [
-      { label: 'Deux textes', stdin: 'cas:1', expected: 'Bonjour Awa' },
-      { label: 'Texte qui ressemble à un calcul', stdin: 'cas:2', expected: '2 + 3' },
+      { label: 'Deux textes', stdin: 'cas:1', expected: 'Bonjour Awa', mode: 'exact' },
+      { label: 'Texte qui ressemble à un calcul', stdin: 'cas:2', expected: '2 + 3', mode: 'exact' },
       { label: 'Vrai calcul', stdin: 'cas:3', expected: '5' }
     ],
     solution: gridSolution(['Bonjour Awa', '2 + 3', '5']),
@@ -106,27 +106,29 @@ const exercises = [
     contract: {
       level: 'guidé',
       notions: ['kw.variables', 'concept.identificateur'],
-      format: 'Saisie de trace',
+      format: 'Saisie numérique séparée par variable',
       context: 'Une variable est une boîte nommée : la flèche ← range dans la boîte de gauche le résultat du calcul de droite. Vous suivez à la main la valeur des boîtes.',
-      given: 'Deux suites d’instructions, exécutées de haut en bas :\nCas 1 : a ← 5 ; puis b ← a + 2 ; puis a ← b × 2\nCas 2 : n ← 3 ; puis n ← n + 1 ; puis n ← n × n',
-      expected: 'Cas 1 : saisissez les valeurs finales de a puis de b, séparées par une espace. Cas 2 : saisissez la valeur finale de n.',
-      example: 'Pour x ← 2 puis y ← x × 3, les valeurs finales de x puis y sont : 2 6. Ce cas voisin n’est pas celui évalué.',
-      success: 'Cas 1 : deux nombres ; cas 2 : un nombre.',
+      given: 'Deux suites d’instructions, exécutées de haut en bas :\nSuite 1 (cas 1 et 2) : a ← 5 ; puis b ← a + 2 ; puis a ← b × 2\nSuite 2 (cas 3) : n ← 3 ; puis n ← n + 1 ; puis n ← n × n',
+      expected: 'Saisissez le nombre seul attendu dans chaque champ : d’abord a et b de la suite 1 (cas 1 et cas 2), puis n de la suite 2 (cas 3).',
+      example: 'Pour x ← 2 puis y ← x × 3, la valeur finale de x est 2 et celle de y est 6. Ce cas voisin n’est pas celui évalué.',
+      success: 'Trois champs numériques exacts (un nombre par variable).',
       hints: [
         'Exécutez une ligne à la fois et notez les boîtes après chaque ligne.',
         'Dans n ← n + 1, on lit d’abord n, on calcule, puis on range le résultat dans n : l’ancienne valeur est remplacée.'
       ]
     },
     starter: grid('algo-c1-e6', 'Que valent les variables ?', [
-      { label: 'Deux boîtes', data: ['a ← 5 ; b ← a + 2 ; a ← b × 2', 'Valeurs finales de a puis de b.'] },
-      { label: 'Une boîte qui se met à jour', data: ['n ← 3 ; n ← n + 1 ; n ← n × n', 'Valeur finale de n.'] }
+      { label: 'Suite 1 — valeur finale de a', data: ['a ← 5 ; b ← a + 2 ; a ← b × 2', 'Saisissez le nombre seul (valeur finale de a).'], widget: 'number' },
+      { label: 'Suite 1 — valeur finale de b', data: ['a ← 5 ; b ← a + 2 ; a ← b × 2', 'Saisissez le nombre seul (valeur finale de b).'], widget: 'number' },
+      { label: 'Suite 2 — valeur finale de n', data: ['n ← 3 ; n ← n + 1 ; n ← n × n', 'Saisissez le nombre seul (valeur finale de n).'], widget: 'number' }
     ]),
-    examples: [{ stdin: 'Pour x ← 2 puis y ← x × 3, les valeurs finales de x puis de y sont : 2 6.', expected: '2 6' }],
+    examples: [{ stdin: 'Pour x ← 2 puis y ← x × 3, valeur finale de x : 2.', expected: '2' }],
     tests: [
-      { label: 'Deux boîtes', stdin: 'cas:1', expected: '14 7' },
-      { label: 'Boîte mise à jour', stdin: 'cas:2', expected: '16' }
+      { label: 'Suite 1 : a', stdin: 'cas:1', expected: '14' },
+      { label: 'Suite 1 : b', stdin: 'cas:2', expected: '7' },
+      { label: 'Suite 2 : n', stdin: 'cas:3', expected: '16' }
     ],
-    solution: gridSolution(['14 7', '16']),
+    solution: gridSolution(['14', '7', '16']),
     takeaway: 'Une affectation remplace l’ancien contenu de la variable : pour suivre une boîte, on exécute ligne par ligne.'
   }),
 
@@ -227,29 +229,33 @@ const exercises = [
     contract: {
       level: 'semi-guidé',
       notions: ['concept.trace', 'concept.permutation', 'kw.variables', 'kw.lire'],
-      format: 'Saisie de trace',
+      format: 'Saisie numérique séparée par variable',
       context: 'Pour permuter le contenu de deux boîtes, il faut en garder une copie : sans cela, une valeur est perdue. La table de trace le montre.',
-      given: 'Trois suites d’instructions :\nCas 1 : a ← 4 ; b ← 9 ; a ← b ; b ← a\nCas 2 : a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp\nCas 3 : Lire a (l’utilisateur saisit 4) ; Lire b (il saisit 7) ; somme ← a + b ; double ← somme × 2',
-      expected: 'Cas 1 : valeurs finales de a puis de b. Cas 2 : valeurs finales de a puis de b. Cas 3 : valeur finale de double. Séparez les nombres par une espace.',
-      example: 'Pour x ← 1 ; y ← 2 ; x ← y, les valeurs finales de x puis y sont : 2 2. Ce cas voisin n’est pas celui évalué.',
-      success: 'Cas 1 : deux nombres égaux ; cas 2 : les deux valeurs permutées ; cas 3 : un nombre.',
+      given: 'Trois suites d’instructions :\nSuite 1 (cas 1 et 2, sans copie) : a ← 4 ; b ← 9 ; a ← b ; b ← a\nSuite 2 (cas 3 et 4, avec copie) : a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp\nSuite 3 (cas 5, valeurs lues) : Lire a (l’utilisateur saisit 4) ; Lire b (il saisit 7) ; somme ← a + b ; double ← somme × 2',
+      expected: 'Saisissez le nombre seul dans chacun des cinq champs : a puis b pour la permutation sans copie (cas 1 et 2), a puis b pour la permutation avec copie (cas 3 et 4), puis double (cas 5).',
+      example: 'Pour x ← 1 ; y ← 2 ; x ← y, la valeur finale de x est 2 et celle de y est 2. Ce cas voisin n’est pas celui évalué.',
+      success: 'Cinq champs numériques exacts (un nombre par variable demandée).',
       hints: [
         'Faites une table : une colonne par variable, une ligne par instruction.',
         'Dans a ← b, la valeur de a est remplacée : que contient alors a quand on exécute b ← a ?'
       ]
     },
-    starter: grid('algo-c1-e7', 'Table de trace', [
-      { label: 'Permutation sans copie', data: ['a ← 4 ; b ← 9 ; a ← b ; b ← a', 'Valeurs finales de a puis de b.'] },
-      { label: 'Permutation avec copie', data: ['a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp', 'Valeurs finales de a puis de b.'] },
-      { label: 'Avec des valeurs lues', data: ['Lire a (4) ; Lire b (7) ; somme ← a + b ; double ← somme × 2', 'Valeur finale de double.'] }
+    starter: grid('algo-c1-e7', 'Table de trace : une permutation qui échoue', [
+      { label: 'Permutation sans copie — valeur finale de a', data: ['a ← 4 ; b ← 9 ; a ← b ; b ← a', 'Saisissez le nombre seul (valeur finale de a).'], widget: 'number' },
+      { label: 'Permutation sans copie — valeur finale de b', data: ['a ← 4 ; b ← 9 ; a ← b ; b ← a', 'Saisissez le nombre seul (valeur finale de b).'], widget: 'number' },
+      { label: 'Permutation avec copie — valeur finale de a', data: ['a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp', 'Saisissez le nombre seul (valeur finale de a).'], widget: 'number' },
+      { label: 'Permutation avec copie — valeur finale de b', data: ['a ← 4 ; b ← 9 ; tmp ← a ; a ← b ; b ← tmp', 'Saisissez le nombre seul (valeur finale de b).'], widget: 'number' },
+      { label: 'Avec des valeurs lues — valeur finale de double', data: ['Lire a (4) ; Lire b (7) ; somme ← a + b ; double ← somme × 2', 'Saisissez le nombre seul (valeur finale de double).'], widget: 'number' }
     ]),
-    examples: [{ stdin: 'Pour x ← 1 ; y ← 2 ; x ← y, les valeurs finales de x puis de y sont : 2 2.', expected: '2 2' }],
+    examples: [{ stdin: 'Pour x ← 1 ; y ← 2 ; x ← y, valeur finale de x : 2.', expected: '2' }],
     tests: [
-      { label: 'Permutation sans copie', stdin: 'cas:1', expected: '9 9' },
-      { label: 'Permutation avec copie', stdin: 'cas:2', expected: '9 4' },
-      { label: 'Valeurs lues', stdin: 'cas:3', expected: '22' }
+      { label: 'Permutation sans copie : a', stdin: 'cas:1', expected: '9' },
+      { label: 'Permutation sans copie : b', stdin: 'cas:2', expected: '9' },
+      { label: 'Permutation avec copie : a', stdin: 'cas:3', expected: '9' },
+      { label: 'Permutation avec copie : b', stdin: 'cas:4', expected: '4' },
+      { label: 'Valeurs lues : double', stdin: 'cas:5', expected: '22' }
     ],
-    solution: gridSolution(['9 9', '9 4', '22']),
+    solution: gridSolution(['9', '9', '9', '4', '22']),
     takeaway: 'Sans copie préalable, une affectation écrase une valeur dont on avait encore besoin : la table de trace le révèle.'
   }),
 
@@ -291,27 +297,35 @@ const exercises = [
     contract: {
       level: 'autonome',
       notions: ['concept.trace', 'kw.variables', 'kw.lire'],
-      format: 'Saisie de trace',
+      format: 'Saisie numérique séparée par variable',
       context: 'Un collègue vous donne deux algorithmes sans leur résultat. Vous construisez la table de trace pour le trouver, sans exécuter de machine.',
-      given: 'Deux algorithmes avec leurs valeurs lues :\nCas 1 : Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y\nCas 2 : Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a',
-      expected: 'Cas 1 : valeurs finales de x, y puis z. Cas 2 : valeurs finales de a, b puis c. Séparez les nombres par une espace.',
-      example: 'Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, les valeurs finales de p puis q sont : 8 4. Ce cas voisin n’est pas celui évalué.',
-      success: 'Deux réponses de trois nombres chacune.',
+      given: 'Deux algorithmes avec leurs valeurs lues :\nSuite 1 (cas 1 à 3) : Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y\nSuite 2 (cas 4 à 6) : Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a',
+      expected: 'Saisissez le nombre seul dans chacun des six champs : x, y, z pour la suite 1 (cas 1 à 3), puis a, b, c pour la suite 2 (cas 4 à 6).',
+      example: 'Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, la valeur finale de p est 8 et celle de q est 4. Ce cas voisin n’est pas celui évalué.',
+      success: 'Six champs numériques exacts (un nombre par variable).',
       hints: [
         'Une colonne par variable, une ligne par instruction ; une variable non encore affectée se note ?.',
         'Dans x ← y − 5, on utilise la valeur de y calculée à la ligne précédente.'
       ]
     },
     starter: grid('algo-c1-e9', 'Reconstituer une table de trace', [
-      { label: 'Trois variables', data: ['Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y', 'Valeurs finales de x, y puis z.'] },
-      { label: 'Une rotation', data: ['Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a', 'Valeurs finales de a, b puis c.'] }
+      { label: 'Suite 1 — valeur finale de x', data: ['Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y', 'Saisissez le nombre seul (valeur finale de x).'], widget: 'number' },
+      { label: 'Suite 1 — valeur finale de y', data: ['Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y', 'Saisissez le nombre seul (valeur finale de y).'], widget: 'number' },
+      { label: 'Suite 1 — valeur finale de z', data: ['Lire x (6) ; y ← x × x ; x ← y − 5 ; z ← x + y', 'Saisissez le nombre seul (valeur finale de z).'], widget: 'number' },
+      { label: 'Suite 2 — valeur finale de a', data: ['Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a', 'Saisissez le nombre seul (valeur finale de a).'], widget: 'number' },
+      { label: 'Suite 2 — valeur finale de b', data: ['Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a', 'Saisissez le nombre seul (valeur finale de b).'], widget: 'number' },
+      { label: 'Suite 2 — valeur finale de c', data: ['Lire a (2) ; Lire b (5) ; c ← a ; a ← b ; b ← c + a', 'Saisissez le nombre seul (valeur finale de c).'], widget: 'number' }
     ]),
-    examples: [{ stdin: 'Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, les valeurs finales de p puis de q sont : 8 4.', expected: '8 4' }],
+    examples: [{ stdin: 'Pour Lire p (3) ; q ← p + 1 ; p ← q × 2, valeur finale de p : 8.', expected: '8' }],
     tests: [
-      { label: 'Trois variables', stdin: 'cas:1', expected: '31 36 67' },
-      { label: 'Rotation', stdin: 'cas:2', expected: '5 7 2' }
+      { label: 'Suite 1 : x', stdin: 'cas:1', expected: '31' },
+      { label: 'Suite 1 : y', stdin: 'cas:2', expected: '36' },
+      { label: 'Suite 1 : z', stdin: 'cas:3', expected: '67' },
+      { label: 'Suite 2 : a', stdin: 'cas:4', expected: '5' },
+      { label: 'Suite 2 : b', stdin: 'cas:5', expected: '7' },
+      { label: 'Suite 2 : c', stdin: 'cas:6', expected: '2' }
     ],
-    solution: gridSolution(['31 36 67', '5 7 2']),
+    solution: gridSolution(['31', '36', '67', '5', '7', '2']),
     takeaway: 'Une table de trace, une colonne par variable et une ligne par instruction, donne le résultat sans machine.'
   })
 ];

@@ -252,12 +252,12 @@ const exercises = [
     contract: {
       level: 'semi-guidé',
       notions: ['concept.passive-active', 'concept.frequences-veille'],
-      format: 'Saisie structurée contrôlée',
+      format: 'Grille de menus fermés et champ numérique',
       context: 'Trois collègues décrivent leur manière de veiller. Vous devez qualifier chaque pratique avec les libellés exacts du support (p. 8–11).',
       given: 'Cas 1 : Nadia lit chaque vendredi des articles généraux sur la culture numérique, sans objectif défini ni tri.\nCas 2 : Un binôme utilise des outils dédiés pour produire un dossier daté sur les bases de données graphes avant un appel d’offres.\nCas 3 : Un chef de projet demande « une veille passive ponctuelle et exhaustive sur toute la robotique ».',
-      expected: 'Cas 1 : écrivez exactement `passive - périodique` ou `active - périodique` ou `passive - ponctuelle`.\nCas 2 : écrivez exactement `active - ponctuelle` ou `passive - ponctuelle` ou `active - permanente`.\nCas 3 : écrivez le nombre d’erreurs de principe contenues dans cette demande (`1`, `2` ou `3`) selon les pages 8 et 11.',
-      example: 'Exemple voisin (non évalué) : un salarié qui parcourt au fil de l’eau des flux généraux sans objectif mène une pratique `passive - permanente`.',
-      success: 'Trois réponses exactes conformes aux formats demandés (un empilement de mots-clés est refusé).',
+      expected: 'Cas 1 et Cas 2 : choisissez la qualification exacte (posture et fréquence) dans la liste proposée.\nCas 3 : saisissez le nombre seul d’erreurs de principe contenues dans cette demande selon les pages 8 et 11.',
+      example: 'Exemple voisin (non évalué) : un salarié qui parcourt au fil de l’eau des flux généraux sans objectif mène une veille passive et permanente ; une demande cohérente comporte 0 contradiction.',
+      success: 'Deux choix exacts (cas 1 et 2) et le nombre exact de contradictions au cas 3.',
       hints: [
         'Cas 1 : aucun objectif défini et rendez-vous chaque vendredi renvoient à deux caractéristiques précises des pages 8 et 9.',
         'Cas 2 : un travail en binôme avec outils pour un dossier daté combine une posture et une fréquence uniques.',
@@ -265,17 +265,47 @@ const exercises = [
       ]
     },
     starter: grid('vt3-c1-e7', 'Audit de trois pratiques', [
-      { label: 'Pratique de Nadia (chaque vendredi, général, sans objectif)', data: ['Répondez sous la forme `posture - fréquence` (ex. `passive - permanente`).'] },
-      { label: 'Dossier daté en binôme avant appel d’offres', data: ['Répondez sous la forme `posture - fréquence`.'] },
-      { label: 'Nombre de contradictions dans « veille passive ponctuelle et exhaustive »', data: ['Indiquez uniquement le chiffre (`1`, `2` ou `3`) d’après les pages 8 et 11.'] }
+      {
+        label: 'Pratique de Nadia (chaque vendredi, général, sans objectif)',
+        data: ['Choisissez la posture et la fréquence correspondant à cette pratique (p. 8–9).'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille active et périodique',
+            'Veille passive et périodique',
+            'Veille passive et permanente',
+            'Veille active et ponctuelle'
+          ]
+        })
+      },
+      {
+        label: 'Dossier daté en binôme avant appel d’offres',
+        data: ['Choisissez la posture et la fréquence correspondant à cette mission datée (p. 8–11).'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille passive et ponctuelle',
+            'Veille active et permanente',
+            'Veille active et ponctuelle',
+            'Veille passive et périodique'
+          ]
+        })
+      },
+      {
+        label: 'Nombre de contradictions dans « veille passive ponctuelle et exhaustive »',
+        data: ['Saisissez le nombre seul de contradictions (1, 2 ou 3) d’après les pages 8 et 11.'],
+        widget: 'number'
+      }
     ]),
-    examples: [{ stdin: 'Lecture générale continue sans objectif', expected: 'passive - permanente' }],
+    examples: [{ stdin: 'Lecture générale continue sans objectif', expected: 'Veille passive et permanente' }],
     tests: [
-      { label: 'Pratique de Nadia', stdin: 'cas:1', expected: 'passive - périodique||passive - periodique' },
-      { label: 'Dossier avant appel d’offres', stdin: 'cas:2', expected: 'active - ponctuelle' },
+      { label: 'Pratique de Nadia', stdin: 'cas:1', expected: '2' },
+      { label: 'Dossier avant appel d’offres', stdin: 'cas:2', expected: '3' },
       { label: 'Contradictions de la demande', stdin: 'cas:3', expected: '2', mode: 'exact' }
     ],
-    solution: gridSolution(['passive - périodique', 'active - ponctuelle', '2']),
+    solution: gridSolution(['2', '3', '2']),
     takeaway: 'Une veille passive ne peut être ni ponctuelle (non conjoncturelle, p. 8 et 11) ni exhaustive (p. 8).'
   }),
 
@@ -288,34 +318,69 @@ const exercises = [
     contract: {
       level: 'autonome',
       notions: ['concept.frequences-veille', 'concept.types-sectoriels'],
-      format: 'Saisie structurée autonome',
+      format: 'Grille de cadrage (menus fermés)',
       context: 'La société FrigoRoute transporte des produits frais en Europe. Elle doit répondre à trois besoins distincts sans confondre les types de veille ni les fréquences.',
       given: 'Besoin A : repérer sans délai tout signal faible sur les pannes de capteurs thermiques connectés et les nouvelles technologies de froid afin d’anticiper les ruptures.\nBesoin B : réaliser avant juin un état des lieux complet des tarifs et nouveaux dépôts des trois rivaux directs pour anticiper leur offensive estivale.\nBesoin C : suivre chaque trimestre les enquêtes sur les attentes écologiques des consommateurs afin d’anticiper les prochaines exigences du marché.',
-      expected: 'Pour chaque besoin, saisissez exactement `type | fréquence | dimension` en utilisant les termes du support (ex. `commerciale | périodique | réactive`).',
-      example: 'Exemple voisin (non évalué) : anticiper la révision mensuelle d’un fournisseur d’emballages se note `commerciale | périodique | proactive`.',
-      success: 'Trois triplets exacts (`type | fréquence | dimension`), sans mot superflu.',
+      expected: 'Pour chaque besoin, sélectionnez dans la liste le triplet exact (type — fréquence — dimension) conforme aux pages 9, 12 et 13.',
+      example: 'Exemple voisin (non évalué) : anticiper la révision mensuelle d’un fournisseur d’emballages correspond au triplet « Veille commerciale — périodique — proactive ».',
+      success: 'Trois triplets exacts sélectionnés dans les menus.',
       hints: [
         'Pour chaque besoin, identifiez séparément les trois axes : cible (type p. 12–13), rythme (fréquence p. 9), anticipation ou réaction (dimension p. 12).',
         'Besoin A : capteurs et technologies + signaux faibles en continu ; Besoin B : tarifs de rivaux + état des lieux daté avant l’été ; Besoin C : attentes écologiques des consommateurs + rythme trimestriel anticipateur.',
-        'Respectez strictement le séparateur `|` entre les trois mots (un par axe).'
+        'Comparez chaque option sur les trois axes simultanément pour écarter celles qui confondent la cible, le rythme ou la dimension.'
       ]
     },
-    starter: grid('vt3-c1-e8', 'Cadrage FrigoRoute (type | fréquence | dimension)', [
-      { label: 'Besoin A — anticiper via signaux faibles sur capteurs et froid connecté', data: ['Format attendu : `type | fréquence | dimension` (ex. `commerciale | périodique | réactive`).'] },
-      { label: 'Besoin B — état des lieux daté des tarifs et dépôts des rivaux pour anticiper leur offensive', data: ['Format attendu : `type | fréquence | dimension`.'] },
-      { label: 'Besoin C — enquêtes trimestrielles sur les attentes écologiques pour anticiper le marché', data: ['Format attendu : `type | fréquence | dimension`.'] }
+    starter: grid('vt3-c1-e8', 'Cadrage FrigoRoute (type — fréquence — dimension)', [
+      {
+        label: 'Besoin A — anticiper via signaux faibles sur capteurs et froid connecté',
+        data: ['Choisissez le triplet (type — fréquence — dimension) conforme au besoin A.'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille commerciale — périodique — proactive',
+            'Veille technologique — permanente — proactive',
+            'Veille technologique — ponctuelle — réactive',
+            'Veille concurrentielle — permanente — proactive'
+          ]
+        })
+      },
+      {
+        label: 'Besoin B — état des lieux daté des tarifs et dépôts des rivaux pour anticiper leur offensive',
+        data: ['Choisissez le triplet (type — fréquence — dimension) conforme au besoin B.'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille concurrentielle — ponctuelle — proactive',
+            'Veille commerciale — ponctuelle — proactive',
+            'Veille concurrentielle — permanente — réactive',
+            'Veille concurrentielle — périodique — proactive'
+          ]
+        })
+      },
+      {
+        label: 'Besoin C — enquêtes trimestrielles sur les attentes écologiques pour anticiper le marché',
+        data: ['Choisissez le triplet (type — fréquence — dimension) conforme au besoin C.'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille juridique ou réglementaire — périodique — proactive',
+            'Veille sociétale — ponctuelle — réactive',
+            'Veille sociétale — périodique — proactive',
+            'Veille commerciale — permanente — proactive'
+          ]
+        })
+      }
     ]),
-    examples: [{ stdin: 'Suivi mensuel fournisseur pour anticiper une hausse', expected: 'commerciale | périodique | proactive' }],
+    examples: [{ stdin: 'Suivi mensuel fournisseur pour anticiper une hausse', expected: 'Veille commerciale — périodique — proactive' }],
     tests: [
-      { label: 'Besoin A (FrigoRoute)', stdin: 'cas:1', expected: 'technologique | permanente | proactive||veille technologique | veille permanente | proactive' },
-      { label: 'Besoin B (FrigoRoute)', stdin: 'cas:2', expected: 'concurrentielle | ponctuelle | proactive||veille concurrentielle | veille ponctuelle | proactive' },
-      { label: 'Besoin C (FrigoRoute)', stdin: 'cas:3', expected: 'sociétale | périodique | proactive||societale | periodique | proactive||veille sociétale | veille périodique | proactive' }
+      { label: 'Besoin A (FrigoRoute)', stdin: 'cas:1', expected: '2' },
+      { label: 'Besoin B (FrigoRoute)', stdin: 'cas:2', expected: '1' },
+      { label: 'Besoin C (FrigoRoute)', stdin: 'cas:3', expected: '3' }
     ],
-    solution: gridSolution([
-      'technologique | permanente | proactive',
-      'concurrentielle | ponctuelle | proactive',
-      'sociétale | périodique | proactive'
-    ]),
+    solution: gridSolution(['2', '1', '3']),
     takeaway: 'Cadrer un besoin de veille consiste à croiser sans ambiguïté son type sectoriel, sa fréquence et sa dimension (réactive ou proactive).'
   }),
 
@@ -328,12 +393,12 @@ const exercises = [
     contract: {
       level: 'autonome',
       notions: ['concept.definition-veille', 'concept.passive-active', 'concept.types-sectoriels'],
-      format: 'Diagnostic autonome (menus et saisie structurée)',
+      format: 'Diagnostic autonome (menus fermés)',
       context: 'Lors d’une réunion de direction dans un éditeur de jeux éducatifs, trois affirmations erronées circulent. Vous devez identifier précisément ce qui contredit le support (p. 4–13).',
       given: 'Affirmation 1 : « La veille technologique ne regarde que les aspects techniques ; son impact financier ou commercial n’en fait pas partie. »\nAffirmation 2 : « Surveiller nos fournisseurs de serveurs et nos prospects relève de la veille concurrentielle. »\nAffirmation 3 : « Une veille active doit forcément être menée par une grande équipe, jamais par une personne seule. »',
-      expected: 'Cas 1 et Cas 3 : choisissez la réfutation fondée sur le support. Cas 2 : saisissez le nom exact du type de veille réellement concerné (deux mots : `veille ...`).',
+      expected: 'Pour chaque affirmation, sélectionnez dans la liste la réfutation ou la qualification exacte fondée sur le support (p. 8–13).',
       example: 'Exemple voisin (non évalué) : affirmer que la veille ne sert pas aux décisions stratégiques contredit directement la page 5.',
-      success: 'Deux réfutations exactes (cas 1 et 3) et la qualification exacte au cas 2.',
+      success: 'Trois choix exacts : deux réfutations argumentées (cas 1 et 3) et le type de veille exact au cas 2.',
       hints: [
         'Relisez la définition complète de la veille technologique en page 12 : quels impacts inclut-elle ?',
         'En page 13, quel type de veille cite explicitement les clients, les prospects et les fournisseurs ?',
@@ -356,7 +421,17 @@ const exercises = [
       },
       {
         label: 'Corriger l’affirmation 2 (clients, prospects et fournisseurs, p. 13)',
-        data: ['Quel type de veille sectorielle surveille les clients, les prospects et les fournisseurs ? Écrivez exactement `veille ...` (deux mots).']
+        data: ['Quel type de veille sectorielle surveille les clients, les prospects et les fournisseurs ?'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            'Veille technologique',
+            'Veille juridique ou réglementaire',
+            'Veille commerciale',
+            'Veille sociétale'
+          ]
+        })
       },
       {
         label: 'Réfuter l’affirmation 3 (organisation de la veille active, p. 8)',
@@ -375,10 +450,10 @@ const exercises = [
     examples: [{ stdin: 'Correction d’une confusion entre types', expected: 'veille juridique' }],
     tests: [
       { label: 'Périmètre de la veille technologique', stdin: 'cas:1', expected: '1' },
-      { label: 'Type de veille clients/prospects/fournisseurs', stdin: 'cas:2', expected: 'veille commerciale||commerciale' },
+      { label: 'Type de veille clients/prospects/fournisseurs', stdin: 'cas:2', expected: '3' },
       { label: 'Organisation de la veille active', stdin: 'cas:3', expected: '2' }
     ],
-    solution: gridSolution(['1', 'veille commerciale', '2']),
+    solution: gridSolution(['1', '3', '2']),
     takeaway: 'La veille technologique intègre l’impact économique, commercial et financier (p. 12) ; la veille active se mène en équipe ou individuellement (p. 8).'
   })
 ];

@@ -1317,9 +1317,13 @@
           '</div>';
       }
 
-      var inputField = '<textarea id="' + inputId + '" class="lab__case-input lab__case-input--multi" data-case-idx="' + i + '" ' +
-        'aria-describedby="' + helpId + '" placeholder="Votre réponse…" rows="3" spellcheck="false">' +
-        '\n' + esc(c.value || '') + '</textarea>';
+      var isNumberWidget = Boolean(c.widgetLine && /^@widget:number(?:\s|$)/.test(c.widgetLine));
+      var inputField = isNumberWidget
+        ? '<input type="number" step="any" inputmode="decimal" id="' + inputId + '" class="lab__case-input lab__case-input--number" data-case-idx="' + i + '" ' +
+          'aria-describedby="' + helpId + '" placeholder="Le nombre seul…" value="' + esc(c.value || '') + '">'
+        : '<textarea id="' + inputId + '" class="lab__case-input lab__case-input--multi" data-case-idx="' + i + '" ' +
+          'aria-describedby="' + helpId + '" placeholder="Votre réponse…" rows="3" spellcheck="false">' +
+          '\n' + esc(c.value || '') + '</textarea>';
 
       html +=
         '<div class="lab__case" data-case-index="' + c.index + '">' +
@@ -1359,11 +1363,11 @@
 
     // Composants sans code (W0.7) : ordre, association, menu fermé. Le champ texte reste la source de vérité
     // (repli si le script est absent) ; la correction serveur est inchangée.
-    if (this.analyseCases.some(function (c) { return c.widgetLine; })) {
+    if (this.analyseCases.some(function (c) { return c.widgetLine && !/^@widget:number(?:\s|$)/.test(c.widgetLine); })) {
       loadScript('/assets/js/lab-widgets.js').then(function () {
         if (!window.LabWidgets) return;
         self.analyseCases.forEach(function (c, idx) {
-          if (!c.widgetLine) return;
+          if (!c.widgetLine || /^@widget:number(?:\s|$)/.test(c.widgetLine)) return;
           var directive = window.LabWidgets.parseDirective(c.widgetLine);
           var field = self.editorWrap.querySelector('.lab__case-input[data-case-idx="' + idx + '"]');
           if (!directive || directive.error || !field) return;

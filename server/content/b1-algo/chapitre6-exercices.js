@@ -327,11 +327,11 @@ Fin
     contract: {
       level: 'semi-guidé',
       notions: ['concept.tri-selection', 'kw.echanger'],
-      format: 'Saisie de trace',
+      format: 'Champ numérique et menus fermés',
       context: 'Avant d’écrire le tri par sélection complet, vous suivez à la main l’état du tableau T[1..4] = [6, 5, 2, 1] lors des deux premières passes.',
-      given: 'Tableau de départ T[1..4] = [6, 5, 2, 1] :\nCas 1 : indice imin du minimum trouvé lors de la passe 1 (depart = 1).\nCas 2 : contenu complet du tableau après l’échange de la passe 1 (4 entiers séparés par une espace).\nCas 3 : contenu complet du tableau après la passe 2 (depart = 2, 4 entiers séparés par une espace).',
-      expected: 'Cas 1 : un entier entre 1 et 4. Cas 2 et 3 : quatre entiers séparés par une espace.',
-      example: 'Sur [4, 1, 3], la passe 1 trouve le minimum 1 à l’indice 2 et échange T[1] et T[2], donnant 1 4 3. Ce cas voisin n’est pas celui évalué.',
+      given: 'Tableau de départ T[1..4] = [6, 5, 2, 1] :\nCas 1 : indice imin du minimum trouvé lors de la passe 1 (depart = 1).\nCas 2 : contenu complet du tableau après l’échange de la passe 1.\nCas 3 : contenu complet du tableau après la passe 2 (depart = 2).',
+      expected: 'Cas 1 : saisissez le nombre seul (entre 1 et 4). Cas 2 et Cas 3 : choisissez l’état du tableau dans la liste.',
+      example: 'Sur [4, 1, 3], la passe 1 trouve le minimum 1 à l’indice 2 et échange T[1] et T[2], donnant [1, 4, 3]. Ce cas voisin n’est pas celui évalué.',
       success: 'L’indice imin exact et les deux états successifs du tableau.',
       hints: [
         'Passe 1 : parcourez les indices de 1 à 4 pour repérer l’indice imin du plus petit élément, puis échangez T[1] et T[imin].',
@@ -339,17 +339,43 @@ Fin
       ]
     },
     starter: grid('algo-c6-e8', 'Trace du tri par sélection', [
-      { label: 'Passe 1 : indice imin du minimum dans [6, 5, 2, 1]', data: ['Indice (entre 1 et 4) :'], widget: 'number' },
-      { label: 'Tableau après échange de la passe 1', data: ['Quatre entiers séparés par une espace :'], widget: 'text' },
-      { label: 'Tableau après la passe 2 (depart = 2)', data: ['Quatre entiers séparés par une espace :'], widget: 'text' }
+      { label: 'Passe 1 : indice imin du minimum dans [6, 5, 2, 1]', data: ['Saisissez le nombre seul (entre 1 et 4) :'], widget: 'number' },
+      {
+        label: 'Tableau après échange de la passe 1',
+        data: ['Choisissez l’état du tableau après échange de T[1] et T[imin] :'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            '[1, 6, 5, 2]',
+            '[1, 5, 2, 6]',
+            '[5, 6, 2, 1]',
+            '[1, 2, 5, 6]'
+          ]
+        })
+      },
+      {
+        label: 'Tableau après la passe 2 (depart = 2)',
+        data: ['Choisissez l’état du tableau après la passe 2 :'],
+        widget: 'select ' + JSON.stringify({
+          value: 'index',
+          placeholder: 'Choisir…',
+          options: [
+            '[1, 5, 2, 6]',
+            '[1, 2, 6, 5]',
+            '[1, 2, 5, 6]',
+            '[2, 1, 5, 6]'
+          ]
+        })
+      }
     ]),
-    examples: [{ stdin: 'Sur [4, 1, 3], après la passe 1 : 1 4 3.', expected: '1 4 3' }],
+    examples: [{ stdin: 'Sur [4, 1, 3], après la passe 1 : [1, 4, 3].', expected: '[1, 4, 3]' }],
     tests: [
       { label: 'Indice imin passe 1', stdin: 'cas:1', expected: '4', mode: 'exact' },
-      { label: 'État après passe 1', stdin: 'cas:2', expected: '1 5 2 6', mode: 'exact' },
-      { label: 'État après passe 2', stdin: 'cas:3', expected: '1 2 5 6', mode: 'exact' }
+      { label: 'État après passe 1', stdin: 'cas:2', expected: '2' },
+      { label: 'État après passe 2', stdin: 'cas:3', expected: '3' }
     ],
-    solution: gridSolution(['4', '1 5 2 6', '1 2 5 6']),
+    solution: gridSolution(['4', '2', '3']),
     takeaway: 'À chaque passe depart, le tri par sélection place définitivement le minimum de [depart..n] en T[depart] par un seul échange.'
   }),
 

@@ -1,3 +1,3 @@
-# À faire
+# À faire — corrections décidées par le propriétaire
 
-*(Toutes les corrections demandées avant `b3-veille` ont été traitées, vérifiées et commitées sur `vague-0`.)*
+Aucune correction en attente (les 3 points précédents ont été traités, vérifiés et commités sur `vague-0`).

@@ -171,7 +171,7 @@ const exercises = [
     examples: [{ stdin: 'Si l’on demandait l’identifiant numérique rattaché à chaque action : UID.', expected: 'UID' }],
     tests: [
       { label: 'Association des trois principes', stdin: 'cas:1', expected: '1=3 2=1 3=4' },
-      { label: 'Compte dédié au service web', stdin: 'cas:2', expected: 'www-data' },
+      { label: 'Compte dédié au service web', stdin: 'cas:2', expected: 'www-data||compte www-data||utilisateur www-data' },
       { label: 'Sources de journaux', stdin: 'cas:3', expected: '2' }
     ],
     solution: gridSolution(['1=3 2=1 3=4', 'www-data', '2']),
@@ -217,11 +217,13 @@ const exercises = [
       },
       {
         label: 'Nombre de champs dans /etc/passwd',
-        data: ['Combien de champs séparés par des deux-points compte une ligne de /etc/passwd ?']
+        data: ['Combien de champs séparés par des deux-points compte une ligne de /etc/passwd ? Saisissez le nombre seul.'],
+        widget: 'number'
       },
       {
         label: 'Nombre de champs dans /etc/shadow',
-        data: ['Combien de champs séparés par des deux-points compte une ligne de /etc/shadow ?']
+        data: ['Combien de champs séparés par des deux-points compte une ligne de /etc/shadow ? Saisissez le nombre seul.'],
+        widget: 'number'
       },
       {
         label: 'Effet du « ! » dans /etc/shadow',
@@ -491,7 +493,7 @@ const exercises = [
     tests: [
       { label: 'Cause du refus groupdel', stdin: 'cas:1', expected: '2' },
       { label: 'Effet de -G sans -a', stdin: 'cas:2', expected: '3' },
-      { label: 'Option combinée d’ajout', stdin: 'cas:3', expected: '-aG' }
+      { label: 'Option combinée d’ajout', stdin: 'cas:3', expected: '-aG||-Ga||-a -G||-G -a' }
     ],
     solution: gridSolution(['2', '3', '-aG']),
     takeaway: 'groupdel refuse de supprimer un groupe dont un utilisateur dépend encore comme groupe primaire, et usermod -G sans -a écrase tous les groupes secondaires existants.'

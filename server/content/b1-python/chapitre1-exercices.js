@@ -84,9 +84,9 @@ const exercises = [
       ]
     },
     starter: grid('py-c1-e5', 'Opérateurs /, // et %', [
-      { label: '19 // 6', data: ['Valeur entière renvoyée par Python :'], widget: 'text' },
-      { label: '19 % 6', data: ['Reste entier renvoyé par Python :'], widget: 'text' },
-      { label: '-5 // 2', data: ['Quotient plancher entier :'], widget: 'text' },
+      { label: '19 // 6', data: ['Valeur entière renvoyée par Python (le nombre seul) :'], widget: 'number' },
+      { label: '19 % 6', data: ['Reste entier renvoyé par Python (le nombre seul) :'], widget: 'number' },
+      { label: '-5 // 2', data: ['Quotient plancher entier (le nombre seul) :'], widget: 'number' },
       { label: '9.0 // 2', data: ['Résultat exact avec le bon type :'], widget: 'text' },
       { label: '8 / 2', data: ['Résultat exact de la division décimale :'], widget: 'text' }
     ]),

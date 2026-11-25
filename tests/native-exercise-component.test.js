@@ -157,31 +157,39 @@ test('Moteur de correction : fraction réduite exigée pour la probabilité', as
   }
 });
 
-test('Moteur de correction : tolérance disciplinaire (insensibilité à la casse)', async () => {
+test('Moteur de correction : dr-c1-e1 (widgets fermés) et tolérance disciplinaire (insensibilité à la casse)', async () => {
   const ex = exercises.getExercise('dr-c1-e1');
   assert.ok(ex, 'dr-c1-e1 doit exister');
 
-  // Soumission avec majuscules (Vague 2 b1-droit Ch.1 : remplacement de la typo « arrrete » et des notions Ch.2 « decret »/« coutume » par des notions enseignées au Ch.1 ; invariant de tolérance à la casse inchangé).
+  // Motif écrit (A_FAIRE 2026-11-24) : dr-c1-e1 a été converti en widgets fermés (select + assoc) pour éliminer la saisie multiligne multi-axes ;
+  // on vérifie d'abord la réussite 3/3 de dr-c1-e1 puis, à l'identique, l'invariant d'insensibilité à la casse du moteur analyse.
+  const closedReport = await runTests(ex, ex.solution, {
+    execute: async ({ code, stdin }) => {
+      const res = await localRunner.runAnalyse(code, stdin);
+      return { ok: true, status: 'success', stdout: res.data.stdout, stderr: '' };
+    }
+  });
+  assert.strictEqual(closedReport.ok, true);
+  assert.strictEqual(closedReport.passed, 3);
+  assert.strictEqual(closedReport.total, 3);
+
+  const caseInsensitiveEx = {
+    id: 'test-case-insensitive',
+    language: 'analyse',
+    tests: [
+      { label: 'Un droit civique', stdin: 'cas:1', expected: 'droit de vote : prerogative' },
+      { label: 'Deux branches', stdin: 'cas:2', expected: 'droit civil : regle' }
+    ]
+  };
   const submission = `
 [Cas 1 — Un droit civique]
 droit de vote : PREROGATIVE
-bilan : 0 regles / 1 prerogatives
 
 [Cas 2 — Deux branches de règles générales]
 droit civil : REGLE
-droit fiscal : REGLE
-bilan : 2 regles / 0 prerogatives
-
-[Cas 3 — Cinq éléments mixtes]
-code penal : REGLE
-droit a l image : PREROGATIVE
-code du travail : REGLE
-droit de propriete : PREROGATIVE
-droit administratif : REGLE
-bilan : 3 regles / 2 prerogatives
 `;
 
-  const report = await runTests(ex, submission, {
+  const report = await runTests(caseInsensitiveEx, submission, {
     execute: async ({ code, stdin }) => {
       const res = await localRunner.runAnalyse(code, stdin);
       return { ok: true, status: 'success', stdout: res.data.stdout, stderr: '' };
@@ -189,8 +197,8 @@ bilan : 3 regles / 2 prerogatives
   });
 
   assert.strictEqual(report.ok, true);
-  assert.strictEqual(report.passed, 3);
-  assert.strictEqual(report.total, 3);
+  assert.strictEqual(report.passed, 2);
+  assert.strictEqual(report.total, 2);
 });
 
 test('Architecture : Cloisonnement strict de Monaco Editor (10 programmation vs 52 natifs)', () => {

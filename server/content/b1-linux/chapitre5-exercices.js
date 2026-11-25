@@ -142,7 +142,8 @@ const exercises = [
       },
       {
         label: 'Le groupe principal de leo',
-        data: ['leo:x:1007:1002:Leo Girard:/home/leo:/bin/bash', 'Saisissez le GID de leo : le numéro de son groupe principal.']
+        data: ['leo:x:1007:1002:Leo Girard:/home/leo:/bin/bash', 'Saisissez le GID de leo : le numéro seul de son groupe principal.'],
+        widget: 'number'
       },
       {
         label: 'Un compte système',
@@ -298,7 +299,7 @@ const exercises = [
           'Saisissez le nom du groupe principal de pierre.'
         ]
       },
-      { label: 'Les groupes secondaires de pierre', data: ['Avec les mêmes extraits, combien de groupes secondaires pierre a-t-il ?', 'Saisissez un nombre.'] },
+      { label: 'Les groupes secondaires de pierre', data: ['Avec les mêmes extraits, combien de groupes secondaires pierre a-t-il ?', 'Saisissez le nombre seul.'], widget: 'number' },
       {
         label: 'Lire la sortie de id',
         data: ['uid=1012(lucie) gid=1005(equipe) groupes=1005(equipe),27(sudo),1010(compta)', 'Quel est le groupe principal de lucie ?'],
@@ -457,7 +458,8 @@ const exercises = [
       },
       {
         label: 'Le prochain UID',
-        data: ['/etc/passwd contient déjà awa (UID 1000) et zoe (UID 1001).', 'Quel UID recevra le prochain compte créé avec useradd ?', 'Saisissez le nombre.']
+        data: ['/etc/passwd contient déjà awa (UID 1000) et zoe (UID 1001).', 'Quel UID recevra le prochain compte créé avec useradd ?', 'Saisissez le nombre seul.'],
+        widget: 'number'
       }
     ]),
     examples: [{ stdin: 'Pour la tâche « créer le compte lou avec son répertoire personnel » et la commande « sudo useradd -m lou », on relie la tâche à sa commande : 1=1.', expected: '1=1' }],
@@ -519,7 +521,8 @@ const exercises = [
       },
       {
         label: 'Remplacer la liste',
-        data: ['Le compte rose appartient aux groupes secondaires sudo et compta.', 'On tape : sudo usermod -G dev rose', 'Combien de groupes secondaires rose a-t-elle ensuite ?', 'Saisissez le nombre.']
+        data: ['Le compte rose appartient aux groupes secondaires sudo et compta.', 'On tape : sudo usermod -G dev rose', 'Combien de groupes secondaires rose a-t-elle ensuite ?', 'Saisissez le nombre seul.'],
+        widget: 'number'
       }
     ]),
     examples: [{ stdin: 'Pour la tâche « créer le groupe club » et la commande « sudo groupadd club », on relie la tâche à sa commande : 1=1.', expected: '1=1' }],

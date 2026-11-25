@@ -167,7 +167,8 @@ const exercises = [
       },
       {
         label: 'Code octal pour rw-r--r--',
-        data: ['Quel code octal à trois chiffres correspond à propriétaire rw-, groupe r-- et autres r-- ?']
+        data: ['Quel code octal à trois chiffres correspond à propriétaire rw-, groupe r-- et autres r-- ? Saisissez le nombre seul.'],
+        widget: 'number'
       },
       {
         label: 'Pourquoi bannir chmod 777 (Diapo 14) ?',
@@ -307,8 +308,8 @@ const exercises = [
     examples: [{ stdin: 'Groupe hérité dans un dossier setgid appartenant à equipe', expected: 'equipe' }],
     tests: [
       { label: 'Effet du bit setgid', stdin: 'cas:1', expected: '2' },
-      { label: 'Argument symbolique chmod', stdin: 'cas:2', expected: 'g+s' },
-      { label: 'Groupe hérité', stdin: 'cas:3', expected: 'projweb' }
+      { label: 'Argument symbolique chmod', stdin: 'cas:2', expected: 'g+s', mode: 'exact' },
+      { label: 'Groupe hérité', stdin: 'cas:3', expected: 'projweb||groupe projweb||le groupe projweb' }
     ],
     solution: gridSolution(['2', 'g+s', 'projweb']),
     takeaway: 'Activer setgid sur un dossier partagé avec chmod g+s garantit que tous les nouveaux fichiers créés dedans héritent automatiquement du groupe du dossier (Diapo 11).'

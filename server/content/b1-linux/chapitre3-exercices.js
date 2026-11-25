@@ -605,7 +605,8 @@ const exercises = [
     starter: grid('lx-c3-e13', 'Lire une recherche find', [
       {
         label: 'Combien de résultats ?',
-        data: ['/srv/site/index.html', '/srv/site/notes.html', '/srv/site/style.css', '/srv/site/images (dossier)', '/srv/site/images/logo.png', '/srv/site/images/fond.png', 'On tape : find /srv/site -name "*.html"', 'Saisissez le nombre de lignes affichées.']
+        data: ['/srv/site/index.html', '/srv/site/notes.html', '/srv/site/style.css', '/srv/site/images (dossier)', '/srv/site/images/logo.png', '/srv/site/images/fond.png', 'On tape : find /srv/site -name "*.html"', 'Saisissez le nombre seul de lignes affichées.'],
+        widget: 'number'
       },
       {
         label: 'Lister les dossiers',
@@ -717,7 +718,8 @@ const exercises = [
     starter: grid('lx-c3-e15', 'Diagnostic d’une séance', [
       {
         label: 'Lignes de la sauvegarde',
-        data: ['1. echo "debut" > journal.txt', '2. echo "milieu" >> journal.txt', '3. cp journal.txt sauvegarde', '4. echo "fin" >> journal.txt', '5. rm journal.txt', 'journal.txt avait deux lignes au départ.', 'Combien de lignes contient sauvegarde/journal.txt à la fin ?']
+        data: ['1. echo "debut" > journal.txt', '2. echo "milieu" >> journal.txt', '3. cp journal.txt sauvegarde', '4. echo "fin" >> journal.txt', '5. rm journal.txt', 'journal.txt avait deux lignes au départ.', 'Combien de lignes contient sauvegarde/journal.txt à la fin ? Saisissez le nombre seul.'],
+        widget: 'number'
       },
       {
         label: 'Contenu du dossier',

@@ -273,7 +273,7 @@ const exercises = [
           allowNone: true
         })
       },
-      { label: 'Du symbolique à l’octal', data: ['rwxrw-r--', 'Saisissez le mode octal à trois chiffres.'] },
+      { label: 'Du symbolique à l’octal', data: ['rwxrw-r--', 'Saisissez le mode octal à trois chiffres (le nombre seul).'], widget: 'number' },
       {
         label: 'Retirer l’écriture',
         data: ['Un fichier est en mode 666 (rw-rw-rw-).', 'Quelle commande retire l’écriture au groupe et aux autres, sans toucher à rien d’autre ?'],
@@ -657,7 +657,7 @@ const exercises = [
       ]
     },
     starter: grid('lx-c6-e13', 'Diagnostiquer des droits et un script', [
-      { label: 'Du symbolique à l’octal', data: ['-r-xr-x--- 1 sara dev 3120 12 nov. 09:30 deploiement.sh', 'Saisissez le mode octal à trois chiffres de la ligne.'] },
+      { label: 'Du symbolique à l’octal', data: ['-r-xr-x--- 1 sara dev 3120 12 nov. 09:30 deploiement.sh', 'Saisissez le mode octal à trois chiffres de la ligne (le nombre seul).'], widget: 'number' },
       {
         label: 'Ouvrir en écriture au groupe',
         data: ['-rw-r----- 1 nina compta 512 12 nov. 09:30 devis.txt', 'Vous êtes nina. Le groupe compta doit pouvoir modifier devis.txt ; le propriétaire et les autres ne changent pas.', 'Choisissez la commande.'],

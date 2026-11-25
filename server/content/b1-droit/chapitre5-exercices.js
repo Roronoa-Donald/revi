@@ -25,7 +25,7 @@ const exercises = [
       format: 'Grille de menus fermés et saisie courte',
       context: 'Vous vérifiez les principes qui encadrent l’application de la loi dans l’espace et la protection des situations achevées avant une réforme.',
       given: 'Cas 1 : portée de l’application de la loi dans l’espace.\nCas 2 : loi applicable à une redevance déjà acquittée et quittancée avant l’entrée en vigueur d’une réforme.\nCas 3 : numéro de l’article du Code civil qui énonce la non-rétroactivité (un chiffre).',
-      expected: 'Cas 1 et Cas 2 : choisissez l’option exacte. Cas 3 : saisissez le numéro d’article en chiffre.',
+      expected: 'Cas 1 et Cas 2 : choisissez l’option exacte. Cas 3 : saisissez le nombre seul (numéro d’article).',
       example: 'Exemple voisin (non évalué) : un match terminé avant le changement de barème conserve son score initial.',
       success: 'Deux choix exacts et numéro d’article exact.',
       hints: [
@@ -63,8 +63,8 @@ const exercises = [
       },
       {
         label: 'Article du Code civil fondant la non-rétroactivité',
-        data: ['Quel est le numéro de l’article du Code civil qui énonce « la loi ne dispose que pour l’avenir » ? (un chiffre)'],
-        widget: 'text'
+        data: ['Quel est le numéro de l’article du Code civil qui énonce « la loi ne dispose que pour l’avenir » ? Saisissez le nombre seul.'],
+        widget: 'number'
       }
     ]),
     examples: [{ stdin: 'Match terminé avant un nouveau barème', expected: 'score initial conservé' }],
@@ -239,7 +239,7 @@ const exercises = [
         'Promulgation par le Président de la République : 15/05/2025.\n' +
         'Parution au Journal officiel : jeudi 22/05/2025.\n' +
         'Objection : le 26 mai 2025, une commerçante d’Adawlato conteste la loi nouvelle en invoquant son ignorance.',
-      expected: 'Q1 : événement qui fait courir le délai du jour franc (vote, promulgation ou parution ?). Q2 : durée en heures du jour franc (un nombre). Q3 : date du jour franc (JJ/MM/AAAA). Q4 : date d’entrée en vigueur (JJ/MM/AAAA). Q5 : l’argument d’ignorance le 26 mai est-il recevable ? (oui/non).',
+      expected: 'Q1 : sélectionnez l’événement qui fait courir le délai du jour franc. Q2 : durée en heures du jour franc (le nombre seul). Q3 : date du jour franc (JJ/MM/AAAA). Q4 : date d’entrée en vigueur (JJ/MM/AAAA). Q5 : l’argument d’ignorance le 26 mai est-il recevable ? (Oui ou Non).',
       example: 'Exemple voisin (loi fictive sur les taxis de Lomé, non évalué) : pour une publication le mercredi 10/06/2026, le jour franc tombe le 11/06/2026 et la vigueur commence le 12/06/2026.',
       success: 'Point de départ, durée, deux dates exactes et réponse sur la recevabilité validés.',
       hints: [
@@ -251,11 +251,13 @@ const exercises = [
     starter:
       '# Exercice — La loi des registres du commerce\n' +
       '# Dates au format JJ/MM/AAAA (par exemple 15/03/2024).\n\n' +
-      '[Question 1 — Le point de départ du jour franc]\nA_COMPLETER\n\n' +
-      '[Question 2 — Durée en heures du jour franc]\nA_COMPLETER\n\n' +
+      '[Question 1 — Le point de départ du jour franc]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Le vote à l’Assemblée nationale', 'La promulgation par le Président', 'La parution au Journal officiel'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — Durée en heures du jour franc (le nombre seul)]\n# @widget:number\nA_COMPLETER\n\n' +
       '[Question 3 — Date du jour franc]\nA_COMPLETER\n\n' +
       '[Question 4 — Date d’entrée en vigueur]\nA_COMPLETER\n\n' +
-      '[Question 5 — Recevabilité de l’ignorance de la loi (oui/non)]\nA_COMPLETER\n',
+      '[Question 5 — Recevabilité de l’ignorance de la loi]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Parution le mercredi 10/06/2026',
@@ -263,18 +265,18 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Le point de départ du jour franc', stdin: 'q:1', expected: 'la parution||parution||la publication||publication||la parution au journal officiel||parution au journal officiel' },
-      { label: 'Question 2 — Durée en heures du jour franc', stdin: 'q:2', expected: '24||24 heures||24 h||vingt-quatre||vingt quatre' },
+      { label: 'Question 1 — Le point de départ du jour franc', stdin: 'q:1', expected: '3' },
+      { label: 'Question 2 — Durée en heures du jour franc', stdin: 'q:2', expected: '24' },
       { label: 'Question 3 — Date du jour franc', stdin: 'q:3', expected: '23/05/2025||23/5/2025||23/05||23 mai 2025' },
       { label: 'Question 4 — Date d’entrée en vigueur', stdin: 'q:4', expected: '24/05/2025||24/5/2025||24/05||24 mai 2025' },
-      { label: 'Question 5 — Recevabilité de l’ignorance de la loi (oui/non)', stdin: 'q:5', expected: 'non' }
+      { label: 'Question 5 — Recevabilité de l’ignorance de la loi', stdin: 'q:5', expected: 'Non' }
     ],
     solution:
-      '[Question 1 — Le point de départ du jour franc]\nla parution\n\n' +
+      '[Question 1 — Le point de départ du jour franc]\n3\n\n' +
       '[Question 2 — Durée en heures du jour franc]\n24\n\n' +
       '[Question 3 — Date du jour franc]\n23/05/2025\n\n' +
       '[Question 4 — Date d’entrée en vigueur]\n24/05/2025\n\n' +
-      '[Question 5 — Recevabilité de l’ignorance de la loi (oui/non)]\nnon',
+      '[Question 5 — Recevabilité de l’ignorance de la loi]\nNon',
     takeaway: 'Le jour franc (24 h) court depuis la parution (22/05/2025) : jour franc le 23/05/2025, vigueur le 24/05/2025. Le 26/05, nul n’est censé ignorer la loi.'
   }),
 
@@ -293,7 +295,7 @@ const exercises = [
         'Taxes d’avril 2022 à novembre 2024 : toutes payées et quittancées (dernière quittance le 30/11/2024).\n' +
         'Nouvelle demande d’occupation déposée le 15 décembre 2024 pour les échéances à partir de janvier 2025.\n' +
         'Litige sur une pénalité de 2022 : jugé définitivement en dernier ressort le 10 mai 2024.',
-      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des taxes payées jusqu’en novembre 2024 (éteintes ou nouvelles ?). Q3 : qualification de la demande créée le 15 décembre 2024 (éteinte ou nouvelle ?). Q4 : montant mensuel maximum dû à partir de janvier 2025 en FCFA sans espace (ex. 250000). Q5 : le litige jugé le 10 mai 2024 peut-il être rouvert ? (oui/non). Q6 : Mme Alipo peut-elle exiger le remboursement du « trop-perçu » d’avant décembre 2024 ? (oui/non).',
+      expected: 'Q1 : date d’entrée en vigueur de la loi (JJ/MM/AAAA). Q2 : qualification des taxes payées jusqu’en novembre 2024 (éteintes ou nouvelles ?). Q3 : qualification de la demande créée le 15 décembre 2024 (éteinte ou nouvelle ?). Q4 : montant mensuel maximum dû à partir de janvier 2025 (le nombre seul en FCFA, sans espace ni unité). Q5 et Q6 : sélectionnez Oui ou Non.',
       example: 'Exemple voisin (Aného, non évalué) : pour une taxe légale de 200 000 FCFA plafonnée à 150 000 FCFA par une loi publiée le 01/03/2026 (vigueur le 03/03/2026), les échéances déjà quittancées restent sous l’ancienne règle et les demandes créées après la vigueur passent au nouveau plafond.',
       success: 'Date de vigueur, qualifications des deux séries de situations (antérieure achevée vs créée après), plafond chiffré et réponses aux deux questions de non-rétroactivité validés.',
       hints: [
@@ -304,13 +306,15 @@ const exercises = [
     },
     starter:
       '# Exercice — Le plafonnement d’une taxe mensuelle à Tsévié\n' +
-      '# Date au format JJ/MM/AAAA ; montant en FCFA sans espace (par exemple 250000).\n\n' +
+      '# Date au format JJ/MM/AAAA ; montant : le nombre seul en FCFA sans espace.\n\n' +
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\nA_COMPLETER\n\n' +
       '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\nA_COMPLETER\n\n' +
       '[Question 3 — Nature de la demande créée le 15 décembre 2024]\nA_COMPLETER\n\n' +
-      '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\nA_COMPLETER\n\n' +
-      '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nA_COMPLETER\n\n' +
-      '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nA_COMPLETER\n',
+      '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (le nombre seul)]\n# @widget:number\nA_COMPLETER\n\n' +
+      '[Question 5 — Réouverture possible du litige jugé en mai 2024]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — Remboursement du trop-perçu antérieur]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Cas fictif d’Aného : taxe légale plafonnée de 200 000 à 150 000 FCFA, loi publiée le 01/03/2026.',
@@ -321,17 +325,17 @@ const exercises = [
       { label: 'Question 1 — Date d’entrée en vigueur de la loi nouvelle', stdin: 'q:1', expected: '08/12/2024||8/12/2024||08/12||8 décembre 2024||8 decembre 2024' },
       { label: 'Question 2 — Nature des taxes payées jusqu’en novembre 2024', stdin: 'q:2', expected: 'eteintes||eteinte||situations eteintes||situation eteinte||des situations eteintes||achevees||achevee' },
       { label: 'Question 3 — Nature de la demande créée le 15 décembre 2024', stdin: 'q:3', expected: 'nouvelle||nouvelles||situation nouvelle||une situation nouvelle||posterieure||creee posterieurement' },
-      { label: 'Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)', stdin: 'q:4', expected: '300000||300 000||300.000||300000 fcfa||300 000 fcfa' },
-      { label: 'Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)', stdin: 'q:5', expected: 'non' },
-      { label: 'Question 6 — Remboursement du trop-perçu antérieur (oui/non)', stdin: 'q:6', expected: 'non' }
+      { label: 'Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)', stdin: 'q:4', expected: '300000' },
+      { label: 'Question 5 — Réouverture possible du litige jugé en mai 2024', stdin: 'q:5', expected: 'Non' },
+      { label: 'Question 6 — Remboursement du trop-perçu antérieur', stdin: 'q:6', expected: 'Non' }
     ],
     solution:
       '[Question 1 — Date d’entrée en vigueur de la loi nouvelle]\n08/12/2024\n\n' +
       '[Question 2 — Nature des taxes payées jusqu’en novembre 2024]\neteintes\n\n' +
       '[Question 3 — Nature de la demande créée le 15 décembre 2024]\nnouvelle\n\n' +
       '[Question 4 — Montant mensuel maximum à partir de janvier 2025 (en FCFA)]\n300000\n\n' +
-      '[Question 5 — Réouverture possible du litige jugé en mai 2024 (oui/non)]\nnon\n\n' +
-      '[Question 6 — Remboursement du trop-perçu antérieur (oui/non)]\nnon',
+      '[Question 5 — Réouverture possible du litige jugé en mai 2024]\nNon\n\n' +
+      '[Question 6 — Remboursement du trop-perçu antérieur]\nNon',
     takeaway: 'Vigueur le 08/12/2024. Taxes payées jusqu’en novembre et litige jugé en mai : situations achevées (loi ancienne, ni réouverture ni remboursement). Demande du 15/12/2024 et échéances 2025 : situation nouvelle soumise à la loi nouvelle (plafond 300 000 FCFA, support p. 30).'
   }),
 
@@ -353,7 +357,7 @@ const exercises = [
         'Dispositions de la loi fictive n° 7 de 2025 :\n' +
         'Article 1er : « sont abrogées les dispositions de la loi n° 12 de 2016 relatives à la couleur des véhicules de transport ».\n' +
         'Article 3 : « l’autorisation d’exercer le transport urbain est délivrée pour cinq ans » (sans citer l’article 15).',
-      expected: 'Q1 : l’article 4 est-il abrogé ? (oui/non). Q2 : forme de cette première abrogation (« expresse » ou « tacite »). Q3 : l’article 15 est-il abrogé ? (oui/non). Q4 : forme de cette seconde abrogation (« expresse » ou « tacite »). Q5 : l’article 9 est-il abrogé ? (oui/non). Q6 : sur quelle période temporelle (passé ou futur) l’abrogation produit-elle ses effets ? (réponse courte en 2 ou 3 mots).',
+      expected: 'Q1, Q3 et Q5 : sélectionnez Oui ou Non. Q2 et Q4 : forme de chaque abrogation (« expresse » ou « tacite »). Q6 : sélectionnez la portée temporelle exacte de l’abrogation.',
       example: 'Exemple voisin (kiosques de Kara, non évalué) : une clause qui supprime nommément un ancien article diffère d’un nouvel horaire qui contredit l’ancien sans le citer ; les dispositions intactes survivent.',
       success: 'Le sort des trois articles (Q1 à Q5) et la portée temporelle de l’abrogation (Q6) sont exacts.',
       hints: [
@@ -365,12 +369,16 @@ const exercises = [
     starter:
       '# Exercice — La réforme du transport urbain de Lomé\n' +
       '# Questions 2 et 4 : répondez strictement par expresse ou tacite.\n\n' +
-      '[Question 1 — Le sort de l’article 4 (oui/non)]\nA_COMPLETER\n\n' +
+      '[Question 1 — Le sort de l’article 4]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
       '[Question 2 — La nature de la première abrogation]\nA_COMPLETER\n\n' +
-      '[Question 3 — Le sort de l’article 15 (oui/non)]\nA_COMPLETER\n\n' +
+      '[Question 3 — Le sort de l’article 15]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
       '[Question 4 — La nature de la seconde abrogation]\nA_COMPLETER\n\n' +
-      '[Question 5 — Le sort de l’article 9 (oui/non)]\nA_COMPLETER\n\n' +
-      '[Question 6 — La portée de l’abrogation dans le temps]\nA_COMPLETER\n',
+      '[Question 5 — Le sort de l’article 9]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
+      '[Question 6 — La portée de l’abrogation dans le temps]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Uniquement pour l’avenir', 'Rétroactivement sur le passé', 'Uniquement dans la capitale'] }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Réforme des kiosques de Kara : un article cité, un article contredit, un article inchangé.',
@@ -378,20 +386,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Le sort de l’article 4 (oui/non)', stdin: 'q:1', expected: 'oui' },
+      { label: 'Question 1 — Le sort de l’article 4', stdin: 'q:1', expected: 'Oui' },
       { label: 'Question 2 — La nature de la première abrogation', stdin: 'q:2', expected: 'expresse||abrogation expresse||l\'abrogation expresse||l abrogation expresse' },
-      { label: 'Question 3 — Le sort de l’article 15 (oui/non)', stdin: 'q:3', expected: 'oui' },
+      { label: 'Question 3 — Le sort de l’article 15', stdin: 'q:3', expected: 'Oui' },
       { label: 'Question 4 — La nature de la seconde abrogation', stdin: 'q:4', expected: 'tacite||abrogation tacite||l\'abrogation tacite||l abrogation tacite' },
-      { label: 'Question 5 — Le sort de l’article 9 (oui/non)', stdin: 'q:5', expected: 'non' },
-      { label: 'Question 6 — La portée de l’abrogation dans le temps', stdin: 'q:6', expected: 'pour l\'avenir||pour l avenir||l\'avenir||l avenir||avenir||seulement pour l\'avenir||seulement pour l avenir||seulement l\'avenir' }
+      { label: 'Question 5 — Le sort de l’article 9', stdin: 'q:5', expected: 'Non' },
+      { label: 'Question 6 — La portée de l’abrogation dans le temps', stdin: 'q:6', expected: '1' }
     ],
     solution:
-      '[Question 1 — Le sort de l’article 4 (oui/non)]\noui\n\n' +
+      '[Question 1 — Le sort de l’article 4]\nOui\n\n' +
       '[Question 2 — La nature de la première abrogation]\nexpresse\n\n' +
-      '[Question 3 — Le sort de l’article 15 (oui/non)]\noui\n\n' +
+      '[Question 3 — Le sort de l’article 15]\nOui\n\n' +
       '[Question 4 — La nature de la seconde abrogation]\ntacite\n\n' +
-      '[Question 5 — Le sort de l’article 9 (oui/non)]\nnon\n\n' +
-      '[Question 6 — La portée de l’abrogation dans le temps]\npour l\'avenir',
+      '[Question 5 — Le sort de l’article 9]\nNon\n\n' +
+      '[Question 6 — La portée de l’abrogation dans le temps]\n1',
     takeaway: 'Article 4 : abrogation expresse. Article 15 : abrogation tacite (incompatibilité 2 ans / 5 ans). Article 9 : non abrogé. Toute abrogation vaut uniquement pour l’avenir.'
   })
 ];

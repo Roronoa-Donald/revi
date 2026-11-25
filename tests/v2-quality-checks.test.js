@@ -1,10 +1,11 @@
 'use strict';
 
 /**
- * Tests ciblés des 3 contrôles qualité V2 automatisés (section 4) :
+ * Tests ciblés des 4 contrôles qualité V2 automatisés (section 4) :
  *   1. Exemple résolu distinct des exercices (noms propres et nombres)
  *   2. Amorces de QCM distinctes (pas deux options commençant par les mêmes mots)
  *   3. Fuites anti-triche (`check-test-leaks.js` = 0 HIGH)
+ *   4. Exercices analyse conformes (fermés/numériques ou saisie courte <= 3 mots avec variantes)
  * Plus l'intégration dans `check-qcm-quality.js --check-openings` et `lint-course-dictates-exercise.js --v2-checks`.
  */
 
@@ -17,13 +18,18 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const {
+  parseAnalyseCasesFromStarter,
   checkWorkedDistinctFromExercises,
   checkQcmOptionOpenings,
   checkNoHighLeaks,
+  checkAnalyseCases,
   checkV2ChapterQuality
 } = require('../scripts/lib/v2-quality-checks');
 const { checkQcm } = require('../scripts/check-qcm-quality');
 const { lintV2Quality } = require('../scripts/lint-course-dictates-exercise');
+const catalogue = require('../server/exercises');
+const { runTests } = require('../server/exercises/runner');
+const execution = require('../server/services/execution');
 
 test('Contrôle 1 : détecte un nom propre partagé entre exemple résolu et exercice du même chapitre', () => {
   const chapter = {
@@ -252,7 +258,8 @@ test('Intégration : checkV2ChapterQuality + lintV2Quality + CLI --v2-checks sur
     hints: ['Relisez la table des états de processus dans le cours.'],
     starter: '[Cas 1 — État]\nA_COMPLETER\n',
     examples: [{ stdin: 'PID 5500 en état S', expected: 'sommeil interruptible' }],
-    tests: [{ label: 'Cas 1', stdin: 'cas:1', expected: 'uninterruptible sleep' }],
+    // Motif écrit (A_FAIRE 2026-11-24) : la fixture valide en saisie texte non exacte doit déclarer des variantes || (contrôle 4).
+    tests: [{ label: 'Cas 1', stdin: 'cas:1', expected: 'uninterruptible sleep||sommeil ininterruptible' }],
     solution: '[Cas 1 — État]\nuninterruptible sleep'
   }];
 
@@ -298,7 +305,202 @@ test('Intégration : checkV2ChapterQuality + lintV2Quality + CLI --v2-checks sur
     );
     assert.equal(cliFail.status, 1, cliFail.stdout + cliFail.stderr);
     assert.match(cliFail.stdout, /\[exemple-distinct\].*4120/);
+
+    // Injection d'un attendu analyse multi-axes -> la CLI --v2-checks doit échouer avec code 1
+    const multiAxesExs = [Object.assign({}, cleanExs[0], {
+      tests: [{ label: 'Cas 1', stdin: 'cas:1', expected: 'technologique | permanente | proactive' }]
+    })];
+    fs.writeFileSync(path.join(tmpDir, 'exercises.json'), JSON.stringify(multiAxesExs));
+    const cliAnalyseFail = spawnSync(
+      process.execPath,
+      [path.join(ROOT, 'scripts', 'lint-course-dictates-exercise.js'), '--fixture', tmpDir, '--course', 'fx', '--v2-checks', '--strict'],
+      { encoding: 'utf8' }
+    );
+    assert.equal(cliAnalyseFail.status, 1, cliAnalyseFail.stdout + cliAnalyseFail.stderr);
+    assert.match(cliAnalyseFail.stdout, /\[analyse-multi-axes\]/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Contrôle 4 : checkAnalyseCases accepte fermés, numériques et saisies courtes à variantes (positifs)', () => {
+  const validExercises = [
+    {
+      id: 'fx-c1-ok1',
+      language: 'analyse',
+      starter: [
+        '[Cas 1 — Menu]',
+        '# @widget:select {"value":"index","options":["A","B"]}',
+        'A_COMPLETER',
+        '[Cas 2 — Ordre [2, 1]]',
+        '# @widget:order {"items":["Un","Deux"]}',
+        'A_COMPLETER',
+        '[Cas 3 — Assoc]',
+        '# @widget:assoc {"left":["x"],"right":["y"]}',
+        'A_COMPLETER',
+        '[Cas 4 — Nombre]',
+        '# @widget:number',
+        'A_COMPLETER'
+      ].join('\n'),
+      tests: [
+        { stdin: 'cas:1', expected: '1' },
+        { stdin: 'cas:2', expected: '2 1' },
+        { stdin: 'cas:3', expected: '1=1' },
+        { stdin: 'cas:4', expected: '-3.5' }
+      ]
+    },
+    {
+      id: 'fx-c1-ok2',
+      language: 'analyse',
+      starter: [
+        '[Question 1 — Terme court à variantes]',
+        'A_COMPLETER',
+        '[Question 2 — Jeton technique exact]',
+        'A_COMPLETER'
+      ].join('\n'),
+      tests: [
+        { stdin: 'q:1', expected: 'visudo||commande visudo||la commande visudo' },
+        { stdin: 'q:2', expected: '/usr/lib', mode: 'exact' }
+      ]
+    }
+  ];
+
+  const parsed = parseAnalyseCasesFromStarter(validExercises[0].starter);
+  assert.deepEqual(parsed.map((c) => [c.index, c.widget]), [
+    [1, 'select'],
+    [2, 'order'],
+    [3, 'assoc'],
+    [4, 'number']
+  ]);
+
+  const res = checkAnalyseCases(validExercises);
+  assert.equal(res.ok, true, JSON.stringify(res.violations));
+});
+
+test('Contrôle 4 : checkAnalyseCases rejette multi-axes, > 3 mots, sans variantes et number non numérique (négatifs)', () => {
+  const casesToReject = [
+    {
+      name: 'multi-axes avec pipe',
+      ex: { id: 'bad-pipe', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'a | b||x | y' }] },
+      kind: 'multi-axes'
+    },
+    {
+      name: 'multi-axes avec tiret séparateur',
+      ex: { id: 'bad-dash', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'passive - périodique||passive - periodique' }] },
+      kind: 'multi-axes'
+    },
+    {
+      name: 'multi-axes avec virgule',
+      ex: { id: 'bad-comma', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'loi, coutume||la loi, la coutume' }] },
+      kind: 'multi-axes'
+    },
+    {
+      name: 'multi-axes multiligne',
+      ex: { id: 'bad-nl', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'ligne 1\nligne 2||a\nb' }] },
+      kind: 'multi-axes'
+    },
+    {
+      name: 'attendu > 3 mots',
+      ex: { id: 'bad-long', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'une veille technologique proactive||la veille technologique proactive' }] },
+      kind: 'too-long'
+    },
+    {
+      name: 'saisie texte sans variantes ||',
+      ex: { id: 'bad-novar', language: 'analyse', starter: '[Cas 1]\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'veille commerciale' }] },
+      kind: 'no-variants'
+    },
+    {
+      name: 'widget number avec valeur non numérique',
+      ex: { id: 'bad-num', language: 'analyse', starter: '[Cas 1]\n# @widget:number\nA_COMPLETER\n', tests: [{ stdin: 'cas:1', expected: 'deux' }] },
+      kind: 'number-invalid'
+    }
+  ];
+
+  for (const item of casesToReject) {
+    const res = checkAnalyseCases([item.ex]);
+    assert.equal(res.ok, false, `${item.name} doit échouer`);
+    assert.ok(res.violations.some((v) => v.kind === item.kind), `${item.name} : attendu ${item.kind}, reçu ${JSON.stringify(res.violations)}`);
+  }
+});
+
+test('Contrôle 4 : les 6 cours livrés ont 0 violation analyse et chaque saisie à variantes accepte 3 paraphrases et rejette un empilement', async () => {
+  const courses = ['b3-veille', 'b1-droit', 'b1-linux', 'b1-algo', 'b1-python', 'b3-linux'];
+
+  for (const c of courses) {
+    const exs = catalogue.listExercises().filter((e) => e.course === c);
+    const res = checkAnalyseCases(exs);
+    assert.equal(res.ok, true, `${c} : ${JSON.stringify(res.violations)}`);
+  }
+
+  // Paraphrases explicites représentatives (casse, accents, ponctuation, espaces, articles)
+  const explicitParaphrases = [
+    ['dr-c2-e5', 2, ['12/4/2025', '12 / 04 / 2025', '12 AVRIL 2025.']],
+    ['dr-c1-e3', 0, ['Pénale', 'sanction pénale', 'La sanction pénale.']],
+    ['dr-c3-e3', 1, ['État', "l'état", 'L etat.']],
+    ['dr-c6-e2', 3, ['nullité relative', 'La nullité relative.', 'UNE NULLITE RELATIVE']],
+    ['lx-c2-e14', 0, ['/HOME/', 'Dossier /home', 'répertoire /home.']],
+    ['lx-c4-e8', 2, ['36 g', '36 Go.', '36go']],
+    ['lx3-c1-e4', 1, ['WWW-DATA', 'Compte www-data.', 'utilisateur www-data']],
+    ['lx3-c1-e9', 2, ['-Ga', '-a -G', '-G -a']],
+    ['lx3-c2-e6', 2, ['PROJWEB', 'Groupe projweb.', 'le groupe projweb']],
+    ['lx3-c3-e4', 1, ['sudo visudo', 'Commande visudo.', 'la commande visudo']],
+    ['lx3-c3-e5', 0, ['Symbole %', 'caractère %', 'Le caractère %.']]
+  ];
+
+  const extractCaseMap = (solution) => {
+    const map = new Map();
+    const lines = String(solution || '').split(/\r?\n/);
+    let key = null;
+    for (const line of lines) {
+      const m = line.match(/^\[(?:Cas|Question)\s+(\d+)[^\r\n]*\]\s*$/i);
+      if (m) { key = Number(m[1]); map.set(key, []); continue; }
+      if (key !== null && line.trim()) map.get(key).push(line.trim());
+    }
+    return map;
+  };
+  const buildSubmission = (ex, overrideIdx, value) => {
+    const map = extractCaseMap(ex.solution);
+    return ex.tests.map((_, i) => {
+      const ans = i === overrideIdx ? value : (map.get(i + 1) || ['']).join('\n');
+      return `[Cas ${i + 1}]\n${ans}`;
+    }).join('\n\n');
+  };
+
+  for (const [id, idx, paraphrases] of explicitParaphrases) {
+    const ex = catalogue.getExercise(id);
+    assert.ok(ex, `${id} introuvable`);
+    for (const p of paraphrases) {
+      const rep = await runTests(ex, buildSubmission(ex, idx, p), { execute: execution.execute });
+      assert.equal(rep.passed, rep.total, `${id} cas ${idx + 1} paraphrase « ${p} » doit réussir (${rep.passed}/${rep.total})`);
+    }
+    const dump = buildSubmission(ex, idx, 'mot1 mot2 /home 36G www-data visudo projweb % -aG 12/04/2025 penale etat');
+    const repDump = await runTests(ex, dump, { execute: execution.execute });
+    assert.ok(repDump.passed < repDump.total && repDump.results[idx].ok === false, `${id} cas ${idx + 1} empilement doit échouer`);
+  }
+
+  // Vérification exhaustive sur TOUTES les saisies texte à variantes || des 6 cours : >= 3 variantes passantes et rejet d'empilement
+  for (const c of courses) {
+    const exs = catalogue.listExercises().filter((e) => e.course === c && e.language === 'analyse');
+    for (const ex of exs) {
+      const cases = parseAnalyseCasesFromStarter(ex.starter);
+      const byIdx = new Map(cases.map((x) => [x.index, x]));
+      for (let ti = 0; ti < ex.tests.length; ti++) {
+        const t = ex.tests[ti];
+        const m = String(t.stdin || '').match(/^(?:cas|q|question):(\d+)$/i);
+        const casNum = m ? Number(m[1]) : ti + 1;
+        const cs = byIdx.get(casNum) || cases[ti] || { widget: null };
+        if (['select', 'assoc', 'order', 'number'].includes(cs.widget)) continue;
+        if (t.mode === 'exact' || t.comparator === 'exact') continue;
+        const variants = String(t.expected || '').split('||').map((s) => s.trim()).filter(Boolean);
+        assert.ok(variants.length >= 3, `${ex.id} cas ${casNum} doit déclarer au moins 3 variantes (${variants.length})`);
+        const samples = [variants[0], variants[1].toUpperCase(), variants[2] + '.'];
+        for (const s of samples) {
+          const rep = await runTests(ex, buildSubmission(ex, ti, s), { execute: execution.execute });
+          assert.equal(rep.results[ti] && rep.results[ti].ok, true, `${ex.id} cas ${casNum} variante « ${s} » doit réussir`);
+        }
+        const repDump = await runTests(ex, buildSubmission(ex, ti, variants.join(' ') + ' motCleSupplementaire'), { execute: execution.execute });
+        assert.equal(repDump.results[ti] && repDump.results[ti].ok, false, `${ex.id} cas ${casNum} empilement doit échouer`);
+      }
+    }
   }
 });

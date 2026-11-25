@@ -7,6 +7,9 @@
  *   2. Amorces de QCM distinctes : échec si deux options d'une même question commencent par les
  *      mêmes mots.
  *   3. Fuites anti-triche : `check-test-leaks.js` doit rester à 0 HIGH.
+ *   4. Exercices analyse : réponses fermées (select/assoc/order) ou champ numérique (`number`), et
+ *      pour les saisies texte restantes : pas d'attendu multi-axes, ≤ 3 mots, variantes `||` déclarées
+ *      (sauf `mode: 'exact'`).
  */
 
 const { checkExercise } = require('../check-test-leaks');
@@ -247,14 +250,139 @@ function checkNoHighLeaks(exercises) {
   return { ok: high.length === 0, high, warn };
 }
 
+const CLOSED_ANALYSE_WIDGETS = new Set(['select', 'assoc', 'order']);
+const NUMERIC_EXPECTED_RE = /^[+-]?\d+(?:[.,]\d+)?$/;
+
 /**
- * Exécute les 3 contrôles qualité V2 sur un chapitre complet et ses exercices.
+ * Extrait les cas `[Cas N ...]` d'un starter d'exercice `analyse` avec leur directive `# @widget:<type>`.
+ */
+function parseAnalyseCasesFromStarter(starter) {
+  const cases = [];
+  const lines = String(starter || '').split(/\r?\n/);
+  let current = null;
+  for (const line of lines) {
+    const casMatch = line.match(/^\[(?:Cas|Question)\s+(\d+)(?:[^\r\n]*)\]\s*$/i);
+    if (casMatch) {
+      current = { index: Number(casMatch[1]), widget: null };
+      cases.push(current);
+      continue;
+    }
+    if (current && !current.widget) {
+      const wMatch = line.match(/^#\s*@widget:\s*([a-zA-Z0-9_-]+)/);
+      if (wMatch) current.widget = wMatch[1].toLowerCase();
+    }
+  }
+  return cases;
+}
+
+/**
+ * Contrôle 4 : pour tout exercice `language === 'analyse'`, chaque cas doit utiliser un widget
+ * fermé (`select`, `assoc`, `order`), un champ numérique (`number`) avec attendu purement numérique,
+ * ou une saisie texte courte (<= 3 mots, sans attendu multi-axes, avec variantes `||` déclarées
+ * sauf `mode: 'exact'`).
+ */
+function checkAnalyseCases(exercises) {
+  const violations = [];
+  for (const ex of exercises || []) {
+    if (!ex || ex.language !== 'analyse') continue;
+    const exId = ex.id || '?';
+    const cases = parseAnalyseCasesFromStarter(ex.starter);
+    const byIndex = new Map(cases.map((c) => [c.index, c]));
+    const tests = Array.isArray(ex.tests) ? ex.tests : [];
+
+    for (let ti = 0; ti < tests.length; ti++) {
+      const t = tests[ti] || {};
+      const stdinMatch = String(t.stdin || '').match(/^(?:cas|q|question):(\d+)$/i);
+      const casNum = stdinMatch ? Number(stdinMatch[1]) : (ti + 1);
+      const caseInfo = byIndex.get(casNum) || cases[ti] || { index: casNum, widget: null };
+      const widget = caseInfo.widget;
+
+      if (widget && CLOSED_ANALYSE_WIDGETS.has(widget)) continue;
+
+      const expectedRaw = String(t.expected == null ? '' : t.expected);
+      const isExact = t.mode === 'exact' || t.comparator === 'exact';
+      const variants = isExact
+        ? (expectedRaw.trim() ? [expectedRaw.trim()] : [])
+        : expectedRaw.split('||').map((v) => v.trim()).filter(Boolean);
+
+      if (widget === 'number') {
+        if (!variants.length || variants.some((v) => !NUMERIC_EXPECTED_RE.test(v))) {
+          violations.push({
+            kind: 'number-invalid',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: `widget @number avec attendu non numérique « ${expectedRaw} »`
+          });
+        }
+        continue;
+      }
+
+      if (!variants.length) {
+        violations.push({
+          kind: 'no-variants',
+          exerciseId: exId,
+          cas: casNum,
+          expected: expectedRaw,
+          detail: 'attendu vide en saisie texte'
+        });
+        continue;
+      }
+
+      for (const v of variants) {
+        const hasMultiAxes =
+          /[\r\n]/.test(v) ||
+          /\|/.test(v) ||
+          /\s[-–—]\s/.test(v) ||
+          /(?<!\d),|,(?!\d)/.test(v) ||
+          /;/.test(v) ||
+          /\s:\s/.test(v) ||
+          /\s\/\s/.test(v);
+        if (hasMultiAxes) {
+          violations.push({
+            kind: 'multi-axes',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: `attendu multi-axes ou multiligne « ${v} » (convertir en widget fermé ou champs séparés)`
+          });
+        }
+
+        const words = v.split(/\s+/).filter(Boolean);
+        if (words.length > 3) {
+          violations.push({
+            kind: 'too-long',
+            exerciseId: exId,
+            cas: casNum,
+            expected: expectedRaw,
+            detail: `variante de ${words.length} mots (> 3) « ${v} » (convertir en widget fermé)`
+          });
+        }
+      }
+
+      if (!isExact && variants.length < 2) {
+        violations.push({
+          kind: 'no-variants',
+          exerciseId: exId,
+          cas: casNum,
+          expected: expectedRaw,
+          detail: `saisie texte sans variantes || déclarées « ${expectedRaw} » (déclarer variantes ||, passer en @widget:number ou en mode exact)`
+        });
+      }
+    }
+  }
+  return { ok: violations.length === 0, violations };
+}
+
+/**
+ * Exécute les 4 contrôles qualité V2 sur un chapitre complet et ses exercices.
  */
 function checkV2ChapterQuality(chapter, exercises, opts = {}) {
   const workedOverlap = checkWorkedDistinctFromExercises(chapter, exercises, opts);
   const qcmList = (chapter && (chapter.qcm || chapter.questions)) || [];
   const qcmOpenings = checkQcmOptionOpenings(qcmList);
   const leaks = checkNoHighLeaks(exercises);
+  const analyseCases = checkAnalyseCases(exercises);
   const errors = [];
 
   for (const v of workedOverlap.violations) {
@@ -271,12 +399,23 @@ function checkV2ChapterQuality(chapter, exercises, opts = {}) {
   for (const f of leaks.high) {
     errors.push(`[fuite-HIGH] ${f.id} (${f.field}) : ${f.detail}`);
   }
+  for (const v of analyseCases.violations) {
+    const tag = v.kind === 'multi-axes'
+      ? 'analyse-multi-axes'
+      : v.kind === 'too-long'
+        ? 'analyse-trop-long'
+        : v.kind === 'number-invalid'
+          ? 'analyse-number-invalide'
+          : 'analyse-sans-variantes';
+    errors.push(`[${tag}] ${v.exerciseId} Cas ${v.cas} : ${v.detail}`);
+  }
 
   return {
     ok: errors.length === 0,
     workedOverlap,
     qcmOpenings,
     leaks,
+    analyseCases,
     errors
   };
 }
@@ -286,8 +425,10 @@ module.exports = {
   extractProperNouns,
   extractNumbers,
   optionLeadingWords,
+  parseAnalyseCasesFromStarter,
   checkWorkedDistinctFromExercises,
   checkQcmOptionOpenings,
   checkNoHighLeaks,
+  checkAnalyseCases,
   checkV2ChapterQuality
 };

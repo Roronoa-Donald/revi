@@ -604,6 +604,7 @@ function formatReport(result, strict) {
  *   1. Exemples résolus distincts des exercices (noms propres & nombres)
  *   2. Amorces de QCM distinctes
  *   3. 0 fuite HIGH (`check-test-leaks.js`)
+ *   4. Exercices analyse conformes (fermés/numériques ou saisie courte <= 3 mots avec variantes)
  */
 function lintV2Quality(course, opts = {}) {
   const root = opts.root || ROOT;

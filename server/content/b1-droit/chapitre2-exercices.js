@@ -138,7 +138,7 @@ const exercises = [
     tests: [
       { label: 'Trois gestes législatifs', stdin: 'cas:1', expected: '1=2 2=3 3=1' },
       { label: 'Départ du jour franc', stdin: 'cas:2', expected: '3' },
-      { label: 'Entrée en vigueur après 10/04/2025', stdin: 'cas:3', expected: '12/04/2025||12/4/2025' }
+      { label: 'Entrée en vigueur après 10/04/2025', stdin: 'cas:3', expected: '12/04/2025||12/4/2025||12 avril 2025' }
     ],
     solution: gridSolution(['1=2 2=3 3=1', '3', '12/04/2025']),
     takeaway: 'Le jour franc court à partir de la parution au Journal officiel : parution J → jour franc J+1 → vigueur J+2.'
@@ -253,12 +253,12 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Source représentée par le document 1', stdin: 'q:1', expected: 'loi||la loi' },
-      { label: 'Question 2 — Source représentée par le document 2', stdin: 'q:2', expected: 'coutume||la coutume' },
-      { label: 'Question 3 — Source représentée par le document 3', stdin: 'q:3', expected: 'jurisprudence||la jurisprudence' },
-      { label: 'Question 4 — Source représentée par le document 4', stdin: 'q:4', expected: 'doctrine||la doctrine' },
+      { label: 'Question 1 — Source représentée par le document 1', stdin: 'q:1', expected: 'loi||la loi||une loi' },
+      { label: 'Question 2 — Source représentée par le document 2', stdin: 'q:2', expected: 'coutume||la coutume||une coutume' },
+      { label: 'Question 3 — Source représentée par le document 3', stdin: 'q:3', expected: 'jurisprudence||la jurisprudence||une jurisprudence' },
+      { label: 'Question 4 — Source représentée par le document 4', stdin: 'q:4', expected: 'doctrine||la doctrine||une doctrine' },
       { label: 'Question 5 — Famille des documents 3 et 4', stdin: 'q:5', expected: 'indirectes||indirecte||sources indirectes||des sources indirectes' },
-      { label: 'Question 6 — La source qui l’emporte en cas de conflit', stdin: 'q:6', expected: 'loi||la loi' }
+      { label: 'Question 6 — La source qui l’emporte en cas de conflit', stdin: 'q:6', expected: 'loi||la loi||une loi' }
     ],
     solution:
       '[Question 1 — Source représentée par le document 1]\nloi\n\n' +
@@ -286,7 +286,7 @@ const exercises = [
         'Acte par lequel le Président de la République (Président du Conseil au Togo) reconnaît le texte et ordonne son exécution : vendredi 14 novembre 2025.\n' +
         'Parution au Journal officiel de la République togolaise : samedi 22 novembre 2025.\n' +
         'Incident : le 26 novembre 2025, un vendeur invoque son ignorance de la loi nouvelle.',
-      expected: 'Répondez aux 6 questions (format de date JJ/MM/AAAA pour Q4 et Q5) : Q1 organe qui adopte la loi ; Q2 nom de l’acte accompli le 14 novembre (un mot) ; Q3 durée en heures du jour franc (un nombre) ; Q4 date du jour franc ; Q5 date d’entrée en vigueur ; Q6 recevabilité de l’ignorance du vendeur (oui/non).',
+      expected: 'Répondez aux 6 questions (format de date JJ/MM/AAAA pour Q4 et Q5) : Q1 sélectionnez l’organe qui adopte la loi ; Q2 nom de l’acte accompli le 14 novembre (un mot) ; Q3 durée en heures du jour franc (le nombre seul) ; Q4 date du jour franc ; Q5 date d’entrée en vigueur ; Q6 recevabilité de l’ignorance du vendeur (Oui ou Non).',
       example: 'Exemple voisin (pharmacies de garde de Kara, non évalué) : si une loi paraît au Journal officiel le 25/02/2026, le jour franc tombe le 26/02/2026 et la loi entre en vigueur le 27/02/2026.',
       success: 'L’organe, l’acte présidentiel, la durée, les deux dates (jour franc et vigueur) et la réponse sur la recevabilité sont exacts.',
       hints: [
@@ -298,12 +298,14 @@ const exercises = [
     starter:
       '# Exercice — Parcours législatif et entrée en vigueur d’une loi\n' +
       '# Dates au format JJ/MM/AAAA (par exemple 15/03/2024).\n\n' +
-      '[Question 1 — L’organe qui adopte la loi]\nA_COMPLETER\n\n' +
+      '[Question 1 — L’organe qui adopte la loi]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Le Conseil constitutionnel', 'Le Parlement (Assemblée nationale et Sénat)', 'Le Conseil des ministres seul', 'La préfecture'] }) + '\nA_COMPLETER\n\n' +
       '[Question 2 — L’acte accompli par le Président]\nA_COMPLETER\n\n' +
-      '[Question 3 — Durée en heures du jour franc]\nA_COMPLETER\n\n' +
+      '[Question 3 — Durée en heures du jour franc (le nombre seul)]\n# @widget:number\nA_COMPLETER\n\n' +
       '[Question 4 — Date du jour franc]\nA_COMPLETER\n\n' +
       '[Question 5 — Date d’entrée en vigueur]\nA_COMPLETER\n\n' +
-      '[Question 6 — Recevabilité de l’ignorance de la loi (oui/non)]\nA_COMPLETER\n',
+      '[Question 6 — Recevabilité de l’ignorance de la loi]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Parution au Journal officiel le 25/02/2026.',
@@ -311,20 +313,20 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — L’organe qui adopte la loi', stdin: 'q:1', expected: 'parlement||le parlement||assemblee nationale||l\'assemblee nationale||l assemblee nationale||assemblee nationale et senat||parlement (assemblee nationale, senat)' },
-      { label: 'Question 2 — L’acte accompli par le Président', stdin: 'q:2', expected: 'promulgation||la promulgation' },
-      { label: 'Question 3 — Durée en heures du jour franc', stdin: 'q:3', expected: '24||24 heures||24 h||vingt-quatre||vingt quatre' },
+      { label: 'Question 1 — L’organe qui adopte la loi', stdin: 'q:1', expected: '2' },
+      { label: 'Question 2 — L’acte accompli par le Président', stdin: 'q:2', expected: 'promulgation||la promulgation||une promulgation' },
+      { label: 'Question 3 — Durée en heures du jour franc', stdin: 'q:3', expected: '24' },
       { label: 'Question 4 — Date du jour franc', stdin: 'q:4', expected: '23/11/2025||23/11/25||23/11||23 novembre 2025' },
       { label: 'Question 5 — Date d’entrée en vigueur', stdin: 'q:5', expected: '24/11/2025||24/11/25||24/11||24 novembre 2025' },
-      { label: 'Question 6 — Recevabilité de l’ignorance de la loi', stdin: 'q:6', expected: 'non' }
+      { label: 'Question 6 — Recevabilité de l’ignorance de la loi', stdin: 'q:6', expected: 'Non' }
     ],
     solution:
-      '[Question 1 — L’organe qui adopte la loi]\nassemblee nationale\n\n' +
+      '[Question 1 — L’organe qui adopte la loi]\n2\n\n' +
       '[Question 2 — L’acte accompli par le Président]\npromulgation\n\n' +
       '[Question 3 — Durée en heures du jour franc]\n24\n\n' +
       '[Question 4 — Date du jour franc]\n23/11/2025\n\n' +
       '[Question 5 — Date d’entrée en vigueur]\n24/11/2025\n\n' +
-      '[Question 6 — Recevabilité de l’ignorance de la loi]\nnon',
+      '[Question 6 — Recevabilité de l’ignorance de la loi]\nNon',
     takeaway: 'Parution le 22/11/2025 → jour franc (24 h) le 23/11/2025 → vigueur le 24/11/2025. Le 26/11, nul n’est censé ignorer la loi.'
   }),
 
@@ -345,7 +347,7 @@ const exercises = [
         'Texte 3 — La loi organique fixant le statut de la HAAC.\n' +
         'Texte 4 — Le décret pris en Conseil des ministres organisant l’enregistrement des entreprises de BTP.\n' +
         'Texte 5 — L’arrêté du maire d’une commune de Lomé fixant les horaires de livraison dans le quartier du port.',
-      expected: 'Questions 1 à 4 : indiquez le bloc des textes 1, 2, 3 et 5 (« constitutionnalite », « conventionnalite », « legalite » ou « reglementaire »). Question 5 : norme qui l’emporte entre texte 3 et texte 4 (un mot). Question 6 : norme qui l’emporte entre texte 2 et texte 3 (un mot).',
+      expected: 'Questions 1 à 4 : sélectionnez dans la liste le bloc des textes 1, 2, 3 et 5. Question 5 : norme qui l’emporte entre texte 3 et texte 4 (un mot). Question 6 : norme qui l’emporte entre texte 2 et texte 3 (un mot).',
       example: 'Exemple voisin (chantier de Cinkassé, non évalué) : face à une contradiction entre une loi ordinaire et un arrêté préfectoral, la norme placée plus haut dans la pyramide C-T-L-R s’impose.',
       success: 'Les quatre blocs (Q1 à Q4) et les deux normes gagnantes (Q5 et Q6) sont exacts.',
       hints: [
@@ -356,12 +358,16 @@ const exercises = [
     },
     starter:
       '# Exercice — Cinq textes en conflit au port de Lomé\n' +
-      '# Questions 1 à 4 : constitutionnalite, conventionnalite, legalite ou reglementaire.\n' +
+      '# Questions 1 à 4 : choisissez le bloc exact dans chaque menu.\n' +
       '# Questions 5 et 6 : répondez en un mot (la norme supérieure).\n\n' +
-      '[Question 1 — Bloc du texte 1]\nA_COMPLETER\n\n' +
-      '[Question 2 — Bloc du texte 2]\nA_COMPLETER\n\n' +
-      '[Question 3 — Bloc du texte 3]\nA_COMPLETER\n\n' +
-      '[Question 4 — Bloc du texte 5]\nA_COMPLETER\n\n' +
+      '[Question 1 — Bloc du texte 1]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Bloc de constitutionnalité', 'Bloc de conventionnalité', 'Bloc de légalité', 'Bloc réglementaire'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — Bloc du texte 2]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Bloc de constitutionnalité', 'Bloc de conventionnalité', 'Bloc de légalité', 'Bloc réglementaire'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 3 — Bloc du texte 3]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Bloc de constitutionnalité', 'Bloc de conventionnalité', 'Bloc de légalité', 'Bloc réglementaire'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 4 — Bloc du texte 5]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Bloc de constitutionnalité', 'Bloc de conventionnalité', 'Bloc de légalité', 'Bloc réglementaire'] }) + '\nA_COMPLETER\n\n' +
       '[Question 5 — La norme qui l’emporte : texte 3 contre texte 4]\nA_COMPLETER\n\n' +
       '[Question 6 — La norme qui l’emporte : texte 2 contre texte 3]\nA_COMPLETER\n',
     examples: [
@@ -371,18 +377,18 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Bloc du texte 1', stdin: 'q:1', expected: 'constitutionnalite||bloc de constitutionnalite||le bloc de constitutionnalite' },
-      { label: 'Question 2 — Bloc du texte 2', stdin: 'q:2', expected: 'conventionnalite||bloc de conventionnalite||le bloc de conventionnalite' },
-      { label: 'Question 3 — Bloc du texte 3', stdin: 'q:3', expected: 'legalite||bloc de legalite||le bloc de legalite' },
-      { label: 'Question 4 — Bloc du texte 5', stdin: 'q:4', expected: 'reglementaire||bloc reglementaire||le bloc reglementaire' },
+      { label: 'Question 1 — Bloc du texte 1', stdin: 'q:1', expected: '1' },
+      { label: 'Question 2 — Bloc du texte 2', stdin: 'q:2', expected: '2' },
+      { label: 'Question 3 — Bloc du texte 3', stdin: 'q:3', expected: '3' },
+      { label: 'Question 4 — Bloc du texte 5', stdin: 'q:4', expected: '4' },
       { label: 'Question 5 — La norme qui l’emporte : texte 3 contre texte 4', stdin: 'q:5', expected: 'loi||la loi||la loi organique||loi organique' },
       { label: 'Question 6 — La norme qui l’emporte : texte 2 contre texte 3', stdin: 'q:6', expected: 'traite||le traite||traite international||le traite international' }
     ],
     solution:
-      '[Question 1 — Bloc du texte 1]\nconstitutionnalite\n\n' +
-      '[Question 2 — Bloc du texte 2]\nconventionnalite\n\n' +
-      '[Question 3 — Bloc du texte 3]\nlegalite\n\n' +
-      '[Question 4 — Bloc du texte 5]\nreglementaire\n\n' +
+      '[Question 1 — Bloc du texte 1]\n1\n\n' +
+      '[Question 2 — Bloc du texte 2]\n2\n\n' +
+      '[Question 3 — Bloc du texte 3]\n3\n\n' +
+      '[Question 4 — Bloc du texte 5]\n4\n\n' +
       '[Question 5 — La norme qui l’emporte : texte 3 contre texte 4]\nloi\n\n' +
       '[Question 6 — La norme qui l’emporte : texte 2 contre texte 3]\ntraite',
     takeaway: 'Texte 1 : constitutionnalité ; Texte 2 : conventionnalité ; Texte 3 : légalité ; Texte 5 : réglementaire. La loi prime sur le décret, et le traité ratifié prime sur la loi.'

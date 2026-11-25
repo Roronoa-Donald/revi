@@ -7,8 +7,9 @@
  *   2. Porte G8 QCM + amorces de QCM distinctes (`check-qcm-quality.js --check-openings`)
  *   3. Exemple résolu distinct des exercices (aucun nom propre ni nombre partagé)
  *   4. Fuites anti-triche (`check-test-leaks.js` = 0 HIGH)
- *   5. Linter « le cours dicte l'exercice » (`lint-course-dictates-exercise.js --strict`)
- *   6. Scan d'émojis (0 émoji)
+ *   5. Exercices analyse conformes (fermés/numériques ou saisie courte ≤ 3 mots avec variantes)
+ *   6. Linter « le cours dicte l'exercice » (`lint-course-dictates-exercise.js --strict`)
+ *   7. Scan d'émojis (0 émoji)
  *
  * Usage :
  *   node scripts/check-v2-chapter.js <cours> <numéro|all>
@@ -87,7 +88,7 @@ function checkChapter(course, n) {
     }
   }
 
-  // 3. Trois contrôles qualité V2 (exemple distinct, amorces QCM, 0 fuite HIGH)
+  // 3. Quatre contrôles qualité V2 (exemple distinct, amorces QCM, 0 fuite HIGH, analyse conforme)
   const v2q = checkV2ChapterQuality(ch, exs);
   for (const e of v2q.errors) errors.push(e);
 
@@ -97,7 +98,7 @@ function checkChapter(course, n) {
     return 1;
   }
 
-  console.log(`[OK] ${course} Ch.${n} : ${ch.blocks.length} blocs, ${qcmList.length} QCM (G8+amorces), ${exs.length} exercices (exemple distinct, 0 fuite HIGH, 0 émoji)`);
+  console.log(`[OK] ${course} Ch.${n} : ${ch.blocks.length} blocs, ${qcmList.length} QCM (G8+amorces), ${exs.length} exercices (exemple distinct, 0 fuite HIGH, analyse conforme, 0 émoji)`);
   return 0;
 }
 

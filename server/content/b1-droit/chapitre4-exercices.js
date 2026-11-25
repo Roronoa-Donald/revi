@@ -246,7 +246,7 @@ const exercises = [
         'Partie 3 — Une collectivité publique territoriale de Lomé, représentée par son maire.\n' +
         'Partie 4 — L’association à caractère désintéressé des commerçantes de tissus d’Adawlato.\n' +
         'Partie 5 — L’Université de Lomé, établissement public d’enseignement supérieur.',
-      expected: 'Q1 : nature de la partie 1 (personne physique ou morale ?). Q2, Q3, Q4 : pour les parties 3, 4 et 5, répondez « droit public » ou « droit prive ». Q5 : nombre total de personnes morales dans la liste (en chiffres).',
+      expected: 'Q1 à Q4 : sélectionnez dans chaque menu la qualification exacte des parties 1, 3, 4 et 5. Q5 : saisissez le nombre seul de personnes morales dans la liste.',
       example: 'Exemple voisin (rôle de Kara, non évalué) : un agriculteur en son nom personnel est un être humain ; une mutuelle et une fondation sont des groupements privés ; un ministère est un groupement public.',
       success: 'Les qualifications des parties (Q1 à Q4) et le décompte exact (Q5) sont validés.',
       hints: [
@@ -257,12 +257,16 @@ const exercises = [
     },
     starter:
       '# Exercice — Le rôle d’audience du TPI de Lomé\n' +
-      '# Questions 2 à 4 : répondez par droit public ou droit prive.\n\n' +
-      '[Question 1 — Nature de la partie 1]\nA_COMPLETER\n\n' +
-      '[Question 2 — La personne morale partie 3]\nA_COMPLETER\n\n' +
-      '[Question 3 — La personne morale partie 4]\nA_COMPLETER\n\n' +
-      '[Question 4 — La personne morale partie 5]\nA_COMPLETER\n\n' +
-      '[Question 5 — Nombre de personnes morales dans la liste]\nA_COMPLETER\n',
+      '# Questions 1 à 4 : choisissez la qualification exacte. Question 5 : le nombre seul.\n\n' +
+      '[Question 1 — Nature de la partie 1]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Personne physique', 'Personne morale de droit public', 'Personne morale de droit privé'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 2 — La personne morale partie 3]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Personne physique', 'Personne morale de droit public', 'Personne morale de droit privé'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 3 — La personne morale partie 4]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Personne physique', 'Personne morale de droit public', 'Personne morale de droit privé'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 4 — La personne morale partie 5]\n' +
+      '# @widget:select ' + JSON.stringify({ value: 'index', placeholder: 'Choisir…', options: ['Personne physique', 'Personne morale de droit public', 'Personne morale de droit privé'] }) + '\nA_COMPLETER\n\n' +
+      '[Question 5 — Nombre de personnes morales dans la liste (le nombre seul)]\n# @widget:number\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Rôle de Kara : 1 agriculteur, 1 mutuelle, 1 ministère, 1 fondation.',
@@ -270,17 +274,17 @@ const exercises = [
       }
     ],
     tests: [
-      { label: 'Question 1 — Nature de la partie 1', stdin: 'q:1', expected: 'personne physique||physique||une personne physique' },
-      { label: 'Question 2 — La personne morale partie 3', stdin: 'q:2', expected: 'droit public||de droit public||public||personne morale de droit public' },
-      { label: 'Question 3 — La personne morale partie 4', stdin: 'q:3', expected: 'droit prive||de droit prive||prive||personne morale de droit prive' },
-      { label: 'Question 4 — La personne morale partie 5', stdin: 'q:4', expected: 'droit public||de droit public||public||personne morale de droit public' },
-      { label: 'Question 5 — Nombre de personnes morales', stdin: 'q:5', expected: '4||quatre' }
+      { label: 'Question 1 — Nature de la partie 1', stdin: 'q:1', expected: '1' },
+      { label: 'Question 2 — La personne morale partie 3', stdin: 'q:2', expected: '2' },
+      { label: 'Question 3 — La personne morale partie 4', stdin: 'q:3', expected: '3' },
+      { label: 'Question 4 — La personne morale partie 5', stdin: 'q:4', expected: '2' },
+      { label: 'Question 5 — Nombre de personnes morales', stdin: 'q:5', expected: '4' }
     ],
     solution:
-      '[Question 1 — Nature de la partie 1]\npersonne physique\n\n' +
-      '[Question 2 — La personne morale partie 3]\ndroit public\n\n' +
-      '[Question 3 — La personne morale partie 4]\ndroit prive\n\n' +
-      '[Question 4 — La personne morale partie 5]\ndroit public\n\n' +
+      '[Question 1 — Nature de la partie 1]\n1\n\n' +
+      '[Question 2 — La personne morale partie 3]\n2\n\n' +
+      '[Question 3 — La personne morale partie 4]\n3\n\n' +
+      '[Question 4 — La personne morale partie 5]\n2\n\n' +
       '[Question 5 — Nombre de personnes morales]\n4',
     takeaway: 'Partie 1 : personne physique. Parties 3 (commune) et 5 (université publique) : droit public. Parties 2 (SARL) et 4 (association) : droit privé. Total : 4 personnes morales.'
   }),
@@ -301,7 +305,7 @@ const exercises = [
         '2 — Le patriarche, M. Fousséni Ayélé, décède à l’hôpital d’Aného le 10 avril 2025.\n' +
         '3 — Le cousin Kodjo est parti travailler au Nigeria en 2019 ; depuis six ans, plus aucune nouvelle.\n' +
         '4 — L’oncle Yaovi a été emporté lors du naufrage de sa pirogue le 7 juin 2025 ; son corps n’a jamais été retrouvé.',
-      expected: 'Q1 et Q2 : dates au format JJ/MM/AAAA (début de personnalité du nouveau-né ; fin de personnalité du patriarche). Q3 et Q4 : qualifiez en un mot la situation de Kodjo puis celle de Yaovi. Q5 : nombre d’années sans nouvelles exigé par le cours pour la situation de Kodjo (un nombre).',
+      expected: 'Q1 et Q2 : dates au format JJ/MM/AAAA (début de personnalité du nouveau-né ; fin de personnalité du patriarche). Q3 et Q4 : qualifiez en un mot la situation de Kodjo puis celle de Yaovi. Q5 : nombre seul d’années sans nouvelles exigé par le cours pour la situation de Kodjo.',
       example: 'Exemple voisin (Kpalimé, non évalué) : naissance le 12/07/2024 → début le 12/07/2024 ; décès le 03/01/2025 → fin le 03/01/2025 ; accident aérien sans corps → décès probable.',
       success: 'Les deux dates (Q1-Q2), les deux qualifications (Q3-Q4) et le délai légal du cours (Q5) sont exacts.',
       hints: [
@@ -317,7 +321,7 @@ const exercises = [
       '[Question 2 — Fin de la personnalité du patriarche]\nA_COMPLETER\n\n' +
       '[Question 3 — La situation du cousin Kodjo (un mot)]\nA_COMPLETER\n\n' +
       '[Question 4 — La situation de l’oncle Yaovi (un mot)]\nA_COMPLETER\n\n' +
-      '[Question 5 — Le délai en années exigé par le cours]\nA_COMPLETER\n',
+      '[Question 5 — Le délai en années exigé par le cours (le nombre seul)]\n# @widget:number\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Livre de famille de Kpalimé : naissance le 12/07/2024 ; décès le 03/01/2025.',
@@ -328,8 +332,8 @@ const exercises = [
       { label: 'Question 1 — Début de la personnalité du nouveau-né', stdin: 'q:1', expected: '03/03/2025||3/3/2025||03/03||3 mars 2025' },
       { label: 'Question 2 — Fin de la personnalité du patriarche', stdin: 'q:2', expected: '10/04/2025||10/4/2025||10/04||10 avril 2025' },
       { label: 'Question 3 — La situation du cousin Kodjo', stdin: 'q:3', expected: 'absence||l\'absence||l absence' },
-      { label: 'Question 4 — La situation de l’oncle Yaovi', stdin: 'q:4', expected: 'disparition||la disparition' },
-      { label: 'Question 5 — Le délai en années exigé par le cours', stdin: 'q:5', expected: '5||cinq||5 ans||cinq ans' }
+      { label: 'Question 4 — La situation de l’oncle Yaovi', stdin: 'q:4', expected: 'disparition||la disparition||une disparition' },
+      { label: 'Question 5 — Le délai en années exigé par le cours', stdin: 'q:5', expected: '5' }
     ],
     solution:
       '[Question 1 — Début de la personnalité du nouveau-né]\n03/03/2025\n\n' +
@@ -355,7 +359,7 @@ const exercises = [
         'Masse successorale à partager entre les enfants : 18 000 000 FCFA.\n' +
         'Conception de l’enfant : août 2024. Décès du père : 20 janvier 2025. Naissance : 15 mai 2025.\n' +
         'Partage initial (février 2025) : 2 parts de 9 000 000 FCFA entre Awa et Batcho.',
-      expected: 'Q1 : date d’acquisition de principe (naissance réelle) de la personnalité juridique de l’enfant (JJ/MM/AAAA). Q2 : moment auquel la personnalité est réputée remonter pour la succession (un mot). Q3 : l’enfant pouvait-il recueillir la succession du 20 janvier 2025 ? (oui/non). Q4 : le partage de février 2025 doit-il être repris ? (oui/non). Q5 : montant d’une part sur trois parts égales entre les trois enfants, en FCFA sans espace (ex. 2500000).',
+      expected: 'Q1 : date d’acquisition de principe (naissance réelle) de la personnalité juridique de l’enfant (JJ/MM/AAAA). Q2 : moment auquel la personnalité est réputée remonter pour la succession (un mot). Q3 et Q4 : sélectionnez Oui ou Non. Q5 : montant d’une part sur trois parts égales entre les trois enfants (le nombre seul en FCFA, sans espace ni unité).',
       example: 'Exemple voisin (succession à Sokodé, non évalué) : pour une masse de 12 000 000 FCFA partagée en trois parts égales avec un enfant déjà conçu au décès du père, chaque enfant reçoit 4 000 000 FCFA.',
       success: 'Date de naissance, point de départ successoral, réponses aux deux questions de droit et calcul exact de la part (en FCFA) sont validés.',
       hints: [
@@ -366,12 +370,14 @@ const exercises = [
     },
     starter:
       '# Exercice — La succession de Kwami Tchalim\n' +
-      '# Date au format JJ/MM/AAAA ; montant en FCFA sans espace (par exemple 2500000).\n\n' +
+      '# Date au format JJ/MM/AAAA ; montant : le nombre seul en FCFA sans espace.\n\n' +
       '[Question 1 — Date d’acquisition de principe (naissance réelle)]\nA_COMPLETER\n\n' +
       '[Question 2 — Point de départ retenu pour la succession (un mot)]\nA_COMPLETER\n\n' +
-      '[Question 3 — L’enfant peut-il recueillir la succession ? (oui/non)]\nA_COMPLETER\n\n' +
-      '[Question 4 — Le partage de février 2025 doit-il être repris ? (oui/non)]\nA_COMPLETER\n\n' +
-      '[Question 5 — Montant d’une part en FCFA]\nA_COMPLETER\n',
+      '[Question 3 — L’enfant peut-il recueillir la succession ?]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
+      '[Question 4 — Le partage de février 2025 doit-il être repris ?]\n' +
+      '# @widget:select ' + JSON.stringify({ options: ['Oui', 'Non'], placeholder: 'Choisir…' }) + '\nA_COMPLETER\n\n' +
+      '[Question 5 — Montant d’une part en FCFA (le nombre seul)]\n# @widget:number\nA_COMPLETER\n',
     examples: [
       {
         stdin: 'Succession à Sokodé : masse 12 000 000 FCFA, 2 aînés + 1 enfant déjà conçu au décès.',
@@ -381,15 +387,15 @@ const exercises = [
     tests: [
       { label: 'Question 1 — Date d’acquisition de principe (naissance réelle)', stdin: 'q:1', expected: '15/05/2025||15/5/2025||15/05||15 mai 2025' },
       { label: 'Question 2 — Point de départ retenu pour la succession', stdin: 'q:2', expected: 'conception||la conception||sa conception||a la conception||a sa conception' },
-      { label: 'Question 3 — L’enfant peut-il recueillir la succession ?', stdin: 'q:3', expected: 'oui' },
-      { label: 'Question 4 — Le partage de février 2025 doit-il être repris ?', stdin: 'q:4', expected: 'oui' },
-      { label: 'Question 5 — Montant d’une part en FCFA', stdin: 'q:5', expected: '6000000||6 000 000||6.000.000||6000000 fcfa||6 000 000 fcfa' }
+      { label: 'Question 3 — L’enfant peut-il recueillir la succession ?', stdin: 'q:3', expected: 'Oui' },
+      { label: 'Question 4 — Le partage de février 2025 doit-il être repris ?', stdin: 'q:4', expected: 'Oui' },
+      { label: 'Question 5 — Montant d’une part en FCFA', stdin: 'q:5', expected: '6000000' }
     ],
     solution:
       '[Question 1 — Date d’acquisition de principe (naissance réelle)]\n15/05/2025\n\n' +
       '[Question 2 — Point de départ retenu pour la succession]\nconception\n\n' +
-      '[Question 3 — L’enfant peut-il recueillir la succession ?]\noui\n\n' +
-      '[Question 4 — Le partage de février 2025 doit-il être repris ?]\noui\n\n' +
+      '[Question 3 — L’enfant peut-il recueillir la succession ?]\nOui\n\n' +
+      '[Question 4 — Le partage de février 2025 doit-il être repris ?]\nOui\n\n' +
       '[Question 5 — Montant d’une part en FCFA]\n6000000',
     takeaway: 'Né le 15/05/2025, conçu en août 2024 avant le décès : sa personnalité remonte à sa conception dans son intérêt (support, p. 46) ; le partage est repris en 3 parts égales de 6 000 000 FCFA.'
   })

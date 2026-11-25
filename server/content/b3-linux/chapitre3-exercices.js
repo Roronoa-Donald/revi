@@ -142,7 +142,7 @@ const exercises = [
     examples: [{ stdin: 'Rôle de (www-data) dans « jean ALL=(www-data) /usr/bin/id »', expected: 'Compte cible sous lequel la commande s’exécute' }],
     tests: [
       { label: 'Anatomie de la règle sudoers', stdin: 'cas:1', expected: '1=4 2=5 3=1 4=2' },
-      { label: 'Commande visudo', stdin: 'cas:2', expected: 'visudo' },
+      { label: 'Commande visudo', stdin: 'cas:2', expected: 'visudo||sudo visudo||commande visudo||la commande visudo' },
       { label: 'Restriction à la commande exacte', stdin: 'cas:3', expected: '2' }
     ],
     solution: gridSolution(['1=4 2=5 3=1 4=2', 'visudo', '2']),
@@ -203,7 +203,7 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Règle de sauvegarde : quel chemin borne NOPASSWD ?', expected: 'Le chemin absolu exact de la commande, jamais ALL' }],
     tests: [
-      { label: 'Préfixe de groupe sudoers', stdin: 'cas:1', expected: '%' },
+      { label: 'Préfixe de groupe sudoers', stdin: 'cas:1', expected: '%||symbole %||caractere %||le caractere %' },
       { label: 'Portée de (ALL:ALL) ALL', stdin: 'cas:2', expected: '2' },
       { label: 'Risque de NOPASSWD:', stdin: 'cas:3', expected: '3' }
     ],
@@ -260,7 +260,8 @@ const exercises = [
       },
       {
         label: 'Nombre de lignes affichées sur l’extrait donné',
-        data: ['Extrait : www-data (UID 33), mariam (UID 1000), kevin (UID 1004).', 'Combien de lignes affiche awk -F: \'$3 >= 1000 {print $1}\' sur cet extrait ?']
+        data: ['Extrait : www-data (UID 33), mariam (UID 1000), kevin (UID 1004).', 'Combien de lignes affiche awk -F: \'$3 >= 1000 {print $1}\' sur cet extrait ? Saisissez le nombre seul.'],
+        widget: 'number'
       }
     ]),
     examples: [{ stdin: 'Nombre de lignes pour root (UID 0) et paul (UID 1000)', expected: '1' }],

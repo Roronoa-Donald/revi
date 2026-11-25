@@ -340,7 +340,7 @@ const exercises = [
       ]
     },
     starter: grid('lx-c2-e10', 'Partitions MBR, fdisk, mount et umount', [
-      { label: 'Entrées MBR libres', data: ['Un disque MBR porte deux partitions principales et une partition étendue (qui occupe une entrée).', 'Saisissez le nombre d’entrées de la table encore libres.'] },
+      { label: 'Entrées MBR libres', data: ['Un disque MBR porte deux partitions principales et une partition étendue (qui occupe une entrée).', 'Saisissez le nombre seul d’entrées de la table encore libres.'], widget: 'number' },
       {
         label: 'Trois commandes',
         data: ['Reliez chaque commande à son rôle. Un rôle est en trop.'],
@@ -449,8 +449,8 @@ const exercises = [
     },
     starter: grid('lx-c2-e12', 'Lire un du -ks', [
       { label: 'Dossier le plus lourd', data: ['4096   /home/awa/videos', '30720  /home/awa/archives', '1024   /var/cache', 'Saisissez le chemin du dossier qui occupe le plus de place.'] },
-      { label: 'Taille de /var/cache', data: ['Dans le même résultat, quelle est la taille de /var/cache, en kilo-octets ?', 'Saisissez le nombre.'] },
-      { label: 'Vidéos en méga-octets', data: ['/home/awa/videos occupe 4096 Ko ; 1 Mo = 1024 Ko.', 'Saisissez la taille en méga-octets.'] }
+      { label: 'Taille de /var/cache', data: ['Dans le même résultat, quelle est la taille de /var/cache, en kilo-octets ?', 'Saisissez le nombre seul.'], widget: 'number' },
+      { label: 'Vidéos en méga-octets', data: ['/home/awa/videos occupe 4096 Ko ; 1 Mo = 1024 Ko.', 'Saisissez la taille en méga-octets (le nombre seul).'], widget: 'number' }
     ]),
     examples: [{ stdin: 'Pour « 6144  /tmp », la taille de /tmp est de 6144 Ko, soit 6 Mo.', expected: '6' }],
     tests: [
@@ -545,7 +545,7 @@ const exercises = [
     ]),
     examples: [{ stdin: 'Pour « /dev/sda2  10G  9,5G  0,5G  95%  /srv », la partition presque pleine est montée sur /srv.', expected: '/srv' }],
     tests: [
-      { label: 'Partition presque pleine', stdin: 'cas:1', expected: '/home' },
+      { label: 'Partition presque pleine', stdin: 'cas:1', expected: '/home||/home/||dossier /home||repertoire /home' },
       { label: 'Sous-dossier le plus lourd', stdin: 'cas:2', expected: '2' },
       { label: 'Préparer le disque', stdin: 'cas:3', expected: '3 4 1 2' }
     ],
