@@ -205,7 +205,7 @@ test('les 957 analyses utilisent le composant et le nouveau gabarit ne rend que 
     if (expected.length >= 25 && text(lab).includes(expected)) repeatedLongAnswers.push(exercise.id);
   }
 
-  assert.equal(chapters.size, 304); // Vague 2 b3-veille : reconstruit en 3 chapitres sourcés au lieu de 6 (307 - 3 = 304), 957 grilles conservées
+  assert.equal(chapters.size, 301); // Vague 2 b3-windows-server (2026-11-25) : reconstruit en 3 chapitres sourcés au lieu de 6 (304 - 3 = 301), 957 grilles conservées
   assert.equal(new Set(exercises.map(exercise => exercise.course)).size, 51); // 50 + b3-linux (grilles d’analyse Vague 2, visudo/PAM/setgid/awk)
   if (repeatedLongAnswers.length) {
     testContext.diagnostic(`${repeatedLongAnswers.length} résolutions d’exemple longues réapparaissent dans d’autres contenus : ${repeatedLongAnswers.join(', ')}`);

@@ -181,8 +181,9 @@ const PAGES = [
   { url: '/b3-veille/atelier.html', labs: 1, marker: 'note: validation des prérequis et des critère' },
   // Vague 2 b3-veille : chapitre 1 reconstruit au gabarit V2 avec 6 grilles d'analyse sourcées (p. 1–13)
   { url: '/b3-veille/chapitres/chapitre1.html', labs: 6, marker: 'grille d’analyse (vt3-c1-e4)' },
-  { url: '/b3-windows-server/atelier.html', labs: 1, marker: 'cas d\'application libre' },
-  { url: '/b3-windows-server/chapitres/chapitre1.html', labs: 3, marker: 'cas 1' },
+  { url: '/b3-windows-server/atelier.html', labs: 1, marker: 'architecture et services' },
+  // Vague 2 b3-windows-server (2026-11-25) : chapitre 1 reconstruit au gabarit V2 avec 6 grilles d'analyse sourcées (Module 1, p. 1–16)
+  { url: '/b3-windows-server/chapitres/chapitre1.html', labs: 6, marker: 'relier quatre missions à leur rôle' },
   { url: '/b3-anglais/atelier.html', labs: 1, marker: 'note: validation des prérequis et des critère' },
   { url: '/b3-anglais/chapitres/chapitre1.html', labs: 3, marker: 'données : acronym ci/cd' },
   { url: '/b3-cloud-azure/atelier.html', labs: 1, marker: 'cas d\'application libre' },

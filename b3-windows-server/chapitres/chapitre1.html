@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 1 — Architecture Système, Services d’Infrastructure Réseau &amp;amp; Modèle de Licence par Cœur | Windows Server B3</title>
-<meta name="description" content="Chapitre 1 du cours Windows Server B3 : Architecture interne Windows Server (Kernel NT, HAL, mode utilisateur vs mode noyau), Server Core vs Desktop Experience, rôles d’infrastructure réseau fondamentaux (DHCP avec étendues, exclusions et réservations statiques, DNS d’infrastructure avec zones directes, inverses et enregistrements de service SRV pour Active Directory), et modèle officiel Microsoft de licences par cœur physique. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<title>Chapitre 1 — Introduction à l’administration Windows et Windows Server | Windows Server B3</title>
+<meta name="description" content="Chapitre 1 du cours Windows Server B3 : Six rôles de l’administrateur système (p. 3–4), Windows Client vs Windows Server (p. 4–6), architecture et modèle client-serveur (p. 6–7, 12), commandes réseau/système/AD (p. 7–8), éditions, licences, installation et IP statique (p. 9–10, 14–15), rôles/fonctionnalités et sécurité (p. 11–13, 15–16). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-windows-server/chapitres/chapitre1.html">
-<meta property="og:title" content="Chapitre 1 — Architecture Système, Services d’Infrastructure Réseau &amp;amp; Modèle de Licence par Cœur | Windows Server B3">
-<meta property="og:description" content="Chapitre 1 du cours Windows Server B3 : Architecture interne Windows Server (Kernel NT, HAL, mode utilisateur vs mode noyau), Server Core vs Desktop Experience, rôles d’infrastructure réseau fondamentaux (DHCP avec étendues, exclusions et réservations statiques, DNS d’infrastructure avec zones directes, inverses et enregistrements de service SRV pour Active Directory), et modèle officiel Microsoft de licences par cœur physique. Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<meta property="og:title" content="Chapitre 1 — Introduction à l’administration Windows et Windows Server | Windows Server B3">
+<meta property="og:description" content="Chapitre 1 du cours Windows Server B3 : Six rôles de l’administrateur système (p. 3–4), Windows Client vs Windows Server (p. 4–6), architecture et modèle client-serveur (p. 6–7, 12), commandes réseau/système/AD (p. 7–8), éditions, licences, installation et IP statique (p. 9–10, 14–15), rôles/fonctionnalités et sécurité (p. 11–13, 15–16). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -33,9 +33,6 @@
       <a href="../chapitres/chapitre1.html" class="is-active">Ch. 1</a>
       <a href="../chapitres/chapitre2.html">Ch. 2</a>
       <a href="../chapitres/chapitre3.html">Ch. 3</a>
-      <a href="../chapitres/chapitre4.html">Ch. 4</a>
-      <a href="../chapitres/chapitre5.html">Ch. 5</a>
-      <a href="../chapitres/chapitre6.html">Ch. 6</a>
       <a href="../chapitres/cartes.html">Cartes</a>
       <a href="../chapitres/formules.html">Mémo</a>
       <a href="../chapitres/exercices.html">Exercices</a>
@@ -51,156 +48,414 @@
 </div></header>
 
 <main id="content" class="b3-windows-serverwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Windows Server B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 1</p>
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 1</span>
-    <span class="tag tag--time">≈ 2 h 45 de travail</span>
-    <span class="tag tag--free">Accès libre</span>
-  </div>
+<h1>Chapitre 1 — Introduction à l’administration Windows et Windows Server</h1>
 
-<h1>Chapitre 1 — Architecture Système, Services d’Infrastructure Réseau &amp; Modèle de Licence par Cœur</h1>
-
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Dans une infrastructure informatique d’entreprise moderne, les serveurs Windows constituent le socle régalien sur lequel reposent l’authentification centralisée, l’adressage IP dynamique et la résolution de noms. Un déploiement anarchique ou mal calibré engendre des pannes en cascade : conflits d’adresses IP paralysant les postes clients, zones DNS désynchronisées empêchant la découverte des contrôleurs de domaine, ou non-conformité contractuelle majeure lors d’un audit de licences Microsoft. Pour un ingénieur système de niveau Bachelor 3, l’administration d’infrastructure commence par la compréhension rigoureuse du noyau Windows (Kernel NT, HAL, séparation stricte des espaces mémoires), le choix raisonné entre l’édition Server Core (sécurisée et allégée) et l’interface graphique, la conception étanche des services DHCP et DNS, et la maîtrise du modèle mathématique de licences par cœur physique.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>maîtriser l’architecture interne du système d’exploitation Windows Server (Kernel NT, HAL, pilotes d’anneau 0 vs sous-systèmes Win32 d’anneau 3) ;</li>
-      <li>comparer les éditions Windows Server (Standard, Datacenter, Essentials) et justifier le déploiement en Server Core en environnement de production ;</li>
-      <li>concevoir, dimensionner et sécuriser une étendue DHCP (Scope) avec plages d’exclusion et réservations MAC statiques sans conflit d’adressage ;</li>
-      <li>administrer une zone DNS d’infrastructure avec synchronisation stricte des enregistrements directs (A/AAAA), inverses (PTR) et de service (SRV) ;</li>
-      <li>appliquer les règles officielles Microsoft de licences par cœur physique (min 8 par socket, min 16 par hôte, packs de 2 cœurs) et arbitrer le coût de virtualisation ;</li>
-      <li>analyser et résoudre méthodologiquement des validateurs d’étendues DHCP, des auditeurs de zones DNS et des calculateurs de licences serveur.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. Architecture Interne du Système d’Exploitation Windows Server</h2>
-
-<p>L’architecture de Windows Server repose sur une séparation matérielle et logicielle stricte héritée de la lignée Windows NT, garantissant la stabilité et la protection mémoire de l’infrastructure :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Les Deux Anneaux d’Exécution Privilégiée</h4>
-    <ul>
-      <li><strong>Mode Noyau (Ring 0 / Kernel Mode) :</strong> accès direct au processeur et aux ressources physiques. Comprend la couche d’abstraction matérielle (HAL - Hardware Abstraction Layer), le micro-noyau NT (Executive Kernel), le gestionnaire de mémoire virtuelle (VMM), le gestionnaire d’I/O et les pilotes de périphériques noyau (.sys). Un crash en Ring 0 déclenche un arrêt d’urgence système (BugCheck / BSoD).</li>
-      <li><strong>Mode Utilisateur (Ring 3 / User Mode) :</strong> espace mémoire isolé et protégé. Héberge les sous-systèmes d’environnement (Win32 / Windows Subsystem), les applications d’entreprise et les processus système critiques (<code>lsass.exe</code> pour la sécurité, <code>services.exe</code> pour le gestionnaire de services, <code>smss.exe</code>). Une défaillance en Ring 3 n’entraîne pas le crash du serveur.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Server Core vs Expérience Utilisateur (GUI)</h4>
-    <table class="table">
-      <thead><tr><th>Critère</th><th>Server Core</th><th>Desktop Experience (GUI)</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Interface</strong></td><td>Ligne de commande (PowerShell / cmd)</td><td>Bureau complet et consoles MMC</td></tr>
-        <tr><td><strong>Surface d’attaque</strong></td><td>Minimale (absence de shell graphique)</td><td>Étendue (navigateurs, DLLs UI)</td></tr>
-        <tr><td><strong>Empreinte RAM / Disque</strong></td><td>Faible (~1,5 Go RAM / 10 Go disque)</td><td>Élevée (~3 à 4 Go RAM / 25 Go disque)</td></tr>
-        <tr><td><strong>Fréquence de redémarrage</strong></td><td>Réduite de 40 à 60 % (moins de patches)</td><td>Mensuelle (patch tuesday complet)</td></tr>
-        <tr><td><strong>Usage recommandé</strong></td><td>Contrôleurs AD DS, DHCP, DNS, Hyper-V</td><td>Serveurs RDS (Remote Desktop Services)</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Au démarrage d’une infrastructure d’entreprise sous Windows, il ne suffit pas d’installer des postes bureautiques : il faut choisir entre Windows Client et Windows Server, dimensionner l’édition et le matériel, configurer une adresse IP statique, distinguer rôles et fonctionnalités et savoir lire services, commandes et journaux d’événements. Ce chapitre couvre intégralement le <em>Support de cours Module 1 .pdf</em> (p. 1–16).</p><p><strong>Note de vérification.</strong> Aucun serveur Windows réel n’étant disponible dans l’environnement de la plateforme, <strong>toute commande et configuration Windows issue du support est NON VÉRIFIÉE en exécution réelle</strong>.</p></div>
+<p>Aucun prérequis.</p>
 </section>
 
-<section class="sec">
-
-<h2>2. Services Réseau Fondamentaux : DHCP &amp; Résolution DNS d’Infrastructure</h2>
-
-<p>Tout contrôleur de domaine et toute station de travail dépendent d’une configuration IP sans faille et d’une résolution de noms déterministe fournie par les rôles DHCP et DNS :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Architecture et Rôle du Serveur DHCP</h4>
-    <p>Le protocole DHCP (Dynamic Host Configuration Protocol) automatise l’attribution des baux IP à travers la transaction DORA (Discover, Offer, Request, Acknowledge) :</p>
-    <ul>
-      <li><strong>Étendue (Scope) :</strong> plage consécutive d’adresses IPv4 distribuables sur un sous-réseau avec masque, passerelle par défaut (Option 003) et serveurs DNS (Option 006).</li>
-      <li><strong>Plages d’exclusion :</strong> sous-ensembles d’adresses réservés aux équipements statiques (serveurs, imprimantes, passerelles) qui ne doivent jamais être alloués dynamiquement.</li>
-      <li><strong>Réservations statiques :</strong> baux permanents assignés à une adresse MAC spécifique pour garantir l’attribution immuable de la même IP.</li>
-      <li><strong>DHCP Failover :</strong> haute disponibilité entre deux serveurs DHCP en mode Load Balancing (50/50 ou 80/20) ou Hot Standby.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Zones DNS &amp; Enregistrements SRV Active Directory</h4>
-    <p>Le DNS Windows Server est intégré à Active Directory (Active Directory-Integrated Zones) et stocke ses données dans la partition d’annuaire :</p>
-    <ul>
-      <li><strong>Zone Directe (Forward Lookup) :</strong> résout un FQDN en adresse IP (enregistrements <code>A</code> en IPv4 et <code>AAAA</code> en IPv6).</li>
-      <li><strong>Zone Inverse (Reverse Lookup) :</strong> résout une IP en FQDN (enregistrements <code>PTR</code> dans le domaine <code>in-addr.arpa</code>). La réciprocité A/PTR est indispensable pour Kerberos et la conformité des audits.</li>
-      <li><strong>Enregistrements de service SRV :</strong> permettent aux clients du domaine de localiser les contrôleurs de domaine (DC). Exemple : <code>_ldap._tcp.dc._msdcs.domaine.lan</code> (port 389) et <code>_kerberos._tcp.dc._msdcs.domaine.lan</code> (port 88).</li>
-    </ul>
-  </div>
-</div>
-
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>associer</strong> une mission d’exploitation à l’un des six rôles de l’administrateur système et <strong>choisir</strong> entre Windows Client et Windows Server (p. 3–6) ; <span class="tpl-covers">Évalué par : q1, q2, q3, ws3-c1-e4</span></li>
+  <li><strong>ordonner</strong> les quatre couches d’architecture Windows et expliquer un échange client-serveur (p. 6–7, 12) ; <span class="tpl-covers">Évalué par : q4, q5, ws3-c1-e5</span></li>
+  <li><strong>sélectionner</strong> la commande réseau, système ou Active Directory PowerShell adaptée à un diagnostic (p. 7–8) ; <span class="tpl-covers">Évalué par : q6, q7, ws3-c1-e6</span></li>
+  <li><strong>dimensionner</strong> l’édition (Standard, Datacenter, Essentials), le mode d’installation, l’enchaînement TP1–TP2 et l’IP statique (p. 9–10, 14–15) ; <span class="tpl-covers">Évalué par : q8, q9, q10, ws3-c1-e7, ws3-c1-e8, ws3-c1-e9</span></li>
+  <li><strong>distinguer</strong> rôle et fonctionnalité, et <strong>associer</strong> le contrôle UAC et les cinq journaux <code>eventvwr.msc</code> aux incidents (p. 11–13). <span class="tpl-covers">Évalué par : q11, q12, ws3-c1-e8, ws3-c1-e9</span></li>
+</ol>
 </section>
 
-<section class="sec">
-
-<h2>3. Modèle Officiel Microsoft de Licences par Cœur Physique</h2>
-
-<p>Depuis Windows Server 2016, Microsoft applique un modèle de licence basé sur le nombre de <strong>cœurs physiques</strong> des processeurs hôtes, avec des règles d’évaluation minimales strictes :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Règles de Calcul par Cœur Physique</h4>
-    <ul>
-      <li><strong>Règle du Socket :</strong> Chaque processeur physique (socket) doit être licencié pour un minimum de <strong>8 cœurs</strong>. Si un socket n’a que 4 ou 6 cœurs, compter obligatoirement 8.</li>
-      <li><strong>Règle du Serveur :</strong> Chaque serveur physique complet doit être licencié pour un minimum de <strong>16 cœurs</strong> au total.</li>
-      <li><strong>Conditionnement commercial :</strong> Les licences sont commercialisées sous forme de <strong>packs de 2 cœurs</strong> : $\text{Packs de base} = \lceil \text{Total cœurs} / 2 \rceil$.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Droits de Virtualisation : Standard vs Datacenter</h4>
-    <ul>
-      <li><strong>Édition Standard :</strong> Une licence couvrant l’ensemble des cœurs physiques de l’hôte accorde le droit d’exécuter <strong>2 machines virtuelles</strong> (OSEs) Windows Server. Pour chaque palier de 2 VMs supplémentaires, l’intégralité des cœurs physiques de l’hôte doit être relicenciée.</li>
-      <li><strong>Édition Datacenter :</strong> Une licence couvrant tous les cœurs physiques accorde le droit d’exécuter un nombre <strong>illimité</strong> de machines virtuelles sur cet hôte physique.</li>
-      <li><strong>Seuil d’arbitrage :</strong> En pratique, lorsque la densité de virtualisation dépasse 10 à 12 VMs par hôte, l’édition Datacenter devient financièrement plus avantageuse que le cumul de licences Standard.</li>
-    </ul>
-  </div>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Rôles de l’administrateur système et panorama Client vs Server (p. 3–6)</h2>
+<div class="tpl-explain"><p><strong>Les six rôles de l’administrateur système (p. 3–4).</strong> Responsable du bon fonctionnement des systèmes d’information, l’administrateur couvre six domaines :</p><table><tr><th>Rôle (p. 3–4)</th><th>Activités principales dans le support</th></tr><tr><td><strong>1. Gestion des serveurs</strong></td><td>Installation, configuration et maintenance des serveurs Windows ; gestion des rôles (ADDS, DNS, DHCP, Web Server).</td></tr><tr><td><strong>2. Gestion des utilisateurs et des accès</strong></td><td>Création et gestion des comptes, attribution des droits et permissions (NTFS, partages), mots de passe et stratégies de sécurité.</td></tr><tr><td><strong>3. Gestion du réseau</strong></td><td>Configuration des adresses IP, administration DNS/DHCP, accès distant (VPN, RDP).</td></tr><tr><td><strong>4. Sécurité</strong></td><td>Mises à jour de sécurité, antivirus et pare-feu, surveillance des journaux d’événements (logs), sauvegarde et restauration.</td></tr><tr><td><strong>5. Support technique</strong></td><td>Résolution des incidents sur serveurs et postes utilisateurs ; rédaction de documentation et de procédures.</td></tr><tr><td><strong>6. Supervision et optimisation</strong></td><td>Surveillance des performances (CPU, RAM, disque, services) et optimisation des ressources.</td></tr></table><p><strong>Windows Client vs Windows Server (p. 4–6).</strong> Les systèmes <em>Client</em> (Windows 7 et 8.1 en fin de support ; Windows 10 et 11 actuels) servent à la bureautique, la navigation et la productivité sur poste. Les systèmes <em>Server</em> (2012/2012 R2 en fin de support étendu en 2023, puis 2016, 2019 et 2022 présenté comme dernière version du support) hébergent les services réseau d’entreprise : Active Directory (ADDS), DNS/DHCP intégrés en rôles, serveur de fichiers (SMB), serveur web (IIS), Hyper-V et gestion avancée par GPO.</p><table><tr><th>Critère (p. 5–6)</th><th>Windows Client (10/11)</th><th>Windows Server (2016/2019/2022)</th></tr><tr><td><strong>Active Directory</strong></td><td>Peut rejoindre un domaine</td><td>Peut créer et gérer un domaine</td></tr><tr><td><strong>DNS / DHCP</strong></td><td>Non intégrés</td><td>Disponibles comme rôles</td></tr><tr><td><strong>Utilisateurs simultanés</strong></td><td>1 utilisateur interactif</td><td>Plusieurs sessions (RDP, services)</td></tr><tr><td><strong>Matériel &amp; Virtualisation</strong></td><td>PC normal ; Hyper-V facultatif</td><td>CPU multiples, RAID ; Hyper-V complet et optimisé</td></tr><tr><td><strong>Sécurité &amp; Mises à jour</strong></td><td>Standard ; Windows Update</td><td>Avancée (GPO, WSUS, RDS) ; WSUS + config avancée</td></tr></table></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> une gare ferroviaire comparée à une voiture particulière : la voiture (Windows Client) transporte confortablement un conducteur dans ses déplacements quotidiens ; la gare (Windows Server) coordonne plusieurs quais, aiguillages et voyageurs en simultané grâce à des services permanents.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — arbitrer Client ou Server pour les postes d’un atelier de menuiserie</h3>
+  <ol>
+      <li><span class="tpl-step__label">Poste de secrétariat</span> <span class="tpl-step__state">Avant : <code>Saisie de devis bureautiques par une seule personne connectée localement.</code> · Après : <code>Windows Client : usage bureautique et 1 utilisateur interactif.</code></span></li>
+      <li><span class="tpl-step__label">Serveur de fichiers et authentification du domaine</span> <span class="tpl-step__state">Avant : <code>Gestion centralisée des comptes, partages SMB et politiques GPO pour tout le site.</code> · Après : <code>Windows Server : seul capable de créer et gérer un domaine ADDS avec rôles intégrés.</code></span></li>
+      <li><span class="tpl-step__label">Rôle mobilisé lors du suivi CPU/RAM</span> <span class="tpl-step__state">Avant : <code>L’administrateur contrôle la charge disque et mémoire du serveur.</code> · Après : <code>Rôle « Supervision et optimisation » (p. 4).</code></span></li>
+  </ol>
 </div>
-
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Croire que Windows 10/11 peut créer et héberger nativement un contrôleur de domaine Active Directory avec rôles DNS/DHCP intégrés.</span></p>
+  <p><strong>Correction :</strong> <span>Un poste Windows Client peut seulement rejoindre un domaine ; la création d’un domaine ADDS et l’ajout des rôles DNS/DHCP exigent Windows Server (p. 5).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 1 .pdf, p. 5–6 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Client = 1 utilisateur qui rejoint ; Server = multi-sessions, domaine et rôles. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c1-e4</p>
 </section>
 
-  <section class="sec">
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Architecture en couches de Windows et modèle client-serveur (p. 6–7, 12)</h2>
+<div class="tpl-explain"><p><strong>Quatre couches principales du système Windows (p. 6–7).</strong> Du haut vers le bas :</p><ol><li><strong>Interface utilisateur (Shell) :</strong> <code>explorer.exe</code> (Menu Démarrer, bureau, barre des tâches) assure l’interaction avec l’utilisateur.</li><li><strong>Services Windows :</strong> programmes d’arrière-plan administrés via la console <code>services.msc</code> (<em>NON VÉRIFIÉE</em>) — par exemple <em>Active Directory Domain Services</em>, <em>DHCP Server</em>, <em>DNS Server</em>, <em>Windows Update</em> (<code>wuauserv</code>) et <em>Print Spooler</em> (impression).</li><li><strong>Noyau (Kernel) :</strong> gère la mémoire, les processus et les pilotes (drivers), et contrôle l’accès aux ressources système.</li><li><strong>Matériel :</strong> pilotes (drivers), disques, mémoire, CPU et carte réseau.</li></ol><p><strong>Modèle client-serveur (p. 12).</strong> Un serveur fournit des services ; un client les consomme. Dans l’exemple DNS, le client envoie la requête « Donne-moi l’IP de google.com » et le serveur DNS renvoie l’adresse IP. Dans l’exemple Active Directory, le client demande une authentification et le contrôleur de domaine vérifie l’utilisateur et le mot de passe.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un immeuble de bureaux : la réception (<code>explorer.exe</code>) accueille les visiteurs, les services techniques en sous-sol (<code>services.msc</code>) assurent chauffage et courrier en continu, le chef de sécurité (noyau) régule l’accès aux salles et le bâtiment physique (matériel) porte l’ensemble.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — diagnostiquer un blocage d’impression au niveau d’une couche Windows</h3>
+  <ol>
+      <li><span class="tpl-step__label">Symptôme sur la clinique</span> <span class="tpl-step__state">Avant : <code>Aucun document ne s’imprime depuis plusieurs postes alors que le bureau graphique répond normalement.</code> · Après : <code>L’interface utilisateur (explorer.exe) n’est pas en cause.</code></span></li>
+      <li><span class="tpl-step__label">Couche ciblée</span> <span class="tpl-step__state">Avant : <code>L’impression repose sur le service d’arrière-plan Print Spooler.</code> · Après : <code>Couche « Services Windows », gérée via services.msc (p. 7, NON VÉRIFIÉE).</code></span></li>
+      <li><span class="tpl-step__label">Vérification client-serveur si l’ouverture de session échoue aussi</span> <span class="tpl-step__state">Avant : <code>Le client demande une authentification à distance.</code> · Après : <code>C’est le contrôleur de domaine Active Directory qui vérifie utilisateur et mot de passe (modèle client-serveur).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Confondre le shell graphique (<code>explorer.exe</code>) avec le noyau (Kernel), ou chercher à redémarrer un service d’impression en fermant simplement la fenêtre du bureau.</span></p>
+  <p><strong>Correction :</strong> <span>Seul le noyau gère la mémoire, les processus et les pilotes ; les services comme <code>wuauserv</code> ou <em>Print Spooler</em> tournent en arrière-plan sous le contrôle de <code>services.msc</code> (p. 6–7).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 1 .pdf, p. 6–7 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Shell en haut, Services en fond (<code>services.msc</code>), Noyau aux commandes, Matériel en bas. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c1-e5</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Commandes essentielles réseau, système et Active Directory PowerShell (p. 7–8)</h2>
+<div class="tpl-explain"><p>Le support regroupe trois familles de commandes d’administration (toutes <strong>NON VÉRIFIÉES</strong> ici faute d’environnement Windows réel) :</p><table><tr><th>Famille</th><th>Commande (p. 8)</th><th>Rôle exact dans le support</th></tr><tr><td>Réseau</td><td><code>ipconfig /all</code></td><td>Voir la configuration IP complète</td></tr><tr><td>Réseau</td><td><code>ping adresse</code></td><td>Tester la connectivité</td></tr><tr><td>Réseau</td><td><code>nslookup nom</code></td><td>Tester la résolution DNS</td></tr><tr><td>Réseau</td><td><code>tracert adresse</code></td><td>Tracer le chemin réseau</td></tr><tr><td>Réseau</td><td><code>netstat -ano</code></td><td>Voir les connexions réseau actives</td></tr><tr><td>Système</td><td><code>sfc /scannow</code></td><td>Réparer les fichiers système</td></tr><tr><td>Système</td><td><code>chkdsk</code></td><td>Vérifier l’intégrité du disque</td></tr><tr><td>Système</td><td><code>tasklist</code></td><td>Voir les processus actifs</td></tr><tr><td>Système</td><td><code>shutdown /r</code></td><td>Redémarrer à distance / le serveur</td></tr><tr><td>AD PowerShell</td><td><code>Get-ADUser</code> / <code>New-ADUser</code></td><td>Rechercher un utilisateur AD / Créer un utilisateur</td></tr><tr><td>AD PowerShell</td><td><code>Get-ADGroup</code> / <code>Add-ADGroupMember</code></td><td>Voir les groupes / Ajouter un utilisateur dans un groupe</td></tr></table></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> la trousse d’outils d’un mécanicien répartie en trois tiroirs : un multimètre pour le câblage (commandes réseau), une clé dynamométrique pour le moteur local (commandes système) et un registre d’atelier pour les badges d’accès (cmdlets Active Directory PowerShell).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — enchaîner trois diagnostics lors d’une lenteur applicative sur un poste</h3>
+  <ol>
+      <li><span class="tpl-step__label">Contrôler la résolution de nom</span> <span class="tpl-step__state">Avant : <code>L’utilisateur accède à l’intranet par IP mais pas par son nom.</code> · Après : <code>Commande réseau nslookup pour tester la résolution DNS (NON VÉRIFIÉE).</code></span></li>
+      <li><span class="tpl-step__label">Vérifier les connexions réseau actives</span> <span class="tpl-step__state">Avant : <code>On soupçonne une connexion réseau bloquée ou suspecte.</code> · Après : <code>Commande netstat -ano pour lister les connexions actives (NON VÉRIFIÉE).</code></span></li>
+      <li><span class="tpl-step__label">Contrôler les fichiers système</span> <span class="tpl-step__state">Avant : <code>Des erreurs Windows apparaissent au lancement d’outils.</code> · Après : <code>Commande sfc /scannow pour réparer les fichiers système (NON VÉRIFIÉE).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Lancer <code>ping</code> quand seule la résolution de nom DNS pose problème, ou confondre <code>chkdsk</code> (intégrité du disque) avec <code>sfc /scannow</code> (fichiers système Windows).</span></p>
+  <p><strong>Correction :</strong> <span>Associez chaque commande à sa cible exacte : DNS → <code>nslookup</code>, chemin réseau → <code>tracert</code>, disque → <code>chkdsk</code>, fichiers système → <code>sfc /scannow</code> (p. 8).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 1 .pdf, p. 8 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Réseau : ip-ping-ns-trace-netstat ; Système : sfc-chkdsk-tasklist-shutdown ; AD : Get/New-ADUser, Get-ADGroup, Add-ADGroupMember. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c1-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. Éditions, licences, prérequis d’installation et adresse IP statique (p. 9–10, 14–15)</h2>
+<div class="tpl-explain"><p><strong>Trois éditions et concepts de licence (p. 9).</strong></p><ul><li><strong>Standard :</strong> idéale pour les PME ; supporte <strong>2 machines virtuelles Hyper-V</strong>.</li><li><strong>Datacenter :</strong> idéale pour les grands datacenters ; <strong>virtualisation illimitée</strong> et fonctions réseau avancées (<em>SDN</em>, <em>Storage Spaces Direct</em>).</li><li><strong>Essentials :</strong> version légère pour petites entreprises <strong>≤ 25 utilisateurs</strong>.</li><li><strong>Licences :</strong> <strong>CAL</strong> (<em>Client Access Licence</em>) et <strong>licence par cœur</strong> (<em>cores</em>).</li></ul><p><strong>Prérequis matériels, modes et déroulé TP1 (p. 10, 14).</strong> Minimum 4 Go de RAM (recommandé 16+ Go), CPU 64 bits multi-cœur, disque SSD recommandé, carte réseau NIC Gbit. Deux modes existent : <strong>Desktop Experience</strong> (avec interface graphique GUI) et <strong>Server Core</strong> (sans interface graphique, administration via PowerShell). En TP1 (<em>NON VÉRIFIÉ</em>), l’installation démarre la VM (4 Go RAM, 2 vCPU) sur l’<strong>image ISO</strong>, choisit <strong>Desktop Experience</strong>, crée une <strong>partition d’au moins 60 Go</strong>, configure le mot de passe administrateur puis vérifie l’installation dans <strong>Server Manager</strong>.</p><p><strong>Adresse IP statique obligatoire et TP2 (p. 10, 14–15).</strong> Un serveur ne doit jamais utiliser une adresse IP dynamique (DHCP). Il faut configurer quatre paramètres IPv4 via <em>Server Manager &gt; Local Server &gt; Ethernet &gt; Propriétés IPv4</em> (exemple du TP2 : <code>192.168.1.10</code>, masque <code>255.255.255.0</code>, passerelle <code>192.168.1.1</code>, DNS <code>8.8.8.8</code>), puis vérifier via <code>ipconfig</code> et <code>ping 8.8.8.8</code> (<em>NON VÉRIFIÉE</em>).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> choisir un véhicule utilitaire et lui attribuer une place de parking nominative : Essentials pour une camionnette légère (≤ 25), Standard pour deux remorques (2 VM), Datacenter pour une flotte illimitée, et l’IP statique comme un numéro de quai fixe que les clients retrouvent toujours au même endroit.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — préparer l’édition et le mode d’un serveur sans interface graphique</h3>
+  <ol>
+      <li><span class="tpl-step__label">Identifier la contrainte d’hébergement</span> <span class="tpl-step__state">Avant : <code>Un grand datacenter veut déployer plus de huit VM et activer Storage Spaces Direct.</code> · Après : <code>Édition Datacenter (virtualisation illimitée + SDN / Storage Spaces Direct, p. 9).</code></span></li>
+      <li><span class="tpl-step__label">Choisir le mode minimal</span> <span class="tpl-step__state">Avant : <code>L’équipe souhaite limiter la surface graphique et administrer entièrement en PowerShell.</code> · Après : <code>Mode Server Core (sans GUI, administration via PowerShell).</code></span></li>
+      <li><span class="tpl-step__label">Fixer la règle d’adressage</span> <span class="tpl-step__state">Avant : <code>On propose de laisser le serveur en DHCP automatique.</code> · Après : <code>Refusé : un serveur doit recevoir une adresse IP statique (IP, masque, passerelle, DNS).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Laisser un contrôleur de domaine ou un serveur DNS en adressage DHCP dynamique, ou choisir l’édition Standard pour héberger une dizaine de VM Hyper-V sans limite.</span></p>
+  <p><strong>Correction :</strong> <span>Un serveur exige une IP statique (p. 10) et l’édition Standard ne couvre que 2 VM Hyper-V : au-delà, il faut Datacenter (p. 9).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 1 .pdf, p. 9–10 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « 25 = Essentials ; 2 VM = Standard ; Illimité + SDN = Datacenter ; Server Core = PowerShell sans GUI. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c1-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Rôles vs fonctionnalités et fondamentaux de sécurité (p. 11–13, 15–16)</h2>
+<div class="tpl-explain"><p><strong>Rôles et fonctionnalités (p. 11).</strong> Un <strong>rôle</strong> est un <em>service principal</em> fourni par le serveur (ADDS, DNS Server, DHCP Server, Web Server IIS, Hyper-V). Une <strong>fonctionnalité</strong> est une <em>option complémentaire</em> (.NET Framework, DHCP Tools, Telnet Client, BitLocker, Windows Defender). L’ajout se fait via <strong>Server Manager</strong> ou PowerShell avec <code>Install-WindowsFeature</code> (<em>NON VÉRIFIÉE</em>). Les TP3 à TP6 (p. 15–16) appliquent DHCP, DNS (zone directe/inverse, enregistrement A), partage fichiers/imprimantes et Remote Desktop Services (RDS).</p><p><strong>Sécurité fondamentale (p. 12–13).</strong> Windows sépare deux niveaux de permissions : <strong>NTFS</strong> (lecture, écriture…) et <strong>partage</strong> (<em>Share permissions</em>). L’<strong>UAC</strong> (<em>User Account Control</em>) empêche les programmes d’obtenir des privilèges élevés sans confirmation. Enfin, la console <code>eventvwr.msc</code> (<em>NON VÉRIFIÉE</em>) donne accès à cinq journaux d’événements : <em>Application</em>, <em>Sécurité</em>, <em>Système</em>, <em>DNS Server</em> et <em>Directory Service</em> (AD).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un hôpital : les rôles sont les grands services médicaux (radiologie, chirurgie = DNS, ADDS, IIS), les fonctionnalités sont les équipements d’appoint (générateur, stérilisateur = BitLocker, .NET Framework), l’UAC est le badge à double confirmation avant d’entrer au bloc et <code>eventvwr.msc</code> est le registre des entrées par service.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — classer des ajouts Server Manager et lire un incident dans eventvwr.msc</h3>
+  <ol>
+      <li><span class="tpl-step__label">Distinguer service principal et option</span> <span class="tpl-step__state">Avant : <code>On ajoute Web Server (IIS) puis BitLocker sur le serveur.</code> · Après : <code>IIS est un rôle (service principal) ; BitLocker est une fonctionnalité (option complémentaire).</code></span></li>
+      <li><span class="tpl-step__label">Protéger l’élévation de privilèges</span> <span class="tpl-step__state">Avant : <code>Un programme tente d’installer un pilote sans demander confirmation.</code> · Après : <code>Le mécanisme UAC bloque l’élévation silencieuse sans confirmation.</code></span></li>
+      <li><span class="tpl-step__label">Choisir le journal dans eventvwr.msc</span> <span class="tpl-step__state">Avant : <code>On enquête sur un échec d’annuaire Active Directory puis sur un échec de résolution DNS côté serveur.</code> · Après : <code>Respectivement le journal Directory Service (AD) et le journal DNS Server (NON VÉRIFIÉE).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Classer BitLocker ou .NET Framework parmi les « rôles », ou chercher les événements propres à Active Directory uniquement dans le journal Application.</span></p>
+  <p><strong>Correction :</strong> <span>BitLocker, .NET Framework, DHCP Tools, Telnet Client et Windows Defender sont des fonctionnalités ; les événements AD disposent du journal dédié <em>Directory Service</em> dans <code>eventvwr.msc</code> (p. 11, 13).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 1 .pdf, p. 11–13 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Rôle = métier du serveur (ADDS/DNS/DHCP/IIS/Hyper-V) ; Fonctionnalité = outil/option (.NET, BitLocker, Defender) ; 5 journaux = Appli, Sécu, Sys, DNS, Directory Service. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c1-e8</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>8. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>6 rôles admin (p. 3–4)</strong> — Serveurs, utilisateurs/accès, réseau, sécurité, support technique, supervision/optimisation. <code>Documenter = support ; logs/MAJ = sécurité</code></li>
+      <li><strong>Client vs Server (p. 4–6)</strong> — Client (7, 8.1 fin support ; 10, 11) rejoint un domaine ; Server (2012/R2 fin 2023 ; 2016, 2019, 2022) gère domaine, rôles, RDP/WSUS/GPO. <code>1 interactif vs multi-sessions RDP</code></li>
+      <li><strong>4 couches &amp; Client-Serveur (p. 6–7, 12 — NON VÉRIFIÉE)</strong> — Shell (explorer.exe) → Services (services.msc : ADDS, DHCP, DNS, wuauserv, Print Spooler) → Noyau → Matériel. <code>DNS répond IP ; DC vérifie mot de passe</code></li>
+      <li><strong>Commandes clés (p. 8 — NON VÉRIFIÉE)</strong> — Réseau (ipconfig /all, ping, nslookup, tracert, netstat -ano), Système (sfc /scannow, chkdsk, tasklist, shutdown /r), AD PS (Get/New-ADUser, Get-ADGroup, Add-ADGroupMember). <code>nslookup teste le DNS</code></li>
+      <li><strong>Éditions &amp; Installation (p. 9–10)</strong> — Standard (2 VM), Datacenter (illimité, SDN, Storage Spaces Direct), Essentials (≤ 25) ; CAL &amp; par cœur ; Desktop Experience vs Server Core ; IP statique obligatoire. <code>RAM min 4 Go (reco 16+ Go), CPU 64 bits, SSD, NIC Gbit</code></li>
+      <li><strong>Rôles, Fonctionnalités &amp; Sécurité (p. 11–13 — NON VÉRIFIÉE)</strong> — Rôle = service principal ; Fonctionnalité = option (Install-WindowsFeature) ; NTFS + Partage ; UAC ; 5 journaux eventvwr.msc. <code>BitLocker = fonctionnalité ; IIS = rôle</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Un poste Windows Client ne crée jamais de domaine Active Directory (il peut seulement en rejoindre un).</li>
+      <li>Un serveur ne doit jamais recevoir d’adresse IP dynamique DHCP : IP, masque, passerelle et DNS doivent être statiques (p. 10).</li>
+      <li>Toute commande/configuration Windows du support est marquée NON VÉRIFIÉE faute d’hôte Windows Server réel.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>9. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Un administrateur rédige les procédures d’intervention après avoir réparé un poste utilisateur en panne. Quel rôle principal de la liste pages 3–4 exerce-t-il ?</p>
+      <div class="opts">
+        <button class="opt">La gestion des serveurs, limitée aux rôles DNS et serveur web</button>
+        <button class="opt" data-correct="1">Support technique : incidents, documentation et procédures</button>
+        <button class="opt">Supervision et optimisation de la charge CPU et mémoire</button>
+        <button class="opt">La sécurité dédiée aux antivirus, pare-feu et sauvegardes</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 1.5 « Support technique » (p. 4) réunit explicitement la résolution des incidents sur serveurs/postes et la documentation / procédures.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La gestion des serveurs, limitée… »</span> La gestion des serveurs porte sur l’installation, la configuration et les rôles serveur, pas sur la rédaction de procédures post-incident (p. 3).</li>
+        <li><span class="q__refut-label">« Supervision et optimisation de la charge… »</span> La supervision et optimisation concerne la surveillance CPU, RAM, disque et services (p. 4).</li>
+        <li><span class="q__refut-label">« La sécurité dédiée aux antivirus, pare-feu… »</span> La sécurité regroupe mises à jour, antivirus, pare-feu, logs et sauvegardes, pas le support de postes (p. 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Pour héberger un contrôleur de domaine desservant 200 employés et déployer des stratégies de groupe centralisées, quel système faut-il choisir selon le tableau des pages 5–6 ?</p>
+      <div class="opts">
+        <button class="opt">Windows 10, apte à créer un domaine ADDS de petite taille</button>
+        <button class="opt">Windows 11, conçu pour plusieurs sessions RDP simultanées</button>
+        <button class="opt">Windows 8.1, limité à une seule session interactive locale</button>
+        <button class="opt" data-correct="1">Windows Server, capable de créer et gérer un domaine AD DS</button>
+      </div>
+      <div class="q__exp">
+        <div>L’exemple concret de la page 6 cite explicitement Windows Server (2019) pour un contrôleur de domaine de 200 employés.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Windows 10, apte à créer… »</span> Un Windows Client peut rejoindre un domaine mais ne peut ni créer ni gérer un domaine AD DS (p. 5).</li>
+        <li><span class="q__refut-label">« Windows 11, conçu pour plusieurs sessions… »</span> Windows Client reste limité à 1 utilisateur interactif et n’inclut pas les rôles serveur ADDS/DNS/DHCP (p. 5).</li>
+        <li><span class="q__refut-label">« Windows 8.1, limité à une seule… »</span> Windows 8.1 est en fin de support et reste un système client incapable d’héberger un contrôleur de domaine (p. 4–5).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Dans une PME, un serveur ancien tourne encore sous Windows Server 2012 R2. Quel fait le support mentionne-t-il en page 5 à propos de cette version ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Windows Server 2012 / 2012 R2 (fin de support étendu : 2023)</button>
+        <button class="opt">La dernière version récente de la gamme serveur Microsoft</button>
+        <button class="opt">Un système bloqué uniquement en mode sans interface Server Core</button>
+        <button class="opt">Un serveur privé d’Active Directory et du partage SMB réseau</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 5 indique textuellement « Windows Server 2012 / 2012 R2 (fin de support étendu : 2023) ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« La dernière version récente… »</span> Dans le support (p. 5), la dernière version citée est Windows Server 2022, pas 2012 R2.</li>
+        <li><span class="q__refut-label">« Un système bloqué uniquement en mode… »</span> Server Core est un mode d’installation optionnel, non imposé sur Windows Server 2012 R2 (p. 10).</li>
+        <li><span class="q__refut-label">« Un serveur privé d’Active Directory… »</span> Active Directory et SMB existent bien sur Windows Server 2012 R2 ; ce qui change est la fin de support étendu.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">La couche des Services Windows regroupe les programmes fonctionnant en arrière-plan (p. 7, NON VÉRIFIÉE). Laquelle de ces associations désigne le service Windows Update ?</p>
+      <div class="opts">
+        <button class="opt">Print Spooler, dédié à l’impression locale et réseau</button>
+        <button class="opt">Le shell explorer.exe affichant bureau et barre des tâches</button>
+        <button class="opt" data-correct="1">Le service d’arrière-plan wuauserv dans services.msc</button>
+        <button class="opt">La console eventvwr.msc lisant les journaux de sécurité</button>
+      </div>
+      <div class="q__exp">
+        <div>La page 7 associe explicitement « Windows Update (wuauserv) » et la console « services.msc » (NON VÉRIFIÉE).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Print Spooler, dédié à l’impression locale… »</span> Print Spooler est le service d’impression en arrière-plan, distinct de Windows Update (p. 7).</li>
+        <li><span class="q__refut-label">« Le shell explorer.exe affichant bureau… »</span> explorer.exe appartient à la couche Shell (interface utilisateur), pas au service Windows Update (p. 6).</li>
+        <li><span class="q__refut-label">« La console eventvwr.msc lisant les journaux… »</span> eventvwr.msc est la console d’observateur d’événements, pas le service Windows Update (p. 13).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Quelle couche du système Windows contrôle directement la mémoire, les processus, les pilotes et l’accès aux ressources système (p. 7) ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le noyau (Kernel), entre les services et le matériel</button>
+        <button class="opt">L’interface explorer.exe au sommet du système</button>
+        <button class="opt">Le modèle client-serveur d’authentification AD</button>
+        <button class="opt">Les journaux Directory Service dans eventvwr.msc</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 4.1 (p. 7) attribue au noyau (Kernel) la gestion de la mémoire, des processus, des drivers et du contrôle d’accès aux ressources.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’interface explorer.exe au sommet du système »</span> explorer.exe assure uniquement l’interaction graphique (Menu Démarrer, bureau, barre des tâches, p. 6).</li>
+        <li><span class="q__refut-label">« Le modèle client-serveur d’authentification AD »</span> Le modèle client-serveur décrit un échange réseau applicatif entre client et serveur, pas une couche interne du noyau (p. 12).</li>
+        <li><span class="q__refut-label">« Les journaux Directory Service dans eventvwr.msc »</span> Les journaux d’événements servent au diagnostic/audit, sans gérer la mémoire ni les processus (p. 13).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Un poste joint au domaine ne parvient plus à joindre l’intranet par son nom alors que le ping vers son IP répond. Quelle commande du tableau p. 8 cible le diagnostic DNS (NON VÉRIFIÉE) ?</p>
+      <div class="opts">
+        <button class="opt">sfc /scannow pour réparer les fichiers réseau locaux</button>
+        <button class="opt">chkdsk pour inspecter les secteurs défectueux du disque</button>
+        <button class="opt">tasklist pour afficher et stopper les processus actifs</button>
+        <button class="opt" data-correct="1">nslookup nom, dédiée au test de résolution DNS</button>
+      </div>
+      <div class="q__exp">
+        <div>Le tableau des commandes réseau (p. 8) définit <code>nslookup nom</code> pour tester la résolution DNS (commande NON VÉRIFIÉE hors Windows réel).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« sfc /scannow pour réparer les fichiers… »</span> sfc /scannow répare les fichiers système locaux et ne teste pas la résolution de noms DNS (p. 8).</li>
+        <li><span class="q__refut-label">« chkdsk pour inspecter les secteurs défectueux… »</span> chkdsk vérifie l’intégrité du disque dur, sans rapport avec la résolution DNS (p. 8).</li>
+        <li><span class="q__refut-label">« tasklist pour afficher et stopper… »</span> tasklist affiche les processus actifs en local et n’interroge aucun serveur DNS (p. 8).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Dans un script PowerShell Active Directory d’après la page 8, quelle cmdlet permet d’intégrer un compte existant à un groupe (NON VÉRIFIÉE) ?</p>
+      <div class="opts">
+        <button class="opt">Get-ADGroup, qui permet de lister tous les groupes AD</button>
+        <button class="opt" data-correct="1">Add-ADGroupMember pour ajouter un compte au groupe</button>
+        <button class="opt">New-ADUser, qui crée seulement un utilisateur</button>
+        <button class="opt">Install-WindowsFeature pour ajouter un rôle Windows</button>
+      </div>
+      <div class="q__exp">
+        <div>Le tableau Active Directory PowerShell (p. 8) associe <code>Add-ADGroupMember</code> à « Ajouter un utilisateur dans un groupe » (NON VÉRIFIÉE).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Get-ADGroup, qui permet de lister tous… »</span> Get-ADGroup sert uniquement à consulter/voir les groupes, sans modifier leur liste de membres (p. 8).</li>
+        <li><span class="q__refut-label">« New-ADUser, qui crée seulement un utilisateur »</span> New-ADUser crée un compte utilisateur et ne l’ajoute pas à un groupe existant (p. 8).</li>
+        <li><span class="q__refut-label">« Install-WindowsFeature pour ajouter un rôle… »</span> Install-WindowsFeature (NON VÉRIFIÉE) installe un rôle ou une fonctionnalité sur le serveur, pas un membre AD (p. 11).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Une entreprise de 18 salariés veut installer un serveur économique sans dépasser ce petit effectif. Quelle édition Windows Server du § 6 (p. 9) correspond précisément à ce besoin ?</p>
+      <div class="opts">
+        <button class="opt">Pour les grands datacenters SDN : l’édition Datacenter</button>
+        <button class="opt">Destinée aux PME avec deux VM : l’édition Standard</button>
+        <button class="opt" data-correct="1">Calibrée pour ≤ 25 utilisateurs : l’édition Essentials</button>
+        <button class="opt">Sur poste client bureautique : l’édition Windows 11</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 6.3 (p. 9) définit Essentials comme une « version légère pour petites entreprises ≤ 25 utilisateurs ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Pour les grands datacenters… »</span> Datacenter cible les grands datacenters avec virtualisation illimitée et Storage Spaces Direct (p. 9).</li>
+        <li><span class="q__refut-label">« Destinée aux PME avec deux… »</span> Standard vise des PME avec besoin de 2 VM Hyper-V, alors qu’Essentials est calibré pour ≤ 25 utilisateurs (p. 9).</li>
+        <li><span class="q__refut-label">« Sur poste client bureautique : l’édition… »</span> Windows 11 est un système Client ne fournissant pas les rôles d’un Windows Server (p. 4–5).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Pourquoi l’administrateur choisit-il le mode « Server Core » lors du déploiement d’un serveur dédié en datacenter (p. 10) ?</p>
+      <div class="opts">
+        <button class="opt">Obliger le serveur à recevoir une adresse IP par DHCP</button>
+        <button class="opt">Supprimer les licences CAL et la licence par cœur</button>
+        <button class="opt">Exécuter des applications bureautiques en local</button>
+        <button class="opt" data-correct="1">Administrer via PowerShell sans interface graphique</button>
+      </div>
+      <div class="q__exp">
+        <div>Le tableau du § 7.2 (p. 10) oppose Desktop Experience (avec GUI) et Server Core (sans interface graphique, administration via PowerShell).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Obliger le serveur à recevoir… »</span> Un serveur ne doit jamais utiliser une IP dynamique DHCP, quel que soit son mode d’installation (p. 10).</li>
+        <li><span class="q__refut-label">« Supprimer les licences… »</span> Server Core est un mode d’installation, non une exemption des licences CAL et par cœur (p. 9–10).</li>
+        <li><span class="q__refut-label">« Exécuter des applications bureautiques en local »</span> La bureautique locale est l’usage de Windows Client ; Server Core est justement sans interface graphique (p. 4, 10).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Au cours du TP2 (p. 14–15), on attribue au serveur l’IP statique 192.168.1.10 et le masque 255.255.255.0. Pourquoi refuse-t-on le DHCP sur ce serveur ?</p>
+      <div class="opts">
+        <button class="opt">Aucun client IPv4 n’existe sur Windows Server</button>
+        <button class="opt" data-correct="1">Un serveur exige une IP fixe joignable par les clients</button>
+        <button class="opt">Le DHCP interdit d’indiquer une passerelle réseau</button>
+        <button class="opt">En statique, aucun masque de sous-réseau n’est requis</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 7.3 (p. 10) impose qu’un serveur n’utilise jamais une adresse IP dynamique (DHCP) et définisse IP, masque, passerelle et DNS.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Aucun client IPv4 n’existe sur Windows… »</span> Windows Server gère IPv4 nativement ; le TP2 configure justement les propriétés du protocole IPv4 (p. 14).</li>
+        <li><span class="q__refut-label">« Le DHCP interdit d’indiquer une passerelle… »</span> DHCP distribue lui aussi une passerelle aux clients ; la contrainte est qu’un serveur ne doit pas changer d’IP (p. 10).</li>
+        <li><span class="q__refut-label">« En statique, aucun masque de sous-réseau… »</span> Le masque de sous-réseau est explicitement l’un des quatre champs obligatoires avec l’IP, la passerelle et le DNS (p. 10).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Dans Server Manager (p. 11), un étudiant coche « BitLocker » et « .NET Framework » en pensant installer de nouveaux rôles serveur. Quelle rectification faut-il lui apporter ?</p>
+      <div class="opts">
+        <button class="opt">Ces deux modules appartiennent au noyau Kernel</button>
+        <button class="opt">Il s’agit de deux licences d’accès client CAL</button>
+        <button class="opt" data-correct="1">On parle ici de fonctionnalités complémentaires</button>
+        <button class="opt">BitLocker est un rôle mais .NET est une option</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 8 (p. 11) sépare les rôles (services principaux : ADDS, DNS, DHCP, IIS, Hyper-V) des fonctionnalités (options : .NET Framework, DHCP Tools, Telnet Client, BitLocker, Windows Defender).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Ces deux modules appartiennent au noyau… »</span> BitLocker et .NET Framework s’installent bien via Server Manager ou Install-WindowsFeature, hors du noyau (p. 11).</li>
+        <li><span class="q__refut-label">« Il s’agit de deux licences d’accès… »</span> Les CAL sont des licences d’accès client, sans rapport avec la liste des fonctionnalités techniques (p. 9, 11).</li>
+        <li><span class="q__refut-label">« BitLocker est un rôle mais .NET… »</span> Le § 8.2 (p. 11) range à la fois .NET Framework et BitLocker dans la liste des fonctionnalités.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Un administrateur veut bloquer une exécution silencieuse de programmes avec privilèges élevés et auditer ensuite les événements d’Active Directory dans <code>eventvwr.msc</code> (NON VÉRIFIÉE). Quels deux éléments du § 10 (p. 12–13) associe-t-il ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Le contrôle UAC et le journal Directory Service</button>
+        <button class="opt">L’outil chkdsk et le service Print Spooler dans services.msc</button>
+        <button class="opt">Les licences CAL par cœur et le rôle Web Server IIS</button>
+        <button class="opt">Le mode Server Core et l’outil Telnet Client du serveur</button>
+      </div>
+      <div class="q__exp">
+        <div>L’UAC (§ 10.2, p. 12) empêche les privilèges élevés sans confirmation et le journal Directory Service (AD) dans <code>eventvwr.msc</code> (§ 10.3, p. 13, NON VÉRIFIÉ) trace les événements AD.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’outil chkdsk et le service Print… »</span> chkdsk vérifie le disque et Print Spooler gère l’impression : aucun des deux ne bloque l’élévation ni n’audite AD (p. 7–8).</li>
+        <li><span class="q__refut-label">« Les licences CAL par cœur… »</span> CAL concerne les licences et IIS l’hébergement web, pas le contrôle de privilèges ni l’audit AD (p. 9, 11).</li>
+        <li><span class="q__refut-label">« Le mode Server Core et l’outil… »</span> Server Core supprime la GUI et Telnet Client est un outil de test réseau, hors sécurité UAC et logs AD (p. 10–11).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>4. Études de cas &amp; applications pratiques</h2>
-  <p class="lead">Ces trois études de cas se réalisent directement dans la page. Complétez chaque grille d’analyse à partir des données du cas, puis lancez la validation pour vérifier vos réponses critère par critère.</p>
-  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations.</p>
-  <p>En cas d’hésitation, le bouton <strong>Obtenir une aide formative générale</strong> fournit un conseil identique pour toutes les grilles, sans transmettre de réponse attendue ni utiliser le tuteur IA.</p>
-<div class="lab" id="ws3-c1-e1" data-lab
-     data-exercise="ws3-c1-e1"
+  <h2>10. Études de cas &amp; applications pratiques</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations. Les grilles d’analyse sont formatives : la vérification aide à apprendre, elle ne donne pas de note.</p>
+<div class="lab" id="ws3-c1-e4" data-lab
+     data-exercise="ws3-c1-e4"
      data-language="analyse"
      data-height="300"
-     data-stdin="La filiale de Nantes ouvre son réseau sur 172.24.5.0/24. Étendue : 172.24.5.100 à 172.24.5.200.&#10;Exclusion : 172.24.5.100 à 172.24.5.119 (visioconférence et afficheurs). Réservation : 172.24.5.150 (régisseur des salles). Bail : 4 jours.&#10;&#10;1) Étendue : 200 − 100 + 1 = 101 adresses.&#10;2) Exclusion : 119 − 100 + 1 = 20 adresses.&#10;3) Réservations : 1 adresse.&#10;4) Pool dynamique : 101 − 20 − 1 = 80 adresses.&#10;5) Première adresse attribuable : 172.24.5.120 (l'exclusion s'arrête à .119, la réservation porte sur .150).&#10;6) Bail : 4 jours.">
-  <script type="text/plain" data-lab-starter># Exercice — L'étendue DHCP du nouveau siège de Verdier SA
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Questions 1 à 4 et 6 : le nombre seul. Question 5 : l'adresse IP complète.
+     data-stdin="Poste bureautique pour un employé → Windows 10/11 (Client).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e4) — Rôles admin et Client vs Server
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Taille de l'étendue avant exclusion]
+[Cas 1 — Relier quatre missions à leur rôle d’administrateur (p. 3–4)]
+# Données : Associez chaque activité de gauche au rôle exact du support à droite.
+# @widget:assoc {"left":["Installer les mises à jour et surveiller les journaux (logs)","Surveiller les performances CPU, RAM, disque et services","Configurer les adresses IP et l’accès distant VPN/RDP","Déployer et maintenir les rôles ADDS et Web Server"],"right":["Gestion du réseau","Supervision et optimisation","Gestion des serveurs","Sécurité"]}
 A_COMPLETER
 
-[Question 2 — Adresses retirées par l'exclusion]
+[Cas 2 — Choix système pour un contrôleur de domaine de 200 employés (p. 5–6)]
+# Données : Quel système faut-il retenir selon le tableau comparatif et l’exemple concret des pages 5–6 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Windows 10, qui crée et gère un domaine ADDS nativement","Windows Server (ex. 2019), apte à créer et gérer un domaine ADDS","Windows 11, conçu pour plusieurs sessions RDP simultanées de domaine"]}
 A_COMPLETER
 
-[Question 3 — Adresses retirées par les réservations]
-A_COMPLETER
-
-[Question 4 — Adresses attribuables dynamiquement]
-A_COMPLETER
-
-[Question 5 — Première adresse attribuable]
-A_COMPLETER
-
-[Question 6 — Durée du bail en jours]
+[Cas 3 — Version Windows Server en fin de support étendu en 2023 (p. 5)]
+# Données : D’après le § 2.2, quelle génération serveur a atteint la fin de son support étendu en 2023 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Windows Server 2012 / 2012 R2","Windows Server 2019","Windows Server 2022"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — L'étendue DHCP du nouveau siège de Verdier SA</h3>
+    <h3 class="lab__title">Exercice 1 — Associer les rôles de l’administrateur système et choisir Client ou Server</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -208,60 +463,109 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c1-e1-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Dimensionner une étendue DHCP : plage d'attribution, exclusions, réservations et bail.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Verdier SA, distributeur de pièces détachées installé à Lyon, ouvre un nouveau siège de 120 salariés. La responsable informatique, Amina, déploie un serveur DHCP Windows Server sur le réseau des postes de travail <strong>10.10.70.0/24</strong> (domaine verdier.local). Elle configure l'étendue suivante :</p><ul><li>plage d'attribution : de <strong>10.10.70.60</strong> à <strong>10.10.70.180</strong>, bornes incluses ;</li><li>exclusion : <strong>10.10.70.60</strong> à <strong>10.10.70.79</strong>, vingt adresses réservées aux imprimantes réseau et au pare-feu ;</li><li>réservations DHCP : la borne Wi-Fi du rez-de-chaussée à <strong>10.10.70.90</strong> et le multifonction du deuxième étage à <strong>10.10.70.91</strong> ;</li><li>bail : <strong>8 jours</strong>.</li></ul><p>Rappel : les adresses couvertes par l'exclusion et les réservations ne sont jamais attribuées dynamiquement. Répondez par le nombre seul, sans unité, sauf pour la question 5 qui appelle une adresse IP.</p><ol><li>Combien d'adresses l'étendue couvre-t-elle avant toute exclusion ?</li><li>Combien d'adresses l'exclusion retire-t-elle du pool dynamique ?</li><li>Combien d'adresses les réservations retirent-elles en plus du pool dynamique ?</li><li>Combien d'adresses le serveur peut-il attribuer dynamiquement aux postes ?</li><li>Quelle est la première adresse qu'un poste peut réellement obtenir ?</li><li>Combien de jours au maximum un poste conserve-t-il son adresse sans renouveler son bail ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c1-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque activité au bon rôle. Cas 2 et Cas 3 : choisissez la réponse conforme au support.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous prenez en main le parc informatique de la PME Garage Sokodé et devez classer vos missions hebdomadaires puis arbitrer le choix du système d’exploitation (p. 3–6).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre activités techniques à relier aux six rôles de l’administrateur système (p. 3–4).</p>
+<pre>Cas 2 : déploiement d’un contrôleur de domaine pour 200 employés (p. 6).
+Cas 3 : identification d’une version Windows Server ayant atteint sa fin de support étendu en 2023 (p. 5).</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque activité au bon rôle. Cas 2 et Cas 3 : choisissez la réponse conforme au support.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : rédiger une procédure après dépannage d’un poste relève du rôle « Support technique » (p. 4).</p>
+<p><strong>Réussite.</strong> Quatre appariements exacts au cas 1 et deux choix exacts aux cas 2 et 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>La filiale de Nantes ouvre son réseau sur 172.24.5.0/24. Étendue : 172.24.5.100 à 172.24.5.200.
-Exclusion : 172.24.5.100 à 172.24.5.119 (visioconférence et afficheurs). Réservation : 172.24.5.150 (régisseur des salles). Bail : 4 jours.
-
-1) Étendue : 200 − 100 + 1 = 101 adresses.
-2) Exclusion : 119 − 100 + 1 = 20 adresses.
-3) Réservations : 1 adresse.
-4) Pool dynamique : 101 − 20 − 1 = 80 adresses.
-5) Première adresse attribuable : 172.24.5.120 (l'exclusion s'arrête à .119, la réservation porte sur .150).
-6) Bail : 4 jours.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Poste bureautique pour un employé → Windows 10/11 (Client).</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>La plage d'attribution est inclusive aux deux bornes : le nombre d'adresses vaut (dernière − première) + 1.</li>
-        <li>Retirez de l'étendue les adresses de l'exclusion, puis celles des réservations : ce qui reste forme le pool dynamique.</li>
-        <li>Pour la question 5, parcourez la plage à partir de 10.10.70.60 : la première adresse hors exclusion et hors réservation est 10.10.70.80 ; le bail se lit dans la configuration de l'étendue.</li>
+        <li>Relisez la liste des six rôles (p. 3–4) : séparez bien ce qui touche aux journaux/antivirus, aux performances CPU/RAM, aux adresses IP et aux rôles serveur.</li>
+        <li>Comparez les colonnes Windows Client et Windows Server du tableau page 5 sur la gestion d’un domaine Active Directory.</li>
+        <li>Repérez la date 2023 indiquée entre parenthèses à la section 2.2 (p. 5).</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="ws3-c1-e2" data-lab
-     data-exercise="ws3-c1-e2"
+<div class="lab" id="ws3-c1-e5" data-lab
+     data-exercise="ws3-c1-e5"
      data-language="analyse"
      data-height="300"
-     data-stdin="La zone de fil-nord.fr contient :&#10;web01.fil-nord.fr A 172.24.5.10 ; boutique.fil-nord.fr CNAME web01.fil-nord.fr ;&#10;mail01.fil-nord.fr A 172.24.5.15 ; fil-nord.fr MX (préférence 20) mail01.fil-nord.fr ;&#10;vpn.fil-nord.fr CNAME routeur-retire.fil-nord.fr (l'enregistrement A de la cible a été supprimé).&#10;&#10;1) boutique.fil-nord.fr se résout en 172.24.5.10 (CNAME vers web01).&#10;2) Type : CNAME.&#10;3) Serveur de messagerie : mail01.fil-nord.fr.&#10;4) Préférence MX : 20.&#10;5) vpn.fil-nord.fr ne se résout pas (cible sans enregistrement A).&#10;6) Action : supprimer l'enregistrement vpn.">
-  <script type="text/plain" data-lab-starter># Exercice — La zone DNS du domaine verdier.local
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Question 1 : l'adresse IP. Questions 2 à 6 : réponses courtes.
+     data-stdin="Couche gérant disques, CPU et drivers matériels → Le matériel.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e5) — Couches Windows et client-serveur
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Adresse IP de www.verdier.local]
+[Cas 1 — Ordonner les quatre couches du système Windows de haut en bas (p. 6–7)]
+# Données : Placez la couche la plus haute (interface) en premier jusqu’au matériel en dernier.
+# @widget:order {"items":["Le noyau (Kernel : mémoire, processus, drivers)","Les services Windows (arrière-plan)","Le matériel (pilotes, disques, CPU, RAM, carte réseau)","L’interface utilisateur Shell (bureau, barre des tâches)"]}
 A_COMPLETER
 
-[Question 2 — Type d'enregistrement www vers srv-web]
+[Cas 2 — Relier composants et consoles aux couches Windows (p. 6–7, NON VÉRIFIÉ)]
+# Données : Associez chaque élément technique à sa fonction exacte.
+# @widget:assoc {"left":["explorer.exe","wuauserv","Print Spooler","services.msc"],"right":["Service d’impression en arrière-plan","Console pour démarrer/arrêter les services","Shell (Menu Démarrer, bureau, barre des tâches)","Service Windows Update"]}
 A_COMPLETER
 
-[Question 3 — Serveur de messagerie du domaine]
-A_COMPLETER
-
-[Question 4 — Préférence de l'enregistrement MX]
-A_COMPLETER
-
-[Question 5 — ftp.verdier.local se résout-il ?]
-A_COMPLETER
-
-[Question 6 — Action d'assainissement]
+[Cas 3 — Échange client-serveur Active Directory (p. 12)]
+# Données : Dans l’exemple Active Directory du § 9, que fait chaque acteur ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Le client vérifie le mot de passe en local pendant que le contrôleur stocke le fond d’écran","Le contrôleur de domaine envoie la requête DNS et le client ouvre explorer.exe","Le client demande une authentification et le contrôleur de domaine vérifie utilisateur et mot de passe"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — La zone DNS du domaine verdier.local</h3>
+    <h3 class="lab__title">Exercice 2 — Ordonner les couches Windows et relier services et modèle client-serveur</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c1-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : ordonnez les quatre couches de haut en bas. Cas 2 : associez chaque composant à son rôle. Cas 3 : choisissez la description exacte.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Lors d’un audit technique à la Librairie Atakpamé, vous vérifiez l’organisation interne du système Windows et le rôle des échanges client-serveur (p. 6–7, 12).</p>
+<p><strong>Donnée.</strong> Cas 1 : les quatre couches principales de Windows (p. 6–7) à ranger de la plus haute (interface) vers la plus basse (matériel).</p>
+<pre>Cas 2 : quatre composants système ou consoles (p. 6–7, NON VÉRIFIÉ).
+Cas 3 : rôle du contrôleur de domaine dans l’exemple client-serveur (p. 12).</pre>
+<p><strong>Attendu.</strong> Cas 1 : ordonnez les quatre couches de haut en bas. Cas 2 : associez chaque composant à son rôle. Cas 3 : choisissez la description exacte.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : dans l’exemple DNS de la page 12, le client demande l’IP d’un nom et le serveur DNS renvoie l’adresse IP.</p>
+<p><strong>Réussite.</strong> Ordre exact des quatre couches au cas 1, quatre associations exactes au cas 2 et choix conforme au cas 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Couche gérant disques, CPU et drivers matériels → Le matériel.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Partez de ce que voit l’utilisateur sur son écran pour descendre jusqu’au matériel physique (p. 6–7).</li>
+        <li>Distinguez le shell graphique de la console qui gère les programmes d’arrière-plan (p. 6–7).</li>
+        <li>Relisez les deux exemples du § 9 en page 12.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c1-e6" data-lab
+     data-exercise="ws3-c1-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Lister les utilisateurs AD existants → Get-ADUser (NON VÉRIFIÉ).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e6) — Commandes essentielles (NON VÉRIFIÉ)
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Associer chaque diagnostic réseau à sa commande (p. 8, NON VÉRIFIÉ)]
+# Données : Reliez chaque besoin à la commande du support.
+# @widget:assoc {"left":["Voir la configuration IP complète","Tester la résolution DNS d’un nom","Tracer le chemin réseau vers une adresse","Voir les connexions réseau actives"],"right":["netstat -ano","tracert adresse","ipconfig /all","nslookup nom"]}
+A_COMPLETER
+
+[Cas 2 — Associer chaque tâche système à sa commande (p. 8, NON VÉRIFIÉ)]
+# Données : Reliez chaque action système à sa commande du support.
+# @widget:assoc {"left":["Réparer les fichiers système","Vérifier l’intégrité du disque","Voir les processus actifs","Redémarrer le serveur à distance"],"right":["chkdsk","shutdown /r","sfc /scannow","tasklist"]}
+A_COMPLETER
+
+[Cas 3 — Enchaînement PowerShell Active Directory (p. 8, NON VÉRIFIÉ)]
+# Données : Quelles deux cmdlets PowerShell créent un utilisateur puis l’ajoutent à un groupe AD ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Get-ADUser puis Get-ADGroup","New-ADUser puis Add-ADGroupMember","Get-ADGroup puis New-ADUser"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Sélectionner les commandes réseau, système et PowerShell AD (NON VÉRIFIÉ)</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -269,62 +573,163 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c1-e2-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Lire une zone DNS : enregistrements A, CNAME et MX, et repérer un alias orphelin.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Le domaine <strong>verdier.local</strong> est hébergé sur le DNS intégré à Active Directory. Amina exporte la zone et obtient les enregistrements suivants :</p><table><tr><th>Nom</th><th>Type</th><th>Cible / donnée</th></tr><tr><th>srv-web.verdier.local</th><td>A</td><td>10.10.70.20</td></tr><tr><th>www.verdier.local</th><td>CNAME</td><td>srv-web.verdier.local</td></tr><tr><th>intranet.verdier.local</th><td>CNAME</td><td>srv-web.verdier.local</td></tr><tr><th>mx.verdier.local</th><td>A</td><td>10.10.70.25</td></tr><tr><th>verdier.local</th><td>MX (préférence 10)</td><td>mx.verdier.local</td></tr><tr><th>ftp.verdier.local</th><td>CNAME</td><td>ancien-srv.verdier.local</td></tr></table><p>L'enregistrement A de ancien-srv.verdier.local a été supprimé le mois dernier : le serveur de fichiers historique a été retiré du service. Répondez de façon courte ; la question 1 appelle une adresse IP.</p><ol><li>À quelle adresse IP www.verdier.local se résout-il ?</li><li>Quel type d'enregistrement associe www.verdier.local à srv-web.verdier.local ?</li><li>Quel est le serveur de messagerie du domaine verdier.local ?</li><li>Quelle est la valeur de préférence de l'enregistrement MX ?</li><li>La résolution du nom ftp.verdier.local aboutit-elle ?</li><li>Que doit faire Amina pour assainir la zone ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c1-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Associez chaque besoin à sa commande exacte aux cas 1 et 2, puis choisissez l’enchaînement PowerShell exact au cas 3.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> La Pharmacie Tsévié rencontre des incidents de connectivité, de fichiers système corrompus et de gestion de comptes AD (p. 8).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre besoins réseau à associer aux commandes de diagnostic (p. 8, NON VÉRIFIÉ).</p>
+<pre>Cas 2 : quatre tâches de maintenance locale/système à associer aux commandes système (p. 8, NON VÉRIFIÉ).
+Cas 3 : création d’un compte puis ajout dans un groupe avec les cmdlets PowerShell AD (p. 8, NON VÉRIFIÉ).</pre>
+<p><strong>Attendu.</strong> Associez chaque besoin à sa commande exacte aux cas 1 et 2, puis choisissez l’enchaînement PowerShell exact au cas 3.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : tester la simple connectivité vers une adresse IP se fait avec ping adresse (p. 8, NON VÉRIFIÉ).</p>
+<p><strong>Réussite.</strong> Huit appariements justes (4 + 4) et choix PowerShell conforme au support.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>La zone de fil-nord.fr contient :
-web01.fil-nord.fr A 172.24.5.10 ; boutique.fil-nord.fr CNAME web01.fil-nord.fr ;
-mail01.fil-nord.fr A 172.24.5.15 ; fil-nord.fr MX (préférence 20) mail01.fil-nord.fr ;
-vpn.fil-nord.fr CNAME routeur-retire.fil-nord.fr (l'enregistrement A de la cible a été supprimé).
-
-1) boutique.fil-nord.fr se résout en 172.24.5.10 (CNAME vers web01).
-2) Type : CNAME.
-3) Serveur de messagerie : mail01.fil-nord.fr.
-4) Préférence MX : 20.
-5) vpn.fil-nord.fr ne se résout pas (cible sans enregistrement A).
-6) Action : supprimer l'enregistrement vpn.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Lister les utilisateurs AD existants → Get-ADUser (NON VÉRIFIÉ).</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Un CNAME est un alias : la résolution suit la chaîne CNAME puis l'enregistrement A de la cible.</li>
-        <li>L'enregistrement MX désigne le serveur qui reçoit le courrier du domaine, avec une valeur de préférence (plus elle est faible, plus le serveur est prioritaire).</li>
-        <li>Pour la question 5, cherchez l'enregistrement A de ancien-srv.verdier.local : un CNAME dont la cible n'existe plus ne se résout pas ; il faut alors nettoyer la zone.</li>
+        <li>Pour les commandes réseau (p. 8), distinguez configuration locale complète, résolution de nom, tracé d’itinéraire et connexions actives.</li>
+        <li>Pour les commandes système (p. 8), séparez fichiers système Windows, disque, processus et redémarrage.</li>
+        <li>Les cmdlets PowerShell du § 5 distinguent consultation (Get-*) et action (New-*, Add-*).</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="ws3-c1-e3" data-lab
-     data-exercise="ws3-c1-e3"
+<div class="lab" id="ws3-c1-e7" data-lab
+     data-exercise="ws3-c1-e7"
      data-language="analyse"
      data-height="300"
-     data-stdin="Le serveur EDGE-02 comporte 1 socket de 6 cœurs et hébergera 4 VM.&#10;&#10;1) Par socket : max(8, 6) = 8 cœurs ; au total 8 &lt; 16, donc 16 cœurs à licencier.&#10;2) Packs : 16 / 2 = 8 packs.&#10;3) Datacenter : 8 × 750 = 6000 €.&#10;4) Standard pour 4 VM : 2 passages, soit 8 × 2 × 120 = 1920 €.&#10;5) Pour 4 VM : Standard (1920 &lt; 6000).&#10;6) Pour 16 VM : 8 passages, 8 × 8 × 120 = 7680 € &gt; 6000 €, donc Datacenter.">
-  <script type="text/plain" data-lab-starter># Exercice — Le dimensionnement des licences de l'hôte HYP-01
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Questions 1 à 4 : le nombre seul. Questions 5 et 6 : Standard ou Datacenter.
+     data-stdin="RAM minimale requise pour installer Windows Server → 4 Go.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e7) — Éditions et modes Windows Server
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Cœurs à licencier]
+[Cas 1 — Nombre de VM Hyper-V incluses dans l’édition Standard (p. 9)]
+# Données : Combien de machines virtuelles Hyper-V supporte l’édition Windows Server Standard ?
+# @widget:number
 A_COMPLETER
 
-[Question 2 — Packs de 2 cœurs]
+[Cas 2 — Plafond d’utilisateurs pour Windows Server Essentials (p. 9)]
+# Données : Quel est le nombre maximal d’utilisateurs pour l’édition Essentials ?
+# @widget:number
 A_COMPLETER
 
-[Question 3 — Coût Datacenter (en €)]
-A_COMPLETER
-
-[Question 4 — Coût Standard pour 8 VM (en €)]
-A_COMPLETER
-
-[Question 5 — Édition recommandée pour 8 VM]
-A_COMPLETER
-
-[Question 6 — Édition recommandée pour 16 VM]
+[Cas 3 — Grand datacenter avec Storage Spaces Direct sans interface graphique (p. 9–10)]
+# Données : Quelle combinaison d’édition et de mode d’installation répond à ce cahier des charges ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Édition Datacenter en mode Server Core","Édition Standard en mode Desktop Experience","Édition Essentials en mode Server Core"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — Le dimensionnement des licences de l'hôte HYP-01</h3>
+    <h3 class="lab__title">Exercice 4 — Dimensionner les éditions Windows Server et choisir le mode d’installation</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c1-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 et Cas 2 : saisissez le nombre entier exact. Cas 3 : choisissez la combinaison édition + mode conforme au support.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> La société Transport Bassar déploie plusieurs serveurs et vérifie les limites exactes des éditions et modes d’installation du support (p. 9–10).</p>
+<p><strong>Donnée.</strong> Cas 1 : nombre maximal de machines virtuelles Hyper-V couvertes par l’édition Standard (p. 9).</p>
+<pre>Cas 2 : effectif maximal d’utilisateurs autorisé par l’édition Essentials (p. 9).
+Cas 3 : choix de l’édition et du mode pour un grand datacenter utilisant Storage Spaces Direct sans interface graphique (p. 9–10).</pre>
+<p><strong>Attendu.</strong> Cas 1 et Cas 2 : saisissez le nombre entier exact. Cas 3 : choisissez la combinaison édition + mode conforme au support.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : pour la configuration matérielle recommandée en RAM, le support indique 16 Go ou plus (réponse numérique : 16).</p>
+<p><strong>Réussite.</strong> Deux entiers exacts aux cas 1 et 2 et choix exact au cas 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>RAM minimale requise pour installer Windows Server → 4 Go.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Deux indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez les sections 6.1 et 6.3 (p. 9) : l’un fixe le nombre de VM Hyper-V pour une PME, l’autre le plafond d’utilisateurs.</li>
+        <li>Pour un grand datacenter avec SDN / Storage Spaces Direct et administration PowerShell sans GUI, croisez les § 6.2 et 7.2.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c1-e8" data-lab
+     data-exercise="ws3-c1-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Ajouter Windows Defender → Fonctionnalité (option complémentaire).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e8) — Rôles, fonctionnalités et IP statique
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Classer quatre éléments : rôle ou fonctionnalité (p. 11)]
+# Données : Associez chaque élément de gauche à sa catégorie exacte.
+# @widget:assoc {"left":["Web Server (IIS)","BitLocker","DHCP Server","Telnet Client"],"right":["Rôle (service principal)","Fonctionnalité (option complémentaire)"]}
+A_COMPLETER
+
+[Cas 2 — Règle d’adressage IP statique d’un serveur (p. 10)]
+# Données : Quelle règle et quels quatre paramètres s’appliquent à tout Windows Server ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Utiliser DHCP par défaut et définir uniquement une passerelle","Laisser le serveur en DHCP avec deux cartes réseau sans DNS","Ne jamais utiliser DHCP : fixer IP, masque de sous-réseau, passerelle et DNS"]}
+A_COMPLETER
+
+[Cas 3 — Cmdlet d’installation et prérequis RAM du serveur (p. 10–11, NON VÉRIFIÉ)]
+# Données : Quelle proposition respecte à la fois le § 7.1 (RAM) et le § 8.2 (PowerShell) ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["New-ADUser ; RAM minimale 2 Go, recommandée 8 Go","Install-WindowsFeature ; RAM minimale 4 Go, recommandée 16+ Go","Add-ADGroupMember ; RAM minimale 16 Go, recommandée 64 Go"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Classer rôles et fonctionnalités et valider la configuration IP et matérielle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c1-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque composant à « Rôle » ou « Fonctionnalité ». Cas 2 et Cas 3 : sélectionnez l’analyse conforme.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous préparez la mise en service d’un serveur d’infrastructure pour la Boulangerie Savalou : ajout de composants via Server Manager et paramétrage réseau initial (p. 10–11, 14–15).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre composants Windows Server à classer comme rôle ou fonctionnalité (p. 11).</p>
+<pre>Cas 2 : règle d’adressage IP d’un serveur et quatre paramètres IPv4 à fixer (p. 10).
+Cas 3 : cmdlet PowerShell d’installation (NON VÉRIFIÉE) et prérequis de RAM du § 7.1 (p. 10–11).</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque composant à « Rôle » ou « Fonctionnalité ». Cas 2 et Cas 3 : sélectionnez l’analyse conforme.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : l’ajout d’un service principal comme ADDS ou DNS Server constitue un rôle installé via Server Manager (p. 11, NON VÉRIFIÉ).</p>
+<p><strong>Réussite.</strong> Quatre classifications exactes au cas 1 et deux choix complets aux cas 2 et 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Ajouter Windows Defender → Fonctionnalité (option complémentaire).</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Séparez les services réseau principaux du serveur (p. 11, § 8.1) des options complémentaires (§ 8.2).</li>
+        <li>Rappelez-vous l’interdiction stricte du § 7.3 sur l’IP dynamique et les quatre champs IPv4 attendus.</li>
+        <li>Vérifiez le nom exact de la cmdlet au § 8.2 et les deux seuils de RAM (minimum vs recommandé) au § 7.1.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c1-e9" data-lab
+     data-exercise="ws3-c1-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Vérifier la connectivité finale du TP2 → ping 8.8.8.8 (NON VÉRIFIÉ).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c1-e9) — Sécurité, journaux et séquence TP1–TP2
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Rôle exact du modèle UAC (p. 12)]
+# Données : Que garantit l’UAC (User Account Control) sur un système Windows ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Empêcher les programmes d’obtenir des privilèges élevés sans confirmation","Remplacer les permissions NTFS et de partage par un seul niveau global","Attribuer automatiquement une adresse IP dynamique via DHCP"]}
+A_COMPLETER
+
+[Cas 2 — Orienter quatre diagnostics dans eventvwr.msc (p. 13, NON VÉRIFIÉ)]
+# Données : Reliez chaque incident à son journal dans l’observateur d’événements.
+# @widget:assoc {"left":["Incident d’annuaire Active Directory","Erreur du service de résolution de noms DNS","Événement lié aux accès et à la sécurité","Alerte au niveau du système Windows"],"right":["Système","Sécurité","Directory Service (AD)","DNS Server"]}
+A_COMPLETER
+
+[Cas 3 — Enchaînement chronologique TP1 puis TP2 (p. 14–15, NON VÉRIFIÉ)]
+# Données : Remettez ces quatre étapes dans leur ordre d’exécution réel.
+# @widget:order {"items":["Configurer l’IP statique IPv4 dans Local Server > Ethernet puis vérifier par ipconfig","Sélectionner Desktop Experience et créer une partition de 60 Go minimum","Vérifier l’installation dans Server Manager avant de passer à la configuration réseau","Démarrer la VM (4 Go RAM, 2 vCPU) sur l’image ISO Windows Server"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Analyser la sécurité UAC, les journaux eventvwr.msc et le déploiement TP1–TP2</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -332,210 +737,71 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c1-e3-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Appliquer le modèle de licences par cœur de Windows Server et arbitrer entre éditions Standard et Datacenter.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Verdier SA consolide ses serveurs sur un hôte Hyper-V, <strong>HYP-01</strong>, équipé de <strong>2 sockets de 10 cœurs</strong> chacun. Amina doit choisir l'édition de Windows Server pour l'hôte, selon les règles du cours :</p><ul><li>minimum <strong>8 cœurs par socket</strong> et <strong>16 cœurs par serveur</strong> à licencier ;</li><li>licences vendues par <strong>packs de 2 cœurs</strong> : <strong>Standard</strong> à 120 € le pack, chaque passage complet de licence de l'hôte couvre <strong>2 VM</strong> ;</li><li><strong>Datacenter</strong> à 750 € le pack : un seul passage complet de l'hôte couvre un nombre <strong>illimité</strong> de VM.</li></ul><p>Rappel : pour V machines virtuelles en édition Standard, le nombre de passages vaut ceil(V / 2). Répondez par le nombre seul en euros (par exemple 4800), sauf les questions 5 et 6 qui appellent une édition.</p><ol><li>Combien de cœurs physiques doivent être licenciés sur HYP-01 ?</li><li>Combien de packs de 2 cœurs faut-il pour couvrir l'hôte ?</li><li>Quel est le coût de la licence Datacenter de l'hôte ?</li><li>Quel est le coût de la licence Standard si l'hôte doit héberger 8 VM ?</li><li>Quelle édition retenir pour 8 VM ?</li><li>Quelle édition retenir pour 16 VM ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c1-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : sélectionnez le rôle exact de l’UAC. Cas 2 : associez chaque incident à son journal. Cas 3 : rangez les quatre étapes du TP1 au TP2 dans l’ordre.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous intervenez sur le serveur neuf du Studio Kpalimé pour vérifier le mécanisme UAC, orienter l’audit dans eventvwr.msc et dérouler l’enchaînement des TP1 et TP2 (p. 12–15).</p>
+<p><strong>Donnée.</strong> Cas 1 : définition exacte du modèle UAC (User Account Control, p. 12).</p>
+<pre>Cas 2 : quatre incidents à relier au bon journal de eventvwr.msc (p. 13, NON VÉRIFIÉ).
+Cas 3 : quatre étapes extraites des TP1 et TP2 à remettre dans l’ordre d’exécution (p. 14–15, NON VÉRIFIÉ).</pre>
+<p><strong>Attendu.</strong> Cas 1 : sélectionnez le rôle exact de l’UAC. Cas 2 : associez chaque incident à son journal. Cas 3 : rangez les quatre étapes du TP1 au TP2 dans l’ordre.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : pour diagnostiquer un plantage d’application bureautique, on consulte le journal Application dans eventvwr.msc (p. 13, NON VÉRIFIÉ).</p>
+<p><strong>Réussite.</strong> Choix UAC conforme, quatre associations de journaux exactes et séquence TP1–TP2 ordonnée.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Le serveur EDGE-02 comporte 1 socket de 6 cœurs et hébergera 4 VM.
-
-1) Par socket : max(8, 6) = 8 cœurs ; au total 8 &lt; 16, donc 16 cœurs à licencier.
-2) Packs : 16 / 2 = 8 packs.
-3) Datacenter : 8 × 750 = 6000 €.
-4) Standard pour 4 VM : 2 passages, soit 8 × 2 × 120 = 1920 €.
-5) Pour 4 VM : Standard (1920 &lt; 6000).
-6) Pour 16 VM : 8 passages, 8 × 8 × 120 = 7680 € &gt; 6000 €, donc Datacenter.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Vérifier la connectivité finale du TP2 → ping 8.8.8.8 (NON VÉRIFIÉ).</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Vérifiez d'abord les deux minimums : 10 cœurs par socket dépasse 8, et 20 cœurs au total dépasse 16 ; les cœurs réels suffisent donc.</li>
-        <li>Un passage de licence Standard couvre 2 VM : pour 8 VM, il faut ceil(8/2) = 4 passages ; pour 16 VM, 8 passages.</li>
-        <li>Comparez toujours le coût Standard total (packs de base × passages × 120 €) au coût Datacenter (packs de base × 750 €, unique).</li>
+        <li>Relisez la section 10.2 (p. 12) pour identifier le mécanisme de confirmation utilisateur avant l’obtention de droits accrus.</li>
+        <li>Les cinq journaux de la p. 13 incluent Application, Sécurité, Système, DNS Server et Directory Service (AD).</li>
+        <li>Commencez par l’installation du système et sa vérification initiale (TP1), puis terminez par le paramétrage réseau (TP2).</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>5. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Dans quelle couche d’exécution le micro-noyau NT et les pilotes matériels opèrent-ils ?</p>
-      <div class="opts">
-        <button class="opt">En mode utilisateur Ring 3</button>
-        <button class="opt">Dans le sous-système Win32</button>
-        <button class="opt" data-correct="1">En mode noyau Ring 0</button>
-        <button class="opt">Directement dans le navigateur Edge</button>
-      </div>
-      <div class="q__exp">Le noyau NT, la HAL et les pilotes .sys s’exécutent en mode noyau (Ring 0) avec accès matériel direct et mémoire protégée.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel est l’avantage premier du déploiement en Server Core pour un contrôleur de domaine ?</p>
-      <div class="opts">
-        <button class="opt">Permettre d’exécuter des jeux vidéo en 3D sur le serveur de production</button>
-        <button class="opt">Rendre impossible tout accès distant via PowerShell au serveur</button>
-        <button class="opt">Désactiver totalement la mise en réseau du serveur pour l’isoler</button>
-        <button class="opt" data-correct="1">Réduire la surface d’attaque logicielle et minimiser les vulnérabilités de sécurité</button>
-      </div>
-      <div class="q__exp">L’absence de sous-système graphique réduit massivement le code exécuté, diminuant les failles exploitables et les besoins en redémarrages de patchs.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Selon les règles officielles Microsoft, quel est le minimum de cœurs à licencier par serveur physique ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">16 cœurs</button>
-        <button class="opt">8 cœurs</button>
-        <button class="opt">4 cœurs</button>
-        <button class="opt">32 cœurs</button>
-      </div>
-      <div class="q__exp">Chaque serveur physique doit être licencié pour un minimum absolu de 16 cœurs, même s’il n’en contient que 4 ou 8.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Combien de machines virtuelles Windows Server une licence complète Standard permet-elle d’exécuter ?</p>
-      <div class="opts">
-        <button class="opt">1 seule machine virtuelle</button>
-        <button class="opt" data-correct="1">2 machines virtuelles</button>
-        <button class="opt">4 machines virtuelles</button>
-        <button class="opt">Un nombre illimité de machines virtuelles</button>
-      </div>
-      <div class="q__exp">L’édition Standard octroie le droit d’exécuter 2 VMs Windows Server par couverture complète des cœurs physiques de l’hôte.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">À quoi sert une plage d’exclusion dans une étendue DHCP ?</p>
-      <div class="opts">
-        <button class="opt">À bloquer entièrement l’accès à Internet des téléphones portables des salariés</button>
-        <button class="opt">À forcer le chiffrement AES de tous les paquets réseau émis par le serveur DHCP</button>
-        <button class="opt" data-correct="1">À réserver des adresses de la plage pour des serveurs ou équipements statiques sans attribution dynamique</button>
-        <button class="opt">À désactiver temporairement le serveur DNS de l’entreprise pendant les maintenances</button>
-      </div>
-      <div class="q__exp">L’exclusion protège les adresses IP assignées en fixe aux serveurs et routeurs pour que le DHCP ne les distribue jamais à des postes clients.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel type d’enregistrement DNS permet aux clients Active Directory de localiser les contrôleurs de domaine ?</p>
-      <div class="opts">
-        <button class="opt">Enregistrement MX</button>
-        <button class="opt">Enregistrement TXT</button>
-        <button class="opt">Enregistrement CNAME</button>
-        <button class="opt" data-correct="1">Enregistrement SRV</button>
-      </div>
-      <div class="q__exp">Les enregistrements SRV (Service Records) indiquent le protocole, le port et le FQDN des services vitaux comme LDAP (389) et Kerberos (88).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel est le résultat d’une requête DNS inverse (Reverse Lookup) ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Résoudre une adresse IP en nom d’hôte complet (FQDN) via un enregistrement PTR</button>
-        <button class="opt">Résoudre un nom de domaine en adresse IPv4 via les enregistrements de type A</button>
-        <button class="opt">Changer le mot de passe administrateur du domaine Active Directory</button>
-        <button class="opt">Vider la corbeille de Windows du serveur DNS concerné</button>
-      </div>
-      <div class="q__exp">La résolution inverse interroge la zone in-addr.arpa pour convertir une adresse IP en nom FQDN grâce à l’enregistrement PTR.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que se passe-t-il lorsqu’un serveur physique doté de 2 CPU à 4 cœurs chacun est licencié ?</p>
-      <div class="opts">
-        <button class="opt">On achète uniquement 8 cœurs de licence, soit un seul pack par processeur physique</button>
-        <button class="opt" data-correct="1">On applique la règle de 8 cœurs par socket, soit 16 cœurs au total (8 packs de 2 cœurs)</button>
-        <button class="opt">Microsoft offre gratuitement la licence lors de l’achat du matériel serveur</button>
-        <button class="opt">Le serveur refuse de démarrer tant que la licence n’a pas été activée</button>
-      </div>
-      <div class="q__exp">Chaque processeur physique requiert un plancher de 8 cœurs : 2 sockets x 8 cœurs = 16 cœurs de base (soit 8 packs de 2 cœurs).</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>6. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>11. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.roles-admin-sys</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.client-vs-server</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.couches-client-serveur</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.commandes-admin</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.editions-licences-install</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.roles-fonctionnalites-securite</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>7. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Démarche d’ingénierie pas à pas</div>
-    <ol>
-      <li>Identifier précisément les besoins du serveur pour opter dès l’installation pour Server Core sauf impératif d’interface graphique avéré.</li>
-      <li>Configurer systématiquement une adresse IP statique et documentée avant toute installation de rôle d’infrastructure réseau (AD DS, DHCP, DNS).</li>
-      <li>Définir une plage d’exclusion DHCP pour tous les serveurs et équipements de routage avant d’activer une nouvelle étendue dynamique.</li>
-      <li>Vérifier la création automatique des enregistrements PTR correspondants lors de l’ajout d’enregistrements directs A dans la zone DNS.</li>
-      <li>Contrôler la présence et la résolubilité des enregistrements SRV (_ldap, _kerberos) sur tous les contrôleurs de domaine promus.</li>
-      <li>Appliquer les règles de licence Microsoft (min 8 cœurs/socket, min 16 cœurs/serveur) pour calculer le nombre exact de packs de 2 cœurs requis.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>8. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>L’architecture Windows Server isole strictement l’espace noyau Ring 0 (HAL, Executive, pilotes) de l’espace utilisateur Ring 3 pour prévenir les pannes matérielles globales.</li>
-      <li>Server Core offre une surface d’attaque réduite, une consommation mémoire minime et une diminution drastique des redémarrages de maintenance en production.</li>
-      <li>Le rôle DHCP alloue les baux dynamiques mais exige des plages d’exclusion étanches et des réservations MAC vérifiées pour bannir les conflits IP.</li>
-      <li>Le DNS Windows Server stocke les zones intégrées à Active Directory et gère la réciprocité A/PTR ainsi que les enregistrements de découverte de service SRV.</li>
-      <li>Le modèle de licences Microsoft par cœur impose 8 cœurs minimum par socket processeur et 16 cœurs minimum par serveur physique.</li>
-      <li>L’édition Standard couvre 2 VMs par licence complète d’hôte, tandis que l’édition Datacenter offre des droits de virtualisation illimités.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>L’hôte physique dispose-t-il d’une configuration réseau statique validée via ipconfig et test de ping local ?</li>
-      <li>L’étendue DHCP dispose-t-elle de plages d’exclusion excluant les adresses de passerelle et de serveurs critiques ?</li>
-      <li>Chaque enregistrement direct A possède-t-il un enregistrement inverse PTR synchronisé dans la zone Reverse Lookup ?</li>
-      <li>Les enregistrements SRV essentiels (_ldap, _kerberos) pointent-ils vers un contrôleur de domaine pleinement opérationnel ?</li>
-      <li>Le calcul de licence par cœur intègre-t-il bien les planchers de 8 cœurs par socket et 16 cœurs par serveur ?</li>
-      <li>Le choix entre Standard et Datacenter a-t-il été validé en comparant le coût total selon le nombre de VMs hébergées ?</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li><strong> :</strong> Option d’installation minimale de Windows Server sans interface graphique ni explorateur, administrée exclusivement en ligne de commande ou à distance.</li><li><strong> :</strong> Composant logiciel noyau de bas niveau masquant les spécificités des cartes mères et processeurs pour fournir une interface standardisée au système.</li><li><strong> :</strong> Ensemble configuré d’adresses IP consécutives attribuables dynamiquement aux clients d’un même réseau local avec options de configuration.</li><li><strong> :</strong> Association statique et permanente entre une adresse physique MAC et une adresse IP au sein d’une étendue dynamique.</li><li><strong> :</strong> Enregistrement DNS spécifiant l’emplacement (hôte et port de communication) d’un service réseau, indispensable à Active Directory.</li><li><strong> :</strong> Zone DNS spécialisée dans la résolution d’adresses IP en noms d’hôtes FQDN via des enregistrements de type PTR.</li><li><strong> :</strong> Unité commerciale standard de vente des licences Microsoft Windows Server calculée à partir du nombre total de cœurs physiques du serveur.</li><li><strong> :</strong> Édition haut de gamme de Windows Server accordant des droits de virtualisation illimités sur l’hôte physique licencié.</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>12. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Difficultés à distinguer Server Core de Desktop Experience ou confusion sur les règles de calcul des licences par cœur.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Compréhension partielle : reprenez les sections où une erreur subsiste et refaites les exercices des niveaux 1 et 2.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Bonne compréhension de l’architecture NT, configuration étanche des baux DHCP et des enregistrements DNS directs et inverses.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Excellence en ingénierie système : arbitrage financier Standard/Datacenter, sécurisation DNS/SRV et maîtrise de l’architecture noyau.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez les 6 rôles d’administrateur, Client vs Server et les 4 couches Windows (p. 3–7), puis refaites les exercices guidés e4 et e5.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez les commandes (réseau, système, AD PowerShell), les trois éditions et la règle d’IP statique (p. 8–10).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez la différence entre rôles et fonctionnalités, l’UAC et les 5 journaux de eventvwr.msc (p. 11–13).</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise acquise — passez au chapitre 2 « Gestion des utilisateurs, des groupes, des permissions et des GPO ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre2.html">Chapitre 2 — Annuaire d’Entreprise Active Directory (AD DS), Gouvernance AGDLP &amp; Rôles FSMO <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : Documentation officielle Microsoft Learn Windows Server 2022/2025, Standards RFC 2131 (DHCP), RFC 2782 (DNS SRV), Guide d’administration L3-IT (Caleb AGOUTOCO-POKO, Collège de Paris).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre2.html">Chapitre 2 — Gestion des utilisateurs, des groupes, des permissions et des GPO <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">

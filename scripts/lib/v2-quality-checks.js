@@ -46,7 +46,21 @@ const DEFAULT_IGNORE_PROPER = new Set([
   'Algorithme', 'Début', 'Fin', 'Variables', 'Constantes', 'Lire', 'Écrire', 'Afficher',
   'Sinon', 'FinSi', 'Pour', 'FinPour', 'TantQue', 'FinTantQue', 'Répéter', 'Jusqu',
   'Fonction', 'Procédure', 'Retourner', 'Tableau', 'Entier', 'Réel', 'Chaîne', 'Booléen',
-  'Montesquieu', 'Carbonnier', 'Cornu', 'Torvalds', 'Stallman', 'Thompson', 'Ritchie'
+  'Montesquieu', 'Carbonnier', 'Cornu', 'Torvalds', 'Stallman', 'Thompson', 'Ritchie',
+  // Termes techniques Windows Server / Active Directory / Hyper-V
+  'Client', 'Server', 'Manager', 'Core', 'Desktop', 'Experience', 'Standard', 'Datacenter',
+  'Essentials', 'Storage', 'Spaces', 'Direct', 'Active', 'Directory', 'Domain', 'Controller',
+  'Controllers', 'Print', 'Spooler', 'Update', 'PowerShell', 'Telnet', 'Defender', 'BitLocker',
+  'Framework', 'Service', 'Services', 'Local', 'Site', 'Global', 'Universal', 'Catalog',
+  'Security', 'Distribution', 'Control', 'Full', 'Modify', 'Write', 'List', 'Delegate', 'Wizard',
+  'Account', 'Accounts', 'Attribute', 'Editor', 'Environment', 'Policy', 'Override', 'Block',
+  'Inheritance', 'Enforced', 'Computer', 'Configuration', 'Roaming', 'Profile', 'Folder',
+  'Redirection', 'Logon', 'Event', 'Viewer', 'Log', 'Hyper', 'Switch', 'External', 'Internal',
+  'Private', 'Internet', 'Dynamic', 'Memory', 'Fixed', 'Differencing', 'Checkpoint', 'Checkpoints',
+  'Snapshot', 'Snapshots', 'Export', 'Import', 'Register', 'Live', 'Migration', 'Nothing',
+  'Backup', 'Failover', 'Clustering', 'Hardware', 'Data', 'Execution', 'Prevention',
+  'Second', 'Level', 'Address', 'Translation', 'Firmware', 'Requirements', 'Yes', 'Enabled',
+  'Host', 'Network', 'Ethernet', 'Remote'
 ]);
 
 function stripHtml(raw, { dropCode = false } = {}) {

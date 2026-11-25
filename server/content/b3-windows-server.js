@@ -1,17 +1,18 @@
 /**
  * Contenu du cours « Windows Server B3 » (dossier `b3-windows-server/`).
  *
- * Les données de ce cours sont mises en page par `scripts/generate-courses.js`
- * (voir `scripts/course-kit.js`) : aucune page n'est écrite à la main ici, et
- * aucune page ne doit être éditée à la main dans le dossier b3-windows-server/.
+ * Support unique : COURS_B3/SEMESTRE I/Windows_server/
+ *   - Support de cours Module 1 .pdf (16 p.)
+ *   - Support de cours Module 2.pdf (20 p.)
+ *   - Support de cours Module 3.pdf (15 p.)
+ * Enseignant : AGOUTOCO-POKO Caleb Benaja (L3-IT, 2025/2026).
+ *
+ * Les 6 anciens chapitres non sourcés ont été archivés dans server/content/b3-windows-server/archive-non-sources/.
+ * Les pages HTML sont générées par `scripts/generate-courses.js` (ne jamais éditer à la main dans b3-windows-server/).
  */
 'use strict';
 
-const chapitres = [
-  ...require('./b3-windows-server/chapitres-1-3'),
-  ...require('./b3-windows-server/chapitres-4-6')
-];
-
+const chapitres = require('./b3-windows-server/chapitres-1-3');
 const pages = require('./b3-windows-server/pages');
 
 const course = {
@@ -28,20 +29,17 @@ const course = {
 
   storeKey: 'b3winserver:progress',
 
-  title: 'Windows Server B3 — Architecture Système, Active Directory DS, Modèle AGDLP, Stratégies GPO, Permissions NTFS/SMB, Hyper-V &amp; Clustering Haute Disponibilité',
+  title: 'Windows Server B3 — Administration Windows, Active Directory (AD DS / AGDLP / GPO) et Virtualisation Hyper-V',
   description:
-    'Formation d’excellence en ingénierie des systèmes Windows et infrastructure de serveurs d’entreprise pour le Bachelor 3 : ' +
-    'architecture interne du système d’exploitation (Kernel NT, HAL, mode utilisateur Ring 3 vs mode noyau Ring 0, Server Core vs Desktop Experience, rôles réseau DHCP avec étendues et réservations, DNS avec zones directes/inverses et enregistrements SRV, et modèle de licences par cœur physique Microsoft), ' +
-    'annuaire d’entreprise Active Directory Domain Services (architecture de forêt, arbres, domaines et Unités Organisationnelles OU, réplication multi-maîtres et gestion des 5 rôles FSMO, gouvernance d’accès selon la méthodologie standard AGDLP / AGUDLP, et audit de sécurité des identités avec Event IDs 4720, 4726 et 4728), ' +
-    'stratégies de groupe (GPO) et administration de parc (conteneur GPC dans AD et modèle GPT dans SYSVOL, cycle de traitement et ordre d’application strict LSDOU, arbitrage des exceptions d’héritage avec Enforced et Block Inheritance, filtrage de sécurité par ACL et requêtes dynamiques WMI WQL, et Central Store ADMX/ADML), ' +
-    'sécurité des services de fichiers et stockage d’entreprise (systèmes de fichiers NTFS vs ReFS, autorisations de partage SMB vs permissions NTFS effectives selon la règle du plus restrictif, hiérarchie DACL Explicit Deny > Explicit Allow > Inherited Deny > Inherited Allow, déduplication de données, et Espaces de Stockage Storage Spaces en modes Simple, Mirror et Parity), ' +
-    'virtualisation d’entreprise avec l’hyperviseur Type 1 Microsoft Hyper-V (Root Partition, Child Partitions, bus VMBus, VMs Génération 1 vs Génération 2 UEFI/Secure Boot, commutation réseau virtuelle External/Internal/Private et option allow_host, allocation de mémoire dynamique avec Memory Buffer, disques VHDX différentiels et points de contrôle de production VSS avec fusion de disques), ' +
-    'et administration avancée en ligne de commande (PowerShell Remoting sécurisé sous WinRM ports 5985/5986, exécution distribuée 1:N avec Invoke-Command, architecture de sauvegarde bare-metal VSS avec Requestor/Writer/Provider et outil wbadmin, et clusters de basculement Windows Server Failover Clustering avec calcul mathématique de quorum et prévention absolue du Split-Brain).',
+    'Cours de Bachelor 3 intégralement aligné sur les trois modules de Caleb AGOUTOCO-POKO (L3-IT, 2025/2026) : ' +
+    'Module 1 — rôles d’administrateur système, Windows Client vs Windows Server, architecture en 4 couches, commandes réseau/système/AD PowerShell, éditions Standard/Datacenter/Essentials, Desktop Experience vs Server Core, IP statique, rôles vs fonctionnalités, UAC et journaux eventvwr.msc ; ' +
+    'Module 2 — identités AD DS, objets AD, ADUC, Unités Organisationnelles et délégation, groupes GG/DL/UG et modèles AGDLP/AGUDLP, DACL/SACL, permissions NTFS et partage, GPO L-S-D-O, Logon Scripts, Roaming Profile, Folder Redirection et audit Security Log ; ' +
+    'Module 3 — types de virtualisation, prérequis et installation d’Hyper-V, commutateurs virtuels External/Internal/Private, Gen 1/Gen 2, disques VHD/VHDX, Dynamic Memory, checkpoints, export/import, migrations et sauvegarde à chaud Windows Server Backup (commandes et procédures Windows NON VÉRIFIÉES hors hôte Windows réel).',
   lead:
-    'Maîtrisez l’ingénierie des serveurs d’entreprise : noyau NT, Active Directory AD DS, modèle AGDLP, stratégies de groupe GPO, sécurité NTFS/SMB, virtualisation Hyper-V et clusters WSFC haute disponibilité. ' +
-    'Six modules approfondis combinant rigueur d’architecture Microsoft, 18 ateliers de code interactifs de manière méthodique et 48 QCM d’évaluation.',
+    'Maîtrisez l’administration Windows Server en trois chapitres sourcés sur les trois modules de cours (51 pages PDF) : ' +
+    'bases d’administration et architecture serveur, gestion centralisée des identités (AD DS, AGDLP, NTFS, GPO) et virtualisation avec Hyper-V (commandes NON VÉRIFIÉES sans serveur Windows réel).',
 
-  sources: 'Documentation officielle Microsoft Learn Windows Server 2022/2025, Standards RFC 2131 (DHCP), RFC 2782 (DNS SRV), Guide d’administration L3-IT (Caleb AGOUTOCO-POKO, Collège de Paris)',
+  sources: 'Supports enseignants « Support de cours Module 1 .pdf » (16 p.), « Module 2.pdf » (20 p.) et « Module 3.pdf » (15 p.) — AGOUTOCO-POKO Caleb Benaja, L3-IT, 2025/2026',
 
   chapters: chapitres.map(chapitre => ({ n: chapitre.n, title: chapitre.title })),
 

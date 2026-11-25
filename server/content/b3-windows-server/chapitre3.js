@@ -1,305 +1,420 @@
-/**
- * Chapitre 3 du cours « Windows Server B3 ».
- */
 'use strict';
 
-const { box } = require('../../../scripts/course-kit');
+/**
+ * Chapitre 3 de « Windows Server B3 » au gabarit V2.
+ * Source unique : Support de cours Module 3.pdf (AGOUTOCO-POKO Caleb Benaja, L3-IT, 2025/2026), p. 1 à 15.
+ * Toute commande PowerShell/Systeminfo ou manipulation Hyper-V Manager citée est NON VÉRIFIÉE sur machine Windows réelle.
+ */
 
-module.exports = {
+const exercises = require('./chapitre3-exercices');
+
+const chapter = {
+  template: 2,
   n: 3,
-  title: 'Stratégies de Groupe (GPO), Modèle LSDOU &amp; Gouvernance de Parc',
-  short: 'Stratégies de Groupe (GPO) &amp; LSDOU',
-  toc: 'Architecture des Group Policy Objects (conteneur GPC dans AD et modèle GPT dans SYSVOL), cycle d’évaluation et ordre d’application strict LSDOU (Local, Site, Domaine, Unité Organisationnelle), résolution des conflits et arbitrage d’héritage (Enforced / No Override vs Block Inheritance), filtrage fin de sécurité par ACL et filtres dynamiques WMI (WQL), modèles d’administration ADMX/ADML, Central Store, et durcissement de sécurité du parc de machines clientes.',
-  time: '≈ 2 h 45 de travail',
+  title: 'Virtualisation avec Hyper-V',
+  short: 'Virtualisation Hyper-V',
+  toc: 'Types et avantages de la virtualisation (p. 3–4), prérequis matériel/BIOS et installation d’Hyper-V via Server Manager et PowerShell (p. 4–6, 11–12), commutateurs virtuels et chemins par défaut (p. 6–7, 13), création de VM Gen 1/Gen 2, disques VHDX et Dynamic Memory (p. 7–8, 13–14), checkpoints, export/import, migrations et sauvegarde à chaud (p. 9–10, 14–15).',
+  time: '≈ 2 h 30 de travail',
   free: false,
-  situation: 'Les stratégies de groupe (GPO - Group Policy Objects) représentent le levier d’automatisation et de sécurité le plus puissant d’un domaine Windows Server : elles permettent de déployer de manière centralisée des configurations système, des restrictions logicielles et des politiques de durcissement sur des milliers de postes clients et serveurs en quelques secondes. Cependant, une mauvaise maîtrise de la cinématique d’évaluation GPO entraîne des ralentissements majeurs à l’ouverture de session, des conflits de stratégies inexplicables et des failles d’application critiques. Pour un ingénieur système de niveau Bachelor 3, la gouvernance de parc impose une rigueur absolue : comprendre la dissociation physique entre le conteneur logique (GPC) et les fichiers de modèles (GPT dans SYSVOL), appliquer la règle de précédence LSDOU (Local -> Site -> Domain -> OU), maîtriser les mécanismes d’exception (Enforced et Block Inheritance), et exploiter les filtres WMI pour cibler chirurgicalement les déploiements selon le matériel et la version d’OS.',
+  lockLabel: 'Réservé B3 et plus',
+
+  before: {
+    why:
+      '<p><strong>Situation.</strong> Plutôt que d’acheter un serveur physique distinct pour chaque rôle (contrôleur de domaine, serveur web, machine de test), ' +
+      'l’entreprise consolide plusieurs systèmes d’exploitation isolés sur un même hôte grâce à la virtualisation. ' +
+      'Sous Windows Server, cette brique repose sur <strong>Hyper-V</strong>. Ce chapitre suit intégralement le <em>Support de cours Module 3.pdf</em> (p. 1–15).</p>' +
+      '<p><strong>Note de vérification.</strong> Aucun hôte Hyper-V ni serveur Windows réel n’étant disponible ici, ' +
+      '<strong>toute commande (<code>Systeminfo</code>, <code>Install-WindowsFeature</code>) et procédure GUI (Server Manager, Hyper-V Manager, <code>Import Virtual Machine → Register</code>, Windows Server Backup) est NON VÉRIFIÉE en exécution réelle</strong>.</p>',
+    prereqs: [
+      { ref: 'Ch.1 §6–7 (bloc 4)', notion: 'concept.editions-licences-install', text: 'Éditions Standard (2 VM Hyper-V), Datacenter (virtualisation illimitée) et mode Server Core (Module 1, p. 9–10).' },
+      { ref: 'Ch.1 §8 (bloc 5)', notion: 'concept.roles-fonctionnalites-securite', text: 'Rôles Server Manager et cmdlet <code>Install-WindowsFeature</code> (Module 1, p. 11 — NON VÉRIFIÉE).' },
+      { ref: 'Ch.2 §1, §3 (bloc 1)', notion: 'concept.identites-adds-objets', text: 'Domaines et contrôleurs de domaine Active Directory Domain Services (ADDS, Module 2, p. 3, 5).' }
+    ]
+  },
+
   objectives: [
-    'maîtriser l’architecture interne des GPOs : synchronisation entre le Group Policy Container (GPC) et le Group Policy Template (GPT dans SYSVOL) ;',
-    'appliquer l’ordre séquentiel strict de traitement LSDOU (Local, Site, Domaine, OU) et déterminer la stratégie gagnante en cas de conflit ;',
-    'résoudre les cas complexes d’héritage de stratégies avec les options Enforced (application forcée) et Block Inheritance (blocage de l’héritage) ;',
-    'configurer un filtrage de sécurité (Security Filtering) par groupes d’ordinateurs et restreindre l’application via le droit Apply Group Policy ;',
-    'concevoir des filtres dynamiques WMI en langage WQL pour conditionner l’application d’une GPO aux spécifications matérielles et d’OS ;',
-    'analyser et résoudre méthodologiquement des calculateurs de précédence LSDOU, des moteurs d’arbitrage Enforced/Block et des évaluateurs de filtres WMI.'
+    { text: '<strong>distinguer</strong> les trois types de virtualisation (serveurs, stockage, réseau) et vérifier les prérequis matériel/BIOS et l’installation d’Hyper-V (p. 3–6, 11–12) ;', covers: ['q1', 'q2', 'q3', 'ws3-c3-e4', 'ws3-c3-e7'] },
+    { text: '<strong>choisir</strong> le commutateur virtuel adapté (External, Internal, Private) et localiser les chemins par défaut Hyper-V (p. 6–7, 13) ;', covers: ['q4', 'q5', 'ws3-c3-e5'] },
+    { text: '<strong>configurer</strong> une VM (Gen 1 vs Gen 2, disques Fixed / Dynamically expanding / Differencing, Dynamic Memory, p. 7–8, 13–14) ;', covers: ['q6', 'q7', 'q8', 'ws3-c3-e6', 'ws3-c3-e7'] },
+    { text: '<strong>planifier</strong> checkpoints, export/import (Register), migrations (Live, Storage, Shared Nothing) et sauvegarde à chaud Windows Server Backup (p. 9–10, 14–15).', covers: ['q9', 'q10', 'q11', 'q12', 'ws3-c3-e8', 'ws3-c3-e9'] }
   ],
-  sections: [
+
+  blocks: [
     {
-      title: 'Architecture Interne et Composants d’une GPO (GPC vs GPT)',
-      html: [
-        '<p>Une stratégie de groupe n’est pas un fichier monolithique : elle est constituée de deux composants distincts physiquement synchronisés par les contrôleurs de domaine :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>Le Conteneur GPC (Group Policy Container)</h4>',
-        '    <ul>',
-        '      <li><strong>Emplacement :</strong> stocké directement dans la base de données Active Directory (<code>CN=Policies,CN=System,DC=domaine,DC=lan</code>).</li>',
-        '      <li><strong>Contenu :</strong> métadonnées de la GPO, identifiant unique GUID (ex. <code>{31B2F340-016D-11D2-945F-00C04FB984F9}</code> pour la Default Domain Policy), numéro de version, statut (activée, désactivée, composants utilisateur/ordinateur désactivés) et listes de contrôle d’accès (ACL).</li>',
-        '      <li><strong>Réplication :</strong> répliqué par le moteur standard multi-maîtres d’Active Directory.</li>',
-        '    </ul>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>Le Modèle GPT (Group Policy Template)</h4>',
-        '    <ul>',
-        '      <li><strong>Emplacement :</strong> stocké dans le système de fichiers partagé sur tous les contrôleurs : <code>\\\\domaine\\SYSVOL\\domaine\\Policies\\{GUID}</code>.</li>',
-        '      <li><strong>Contenu :</strong> fichiers de configuration réels, scripts de démarrage/ouverture de session, paramètres de registre (<code>Registry.pol</code>), modèles de sécurité et fichiers <code>gpt.ini</code> contenant le numéro de version.</li>',
-        '      <li><strong>Réplication :</strong> répliqué entre contrôleurs de domaine par le service de réplication DFS (DFSR - Distributed File System Replication).</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>'
-      ].join('\n')
+      title: 'Virtualisation, prérequis matériels/BIOS et installation d’Hyper-V (p. 3–6, 11–12)',
+      notions: ['concept.virtualisation-types', 'concept.hyperv-prerequis-install'],
+      explanation:
+        '<p><strong>Définition, trois types et avantages (p. 3–4).</strong> La <strong>virtualisation</strong> exécute plusieurs systèmes d’exploitation (VM — machines virtuelles) sur une seule machine physique grâce à un <strong>hyperviseur</strong> qui isole les environnements, partage RAM/CPU/stockage/réseau et optimise les coûts. ' +
+        'Le support recense trois types : (1) <strong>virtualisation de serveurs</strong> (<em>Hyper-V</em>, <em>VMware ESXi</em>, <em>VirtualBox</em>…), (2) <strong>virtualisation du stockage</strong> (<em>SAN</em>, <em>NAS</em>, <em>Storage Spaces</em>, <em>iSCSI</em>) et (3) <strong>virtualisation réseau</strong> (switch virtuel, VLAN, NVGRE, SDN). ' +
+        'Ses sept avantages sont : réduction des coûts matériels, isolation entre VM, rapidité de déploiement, sauvegarde/restauration simples, haute disponibilité (<em>failover</em>), test/formation sans risques et optimisation énergétique.</p>' +
+        '<p><strong>Hyper-V et prérequis (p. 4–5, 11–12).</strong> <strong>Hyper-V</strong> est un <strong>hyperviseur de type 1</strong> intégré à Windows Server (2012, 2016, 2019, 2022) et à Windows 10/11 Pro. ' +
+        'Il exige côté matériel un processeur compatible <strong>Intel VT-x</strong> ou <strong>AMD-V</strong>, le support <strong>SLAT</strong> (<em>Second Level Address Translation</em>), <strong>4 Go de RAM minimum</strong> (le TP requiert 8 Go sur l’hôte et 40 Go libres) et de l’espace disque, et côté BIOS/UEFI l’activation de <em>Intel VT-x / AMD-V</em>, <em>Virtualization</em>, <em>Hardware-assisted virtualization</em> et <strong>DEP</strong> (<em>Data Execution Prevention</em>). ' +
+        'Le contrôle rapide en TP passe par <code>Systeminfo</code> (<em>NON VÉRIFIÉE</em>) pour vérifier <code>Virtualization Enabled in Firmware</code> et <code>Hyper-V Requirements: Yes</code>.</p>' +
+        '<p><strong>Installation via Server Manager ou PowerShell (p. 5–6 — NON VÉRIFIÉ).</strong> Dans <em>Server Manager</em> : (1) ouvrir Server Manager → (2) <em>Manage → Add Roles and Features</em> → (3) <em>Role-based or feature-based</em> → (4) cocher <em>Hyper-V</em> → (5) ajouter <em>Hyper-V management tools</em> et <em>Hyper-V platform</em> → (6) choisir les cartes réseau des switchs virtuels → (7) terminer et redémarrer. ' +
+        'En PowerShell (méthode rapide) : <code>Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart</code>.</p>',
+      analogy:
+        'un immeuble de bureaux modulaire : au lieu de construire un bâtiment indépendant pour chaque équipe (un serveur physique par rôle), un terrain unique (l’hôte physique avec VT-x/SLAT) porte plusieurs bureaux cloisonnés (les VM) gérés par un syndic technique (l’hyperviseur de type 1) qui répartit électricité, espace et accès réseau.',
+      worked: {
+        title: 'classer un projet de virtualisation puis installer Hyper-V sur un serveur neuf',
+        steps: [
+          { label: 'Classer les briques par type de virtualisation', before: 'Le projet regroupe machines virtuelles Hyper-V, stockage SAN/iSCSI et VLAN réseau.', after: 'Serveurs (Hyper-V), stockage (SAN/iSCSI) et réseau (VLAN) d’après le § 1.2 (p. 3–4).' },
+          { label: 'Contrôler le matériel et le microprogramme', before: 'Un hôte dispose d’un processeur récent mais l’installation refuse Hyper-V.', after: 'On vérifie le support matériel (VT-x/AMD-V, SLAT, RAM minimale), on active VT-x/AMD-V, Virtualization, Hardware-assisted virtualization et DEP dans le BIOS/UEFI, puis on lance la commande de vérification du microprogramme du TP (NON VÉRIFIÉE).' },
+          { label: 'Installer via Server Manager ou PowerShell', before: 'L’assistant propose deux sous-ensembles et on dispose aussi d’un hôte Server Core.', after: 'Server Manager (Hyper-V management tools + Hyper-V platform + switchs + reboot) ou Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉE).' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Oublier d’activer le DEP (Data Execution Prevention) ou la virtualisation dans le BIOS/UEFI avant de lancer l’ajout du rôle Hyper-V.',
+        correction: 'Vérifiez d’abord <code>Systeminfo</code> (<em>Virtualization Enabled in Firmware</em> et <em>Hyper-V Requirements: Yes</em>, NON VÉRIFIÉ) et l’ensemble des prérequis matériel/BIOS listés aux pages 4–5.',
+        source: 'Support de cours Module 3.pdf, p. 4–6, 11–12 (symptôme : hypothèse pédagogique)'
+      },
+      mnemonic: '« Prérequis = VT-x/AMD-V + SLAT + DEP + 4 Go RAM · Install = tools + platform + reboot ou Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉE). »',
+      practice: ['ws3-c3-e4']
     },
     {
-      title: 'Cycle d’Évaluation et Ordre de Précédence LSDOU',
-      html: [
-        '<p>Lors du démarrage de l’ordinateur ou de l’ouverture de session d’un utilisateur, le moteur Group Policy traite les stratégies dans une séquence chronologique immuable :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>La Règle Séquentielle L - S - D - O - U</h4>',
-        '    <ol>',
-        '      <li><strong>1. Local (L) :</strong> Stratégie de sécurité locale définie sur le poste de travail individuel (niveau le plus faible).</li>',
-        '      <li><strong>2. Site (S) :</strong> Stratégies liées au site Active Directory auquel appartient le sous-réseau IP de la machine.</li>',
-        '      <li><strong>3. Domaine (D) :</strong> Stratégies liées à la racine du domaine (ex. <code>Default Domain Policy</code>).</li>',
-        '      <li><strong>4. Unité Organisationnelle (OU) :</strong> Stratégies liées aux OUs parentes puis aux OUs enfants les plus imbriquées.</li>',
-        '    </ol>',
-        '    <p><strong>Principe du « Dernier Écrivain Gagne » :</strong> Les niveaux s’exécutent dans l’ordre $1 \\to 2 \\to 3 \\to 4$. En cas de conflit sur un même paramètre, la stratégie appliquée en dernier (le niveau le plus profond) écrase les valeurs précédentes.</p>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>Ordre de Liaison (Link Order)</h4>',
-        '    <p>Lorsque plusieurs GPOs sont liées au même conteneur (ex. sur la même OU) :</p>',
-        '    <ul>',
-        '      <li>Chaque lien possède un numéro d’ordre : 1, 2, 3...</li>',
-        '      <li>Le lien d’ordre le plus élevé est traité en premier, et le <strong>Link Order 1</strong> est exécuté en dernier.</li>',
-        '      <li>Par conséquent, la GPO avec <strong>Link Order = 1 a la précédence la plus haute</strong> au sein de ce conteneur.</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>'
-      ].join('\n')
+      title: 'Commutateurs virtuels (External, Internal, Private) et chemins par défaut (p. 6–7, 13)',
+      notions: ['concept.vswitch-chemins'],
+      explanation:
+        '<p><strong>Les trois types de commutateurs virtuels (Virtual Switch, p. 6).</strong></p>' +
+        '<table><tr><th>Type de switch (p. 6)</th><th>Portée de communication</th><th>Usage typique</th></tr>' +
+        '<tr><td><strong>External Switch</strong></td><td>Connecté à la carte réseau physique → accès Internet et LAN</td><td>Le plus utilisé (TP Ex. 3 : <code>vSwitch-LAN</code>)</td></tr>' +
+        '<tr><td><strong>Internal Switch</strong></td><td>Communication entre VM et hôte (HOST) uniquement</td><td>Tests ou administration hôte ↔ VM sans sortie Internet</td></tr>' +
+        '<tr><td><strong>Private Switch</strong></td><td>Communication uniquement entre les VM (isolée de l’hôte et du réseau physique)</td><td>Maquette fermée de plusieurs VM en vase clos</td></tr></table>' +
+        '<p><strong>Chemins par défaut dans Hyper-V Manager (p. 7 — NON VÉRIFIÉ).</strong> Par défaut, Hyper-V stocke les fichiers de configuration des VM dans <code>C:\\ProgramData\\Microsoft\\Windows\\Hyper-V</code> et les disques virtuels VHDX dans <code>C:\\Users\\Public\\Documents\\Hyper-V</code>. ' +
+        'En entreprise, ces emplacements sont souvent déplacés vers un disque <code>DATA (D:)</code> afin de ne pas saturer le volume système <code>C:</code>.</p>',
+      analogy:
+        'trois types de réseaux téléphoniques dans un hôtel : la ligne extérieure (<em>External</em>) appelle le monde entier via le standard, l’interphone interne (<em>Internal</em>) relie les chambres à la réception de l’hôte, et le talkie-walkie entre collègues (<em>Private</em>) ne relie que les chambres entre elles sans joindre la réception.',
+      worked: {
+        title: 'choisir les commutateurs et les dossiers d’un laboratoire de maquettes',
+        steps: [
+          { label: 'Isoler deux VM d’attaque/défense', before: 'Deux VM doivent s’échanger des paquets sans jamais toucher ni l’hôte physique ni le réseau d’entreprise.', after: 'Private Switch : communication uniquement entre VM.' },
+          { label: 'Connecter la VM de mise à jour', before: 'Une VM doit télécharger ses paquets depuis Internet via la carte physique de l’hôte.', after: 'External Switch : relié à la carte réseau physique.' },
+          { label: 'Éviter de remplir C: avec les disques VHDX', before: 'Par défaut les VHDX iraient dans C:\\Users\\Public\\Documents\\Hyper-V et les configs dans C:\\ProgramData\\Microsoft\\Windows\\Hyper-V.', after: 'En entreprise on déplace ces chemins par défaut vers un volume dédié DATA (D:) (Hyper-V Manager NON VÉRIFIÉ).' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Confondre Internal Switch et Private Switch en pensant que le Private Switch permet encore à l’hôte physique de dialoguer avec les VM.',
+        correction: 'Internal = VM ↔ HOST ; Private = uniquement VM ↔ VM (sans l’hôte ni le réseau physique). Seul External accède à la carte physique et à Internet (p. 6).',
+        source: 'Support de cours Module 3.pdf, p. 6–7 (symptôme : hypothèse pédagogique)'
+      },
+      mnemonic: '« External = réseau physique/Internet · Internal = VM + HOST · Private = VM entre elles seules. »',
+      practice: ['ws3-c3-e5']
     },
     {
-      title: 'Arbitrage Avancé : Enforced, Block Inheritance & Filtres WMI',
-      html: [
-        '<p>Pour adapter le déploiement aux contraintes métier complexes, Windows Server fournit des mécanismes d’exception et de ciblage conditionnel :</p>',
-        '<div class="grid grid-2">',
-        '  <div class="card">',
-        '    <h4>Blocage d’Héritage vs Application Forcée (Enforced)</h4>',
-        '    <ul>',
-        '      <li><strong>Bloquer l’héritage (Block Inheritance) :</strong> option activée au niveau d’une OU. Empêche l’application de toutes les GPOs héritées des niveaux supérieurs (Site, Domaine, OUs parentes). Les stratégies de l’OU s’appliquent seules.</li>',
-        '      <li><strong>Appliquée / Forcée (Enforced - ancien No Override) :</strong> option configurée sur un lien de GPO. Une GPO Enforced <strong>traverse obligatoirement tous les blocages d’héritage</strong> et ne peut être écrasée par aucune stratégie fille. C’est l’arme absolue de la sécurité régalienne.</li>',
-        '    </ul>',
-        '  </div>',
-        '  <div class="card">',
-        '    <h4>Filtrage de Sécurité & Requêtes WMI</h4>',
-        '    <ul>',
-        '      <li><strong>Filtrage de Sécurité (Security Filtering) :</strong> retire le groupe par défaut <code>Utilisateurs authentifiés</code> des ACLs de la GPO pour le remplacer par un groupe de sécurité spécifique (ex. <code>GG_Postes_Compta</code>) avec le droit <em>Appliquer la stratégie de groupe</em> (Apply Group Policy).</li>',
-        '      <li><strong>Filtres WMI (WQL) :</strong> évaluent dynamiquement les caractéristiques matérielles du poste avant d’exécuter la GPO. Exemple : <code>SELECT * FROM Win32_OperatingSystem WHERE Version LIKE "10.0%" AND ProductType = "1"</code> (cible uniquement les postes clients Windows 10/11 et exclut les serveurs).</li>',
-        '    </ul>',
-        '  </div>',
-        '</div>'
-      ].join('\n')
+      title: 'Création de VM (Gen 1/Gen 2), disques VHD/VHDX et Dynamic Memory (p. 7–8, 13–14)',
+      notions: ['concept.vm-disques-memoire'],
+      explanation:
+        '<p><strong>Création d’une VM en huit étapes dans Hyper-V Manager (p. 7–8 — NON VÉRIFIÉ).</strong> ' +
+        '(1) <em>New → Virtual Machine</em> → (2) nom et emplacement → (3) génération : <strong>Gen 1</strong> (<em>BIOS</em>, pour anciens OS) ou <strong>Gen 2</strong> (<em>UEFI</em>, pour Windows 8+ / Server 2012+) → (4) mémoire RAM → (5) type de switch → (6) création du disque VHDX → (7) sélection de l’ISO (Windows Server ou Linux) → (8) lancement et installation classique.</p>' +
+        '<p><strong>Trois types de disques virtuels VHD/VHDX (p. 8).</strong></p>' +
+        '<table><tr><th>Type (p. 8)</th><th>Comportement exact</th></tr>' +
+        '<tr><td><strong>Fixed</strong></td><td>Alloue tout l’espace dès la création (plus rapide).</td></tr>' +
+        '<tr><td><strong>Dynamically expanding</strong></td><td>S’agrandit selon l’usage (économise l’espace disque).</td></tr>' +
+        '<tr><td><strong>Differencing</strong></td><td>Disque lié à un parent (« snapshot modifié, parent + enfant »).</td></tr></table>' +
+        '<p><strong>Gestion et RAM dynamique (p. 8).</strong> Les actions courantes sur une VM sont démarrer/arrêter, mettre en pause, prendre des checkpoints (snapshots), exporter/importer et ajuster CPU/RAM/réseau. ' +
+        'La fonction <strong>Dynamic Memory</strong> permet à la VM d’augmenter ou de réduire sa RAM selon sa charge.</p>',
+      analogy:
+        'choisir l’emballage d’un colis : <em>Fixed</em> réserve immédiatement une grande caisse rigide (performance rapide dès le départ), <em>Dynamically expanding</em> utilise un sac extensible qui grandit au fil des objets ajoutés (économie de place), et <em>Differencing</em> pose un calque transparent sur un dessin parent intact.',
+      worked: {
+        title: 'paramétrer une VM serveur moderne et son stockage dans Hyper-V',
+        steps: [
+          { label: 'Choisir la génération', before: 'On déploie un système serveur moderne compatible UEFI.', after: 'Génération 2 (UEFI), réservée aux OS récents alors que Gen 1 (BIOS) vise les vieux systèmes (Hyper-V Manager NON VÉRIFIÉ).' },
+          { label: 'Sélectionner le type de disque selon la priorité', before: 'On hésite entre vitesse maximale de production et économie d’espace sur un hôte de test.', after: 'Production rapide → Fixed (alloue tout dès la création) ; économie d’espace → Dynamically expanding ; modèle parent + enfant → Differencing.' },
+          { label: 'Optimiser la mémoire de plusieurs VM', before: 'Les VM n’utilisent pas toute leur RAM en même temps.', after: 'Activer Dynamic Memory pour adapter automatiquement la RAM à la charge.' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Créer une VM Gen 2 pour démarrer un très vieux système ne gérant pas UEFI, ou croire qu’un disque Fixed économise l’espace disque à la création.',
+        correction: 'Gen 1 = BIOS pour vieux OS, Gen 2 = UEFI pour Windows 8+ / Server 2012+ ; c’est <em>Dynamically expanding</em> qui économise l’espace alors que <em>Fixed</em> alloue tout dès la création pour être plus rapide (p. 7–8).',
+        source: 'Support de cours Module 3.pdf, p. 7–8 (symptôme : hypothèse pédagogique)'
+      },
+      mnemonic: '« Gen 1 = BIOS (vieux OS) · Gen 2 = UEFI · Disques : Fixed (tout/rapide), Dynamic (s’agrandit), Differencing (parent+enfant). »',
+      practice: ['ws3-c3-e6', 'ws3-c3-e7']
+    },
+    {
+      title: 'Checkpoints, export/import, migrations et sauvegarde à chaud (p. 9–10, 14–15)',
+      notions: ['concept.checkpoints-migration-backup'],
+      explanation:
+        '<p><strong>Checkpoints (Snapshots) et Export/Import (p. 9, 14–15 — NON VÉRIFIÉ).</strong> Un <strong>Checkpoint</strong> capture l’état complet d’une VM (OS, RAM, disque, configuration) — très utile pour tester avant une mise à jour (TP Ex. 6 : <code>Checkpoint-Avant-MAJ</code> puis restauration si une application doit disparaître). ' +
+        'L’<strong>exportation</strong> d’une VM produit un dossier contenant le <strong>VHDX</strong>, les <strong>fichiers de configuration</strong> et les <strong>snapshots</strong> ; en TP Ex. 7, la réimportation après suppression utilise <code>Import Virtual Machine → Register</code>.</p>' +
+        '<p><strong>Migrations d’une VM (p. 9–10).</strong> La <strong>Live Migration</strong> déplace une VM en fonctionnement à trois conditions : ' +
+        '(1) serveurs membres du même domaine, (2) Hyper-V configuré avec <strong>Failover Clustering</strong>, (3) <strong>stockage partagé</strong> (SAN / iSCSI / SMB). ' +
+        'Trois variantes existent : <strong>Live Migration</strong> (VM allumée en fonctionnement), <strong>Storage Migration</strong> (déplace les disques) et <strong>Shared Nothing Migration</strong> (entre deux serveurs sans stockage partagé).</p>' +
+        '<p><strong>Sauvegarde avec Windows Server Backup (p. 10 — NON VÉRIFIÉ).</strong> Hyper-V supporte la <strong>sauvegarde à chaud</strong> : ' +
+        '(1) installer <em>Windows Server Backup</em> → (2) définir un plan (Volume, Dossier dédié Hyper-V, VHDX) → (3) programmer la tâche (par exemple tous les jours à 23h).</p>',
+      analogy:
+        'un chantier de rénovation : le <em>Checkpoint</em> est une photo exacte avant travaux permettant de revenir en arrière si un test échoue ; l’<em>Export</em> emballe plans (config), meubles (VHDX) et photos (snapshots) dans une caisse ; la <em>Live Migration</em> déménage l’équipe pendant qu’elle continue de travailler ; <em>Windows Server Backup</em> archive à chaud chaque soir.',
+      worked: {
+        title: 'choisir entre Checkpoint, Export, type de migration et sauvegarde à chaud',
+        steps: [
+          { label: 'Avant d’installer un correctif risqué', before: 'On veut revenir en un clic à l’état OS + RAM + disque + config si le test échoue.', after: 'Créer un Checkpoint (snapshot) avant l’installation (NON VÉRIFIÉ).' },
+          { label: 'Déplacer une VM entre deux hôtes sans baie SAN/iSCSI/SMB', before: 'Deux serveurs ne disposent d’aucun stockage partagé.', after: 'Shared Nothing Migration (la Live Migration classique exige même domaine, Failover Clustering et stockage partagé).' },
+          { label: 'Assurer la sauvegarde quotidienne planifiée', before: 'On veut sauvegarder les VM sans les arrêter chaque nuit.', after: 'Installer Windows Server Backup, cibler volume / dossier Hyper-V / VHDX et planifier la tâche à chaud (NON VÉRIFIÉE).' }
+        ]
+      },
+      pitfall: {
+        symptom: 'Tenter une Live Migration classique en cluster sans stockage partagé ni appartenance au même domaine, ou oublier que l’export contient à la fois VHDX, configuration et snapshots.',
+        correction: 'Sans stockage partagé, utilisez <em>Shared Nothing Migration</em> ; la Live Migration classique impose même domaine, Failover Clustering et stockage partagé (SAN/iSCSI/SMB, p. 9–10).',
+        source: 'Support de cours Module 3.pdf, p. 9–10 (symptôme : hypothèse pédagogique)'
+      },
+      mnemonic: '« Live Migration = même domaine + Failover Clustering + stockage partagé (SAN/iSCSI/SMB) · Sans stockage partagé = Shared Nothing Migration · Backup à chaud = Windows Server Backup. »',
+      practice: ['ws3-c3-e8']
     }
   ],
-  method: [
-    'Éviter de surcharger la Default Domain Policy : réserver cette GPO uniquement aux paramètres transverses minimaux (politique de compte, mots de passe).',
-    'Créer des GPOs modulaires dédiées à une seule fonction (ex. GPO-BitLocker, GPO-PareFeu, GPO-ConfigProxy) pour faciliter le diagnostic.',
-    'Utiliser le Magasin Central (Central Store) dans SYSVOL pour centraliser les modèles d’administration ADMX/ADML et éviter les divergences de versions.',
-    'Vérifier la cohérence de version entre le conteneur GPC dans AD et le modèle GPT dans SYSVOL à l’aide de l’outil d’analyse de réplication.',
-    'Appliquer l’option Enforced avec une extrême parcimonie et uniquement sur des impératifs légaux ou sécuritaires non négociables.',
-    'Tester l’application effective des stratégies sur les postes clients via la commande gpresult /h rapport.html.'
-  ],
-  summary: [
-    'Une GPO est composée de métadonnées dans l’annuaire AD (GPC) et de fichiers de configuration dans le partage réseau SYSVOL (GPT).',
-    'L’ordre d’application chronologique strict est LSDOU : Local -> Site -> Domaine -> Unité Organisationnelle (le niveau le plus profond gagne).',
-    'Au sein d’une même OU, la GPO avec le Link Order 1 possède la précédence la plus élevée face aux ordres supérieurs.',
-    'L’option Enforced (application forcée) prévaut absolument sur le blocage d’héritage (Block Inheritance) et interdit tout écrasement descendant.',
-    'Le filtrage de sécurité restreint l’exécution d’une GPO aux membres d’un groupe détenant le droit d’accès « Appliquer la stratégie ».',
-    'Les filtres WMI permettent d’interroger les propriétés matérielles et l’OS (WQL) pour conditionner dynamiquement le traitement de la stratégie.'
-  ],
-  checklist: [
-    'Le Central Store des fichiers ADMX/ADML est-il déployé dans SYSVOL pour harmoniser les consoles d’administration ?',
-    'La Default Domain Policy contient-elle exclusivement les politiques globales de compte et de mot de passe ?',
-    'L’ordre de liaison (Link Order) a-t-il été contrôlé sur chaque conteneur regroupant plusieurs GPOs actives ?',
-    'L’activation de Block Inheritance sur une OU a-t-elle été validée pour ne pas couper des accès ou des configurations vitales ?',
-    'Les requêtes de filtre WMI ont-elles été testées avec wmic ou Get-CimInstance pour éviter les temps d’attente excessifs à l’ouverture de session ?',
-    'Un rapport gpresult /h a-t-il été généré sur un poste cible pour vérifier la liste exacte des GPOs gagnantes et rejetées ?'
-  ],
-  notions: [
-    {
-      name: 'Modèle LSDOU',
-      desc: 'Séquence chronologique officielle d’application des stratégies de groupe : Local, Site, Domaine, Unité Organisationnelle.'
-    },
-    {
-      name: 'Central Store (Magasin Central)',
-      desc: 'Répertoire unique situé dans SYSVOL hébergeant les modèles d’administration ADMX/ADML pour tous les contrôleurs de domaine.'
-    },
-    {
-      name: 'Option Enforced (Appliquée)',
-      desc: 'Paramètre de liaison de GPO forçant son application prioritaire à travers tous les blocages d’héritage sans possibilité d’écrasement.'
-    },
-    {
-      name: 'Block Inheritance',
-      desc: 'Option d’une Unité Organisationnelle empêchant l’héritage des stratégies de groupe configurées sur les conteneurs parents.'
-    },
-    {
-      name: 'Filtrage de Sécurité (Security Filtering)',
-      desc: 'Mécanisme d’ACL restreignant l’exécution d’une GPO aux seuls objets ayant le droit « Appliquer la stratégie de groupe ».'
-    },
-    {
-      name: 'Filtre WMI (WQL)',
-      desc: 'Requête d’interrogation de la base de gestion Windows conditionnant l’application d’une GPO aux caractéristiques matérielles du poste.'
-    },
-    {
-      name: 'GPC (Group Policy Container)',
-      desc: 'Composant logique d’une GPO stocké dans Active Directory contenant les métadonnées, le GUID, la version et les ACLs.'
-    },
-    {
-      name: 'GPT (Group Policy Template)',
-      desc: 'Composant physique d’une GPO stocké dans SYSVOL contenant les fichiers de registre, scripts et modèles de configuration.'
-    }
-  ],
-  pitfalls: [
-    {
-      title: 'Usage abusif de l’option Enforced',
-      desc: 'Forcer de multiples GPOs crée une complexité ingérable et empêche toute adaptation locale légitime pour des besoins spécifiques de filiales.'
-    },
-    {
-      title: 'Filtres WMI trop lourds ou mal optimisés',
-      desc: 'Exécuter des requêtes WQL scannant l’intégralité du système de fichiers ou du registre allonge considérablement la durée d’ouverture de session des utilisateurs.'
-    },
-    {
-      title: 'Désynchronisation de version entre GPC et GPT',
-      desc: 'Une panne de réplication DFSR sur SYSVOL entraîne une divergence entre la version AD et la version fichier, bloquant l’application de la GPO.'
-    },
-    {
-      title: 'Suppression du droit Read aux Utilisateurs Authentifiés',
-      desc: 'Retirer complètement le droit de lecture lors du filtrage de sécurité peut empêcher la machine de lire la GPO même si son groupe y est autorisé.'
-    }
-  ],
+
+  memo: {
+    items: [
+      { term: '3 types de virtualisation (p. 3–4)', line: 'Serveurs (Hyper-V, ESXi, VirtualBox) · Stockage (SAN, NAS, Storage Spaces, iSCSI) · Réseau (switch virtuel, VLAN, NVGRE, SDN).', example: 'Hyper-V = hyperviseur de type 1' },
+      { term: 'Prérequis & Install Hyper-V (p. 4–6, 11–12)', line: 'Intel VT-x/AMD-V, SLAT, 4 Go RAM min, BIOS/UEFI (VT-x/AMD-V, Virtualization, DEP) ; Systeminfo ; Server Manager (tools + platform) ou Install-WindowsFeature.', example: 'Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉ)' },
+      { term: 'Virtual Switch & Chemins (p. 6–7)', line: 'External (physique/Internet), Internal (VM ↔ HOST), Private (VM ↔ VM). Config : C:\\ProgramData\\Microsoft\\Windows\\Hyper-V ; VHDX : C:\\Users\\Public\\Documents\\Hyper-V.', example: 'Déplacés vers DATA (D:) en entreprise' },
+      { term: 'VM & Disques VHD/VHDX (p. 7–8)', line: 'Gen 1 (BIOS, vieux OS) vs Gen 2 (UEFI, Win 8+/Server 2012+) · Fixed (tout alloué, rapide), Dynamically expanding (économe), Differencing (parent+enfant) · Dynamic Memory.', example: '8 étapes New → Virtual Machine' },
+      { term: 'Checkpoints & Export/Import (p. 9, 14–15)', line: 'Checkpoint capture OS, RAM, Disque, Config · Export produit dossier (VHDX + config + snapshots) · Réimport TP : Register.', example: 'Test avant mise à jour' },
+      { term: 'Migrations & Backup (p. 9–10)', line: 'Live Migration (même domaine + Failover Clustering + SAN/iSCSI/SMB), Storage Migration (disques), Shared Nothing (sans stockage partagé). Backup à chaud : Windows Server Backup.', example: 'Plan : Volume, dossier Hyper-V, VHDX, tâche 23h' }
+    ],
+    pitfalls: [
+      'Private Switch isole totalement les VM : même l’hôte physique ne communique pas avec elles (contrairement à Internal Switch, p. 6).',
+      'Live Migration classique échoue sans stockage partagé (SAN/iSCSI/SMB), Failover Clustering et même domaine ; sans stockage partagé, choisir Shared Nothing Migration (p. 9–10).',
+      'Toute commande/procédure Hyper-V (Systeminfo, Install-WindowsFeature, Hyper-V Manager, Windows Server Backup) est NON VÉRIFIÉE sur hôte réel.'
+    ]
+  },
+
   questions: [
     {
-      stem: 'Dans quel ordre séquentiel les stratégies de groupe sont-elles évaluées par le client Windows ?',
+      id: 'ws3-c3-q1',
+      stem: 'Dans la classification du § 1.2 (p. 3–4), quels outils ou protocoles relèvent de la virtualisation du stockage plutôt que de la virtualisation de serveurs ou réseau ?',
       opts: [
-        'OU -> Domaine -> Site -> Local',
-        'Par ordre alphabétique du nom des stratégies',
-        'Domaine -> Local -> OU -> Site',
-        'Local -> Site -> Domaine -> Unité Organisationnelle (LSDOU)'
+        'Hyper-V, VMware ESXi et VirtualBox sur un hôte physique',
+        'SAN, NAS, Storage Spaces et iSCSI pour le stockage',
+        'Switch virtuel, VLAN, NVGRE et SDN côté réseau',
+        'Checkpoint-Avant-MAJ et Export vers D:\\ExportVM'
       ],
-      correct: 3,
-      exp: 'L’ordre officiel est LSDOU : Local, puis Site, puis Domaine, et enfin Unité Organisationnelle (le dernier niveau appliqué l’emporte).'
+      answer: 1,
+      refutations: {
+        '0': 'Hyper-V, VMware ESXi et VirtualBox illustrent la virtualisation de serveurs (p. 3).',
+        '2': 'Switch virtuel, VLAN, NVGRE et SDN correspondent à la virtualisation réseau (p. 4).',
+        '3': 'Checkpoints et export sont des opérations d’exploitation sur une VM, pas un type de virtualisation du stockage (p. 9, 14).'
+      },
+      exp: 'Le § 1.2.2 (p. 3) cite textuellement « SAN, NAS, Storage Spaces, iSCSI » pour la virtualisation du stockage.',
+      notions: ['concept.virtualisation-types']
     },
     {
-      stem: 'Où sont physiquement stockés les fichiers de modèles de stratégie GPT (Registry.pol, scripts) ?',
+      id: 'ws3-c3-q2',
+      stem: 'Avant de déployer Hyper-V sur Windows Server, quelles options BIOS/UEFI faut-il activer en plus du processeur VT-x / AMD-V et du support SLAT (p. 4–5) ?',
       opts: [
-        'Dans le répertoire C:\\Windows\\System32\\config',
-        'Directement dans la base de registre locale',
-        'Dans le partage réseau SYSVOL répliqué entre contrôleurs de domaine',
-        'Sur le site web de support de Microsoft'
+        'Dynamic Memory et Storage Migration sur le volume système',
+        'Private Switch et l’emplacement C:\\Users\\Public\\Documents',
+        'Uniquement le démarrage BIOS hérité de Génération 1',
+        'Virtualization, Hardware-assisted virtualization et DEP'
       ],
-      correct: 2,
-      exp: 'Le Group Policy Template (GPT) est stocké dans le partage réseau répliqué \\\\domaine\\SYSVOL\\domaine\\Policies\\{GUID}.'
+      answer: 3,
+      refutations: {
+        '0': 'Dynamic Memory et Storage Migration sont des fonctions Hyper-V post-installation, non des réglages BIOS/UEFI (p. 8, 10).',
+        '1': 'Les switchs et chemins se règlent dans Hyper-V Manager après installation du rôle (p. 6–7).',
+        '2': 'Gen 1 / Gen 2 concerne la création d’une VM dans Hyper-V, pas le BIOS/UEFI requis sur l’hôte (p. 5, 7).'
+      },
+      exp: 'La section 2.1 (p. 5) liste pour BIOS/UEFI : Intel VT-x / AMD-V, Virtualization, Hardware-assisted virtualization et Data Execution Prevention (DEP).',
+      notions: ['concept.hyperv-prerequis-install']
     },
     {
-      stem: 'Si une GPO de niveau Domaine est marquée « Enforced » et qu’une OU enfant active « Bloquer l’héritage », que se passe-t-il ?',
+      id: 'ws3-c3-q3',
+      stem: 'En TP (p. 11–12), vous vérifiez les prérequis Hyper-V par ligne de commande avant d’installer le rôle via PowerShell. Quelles sorties et cmdlet indique le support (NON VÉRIFIÉ) ?',
       opts: [
-        'La stratégie de domaine est totalement bloquée',
-        'La stratégie de domaine s’applique obligatoirement et ne peut pas être écrasée',
-        'Le serveur affiche un écran bleu BSoD',
-        'L’OU enfant est automatiquement supprimée de l’annuaire'
+        'Systeminfo + Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart',
+        'ipconfig /all suivi de New-ADUser -Name Hyper-V -IncludeManagementTools -Restart',
+        'sfc /scannow suivi de Add-ADGroupMember -Name Hyper-V -IncludeManagementTools',
+        'tasklist suivi de chkdsk -Name Hyper-V -IncludeManagementTools -Restart'
       ],
-      correct: 1,
-      exp: 'L’option Enforced surpasse impérativement le blocage d’héritage : la GPO de domaine s’applique sans exception.'
+      answer: 0,
+      refutations: {
+        '1': 'ipconfig /all et New-ADUser relèvent du réseau et d’Active Directory, non d’Hyper-V (Module 1 p. 8).',
+        '2': 'sfc /scannow et Add-ADGroupMember ne vérifient ni n’installent Hyper-V (Module 1 p. 8).',
+        '3': 'tasklist et chkdsk sont des commandes de diagnostic processus/disque, sans rapport avec l’ajout du rôle Hyper-V (Module 1 p. 8).'
+      },
+      exp: 'Le § 2.3 (p. 6) donne <code>Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart</code> et l’exercice 1 du TP (p. 11–12) vérifie <code>Systeminfo</code> (<code>Virtualization Enabled in Firmware</code>, <code>Hyper-V Requirements: Yes</code>) — NON VÉRIFIÉ.',
+      notions: ['concept.hyperv-prerequis-install']
     },
     {
-      stem: 'Au sein d’une même Unité Organisationnelle avec trois GPOs liées, laquelle a la priorité la plus élevée ?',
+      id: 'ws3-c3-q4',
+      stem: 'Vous créez deux VM de test qui doivent communiquer uniquement avec le serveur hôte physique mais rester isolées du réseau physique de l’entreprise. Quel switch virtuel configurez-vous (p. 6) ?',
       opts: [
-        'Celle dont le Link Order est égal à 1',
-        'Celle dont le Link Order est égal à 3',
-        'Celle qui contient le plus de paramètres',
-        'Celle créée le plus récemment'
+        'External Switch relié à la carte réseau physique de l’hôte',
+        'Private Switch limité aux échanges entre les deux VM seules',
+        'Internal Switch, limité aux échanges entre VM et HOST',
+        'vSwitch-LAN connecté au réseau physique avec accès Internet'
       ],
-      correct: 0,
-      exp: 'Le Link Order 1 est évalué en dernier au sein du conteneur : il écrase donc les ordres supérieurs (2, 3...) et gagne.'
+      answer: 2,
+      refutations: {
+        '0': 'External Switch connecte les VM au réseau physique et permet l’accès à Internet (p. 6).',
+        '1': 'Private Switch autorise la communication entre VM uniquement, en excluant le serveur hôte (p. 6).',
+        '3': 'vSwitch-LAN dans le TP Ex. 3 est justement un External Switch donnant accès à Internet (p. 13).'
+      },
+      exp: 'Le § 3.1 (p. 6) définit l’Internal Switch pour la communication entre VM et HOST uniquement.',
+      notions: ['concept.vswitch-chemins']
     },
     {
-      stem: 'Quel droit d’accès d’ACL est obligatoire pour qu’une GPO soit exécutée sur un groupe de machines ciblées ?',
+      id: 'ws3-c3-q5',
+      stem: 'Pourquoi déplace-t-on souvent les emplacements par défaut de Hyper-V Manager (NON VÉRIFIÉ) vers un disque DATA (D:) en entreprise (p. 7) ?',
       opts: [
-        "Appliquer la stratégie de groupe (Apply Group Policy) en plus du droit Lire (Read)",
-        "Contrôle total (Full Control) sur l’ensemble de l’objet de stratégie",
-        "Écriture seule sur le contenu du dossier SYSVOL de la stratégie",
-        "Le droit de supprimer l’objet de l’annuaire Active Directory"
+        'Éviter de saturer C: (ProgramData et Public\\Documents)',
+        'Hyper-V refuse de créer un disque VHDX sur une partition contenant Windows',
+        'Convertir automatiquement les disques Fixed en Differencing lors d’un export',
+        'Seuls les contrôleurs de domaine écrivent dans C:\\ProgramData\\Microsoft\\Windows\\Hyper-V'
       ],
-      correct: 0,
-      exp: 'Pour que le moteur GPO applique la stratégie, la cible doit détenir à la fois les droits Read et Apply Group Policy.'
+      answer: 0,
+      refutations: {
+        '1': 'Hyper-V utilise justement C:\\ProgramData\\Microsoft\\Windows\\Hyper-V et C:\\Users\\Public\\Documents\\Hyper-V par défaut (p. 7).',
+        '2': 'Déplacer le chemin de stockage vers D: ne change pas le format Fixed en Differencing (p. 7–8).',
+        '3': 'Le chemin C:\\ProgramData\\Microsoft\\Windows\\Hyper-V est le répertoire par défaut d’Hyper-V, sans lien avec les DC (p. 7).'
+      },
+      exp: 'Le § 3.2 (p. 7) indique les chemins par défaut sur C: et précise qu’ils sont souvent déplacés vers DATA (D:) en entreprise.',
+      notions: ['concept.vswitch-chemins']
     },
     {
-      stem: 'À quoi sert un filtre WMI sur une stratégie de groupe ?',
+      id: 'ws3-c3-q6',
+      stem: 'Vous devez installer un ancien système d’exploitation incompatible UEFI dans une VM, sur un disque virtuel qui alloue toute sa taille dès le départ pour être plus rapide. Quel choix faites-vous (p. 7–8) ?',
       opts: [
-        "À chiffrer automatiquement le mot de passe de l’administrateur du domaine à chaque application",
-        "À conditionner l’application de la GPO à des critères matériels ou de version d’OS évalués dynamiquement",
-        "À supprimer les fichiers temporaires du poste client à chaque ouverture de session utilisateur",
-        "À bloquer physiquement les ports USB du serveur lors de l’application de la stratégie"
+        'Une VM Gen 2 (UEFI) avec disque Dynamically expanding',
+        'Pour vieux OS : Gen 1 (BIOS) et disque Differencing',
+        'Avec Gen 2 (UEFI) et disque Fixed préalloué',
+        'En Gen 1 (BIOS) avec disque Fixed préalloué'
       ],
-      correct: 1,
-      exp: 'Un filtre WMI (requête WQL) vérifie des propriétés du poste (RAM, processeur, version de build d’OS) avant d’autoriser l’application de la GPO.'
+      answer: 3,
+      refutations: {
+        '0': 'Gen 2 utilise UEFI (pour Windows 8+ / Server 2012+) et Dynamically expanding privilégie l’économie d’espace, pas l’allocation immédiate (p. 7–8).',
+        '1': 'Differencing sert à un snapshot modifié parent + enfant, non à une allocation complète pour performance (p. 8).',
+        '2': 'Un vieux système d’exploitation incompatible UEFI requiert la Génération 1 (BIOS), pas la Génération 2 (p. 7).'
+      },
+      exp: 'Les § 4.1 et 4.2 (p. 7–8) associent Gen 1 (BIOS) aux anciens OS et le type Fixed à une allocation totale dès la création (« plus rapide »).',
+      notions: ['concept.vm-disques-memoire']
     },
     {
-      stem: 'Où est déployé le Central Store permettant de centraliser les modèles de stratégies ADMX ?',
+      id: 'ws3-c3-q7',
+      stem: 'À quoi sert précisément un disque virtuel VHD/VHDX de type « Differencing » selon le tableau de la page 8 ?',
       opts: [
-        'Dans C:\\Program Files\\Microsoft GPO',
-        'Sur une clé USB connectée au contrôleur principal',
-        'Dans \\\\domaine\\SYSVOL\\domaine\\Policies\\PolicyDefinitions',
-        'Dans la base de registre HKEY_LOCAL_MACHINE'
+        'Ajuster la mémoire RAM de la VM selon la charge observée',
+        'Disque enfant lié à un parent (snapshot modifié)',
+        'Allouer immédiatement toute la capacité pour accélérer les accès',
+        'Partager la carte réseau physique entre plusieurs hôtes en cluster'
       ],
-      correct: 2,
-      exp: 'Le Central Store se place dans \\\\domaine\\SYSVOL\\domaine\\Policies\\PolicyDefinitions pour être partagé par tous les contrôleurs.'
+      answer: 1,
+      refutations: {
+        '0': 'L’ajustement de mémoire selon la charge est assuré par Dynamic Memory, pas par un type de disque (p. 8).',
+        '2': 'Allouer tout l’espace dès la création pour plus de rapidité décrit le type Fixed (p. 8).',
+        '3': 'Le partage réseau relève des commutateurs virtuels et de la virtualisation réseau (p. 4, 6).'
+      },
+      exp: 'Le tableau du § 4.2 (p. 8) définit textuellement <code>Differencing</code> comme « Snapshot modifié, parent + enfant ».',
+      notions: ['concept.vm-disques-memoire']
     },
     {
-      stem: 'Quelle commande permet de générer un diagnostic complet en HTML des stratégies appliquées sur un poste ?',
+      id: 'ws3-c3-q8',
+      stem: 'Lors de l’exercice 4 du TP (p. 13–14), la VM « VM-ServerLAB » reçoit 4096 Mo avec « mémoire dynamique activée ». Quel est l’effet de la RAM dynamique (Dynamic Memory, p. 8) ?',
       opts: [
-        'ping /all',
-        'gpupdate /clean',
-        'ipconfig /release',
-        'gpresult /h rapport.html'
+        'Figée à 4096 Mo, la RAM ne varie jamais selon la charge',
+        'Déplacés automatiquement, les VHDX passent vers D:\\ExportVM',
+        'Selon sa charge, la VM augmente ou réduit sa mémoire RAM',
+        'Basculée sans stockage partagé, la VM change de serveur'
       ],
-      correct: 3,
-      exp: 'La commande gpresult /h rapport.html génère un rapport visuel exhaustif détaillant toutes les GPOs appliquées et rejetées.'
+      answer: 2,
+      refutations: {
+        '0': 'Une RAM figée correspond à la mémoire statique ; Dynamic Memory fait justement varier l’allocation (p. 8).',
+        '1': 'D:\\ExportVM est le chemin d’export manuel utilisé dans l’exercice 7 du TP (p. 14).',
+        '3': 'Le déplacement d’une VM entre hôtes sans stockage partagé est la Shared Nothing Migration (p. 10).'
+      },
+      exp: 'Le § 4.3 (p. 8) indique : « RAM dynamique (Dynamic Memory) — La VM peut augmenter ou réduire sa RAM selon charge ».',
+      notions: ['concept.vm-disques-memoire']
+    },
+    {
+      id: 'ws3-c3-q9',
+      stem: 'Avant de déployer une mise à jour risquée en laboratoire (TP Ex. 6, p. 14), vous créez un Checkpoint. Quels éléments d’une VM un Checkpoint capture-t-il d’après le § 5.1 (p. 9) ?',
+      opts: [
+        'Seul le fichier VHDX sur disque sans la mémoire RAM',
+        'Les réglages BIOS/UEFI de la machine physique hôte',
+        'Exclusivement les journaux Security Log d’Active Directory',
+        'L’état complet de la VM : OS, RAM, disque, configuration'
+      ],
+      answer: 3,
+      refutations: {
+        '0': 'Le support page 9 coche explicitement OS, RAM, Disque et Configuration pour le Checkpoint.',
+        '1': 'Un Checkpoint capture l’état de la VM, pas la configuration BIOS/UEFI de l’hôte physique (p. 9).',
+        '2': 'Security Log relève de l’audit AD dans Event Viewer (Module 2, p. 18), non d’un Checkpoint Hyper-V.'
+      },
+      exp: 'Le § 5.1 (p. 9) énonce : « Checkpoints (Snapshots) — Permettent de capturer l’état complet d’une VM : OS, RAM, Disque, Configuration ».',
+      notions: ['concept.checkpoints-migration-backup']
+    },
+    {
+      id: 'ws3-c3-q10',
+      stem: 'Vous souhaitez déplacer une VM allumée d’un serveur Hyper-V vers un second serveur du même domaine, mais sans aucun stockage partagé (ni SAN, ni iSCSI, ni SMB). Quelle migration utilisez-vous (p. 9–10) ?',
+      opts: [
+        'Storage Migration, qui déplace les disques sur le même hôte',
+        'Shared Nothing Migration, entre serveurs sans stockage partagé',
+        'Live Migration classique avec Failover Clustering sans domaine',
+        'Export dans ProgramData suivi d’un redémarrage en Server Core'
+      ],
+      answer: 1,
+      refutations: {
+        '0': 'Storage Migration déplace les disques virtuels, alors que la migration sans stockage partagé entre deux serveurs est nommée Shared Nothing Migration (p. 10).',
+        '2': 'La Live Migration classique exige à la fois même domaine, Failover Clustering et stockage partagé SAN/iSCSI/SMB (p. 9–10).',
+        '3': 'Server Core est un mode d’installation serveur (Module 1, p. 10) sans rapport avec la migration à chaud.'
+      },
+      exp: 'Le § 5.3 (p. 10) définit <code>Shared Nothing Migration</code> comme une migration « Entre deux serveurs sans stockage partagé ».',
+      notions: ['concept.checkpoints-migration-backup']
+    },
+    {
+      id: 'ws3-c3-q11',
+      stem: 'Dans l’exercice 7 du TP (p. 14–15), après avoir exporté une VM dans D:\\ExportVM puis supprimé la VM d’Hyper-V, que contient le dossier exporté et comment la réimporter (NON VÉRIFIÉ) ?',
+      opts: [
+        'Uniquement l’ISO d’installation, puis réimport via Systeminfo',
+        'Seulement les logs DNS, puis réimport via services.msc',
+        'VHDX, configuration et snapshots ; réimport via Register',
+        'La mémoire RAM seule, puis réimport via Windows Server Backup'
+      ],
+      answer: 2,
+      refutations: {
+        '0': 'L’export ne contient pas l’ISO seul et Systeminfo sert à vérifier les prérequis Hyper-V (p. 9, 11–12).',
+        '1': 'Les logs DNS ne sont pas exportés avec une VM et services.msc gère les services Windows (Module 1, p. 7).',
+        '3': 'Windows Server Backup sert à la sauvegarde à chaud planifiée ; la réimportation en TP Ex. 7 passe par <code>Import Virtual Machine → Register</code> (p. 10, 15).'
+      },
+      exp: 'Le § 5.2 (p. 9) liste VHDX, fichiers de configuration et snapshots pour l’export, et le TP Ex. 7 (p. 15) indique <code>Import Virtual Machine → Register</code> (NON VÉRIFIÉ).',
+      notions: ['concept.checkpoints-migration-backup']
+    },
+    {
+      id: 'ws3-c3-q12',
+      stem: 'Comment mettre en place une sauvegarde quotidienne automatique de vos VM Hyper-V sans les éteindre d’après le § 5.4 (p. 10, NON VÉRIFIÉ) ?',
+      opts: [
+        'Windows Server Backup : installer, plan, tâche 23h',
+        'Couper tous les Private Switch à 23h puis copier manuellement C:\\ProgramData',
+        'Désactiver Dynamic Memory puis convertir chaque VM de Gen 2 vers Gen 1',
+        'Supprimer la VM dans Hyper-V Manager puis exécuter Add-ADGroupMember à 23h'
+      ],
+      answer: 0,
+      refutations: {
+        '1': 'La sauvegarde à chaud passe par Windows Server Backup et non par une coupure des switchs ni une copie brute (p. 10).',
+        '2': 'On ne convertit pas une VM Gen 2 en Gen 1 et Dynamic Memory n’a aucun lien avec la sauvegarde (p. 7–8, 10).',
+        '3': 'Supprimer une VM ne la sauvegarde pas et Add-ADGroupMember gère les groupes AD (Module 1, p. 8).'
+      },
+      exp: 'Le § 5.4 (p. 10, NON VÉRIFIÉ) précise qu’Hyper-V supporte la sauvegarde à chaud via Windows Server Backup : installation, plan (Volume / Dossier dédié Hyper-V / VHDX) et tâche programmée (ex. 23h).',
+      notions: ['concept.checkpoints-migration-backup']
     }
   ],
-  flashcards: [
-    {
-      q: 'Quel est l’ordre de traitement officiel du modèle LSDOU ?',
-      a: 'Local, Site, Domaine, puis Unité Organisationnelle (LSDOU).'
-    },
-    {
-      q: 'Quelle est la différence entre le GPC et le GPT d’une GPO ?',
-      a: 'Le GPC stocke les métadonnées dans Active Directory ; le GPT stocke les fichiers réels de configuration dans le partage SYSVOL.'
-    },
-    {
-      q: 'Que fait l’option Enforced (application forcée) ?',
-      a: 'Elle traverse obligatoirement tous les blocages d’héritage et interdit tout écrasement par une GPO descendante.'
-    },
-    {
-      q: 'Que fait l’option Block Inheritance sur une OU ?',
-      a: 'Elle bloque l’héritage des GPOs parentes (Site, Domaine), sauf celles qui sont marquées Enforced.'
-    },
-    {
-      q: 'Au sein d’une même OU, quelle GPO gagne en cas de conflit ?',
-      a: 'La GPO possédant le Link Order le plus bas (Link Order = 1 a la plus haute priorité).'
-    },
-    {
-      q: 'Comment fonctionne le filtrage de sécurité (Security Filtering) ?',
-      a: 'En accordant ou refusant le droit « Appliquer la stratégie de groupe » à des groupes d’ordinateurs ou d’utilisateurs spécifiques.'
-    }
-  ],
+
   mastery: [
-    {
-      cls: 'low',
-      text: 'Difficultés à ordonner la séquence LSDOU ou confusion entre Enforced et Block Inheritance.'
-    },
-    {
-      cls: 'medium',
-      text: 'Bonne maîtrise de la précédence GPO, structuration propre des OUs et ciblage précis par filtrage de sécurité.'
-    },
-    {
-      cls: 'high',
-      text: 'Excellence en gouvernance de parc : déploiement du Central Store ADMX, requêtes WMI complexes et diagnostic gpresult avancé.'
-    }
-  ]
+    { cls: 'low', text: '&lt; 50 % — Reprenez les 3 types de virtualisation, les prérequis BIOS/UEFI Hyper-V et l’installation Server Manager / PowerShell (p. 3–6, 11–12), puis refaites e4 et e5.' },
+    { cls: 'mid', text: '50–69 % — Revoyez External/Internal/Private Switch, les chemins par défaut, Gen 1 vs Gen 2 et les trois types de disques VHDX (p. 6–8).' },
+    { cls: 'good', text: '70–94 % — Solide : vérifiez les prérequis de Live Migration, l’export/import Register, les checkpoints et Windows Server Backup à chaud (p. 9–10, 14–15).' },
+    { cls: 'top', text: '≥ 95 % — Maîtrise acquise — passez à l’atelier d’analyse libre, aux cartes de révision et aux deux examens blancs.' }
+  ],
+
+  flashcards: [
+    { q: 'Quels sont les 3 types de virtualisation cités dans le Module 3 (p. 3–4) ?', a: 'Serveurs (Hyper-V, VMware ESXi, VirtualBox) · Stockage (SAN, NAS, Storage Spaces, iSCSI) · Réseau (Switch virtuel, VLAN, NVGRE, SDN).' },
+    { q: 'Quels prérequis matériel et BIOS/UEFI exige Hyper-V (type 1, p. 4–5, 11–12) ?', a: 'Matériel : Intel VT-x ou AMD-V, SLAT, 4 Go RAM min, disque. BIOS/UEFI : VT-x/AMD-V, Virtualization, Hardware-assisted virtualization, DEP. Contrôle TP : Systeminfo (NON VÉRIFIÉ).' },
+    { q: 'Comment installer Hyper-V en PowerShell et dans Server Manager (p. 5–6) ?', a: 'Server Manager → Manage → Add Roles and Features → Role-based → Hyper-V (management tools + platform) → switchs → reboot ; ou PowerShell : Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (NON VÉRIFIÉ).' },
+    { q: 'Distinguez External, Internal et Private Switch dans Hyper-V (p. 6).', a: 'External : relié au réseau physique (Internet) · Internal : VM ↔ HOST uniquement · Private : VM ↔ VM uniquement.' },
+    { q: 'Quels sont les 2 chemins par défaut Hyper-V sur C: (p. 7) ?', a: 'Fichiers VM : C:\\ProgramData\\Microsoft\\Windows\\Hyper-V · Disques VHDX : C:\\Users\\Public\\Documents\\Hyper-V (souvent déplacés vers DATA D: en entreprise).' },
+    { q: 'Distinguez Gen 1 / Gen 2 et les 3 types de disques VHD/VHDX (p. 7–8).', a: 'Gen 1 = BIOS (vieux OS) ; Gen 2 = UEFI (Win 8+ / Server 2012+). Disques : Fixed (tout alloué, plus rapide), Dynamically expanding (s’agrandit), Differencing (parent + enfant).' },
+    { q: 'Quels sont les 3 prérequis de la Live Migration et les 2 autres types de migration (p. 9–10) ?', a: 'Prérequis Live Migration : même domaine, Failover Clustering, stockage partagé (SAN/iSCSI/SMB). Autres : Storage Migration (disques) et Shared Nothing Migration (sans stockage partagé).' },
+    { q: 'Que contient un Export de VM et comment fonctionne la sauvegarde à chaud (p. 9–10, 15) ?', a: 'Export : VHDX + fichiers de configuration + snapshots (réimport TP : Register). Sauvegarde à chaud : Windows Server Backup (Volume, dossier Hyper-V, VHDX, tâche programmée 23h) — NON VÉRIFIÉE.' }
+  ],
+
+  exercises: exercises.map((e) => Object.assign({ title: e.title, takeaway: e.takeaway }, e.contract))
 };
+
+module.exports = chapter;

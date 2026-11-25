@@ -449,8 +449,8 @@ test('Contrôle 4 : checkAnalyseCases rejette multi-axes, > 3 mots, sans variant
   }
 });
 
-test('Contrôle 4 : les 6 cours livrés ont 0 violation analyse et chaque saisie à variantes accepte 3 paraphrases et rejette un empilement', async () => {
-  const courses = ['b3-veille', 'b1-droit', 'b1-linux', 'b1-algo', 'b1-python', 'b3-linux'];
+test('Contrôle 4 : les 7 cours livrés ont 0 violation analyse et chaque saisie à variantes accepte 3 paraphrases et rejette un empilement', async () => {
+  const courses = ['b3-veille', 'b1-droit', 'b1-linux', 'b1-algo', 'b1-python', 'b3-linux', 'b3-windows-server'];
 
   for (const c of courses) {
     const exs = catalogue.listExercises().filter((e) => e.course === c);

@@ -436,7 +436,7 @@ module.exports = {
   'b3-windows-server': {
     dir: 'b3-windows-server',
     chapterDir: 'chapitres',
-    chapters: 6,
+    chapters: 3,
     idPrefix: 'ws3',
     title: 'Windows Server B3'
   },

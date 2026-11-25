@@ -134,7 +134,11 @@ const PAGES = [
   { name: 'b3-veille-ch1', url: '/b3-veille/chapitres/chapitre1.html', labs: 6, noMonaco: true },
   { name: 'b3-veille-ch2', url: '/b3-veille/chapitres/chapitre2.html', labs: 6, noMonaco: true },
   { name: 'b3-veille-ch3', url: '/b3-veille/chapitres/chapitre3.html', labs: 6, noMonaco: true },
-  { name: 'b3-veille-ch1-qcm-repondu', url: '/b3-veille/chapitres/chapitre1.html', labs: 6, noMonaco: true, action: 'qcm', shot: '.q >> xpath=..' }
+  { name: 'b3-veille-ch1-qcm-repondu', url: '/b3-veille/chapitres/chapitre1.html', labs: 6, noMonaco: true, action: 'qcm', shot: '.q >> xpath=..' },
+  { name: 'b3-windows-server-ch1', url: '/b3-windows-server/chapitres/chapitre1.html', labs: 6, noMonaco: true },
+  { name: 'b3-windows-server-ch2', url: '/b3-windows-server/chapitres/chapitre2.html', labs: 6, noMonaco: true },
+  { name: 'b3-windows-server-ch3', url: '/b3-windows-server/chapitres/chapitre3.html', labs: 6, noMonaco: true },
+  { name: 'b3-windows-server-ch1-qcm-repondu', url: '/b3-windows-server/chapitres/chapitre1.html', labs: 6, noMonaco: true, action: 'qcm', shot: '.q >> xpath=..' }
 ];
 const VIEWPORTS = [
   { label: '1100', width: 1100, height: 900 },

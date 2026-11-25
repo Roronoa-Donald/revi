@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chapitre 2 — Annuaire d’Entreprise Active Directory (AD DS), Gouvernance AGDLP &amp;amp; Rôles FSMO | Windows Server B3</title>
-<meta name="description" content="Chapitre 2 du cours Windows Server B3 : Architecture hiérarchique Active Directory Domain Services (Schéma, Forêt, Arbres, Domaines et Unités Organisationnelles OU), contrôleurs de domaine (DC) et réplication multi-maîtres, les 5 rôles FSMO de forêt et domaine, modèle de gouvernance des accès AGDLP / AGUDLP, gestion fine des comptes de service gérés (gMSA), et audit de sécurité des identités (Event IDs 4720, 4726, 4728). Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<title>Chapitre 2 — Gestion des utilisateurs, des groupes, des permissions et des GPO | Windows Server B3</title>
+<meta name="description" content="Chapitre 2 du cours Windows Server B3 : Modèle d’identités et AD DS (p. 3–5, 12–13), Unités Organisationnelles et délégation (p. 5–6, 18), groupes GG/DL/UG et modèles AGDLP/AGUDLP (p. 8–12), ACL et permissions NTFS/partage (p. 8, 13–14), stratégies GPO L-S-D-O, scripts logon, environnements et audit (p. 6–7, 14–20). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <link rel="canonical" href="https://revi-mu.vercel.app/b3-windows-server/chapitres/chapitre2.html">
-<meta property="og:title" content="Chapitre 2 — Annuaire d’Entreprise Active Directory (AD DS), Gouvernance AGDLP &amp;amp; Rôles FSMO | Windows Server B3">
-<meta property="og:description" content="Chapitre 2 du cours Windows Server B3 : Architecture hiérarchique Active Directory Domain Services (Schéma, Forêt, Arbres, Domaines et Unités Organisationnelles OU), contrôleurs de domaine (DC) et réplication multi-maîtres, les 5 rôles FSMO de forêt et domaine, modèle de gouvernance des accès AGDLP / AGUDLP, gestion fine des comptes de service gérés (gMSA), et audit de sécurité des identités (Event IDs 4720, 4726, 4728). Notions fondamentales, ateliers de programmation interactifs, QCM corrigés.">
+<meta property="og:title" content="Chapitre 2 — Gestion des utilisateurs, des groupes, des permissions et des GPO | Windows Server B3">
+<meta property="og:description" content="Chapitre 2 du cours Windows Server B3 : Modèle d’identités et AD DS (p. 3–5, 12–13), Unités Organisationnelles et délégation (p. 5–6, 18), groupes GG/DL/UG et modèles AGDLP/AGUDLP (p. 8–12), ACL et permissions NTFS/partage (p. 8, 13–14), stratégies GPO L-S-D-O, scripts logon, environnements et audit (p. 6–7, 14–20). Notions sourcées, études de cas en grilles d’analyse et QCM corrigés.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -33,9 +33,6 @@
       <a href="../chapitres/chapitre1.html">Ch. 1</a>
       <a href="../chapitres/chapitre2.html" class="is-active">Ch. 2</a>
       <a href="../chapitres/chapitre3.html">Ch. 3</a>
-      <a href="../chapitres/chapitre4.html">Ch. 4</a>
-      <a href="../chapitres/chapitre5.html">Ch. 5</a>
-      <a href="../chapitres/chapitre6.html">Ch. 6</a>
       <a href="../chapitres/cartes.html">Cartes</a>
       <a href="../chapitres/formules.html">Mémo</a>
       <a href="../chapitres/exercices.html">Exercices</a>
@@ -51,155 +48,440 @@
 </div></header>
 
 <main id="content" class="b3-windows-serverwrap">
+<link rel="stylesheet" href="/assets/css/chapter-template.css">
+
 <p class="crumb"><a href="../index.html">Windows Server B3</a> › <a href="../sommaire.html">Sommaire</a> › Chapitre 2</p>
 
-<div class="chapmeta">
-    <span class="tag tag--module">Module 2</span>
-    <span class="tag tag--time">≈ 2 h 45 de travail</span>
-    <span class="tag tag--lock">Réservé B1 et plus</span>
-  </div>
+<h1>Chapitre 2 — Gestion des utilisateurs, des groupes, des permissions et des GPO</h1>
 
-<h1>Chapitre 2 — Annuaire d’Entreprise Active Directory (AD DS), Gouvernance AGDLP &amp; Rôles FSMO</h1>
-
-<div class="lead">  <div class="box box--situation">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-play"></use></svg> Mise en situation</div>
-    <p>Active Directory Domain Services (AD DS) constitue la colonne vertébrale de l’identité et de la sécurité dans plus de 90 % des systèmes d’information d’entreprise. Une mauvaise modélisation de l’annuaire — arborescence d’OUs chaotique, attribution directe d’utilisateurs sur des ACLs sans passer par des groupes de sécurité, méconnaissance des rôles FSMO lors d’un crash de contrôleur — conduit inévitablement à des compromissions de privilèges critiques, des failles d’intégrité et des pannes de réplication bloquantes. En troisième année, l’ingénieur système doit maîtriser la hiérarchie complète de la forêt, concevoir une gestion des accès irréprochable basée sur la méthodologie standard Microsoft AGDLP/AGUDLP, assurer la résilience des maîtres d’opérations FSMO, et monitorer en continu les journaux d’audit de sécurité pour détecter toute tentative d’élévation de privilèges frauduleuse.</p>
-  </div></div>
-
-  <div class="box box--objectifs">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-target"></use></svg> Objectifs pédagogiques</div>
-    <p>À la fin de ce chapitre, vous serez capable de :</p>
-    <ol>
-      <li>assimiler la structure hiérarchique d’Active Directory (Schéma, Forêt, Arbre, Domaine racine, Domaines enfants, Unités Organisationnelles) ;</li>
-      <li>différencier la réplication multi-maîtres standard des 5 rôles d’opérations à maître unique FSMO (Schema, Domain Naming, PDC, RID, Infrastructure) ;</li>
-      <li>concevoir une arborescence de groupes conforme à la méthodologie standard Microsoft AGDLP / AGUDLP pour rationaliser l’administration des droits ;</li>
-      <li>distinguer avec rigueur les portées de groupes (Global, Local de Domaine, Universel) et leurs capacités d’imbrication multi-domaines ;</li>
-      <li>exploiter les journaux d’audit Windows Security pour tracer le cycle de vie des identités et détecter les modifications de groupes sensibles (4720, 4726, 4728) ;</li>
-      <li>analyser et résoudre méthodologiquement des vérificateurs de conformité AGDLP, des routeurs d’opérations FSMO et des parseurs de journaux d’audit de sécurité.</li>
-    </ol>
-  </div>
-
-<section class="sec">
-
-<h2>1. Architecture Hiérarchique d’Active Directory Domain Services (AD DS)</h2>
-
-<p>Active Directory structure l’ensemble des identités, machines et ressources réseau dans un annuaire distribué normalisé basé sur les standards X.500 et LDAPv3 :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Les Éléments Logiques Fondamentaux</h4>
-    <ul>
-      <li><strong>Schéma Active Directory :</strong> définition formelle de l’annuaire. Contient la liste de toutes les classes d’objets (utilisateur, ordinateur, groupe) et de leurs attributs autorisés (nom, mot de passe, email). Unique à l’échelle de la forêt.</li>
-      <li><strong>Forêt (Forest) :</strong> frontière de sécurité ultime de l’annuaire. Regroupe un ou plusieurs arbres partageant le même schéma, la même configuration globale et le même catalogue global (Global Catalog - GC).</li>
-      <li><strong>Arbre (Tree) :</strong> ensemble de domaines partageant un espace de noms DNS contigu reliés par des relations d’approbation bidirectionnelles et transitives.</li>
-      <li><strong>Domaine (Domain) :</strong> unité administrative de base contenant les objets et appliquant des stratégies de sécurité communes (ex. politique de mot de passe du domaine).</li>
-      <li><strong>Unité Organisationnelle (OU) :</strong> conteneur administratif interne au domaine permettant de structurer les objets et d’y lier des stratégies de groupe (GPO) ou d’y déléguer des privilèges.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Partitions d’Annuaire &amp; Réplication</h4>
-    <p>La base de données AD (<code>ntds.dit</code>) est segmentée en partitions logiques répliquées entre contrôleurs :</p>
-    <ul>
-      <li><strong>Partition de Schéma :</strong> répliquée sur tous les contrôleurs de la forêt.</li>
-      <li><strong>Partition de Configuration :</strong> topologie physique, sites et services AD répliqués dans toute la forêt.</li>
-      <li><strong>Partition de Domaine :</strong> tous les objets utilisateurs, groupes et ordinateurs propres à un domaine spécifique.</li>
-      <li><strong>Partition d’Application :</strong> zones DNS intégrées (ForestDNSZones, DomainDNSZones).</li>
-    </ul>
-  </div>
-</div>
-
+<section class="sec tpl-before" id="avant-de-commencer">
+<h2>1. Avant de commencer</h2>
+<div class="tpl-why"><p><strong>Situation.</strong> Une fois Windows Server installé et raccordé en IP statique, l’administrateur doit structurer l’annuaire d’entreprise : créer les comptes sans attribuer de droits individuels, organiser les Unités Organisationnelles (OU), déployer des stratégies de groupe (GPO), calculer les permissions effectives entre NTFS et partage réseau, et auditer les modifications sensibles. Ce chapitre couvre l’intégralité du <em>Support de cours Module 2.pdf</em> (p. 1–20).</p><p><strong>Note de vérification.</strong> Toute manipulation d’interface (ADUC, <code>Attribute Editor</code>, GPMC, Event Viewer, Delegate Control Wizard) ou script Windows (<code>.BAT</code>, <code>.CMD</code>, <code>.VBS</code>, <code>.ps1</code>) décrit ici reste <strong>NON VÉRIFIÉ</strong> faute de serveur Windows réel.</p></div>
+<ul class="tpl-prereqs">
+  <li><strong>Ch.1 §1–3 (bloc 1)</strong> — Rôles de l’administrateur système (accès, sécurité) et capacités de Windows Server pour ADDS face à Windows Client (Module 1, p. 3–6).</li>
+  <li><strong>Ch.1 §4, §9 (bloc 2)</strong> — Dialogue client–contrôleur de domaine pour l’authentification Active Directory (Module 1, p. 7, 12).</li>
+  <li><strong>Ch.1 §7 (bloc 4)</strong> — Adresse IP statique obligatoire d’un serveur et modes Desktop Experience / Server Core (Module 1, p. 10).</li>
+  <li><strong>Ch.1 §8, §10 (bloc 5)</strong> — Permissions NTFS et partage, et journaux d’événements dont Directory Service dans <code>eventvwr.msc</code> (Module 1, p. 11–13 — NON VÉRIFIÉE).</li>
+</ul>
 </section>
 
-<section class="sec">
-
-<h2>2. Les 5 Rôles FSMO (Flexible Single Master Operations)</h2>
-
-<p>Bien que la majorité des modifications Active Directory fassent l’objet d’une réplication multi-maîtres (chaque DC peut créer ou modifier des objets), cinq fonctions critiques exigent un arbitrage centralisé à maître unique (FSMO) pour éviter les collisions :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Rôles à l’Échelle de la Forêt (Forest-Wide)</h4>
-    <ul>
-      <li><strong>Schema Master (Maître de Schéma) :</strong> unique contrôleur de la forêt autorisé à modifier ou étendre les classes et attributs du schéma AD (ex. lors de l’installation d’Exchange ou de la mise à niveau fonctionnelle de l’annuaire).</li>
-      <li><strong>Domain Naming Master (Maître d’attribution des noms de domaine) :</strong> autorise l’ajout ou la suppression de domaines ou de partitions d’applications au sein de la forêt.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Rôles à l’Échelle du Domaine (Domain-Wide)</h4>
-    <ul>
-      <li><strong>PDC Emulator (Émulateur PDC) :</strong> rôle le plus sollicité du domaine. Fait office de référence horaire NTP racine, reçoit immédiatement les modifications et échecs de mot de passe, émule les anciens contrôleurs NT4 et sert de cible privilégiée pour l’édition des GPOs.</li>
-      <li><strong>RID Master (Maître RID) :</strong> alloue des blocs de 500 identifiants relatifs (RID - Relative Identifiers) à chaque contrôleur de domaine pour composer des identifiants de sécurité uniques (SID).</li>
-      <li><strong>Infrastructure Master (Maître d’infrastructure) :</strong> met à jour les références d’objets inter-domaines et synchronise les GUID et SID entre domaines de la forêt.</li>
-    </ul>
-  </div>
-</div>
-  <div class="box box--Gestion des Pannes FSMO">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-info"></use></svg> <p>En cas de maintenance planifiée d’un contrôleur détenant un rôle FSMO, on procède à un <strong>transfert de rôle</strong> gracieux (Role Transfer via PowerShell : <code>Move-ADDirectoryServerOperationMasterRole</code>). En cas de crash matériel définitif d’un DC, l’administrateur doit effectuer une <strong>saisie forcée de rôle</strong> (Role Seizure). Attention : un serveur dont les rôles Schema, Domain Naming ou RID ont été saisis de force ne doit <strong>JAMAIS</strong> être reconnecté au réseau sous peine de corrompre gravement l’annuaire.</p></div>
-
-  </div>
-
+<section class="sec tpl-objectifs" id="objectifs">
+<h2>2. Objectifs</h2>
+<ol>
+  <li><strong>modéliser</strong> les quatre objets Active Directory et administrer un compte via ADUC et <code>Attribute Editor</code> (p. 3–5, 12–13) ; <span class="tpl-covers">Évalué par : q1, q2, q3, ws3-c2-e4</span></li>
+  <li><strong>structurer</strong> une arborescence d’Unités Organisationnelles (OU) et déléguer des tâches ciblées sans donner les droits d’administrateur du domaine (p. 5–6, 18) ; <span class="tpl-covers">Évalué par : q4, q5, ws3-c2-e5</span></li>
+  <li><strong>appliquer</strong> les stratégies de groupes AGDLP / AGUDLP en choisissant la bonne portée (Global, Domain Local, Universal) et le bon type (p. 8–12) ; <span class="tpl-covers">Évalué par : q6, q7, q8, ws3-c2-e6</span></li>
+  <li><strong>calculer</strong> la permission effective entre partage et NTFS, et distinguer DACL et SACL (p. 8, 13–14) ; <span class="tpl-covers">Évalué par : q9, ws3-c2-e7</span></li>
+  <li><strong>prévoir</strong> le résultat d’un conflit de GPO selon l’ordre L-S-D-O, le filtrage WMI/sécurité, les profils, scripts logon et l’audit <code>Security Log</code> (p. 6–7, 14–20). <span class="tpl-covers">Évalué par : q10, q11, q12, ws3-c2-e8, ws3-c2-e9</span></li>
+</ol>
 </section>
 
-<section class="sec">
-
-<h2>3. Gouvernance des Identités : Méthodologie Standard AGDLP / AGUDLP</h2>
-
-<p>Pour administrer les droits d’accès sur les fichiers et applications sans créer de dettes techniques ni de failles de sécurité, Microsoft impose la méthodologie d’imbrication <strong>AGDLP</strong> :</p>
-<div class="grid grid-2">
-  <div class="card">
-    <h4>Les Échelons du Modèle AGDLP</h4>
-    <ul>
-      <li><strong>A (Accounts) :</strong> Comptes utilisateurs individuels (ex. Pierre, Sophie).</li>
-      <li><strong>G (Global Groups) :</strong> Groupes globaux représentant un rôle métier ou une appartenance organisationnelle (ex. <code>GG_Comptabilite</code>, <code>GG_RessourcesHumaines</code>).</li>
-      <li><strong>DL (Domain Local Groups) :</strong> Groupes locaux de domaine décrivant une permission précise sur une ressource ciblée (ex. <code>DL_Factures_Lecture</code>, <code>DL_DossierPaie_Modif</code>).</li>
-      <li><strong>P (Permissions) :</strong> La ressource (partage réseau, ACL NTFS) accorde les droits <em>exclusivement</em> au groupe Local de Domaine (DL).</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h4>Extension Multi-Domaines : AGUDLP</h4>
-    <p>Dans les environnements multi-domaines complexes, l’échelon <strong>U (Universal Groups)</strong> s’intercale entre les groupes globaux et les groupes locaux de domaine :</p>
-    <p><code>Accounts -&gt; Global Groups -&gt; Universal Groups -&gt; Domain Local Groups -&gt; Permissions</code></p>
-    <p>Les groupes universels sont indexés dans le Catalogue Global (GC), ce qui permet à des utilisateurs de plusieurs domaines distincts de se regrouper dans un groupe universel sans encombrer le trafic de réplication local.</p>
-  </div>
+<section class="sec tpl-block" id="bloc-1">
+<h2>3. Modèle d’identités, AD DS, objets AD et administration ADUC (p. 3–5, 8, 12–13)</h2>
+<div class="tpl-explain"><p><strong>Trois piliers et règle d’or RBAC (p. 3–4).</strong> La gestion des identités assure : (1) l’<strong>authentification</strong> (prouver son identité : mot de passe, certificat… via <strong>Kerberos</strong> par défaut ou <strong>NTLM</strong> en legacy, p. 8), (2) l’<strong>autorisation</strong> (définir les droits sur fichiers, dossiers et applications), et (3) l’administration centralisée. Le support pose une règle impérative : <em>« NE DONNEZ JAMAIS des permissions directement à un utilisateur ! Utilisez des groupes »</em> (gestion <strong>RBAC</strong> : <em>Role-Based Access Control</em>).</p><p><strong>Active Directory Domain Services (ADDS, p. 3, 5).</strong> Base de données centralisée hébergée sur des <strong>Domain Controllers (DC)</strong> qui se répliquent automatiquement entre eux dans le même domaine. Elle contient quatre objets principaux : <strong>User</strong> (employé), <strong>Group</strong> (ensemble logique d’utilisateurs), <strong>Computer</strong> (machine intégrée au domaine) et <strong>OU</strong> (conteneur pour organiser et appliquer des GPO).</p><p><strong>Outil ADUC et attributs avancés (p. 4–5, 12–13 — NON VÉRIFIÉ).</strong> Dans <em>Active Directory Users and Computers (ADUC)</em>, la création renseigne nom/prénom, identifiant (<code>sAMAccountName</code>), mot de passe, expiration ou changement au prochain logon et activation. On gère les profils, scripts logon, appartenances aux groupes et restrictions (heures, postes autorisés), et l’on peut réinitialiser, déverrouiller, désactiver/activer, déplacer vers une OU ou supprimer (action irréversible). L’onglet <em>Attribute Editor</em> expose 11 attributs clés (<code>mail</code>, <code>telephoneNumber</code>, <code>department</code>, <code>company</code>, <code>manager</code>, <code>memberOf</code>, <code>accountExpires</code>, <code>logonWorkstations</code>, <code>scriptPath</code>, <code>profilePath</code>, <code>homeDrive</code>/<code>homeDirectory</code>), complétés par les onglets critiques <em>Account</em> (ex. <em>User must change password at next logon</em>, <em>Password never expires</em>, <em>Account disabled</em>, <em>Smartcard required</em>), <em>Profile</em> (logon script ex. <code>logon.bat</code>, home folder, roaming profile) et <em>Environment</em> (démarrage automatique d’applications).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un annuaire d’aéroport : le guichet de contrôle vérifie votre passeport à l’entrée (authentification Kerberos), votre badge d’équipe (Group) détermine les portes auxquelles vous avez droit (autorisation RBAC), et les bornes d’embarquement (Domain Controllers) partagent toutes les mises à jour de la liste automatiquement.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — paramétrer un compte temporaire dans ADUC en respectant RBAC</h3>
+  <ol>
+      <li><span class="tpl-step__label">Identifier l’objet et l’identifiant</span> <span class="tpl-step__state">Avant : <code>Une nouvelle recrue rejoint le service accueil pour une durée limitée.</code> · Après : <code>Objet User dans ADUC avec son identifiant unique sAMAccountName (NON VÉRIFIÉ).</code></span></li>
+      <li><span class="tpl-step__label">Configurer expiration et connexion initiale</span> <span class="tpl-step__state">Avant : <code>Le compte doit expirer à une date prévue et obliger un nouveau mot de passe au départ.</code> · Après : <code>Attribut accountExpires et option User must change password at next logon (onglet Account, NON VÉRIFIÉE).</code></span></li>
+      <li><span class="tpl-step__label">Attribuer les accès</span> <span class="tpl-step__state">Avant : <code>On propose d’accorder les droits du dossier directement sur le compte.</code> · Après : <code>Refusé : règle RBAC — on rattache le compte à un groupe via memberOf, jamais de permission directe à un utilisateur.</code></span></li>
+  </ol>
 </div>
-
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Accorder une permission directement à un compte utilisateur pour aller plus vite lors d’un dépannage, ou tenter d’annuler une suppression de compte dans ADUC.</span></p>
+  <p><strong>Correction :</strong> <span>Ne donnez jamais de permissions directement à un utilisateur (utilisez des groupes, p. 4) et retenez que la suppression d’un compte est irréversible (préférez désactiver quand le départ est temporaire, p. 5).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 3–5 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « ADDS sur DC (Kerberos) : 4 objets (User, Group, Computer, OU) · Jamais de droit direct à un User (RBAC) · Supprimer = irréversible. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c2-e4</p>
 </section>
 
-  <section class="sec">
+<section class="sec tpl-block" id="bloc-2">
+<h2>4. Unités Organisationnelles (OU) et délégation de contrôle (p. 5–6, 18)</h2>
+<div class="tpl-explain"><p><strong>Pourquoi créer des OU (p. 5) ?</strong> Une <strong>Unité Organisationnelle (OU)</strong> répond à trois usages : (1) organiser logiquement utilisateurs et machines, (2) appliquer des stratégies de groupe (GPO) spécifiques, et (3) déléguer la gestion d’un périmètre (par exemple confier une OU à un technicien).</p><p><strong>Arborescence type et trois règles importantes (p. 6).</strong> Le schéma du support (<code>Entreprise.local</code>, p. 6) sépare au premier niveau <code>Utilisateurs</code> (contenant <em>Direction</em>, <em>RH</em>, <em>IT</em>, <em>Comptabilité</em>) et <code>Ordinateurs</code> (contenant <em>Bureaux</em>, <em>Laptops</em>, <em>Serveurs</em>). Trois règles impératives encadrent ce découpage :</p><ul><li>ne pas toucher aux conteneurs par défaut <strong>Built-in</strong> et <strong>Users</strong> ;</li><li>ne pas créer d’OU spécifique pour les groupes : utiliser plutôt un <strong>dossier logique</strong> ;</li><li>utiliser des noms clairs, courts et normalisés.</li></ul><p><strong>Délégation de contrôle (p. 18).</strong> Grâce à l’assistant <strong>Delegate Control Wizard</strong> (<em>NON VÉRIFIÉ</em>), on autorise un technicien à réinitialiser des mots de passe, créer des utilisateurs ou déplacer des objets sur son OU sans le promouvoir administrateur du domaine.</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> les rayons d’une bibliothèque municipale : on range les romans et les ordinateurs de salle séparément pour y appliquer des règlements différents (GPO) et confier la gestion du rayon jeunesse à un bibliothécaire (délégation) sans lui donner les clés du coffre-fort général.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — organiser une succursale et déléguer le support sans droits domaine</h3>
+  <ol>
+      <li><span class="tpl-step__label">Créer la structure d’OU</span> <span class="tpl-step__state">Avant : <code>On veut séparer postes fixes et portables d’une antenne et ne pas modifier les conteneurs natifs.</code> · Après : <code>On laisse Built-in et Users intacts et on crée des sous-OU courtes sous le conteneur des machines (modèle p. 6).</code></span></li>
+      <li><span class="tpl-step__label">Ranger les groupes</span> <span class="tpl-step__state">Avant : <code>Un collègue crée une OU dédiée uniquement aux groupes.</code> · Après : <code>Correction : on ne crée pas d’OU pour les groupes (on utilise un dossier logique).</code></span></li>
+      <li><span class="tpl-step__label">Confier l’assistance locale</span> <span class="tpl-step__state">Avant : <code>Le technicien d’antenne doit réinitialiser les mots de passe des comptes de l’antenne uniquement.</code> · Après : <code>Usage de Delegate Control Wizard sur l’OU ciblée, sans statut d’administrateur du domaine (NON VÉRIFIÉ).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Donner le rôle d’administrateur du domaine à un technicien de support de niveau 1 pour qu’il réinitialise des mots de passe, ou renommer les conteneurs Built-in et Users.</span></p>
+  <p><strong>Correction :</strong> <span>Les conteneurs Built-in et Users ne doivent pas être touchés (p. 6) et la délégation ciblée passe par le <em>Delegate Control Wizard</em> sur une OU précise (p. 18).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 5–6, 18 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « OU = Organiser, GPO, Déléguer (Delegate Control Wizard) · Pas d’OU pour les groupes · Ne pas toucher Built-in et Users. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c2-e5</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-3">
+<h2>5. Types de groupes (GG, DL, UG) et modèles AGDLP / AGUDLP (p. 8–12)</h2>
+<div class="tpl-explain"><p><strong>Deux classifications des groupes AD (p. 9–11).</strong></p><table><tr><th>Critère</th><th>Catégorie</th><th>Rôle et périmètre exacts dans le support</th></tr><tr><td>Portée</td><td><strong>Global Group (GG)</strong></td><td>Utilisateurs/machines du <strong>même domaine</strong>, regroupés par fonction/service (ex. <code>GG_Comptabilité</code>, <code>GG_IT</code>, <code>GG_RH</code>) ; répliqués dans le domaine ; idéal pour les rôles en AGDLP.</td></tr><tr><td>Portée</td><td><strong>Domain Local Group (DL)</strong></td><td>Peut contenir utilisateurs et groupes de tous domaines ; sert à <strong>attribuer des permissions sur des ressources</strong> (ex. <code>DL_Acces_Dossier_Compta</code>) ; configuré sur le serveur qui héberge la ressource.</td></tr><tr><td>Portée</td><td><strong>Universal Group (UG)</strong></td><td>Mode <strong>forêt multi-domaines</strong> uniquement ; répliqué dans le <strong>Global Catalog</strong> ; contient tout objet de tout domaine ; ne pas abuser (forte réplication dans la forêt).</td></tr><tr><td>Utilisation</td><td><strong>Security Group</strong></td><td>Accorde les droits (NTFS, partage, imprimantes, GPO) — utilisé 99 % du temps en production.</td></tr><tr><td>Utilisation</td><td><strong>Distribution Group</strong></td><td>Uniquement pour la messagerie (Microsoft Exchange) — ne sert jamais pour la sécurité.</td></tr></table><p><strong>Modèles AGDLP et AGUDLP (p. 8, 11–12).</strong> En domaine unique, la méthode recommandée est <strong>AGDLP</strong> : <strong>A</strong>ccounts → <strong>G</strong>lobal Groups → <strong>D</strong>omain <strong>L</strong>ocal Groups → <strong>P</strong>ermissions (exemple du support : Pierre → membre de <code>GG_Compta</code> → membre de <code>DL_Access_Dossier_Compta</code> → permission <em>Modify</em> sur <code>\Serveur\Compta</code>). En environnement multi-domaines (forêt AD), on insère les groupes universels entre G et DL : <strong>AGUDLP</strong> (A → G → U → DL → P).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un badge de métier et une serrure de porte : votre métier est votre <em>Global Group</em> (vous êtes comptable) ; la serrure d’une salle d’archives est le <em>Domain Local Group</em> (« qui peut ouvrir ce dossier ? »). En multi-bâtiments (forêt), un passe inter-sites (<em>Universal Group</em>) relie les badges de chaque bâtiment à la serrure.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — concevoir la chaîne d’accès vers une imprimante partagée en domaine unique</h3>
+  <ol>
+      <li><span class="tpl-step__label">Choisir le type d’utilisation</span> <span class="tpl-step__state">Avant : <code>On hésite entre un groupe de distribution et un groupe de sécurité.</code> · Après : <code>Security Group obligatoire : les groupes de distribution ne gèrent que la messagerie Exchange.</code></span></li>
+      <li><span class="tpl-step__label">Regrouper les utilisateurs du service</span> <span class="tpl-step__state">Avant : <code>Plusieurs agents d’un même domaine doivent imprimer.</code> · Après : <code>On place leurs comptes (A) dans un Global Group de fonction (GG).</code></span></li>
+      <li><span class="tpl-step__label">Rattacher la ressource</span> <span class="tpl-step__state">Avant : <code>Il faut accorder la permission d’imprimer sur le serveur cible.</code> · Après : <code>Le GG devient membre d’un Domain Local Group (DL), auquel on attribue la permission (P) : chaîne A → GG → DL → P.</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Mettre un utilisateur directement dans un groupe Domain Local, ou créer des groupes de distribution pour attribuer des droits sur un dossier partagé.</span></p>
+  <p><strong>Correction :</strong> <span>Respectez l’ordre AGDLP (A → GG → DL → P) en domaine unique, AGUDLP en forêt multi-domaines, et utilisez toujours des Security Groups pour les permissions (p. 10–12).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 9–12 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « AGDLP : l’Agent (A) va dans son Groupe métier (G), qui entre dans la Liste de la ressource (DL) qui porte la Permission (P). En forêt : ajoutez U au milieu. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c2-e6</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-4">
+<h2>6. ACL (DACL / SACL) et calcul des permissions NTFS + Partage (p. 8, 13–14)</h2>
+<div class="tpl-explain"><p><strong>ACL : DACL et SACL (p. 8).</strong> L’autorisation repose sur les <strong>ACL</strong> (<em>Access Control Lists</em>), composées de deux volets : la <strong>DACL</strong> qui définit les permissions (Read, Write, Modify…) et la <strong>SACL</strong> qui gère l’audit des accès.</p><p><strong>Permissions NTFS standard et cumul Partage + NTFS (p. 13–14).</strong> Six permissions NTFS standard sont énumérées dans le support : <code>Full Control</code>, <code>Modify</code>, <code>Read &amp; Execute</code>, <code>List folder contents</code>, <code>Read</code> et <code>Write</code>. Elles doivent toujours viser des groupes, s’héritent automatiquement sauf désactivation, et obéissent à la règle fondamentale d’accès réseau : <strong>Permission effective = la plus restrictive des deux</strong> entre permission de partage et permission NTFS (exemple du support : Partage = <em>Full Control</em> et NTFS = <em>Read</em> → permission finale = <em>Read</em>).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> deux portes successives vers un coffre : la porte du couloir (partage réseau) vous laisse passer avec tous vos outils (Full Control), mais la porte de la salle (NTFS) ne vous autorise qu’à consulter sur place (Read) ; au bout du compte, c’est la porte la plus étroite qui limite ce que vous pouvez faire.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — déterminer le droit effectif sur un dossier partagé en réseau</h3>
+  <ol>
+      <li><span class="tpl-step__label">Lire le verrou de partage et le verrou NTFS</span> <span class="tpl-step__state">Avant : <code>Un groupe dispose de Read sur le partage réseau et de Modify en NTFS local.</code> · Après : <code>Les deux niveaux s’appliquent lors d’un accès par le réseau.</code></span></li>
+      <li><span class="tpl-step__label">Appliquer la règle du plus restrictif</span> <span class="tpl-step__state">Avant : <code>On compare Read et Modify.</code> · Après : <code>Read est plus restrictif que Modify → la permission effective est Read.</code></span></li>
+      <li><span class="tpl-step__label">Vérifier l’audit éventuel</span> <span class="tpl-step__state">Avant : <code>On veut aussi tracer les tentatives d’ouverture du dossier.</code> · Après : <code>La journalisation d’audit se configure dans la SACL (la DACL portant les permissions).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Croire que « Full Control » sur le partage réseau annule une restriction NTFS « Read », ou confondre la DACL (permissions) avec la SACL (audit).</span></p>
+  <p><strong>Correction :</strong> <span>La permission effective réseau est toujours la plus restrictive entre Partage et NTFS ; DACL contrôle l’accès et SACL contrôle l’audit (p. 8, 14).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 8, 13–14 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « DACL = Droits · SACL = Surveillance (audit) · Partage + NTFS = la plus restrictive gagne. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c2-e7</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-5">
+<h2>7. Stratégies de groupe (GPO), ordre L-S-D-O et filtrage (p. 6–7, 14–16)</h2>
+<div class="tpl-explain"><p><strong>GPO, sections GPMC et liaison (p. 6–7, 14–15).</strong> Administrées via la console <strong>GPMC</strong> (<em>Group Policy Management Console</em>, <em>NON VÉRIFIÉE</em>), les GPO ne s’appliquent que si elles sont liées à une OU, un domaine ou un site. Elles distinguent les <strong>Paramètres ordinateur</strong> (<em>Computer Configuration</em> : désactivation USB, mises à jour Windows, pare-feu Windows, scripts au démarrage, installation automatique de logiciels GPO MSI, redirection de dossiers) et les <strong>Paramètres utilisateur</strong> (<em>User Configuration</em> : panneau de configuration désactivé, Démarrer personnalisé, redirection Documents/Bureau, limitation d’accès aux applications, script logon/logoff).</p><p><strong>Ordre L-S-D-O, exceptions et filtrage (p. 7, 15–16).</strong> Les stratégies s’exécutent dans l’ordre strict <strong>1. Local → 2. Site → 3. Domaine → 4. OU (L-S-D-O)</strong> : en cas de conflit, la dernière GPO appliquée gagne, sauf utilisation de <em>No Override</em>, <em>Block Inheritance</em> ou <em>Enforced</em>. Le ciblage peut être affiné par <strong>filtrage par sécurité</strong> (ex. groupe <code>GPO_Compta</code> ou utilisateurs) ou <strong>filtrage WMI</strong> (ex. Version OS = Windows 10, RAM &gt; 4 GB, ordinateur portable uniquement).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un règlement emboîté allant du poste individuel au service précis : d’abord la consigne propre à l’ordinateur isolé (Local), puis celle du site géographique (Site), puis celle de toute l’entreprise (Domaine) et enfin celle du service ciblé (OU). Le dernier niveau lu (OU) l’emporte, sauf mention prioritaire (No Override / Enforced) ou barrage local (Block Inheritance).</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — arbitrer un conflit L-S-D-O et cibler les postes portables dans GPMC</h3>
+  <ol>
+      <li><span class="tpl-step__label">Appliquer l’ordre L-S-D-O</span> <span class="tpl-step__state">Avant : <code>Une GPO liée au Domaine autorise un outil, mais une GPO liée à l’OU du service l’interdit sans exception.</code> · Après : <code>L’ordre est Local → Site → Domaine → OU : l’OU passe après le Domaine et gagne.</code></span></li>
+      <li><span class="tpl-step__label">Séparer ordinateur et utilisateur</span> <span class="tpl-step__state">Avant : <code>On veut bloquer les mises à jour automatiques et configurer un menu Démarrer commun.</code> · Après : <code>Mises à jour → Computer Configuration ; menu Démarrer → User Configuration (NON VÉRIFIÉE).</code></span></li>
+      <li><span class="tpl-step__label">Affiner par critère machine</span> <span class="tpl-step__state">Avant : <code>Une stratégie ne doit viser que les machines portables du parc.</code> · Après : <code>Filtrage WMI dans GPMC (critère ordinateur portable uniquement, NON VÉRIFIÉ).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Croire qu’une GPO liée au Domaine écrase par défaut celle d’une OU, ou oublier qu’une GPO non liée à un site, domaine ou OU ne s’applique jamais.</span></p>
+  <p><strong>Correction :</strong> <span>Dans L-S-D-O, l’OU s’applique en dernier et gagne par défaut (sauf No Override / Enforced / Block Inheritance), à condition que la GPO soit effectivement liée (p. 7, 15).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 6–7, 14–16 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « L-S-D-O (poste Local → Site → Domaine → OU) : la dernière gagne · Filtrage Sécurité (qui) ou WMI (quelle machine). »</p>
+</section>
+
+<section class="sec tpl-block" id="bloc-6">
+<h2>8. Logon Scripts, Roaming Profile, Folder Redirection et audit AD (p. 16–20)</h2>
+<div class="tpl-explain"><p><strong>Scripts d’ouverture de session (p. 16–17 — NON VÉRIFIÉS).</strong> Les <em>Logon Scripts</em> utilisent les extensions <code>.BAT</code>, <code>.CMD</code>, <code>.VBS</code> ou PowerShell (<code>.ps1</code>) pour mapper un lecteur réseau, ajouter une imprimante, nettoyer un dossier temp ou monter un partage de fichiers.</p><p><strong>Roaming Profile vs Folder Redirection (p. 17).</strong> Le <strong>Roaming Profile</strong> suit l’utilisateur sur chaque poste du domaine (utile en entreprise multi-sites, mais peut engendrer des lenteurs). La <strong>Folder Redirection</strong> redirige <strong>Documents</strong>, <strong>Bureau</strong>, <strong>Images</strong> et <strong>AppData</strong> vers un serveur centralisé, ce qui assure un accès centralisé aux fichiers, la compatibilité avec les sauvegardes et réduit la taille du profil roaming.</p><p><strong>Audit et journalisation Active Directory (p. 18–20 — NON VÉRIFIÉ).</strong> Active Directory peut auditer la création/suppression d’utilisateurs, la modification d’un groupe, les connexions réussies ou échouées et l’accès aux fichiers sensibles dans <strong>Event Viewer → Security Log</strong> (exercé au dernier TP, p. 19–20).</p></div>
+<div class="tpl-analogy"><strong>Analogie :</strong> un employé nomade qui travaille dans plusieurs agences : si tout son bureau le suit dans une lourde valise à chaque trajet (Roaming Profile), le démarrage ralentit ; en laissant ses gros classeurs (Documents, Bureau, Images, AppData) dans une salle d’archives centrale sauvegardée (Folder Redirection), pendant qu’un agent automatique prépare imprimante et dossiers à son arrivée (Logon Script) et qu’un registre à l’entrée note créations de badges et connexions (Security Log), tout reste rapide et traçable.</div>
+<div class="tpl-worked">
+  <h3>Exemple résolu — déployer un script logon, alléger le profil itinérant et vérifier l’audit AD</h3>
+  <ol>
+      <li><span class="tpl-step__label">Automatiser le montage d’un partage à la connexion</span> <span class="tpl-step__state">Avant : <code>On doit nettoyer le dossier temp et monter un lecteur réseau dès l’ouverture de session.</code> · Après : <code>Création d’un Logon Script (.BAT, .CMD, .VBS ou .ps1 — NON VÉRIFIÉ).</code></span></li>
+      <li><span class="tpl-step__label">Éviter les lenteurs du Roaming Profile</span> <span class="tpl-step__state">Avant : <code>Les fichiers stockés alourdissent la copie du profil sur chaque poste multi-sites.</code> · Après : <code>Activer Folder Redirection sur serveur centralisé : accès centralisé, sauvegardes faciles et profil roaming allégé.</code></span></li>
+      <li><span class="tpl-step__label">Contrôler une création puis suppression de compte</span> <span class="tpl-step__state">Avant : <code>En TP, on crée un compte dans une OU puis on le supprime et on veut vérifier la trace.</code> · Après : <code>Consultation de Event Viewer → Security Log (audit AD, NON VÉRIFIÉ).</code></span></li>
+  </ol>
+</div>
+<div class="tpl-pitfall">
+  <p class="tpl-pitfall__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> Piège</p>
+  <p><strong>Symptôme :</strong> <span>Stocker des gigaoctets de fichiers dans un Roaming Profile sans Folder Redirection, ou chercher les événements d’audit de création de comptes AD uniquement dans ADUC.</span></p>
+  <p><strong>Correction :</strong> <span>Folder Redirection (Documents, Bureau, Images, AppData) réduit justement la taille du profil roaming et permet les sauvegardes (p. 17) ; l’audit AD se consulte dans <em>Event Viewer → Security Log</em> (p. 18, NON VÉRIFIÉ).</span></p>
+  <p class="tpl-pitfall__source"><strong>Source :</strong> <span>Support de cours Module 2.pdf, p. 16–20 (symptôme : hypothèse pédagogique)</span></p>
+</div>
+<p class="tpl-mnemo"><strong>Mnémo :</strong> « Scripts (.BAT/.CMD/.VBS/.ps1) au logon · Redirection (Documents, Bureau, Images, AppData) allège le Roaming · Audit AD = Security Log. »</p>
+<p class="tpl-practice">Pratique guidée : ws3-c2-e8</p>
+</section>
+
+<section class="sec tpl-memo" id="carte-memo">
+<h2>9. Carte mémo</h2>
+<div class="tpl-memo__card">
+    <ul>
+      <li><strong>ADDS, RBAC &amp; ADUC (p. 3–5, 12–13 — NON VÉRIFIÉE)</strong> — Base centralisée sur DC (réplication auto, Kerberos défaut / NTLM legacy) ; 4 objets (User, Group, Computer, OU) ; jamais de droit direct à un User ; Attribute Editor. <code>sAMAccountName, memberOf, accountExpires</code></li>
+      <li><strong>OU &amp; Délégation (p. 5–6, 18 — NON VÉRIFIÉE)</strong> — Organiser, appliquer GPO, déléguer (Delegate Control Wizard). Ne pas toucher Built-in et Users ; pas d’OU pour les groupes (dossier logique). <code>Entreprise.local → Utilisateurs / Ordinateurs</code></li>
+      <li><strong>Groupes &amp; AGDLP / AGUDLP (p. 8–12)</strong> — GG (même domaine, fonction), DL (ressources, permissions), UG (forêt, Global Catalog). Security (99 %) vs Distribution (Exchange). <code>A → GG → DL → P (ou + U en forêt)</code></li>
+      <li><strong>ACL &amp; NTFS + Partage (p. 8, 13–14)</strong> — DACL = permissions (Full Control, Modify, Read &amp; Execute, List folder contents, Read, Write) · SACL = audit · Effet = plus restrictive. <code>Partage Full Control + NTFS Read = Read</code></li>
+      <li><strong>GPO L-S-D-O &amp; Filtrage (p. 6–7, 14–15 — NON VÉRIFIÉE)</strong> — GPMC : Computer vs User Configuration ; ordre Local→Site→Domaine→OU (la dernière gagne sauf No Override / Block Inheritance / Enforced) ; sécurité / WMI. <code>WMI : Windows 10, RAM &gt; 4 GB, portable</code></li>
+      <li><strong>Scripts, Profils &amp; Audit (p. 16–18 — NON VÉRIFIÉS)</strong> — Logon Scripts (.BAT, .CMD, .VBS, .ps1) ; Roaming Profile vs Folder Redirection (Documents, Bureau, Images, AppData) ; Event Viewer → Security Log. <code>Audit AD : création/suppression, groupes, connexions</code></li>
+    </ul>
+    <h3>Pièges à éviter</h3>
+    <ul>
+      <li>Ne jamais attribuer de permissions directement à un utilisateur : toujours passer par des groupes de sécurité (RBAC / AGDLP).</li>
+      <li>La suppression d’un compte utilisateur dans ADUC est irréversible (p. 5) ; ne jamais modifier Built-in et Users (p. 6).</li>
+      <li>En accès réseau, la permission effective est la plus restrictive entre Partage et NTFS — jamais la plus large.</li>
+    </ul>
+</div>
+</section>
+
+<section class="sec tpl-qcm" id="qcm">
+
+  <h2>10. QCM de compréhension</h2>
+
+  <div class="qcm">
+    <div class="q" id="q1">
+      <p class="q__stem">Un nouveau salarié arrive dans l’entreprise. Pourquoi la règle d’or du § 1.3 (p. 4) interdit-elle de lui donner des droits directement sur un dossier partagé ?</p>
+      <div class="opts">
+        <button class="opt">Active Directory ne possède pas d’objet pour représenter un employé</button>
+        <button class="opt">L’utilisateur individuel ne s’authentifie qu’avec le protocole NTLM</button>
+        <button class="opt" data-correct="1">Windows applique le modèle RBAC : droits accordés via des groupes</button>
+        <button class="opt">Une permission directe provoque la suppression automatique du compte</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 1.3 (p. 3–4) recommande la gestion basée sur des groupes (RBAC) et interdit de donner des permissions directement à un utilisateur.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Active Directory ne possède pas d’objet… »</span> Active Directory représente bien chaque employé par un objet User doté d’un sAMAccountName (p. 3–4).</li>
+        <li><span class="q__refut-label">« L’utilisateur individuel ne s’authentifie… »</span> L’authentification par défaut dans ADDS est Kerberos, indépendamment du recours aux groupes pour les droits (p. 8).</li>
+        <li><span class="q__refut-label">« Une permission directe provoque la suppression… »</span> Attribuer un droit individuel ne supprime pas le compte ; cela casse la maintenabilité visée par le modèle RBAC (p. 3–4).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q2">
+      <p class="q__stem">Dans ADUC (Attribute Editor, p. 12), quel attribut vérifiez-vous pour savoir à quels groupes appartient un utilisateur et où son script d’ouverture de session est déclaré ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Respectivement memberOf et scriptPath</button>
+        <button class="opt">Respectivement sAMAccountName et manager</button>
+        <button class="opt">Respectivement department et profilePath</button>
+        <button class="opt">Respectivement accountExpires et logonWorkstations</button>
+      </div>
+      <div class="q__exp">
+        <div>La liste du § 9.1 (p. 12, NON VÉRIFIÉE) inclut notamment <code>memberOf</code> (groupes) et <code>scriptPath</code> (script logon).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Respectivement sAMAccountName et manager »</span> sAMAccountName est l’identifiant de connexion et manager désigne le supérieur hiérarchique (p. 4, 12).</li>
+        <li><span class="q__refut-label">« Respectivement department et profilePath »</span> department indique le service et profilePath le chemin du profil utilisateur, non le script logon (p. 12).</li>
+        <li><span class="q__refut-label">« Respectivement accountExpires et… »</span> accountExpires fixe la fin de vie du compte et logonWorkstations limite les postes autorisés (p. 12).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q3">
+      <p class="q__stem">Un employé part en congé sabbatique de six mois et reviendra ensuite. Quelle action dans ADUC (§ 2.3, p. 5) évite toute perte irréversible ?</p>
+      <div class="opts">
+        <button class="opt">Supprimer son compte puis recréer le même login plus tard</button>
+        <button class="opt">Modifier le conteneur Built-in pour archiver son profil</button>
+        <button class="opt">Basculer son authentification vers un groupe de distribution</button>
+        <button class="opt" data-correct="1">Désactiver son compte, car la suppression est irréversible</button>
+      </div>
+      <div class="q__exp">
+        <div>La section 2.3 (p. 5) distingue « Désactiver / Activer » (réversible) de « Supprimer (irréversible) ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Supprimer son compte puis recréer… »</span> Le § 2.3 (p. 5) précise explicitement que « Supprimer (irréversible) » détruit le compte définitivement.</li>
+        <li><span class="q__refut-label">« Modifier le conteneur Built-in pour archiver… »</span> Le § 4.3 (p. 6) interdit de toucher aux conteneurs Built-in et Users.</li>
+        <li><span class="q__refut-label">« Basculer son authentification vers un groupe… »</span> Un groupe de distribution ne sert qu’à la messagerie Exchange et n’intervient pas dans la désactivation d’un compte (p. 10).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q4">
+      <p class="q__stem">Lors de la conception de l’arborescence AD d’après la page 6, un collègue veut créer une OU intitulée « Groupes_Securite » pour y ranger tous ses groupes. Quelle règle viole-t-il ?</p>
+      <div class="opts">
+        <button class="opt">Créer une OU séparée par groupe pour activer Kerberos</button>
+        <button class="opt" data-correct="1">Un dossier logique remplace l’OU pour ranger les groupes</button>
+        <button class="opt">Placer tous les groupes uniquement dans le conteneur Built-in</button>
+        <button class="opt">Convertir chaque groupe en objet Computer avant classement</button>
+      </div>
+      <div class="q__exp">
+        <div>La règle 2 du § 4.3 (p. 6) énonce : « Ne pas créer d’OU pour les groupes → utiliser un dossier logique ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Créer une OU séparée par groupe… »</span> Kerberos fonctionne sans exiger d’OU par groupe, et multiplier des OU pour groupes contredit la règle p. 6.</li>
+        <li><span class="q__refut-label">« Placer tous les groupes uniquement dans… »</span> La première règle importante (p. 6) demande justement de ne pas toucher à Built-in et Users.</li>
+        <li><span class="q__refut-label">« Convertir chaque groupe en objet Computer… »</span> Computer et Group sont deux objets AD distincts qui ne se convertissent pas l’un en l’autre (p. 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q5">
+      <p class="q__stem">Un technicien de proximité doit pouvoir réinitialiser les mots de passe des utilisateurs du service Comptabilité sans devenir administrateur du domaine. Quel mécanisme utilisez-vous (p. 18) ?</p>
+      <div class="opts">
+        <button class="opt">L’ajout du technicien dans un Universal Group répliqué en forêt</button>
+        <button class="opt">Le passage en profil Roaming sur tous les postes</button>
+        <button class="opt">La création d’un script .BAT de démarrage dans Computer Configuration</button>
+        <button class="opt" data-correct="1">La délégation ciblée sur l’OU via Delegate Control Wizard</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 15 (p. 18) présente la délégation sur une OU via « Delegate Control Wizard » (NON VÉRIFIÉ) pour éviter d’être administrateur du domaine.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’ajout du technicien dans un Universal… »</span> Un Universal Group sert aux droits inter-domaines en forêt multi-domaines, non à déléguer une OU (p. 9–10).</li>
+        <li><span class="q__refut-label">« Le passage en profil Roaming… »</span> Roaming Profile fait suivre le profil utilisateur sur plusieurs postes, sans lien avec l’administration d’OU (p. 17).</li>
+        <li><span class="q__refut-label">« La création d’un script .BAT… »</span> Un script de démarrage s’exécute sur le PC, il ne délègue pas la gestion AD d’une OU (p. 15–16).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q6">
+      <p class="q__stem">Vous appliquez le modèle AGDLP (p. 8, 11) pour donner l’accès Modify au dossier \Serveur\Compta dans un domaine unique. Quelle chaîne suit exactement la recommandation Microsoft ?</p>
+      <div class="opts">
+        <button class="opt">Placer DL avant GG : Pierre → DL_Access_Dossier_Compta → GG_Compta → Modify</button>
+        <button class="opt" data-correct="1">Chaîne AGDLP : Pierre → GG_Compta → DL_Access_Dossier_Compta → Modify</button>
+        <button class="opt">Passer par un UG et un groupe de distribution : Pierre → UG_Compta → Modify</button>
+        <button class="opt">Donner le droit direct : Pierre → Modify sur le dossier sans groupe</button>
+      </div>
+      <div class="q__exp">
+        <div>L’exemple exact de la page 11 montre : 1. Pierre → GG_Compta · 2. GG_Compta → DL_Access_Dossier_Compta · 3. DL_Access_Dossier_Compta → Modify.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Placer DL avant GG : Pierre… »</span> Mettre le DL dans le GG inverse l’ordre AGDLP (Accounts → Global → Domain Local → Permissions, p. 11).</li>
+        <li><span class="q__refut-label">« Passer par un… »</span> Un Universal Group est inutile en domaine unique et un groupe de distribution ne gère jamais les permissions (p. 9–10).</li>
+        <li><span class="q__refut-label">« Donner le droit direct : Pierre… »</span> Donner un droit direct à un utilisateur viole la règle d’or RBAC de la page 4.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q7">
+      <p class="q__stem">Dans une entreprise composée d’une forêt à trois domaines distincts, quel rôle joue le groupe universel (UG) dans AGUDLP et quelle limite le support signale-t-il en page 10 ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Droits inter-domaines via Global Catalog, mais forte réplication en forêt</button>
+        <button class="opt">Remplacement complet de Kerberos même sur un domaine unique isolé</button>
+        <button class="opt">Gestion de la messagerie Exchange sans aucune réplication Active Directory</button>
+        <button class="opt">Déploiement limité aux postes clients fonctionnant en mode Server Core</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 7.1.3 (p. 10) explique que les UG sont répliqués dans le Global Catalog pour les autorisations inter-domaines et avertit : « Ne pas abuser → forte réplication dans la forêt ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Remplacement complet de Kerberos même… »</span> Les groupes universels sont disponibles uniquement en mode forêt multi-domaines et ne remplacent pas Kerberos (p. 9–10).</li>
+        <li><span class="q__refut-label">« Gestion de la messagerie Exchange sans… »</span> La messagerie Exchange correspond aux groupes de distribution, pas aux groupes universels de sécurité (p. 10).</li>
+        <li><span class="q__refut-label">« Déploiement limité aux postes clients… »</span> Server Core est un mode d’installation de Windows Server (Module 1, p. 10), sans lien avec les Universal Groups.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q8">
+      <p class="q__stem">Lors de la mise en place d’un partage réseau sécurisé, un collaborateur hésite entre créer un groupe de sécurité ou un groupe de distribution (p. 10). Que devez-vous choisir ?</p>
+      <div class="opts">
+        <button class="opt">Utiliser un groupe de distribution, actif aussi sur les GPO</button>
+        <button class="opt">Choisir indifféremment l’un ou l’autre pour les droits NTFS</button>
+        <button class="opt" data-correct="1">Créer un groupe de sécurité, utilisé 99 % du temps pour les droits</button>
+        <button class="opt">Ranger les permissions directement dans le conteneur Built-in</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 7.2 (p. 10) oppose Security Groups (droits NTFS, partage, imprimantes, GPO — « 99 % du temps ») et Distribution Groups (Exchange uniquement).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Utiliser un groupe de distribution, actif… »</span> Les groupes de distribution ne servent qu’à la messagerie (Microsoft Exchange) et jamais aux droits ou GPO (p. 10).</li>
+        <li><span class="q__refut-label">« Choisir indifféremment l’un ou l’autre pour… »</span> Seuls les Security Groups permettent d’accorder des droits NTFS, partage, imprimantes ou GPO (p. 10).</li>
+        <li><span class="q__refut-label">« Ranger les permissions directement dans… »</span> Built-in est un conteneur par défaut qu’il ne faut pas toucher (p. 6), pas un type de groupe dédié aux partages.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q9">
+      <p class="q__stem">Un dossier partagé accorde « Modify » sur le partage réseau et « Read » en permissions NTFS locales. Quel droit effectif obtient un utilisateur passant par le réseau (p. 14) ?</p>
+      <div class="opts">
+        <button class="opt">Modify, car le partage réseau supplante toujours les droits NTFS</button>
+        <button class="opt" data-correct="1">Read : la permission effective est la plus restrictive</button>
+        <button class="opt">Full Control, car les droits de partage et NTFS s’additionnent</button>
+        <button class="opt">Aucun accès, car Modify et Read sont incompatibles en héritage</button>
+      </div>
+      <div class="q__exp">
+        <div>La règle fondamentale du § 10 (p. 14) stipule : « Permission effective = la plus restrictive des deux ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Modify, car le partage réseau supplante… »</span> Le partage ne supplante jamais un droit NTFS plus strict : les deux se combinent en prenant le plus restrictif (p. 14).</li>
+        <li><span class="q__refut-label">« Full Control, car les droits… »</span> Les permissions de partage et NTFS ne s’additionnent pas vers le plus large mais retiennent la limite la plus basse (p. 14).</li>
+        <li><span class="q__refut-label">« Aucun accès, car Modify et Read… »</span> L’accès reste possible en lecture (Read), car c’est l’intersection la plus restrictive qui s’applique (p. 14).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q10">
+      <p class="q__stem">Deux GPO non verrouillées entrent en conflit sur un paramètre : l’une est liée au Domaine et l’autre à l’OU où se trouve le compte. Laquelle l’emporte d’après le § 5.2 (p. 7) ?</p>
+      <div class="opts">
+        <button class="opt">L’échelon Site prévaut, car il s’applique après toutes les OU</button>
+        <button class="opt">Prioritaire hiérarchiquement, la stratégie du Domaine gagne toujours</button>
+        <button class="opt">En local, la stratégie du poste bloque les GPO du domaine</button>
+        <button class="opt" data-correct="1">Appliquée en dernier dans L-S-D-O, la GPO de l’OU l’emporte</button>
+      </div>
+      <div class="q__exp">
+        <div>L’ordre L-S-D-O (Local → Site → Domaine → OU, p. 7) fait de l’OU le dernier maillon : « La dernière GPO appliquée gagne en cas de conflit ».</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« L’échelon Site prévaut, car il s’applique… »</span> Dans L-S-D-O (Local–Site–Domain–OU), Site passe en deuxième position avant Domaine et OU (p. 7).</li>
+        <li><span class="q__refut-label">« Prioritaire hiérarchiquement, la stratégie… »</span> Le Domaine passe en troisième position ; sans exception (No Override / Enforced), la dernière appliquée (OU) gagne (p. 7, 15).</li>
+        <li><span class="q__refut-label">« En local, la stratégie du poste… »</span> La stratégie Locale passe en tout premier lieu et se fait écraser par Site, Domaine puis OU (p. 7).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q11">
+      <p class="q__stem">Dans GPMC (p. 14–16, NON VÉRIFIÉE), vous voulez bloquer les ports USB uniquement sur les postes portables équipés de Windows 10. Quelle configuration et quel filtrage combinez-vous ?</p>
+      <div class="opts">
+        <button class="opt" data-correct="1">Computer Configuration + WMI (Windows 10, portable)</button>
+        <button class="opt">User Configuration avec un script .VBS sans aucun filtrage</button>
+        <button class="opt">Attribute Editor avec un groupe de distribution Exchange</button>
+        <button class="opt">DACL NTFS avec un héritage bloqué sur le dossier Documents</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 11.1 (p. 14) classe la désactivation USB en Computer Configuration et le § 11.2 (p. 15–16) cite justement OS = Windows 10 et ordinateur portable en filtrage WMI.</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« User Configuration avec un script .VBS… »</span> La désactivation USB relève des Paramètres ordinateur (Computer Configuration), et le ciblage OS/matériel exige WMI (p. 14–16).</li>
+        <li><span class="q__refut-label">« Attribute Editor avec un groupe… »</span> Attribute Editor gère les attributs d’objet AD et un groupe de distribution ne filtre aucune GPO (p. 10, 12).</li>
+        <li><span class="q__refut-label">« DACL NTFS avec un héritage bloqué… »</span> DACL NTFS gère les droits sur fichiers, pas le blocage des ports USB ni le modèle matériel (p. 8, 13–14).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="q" id="q12">
+      <p class="q__stem">Pourquoi déploie-t-on la « Folder Redirection » en complément du « Roaming Profile », et où audite-t-on ensuite les créations ou suppressions de comptes AD (p. 17–18) ?</p>
+      <div class="opts">
+        <button class="opt">Stocker en local sans sauvegarde, puis auditer dans Attribute Editor</button>
+        <button class="opt">Remplacer GPMC par ADUC, puis auditer dans Delegate Control Wizard</button>
+        <button class="opt" data-correct="1">Centraliser Documents/Bureau et auditer dans Event Viewer Security Log</button>
+        <button class="opt">Supprimer Kerberos sur le domaine, puis auditer dans DNS Server</button>
+      </div>
+      <div class="q__exp">
+        <div>Le § 13 (p. 17) montre que Folder Redirection centralise Documents/Bureau/Images/AppData et réduit la taille du profil roaming ; le § 14 (p. 18) indique <code>Event Viewer → Security Log</code> (NON VÉRIFIÉ).</div>
+        <p class="q__refut-title">Pourquoi les autres réponses sont fausses :</p>
+        <ul class="q__refut">
+        <li><span class="q__refut-label">« Stocker en local sans sauvegarde, puis… »</span> Folder Redirection centralise au contraire sur un serveur compatible avec les sauvegardes ; l’audit est dans Security Log (p. 17–18).</li>
+        <li><span class="q__refut-label">« Remplacer GPMC par ADUC, puis auditer… »</span> GPMC gère les GPO et Delegate Control Wizard délègue une OU ; aucun ne stocke les journaux d’audit AD (p. 14, 18).</li>
+        <li><span class="q__refut-label">« Supprimer Kerberos sur le domaine, puis… »</span> Folder Redirection ne supprime pas Kerberos et DNS Server journalise le DNS, pas l’audit des comptes (p. 17–18).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
 
 <!-- code-labs:start -->
   <div id="exercices">
-  <h2>4. Études de cas &amp; applications pratiques</h2>
-  <p class="lead">Ces trois études de cas se réalisent directement dans la page. Complétez chaque grille d’analyse à partir des données du cas, puis lancez la validation pour vérifier vos réponses critère par critère.</p>
-  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations.</p>
-  <p>En cas d’hésitation, le bouton <strong>Obtenir une aide formative générale</strong> fournit un conseil identique pour toutes les grilles, sans transmettre de réponse attendue ni utiliser le tuteur IA.</p>
-<div class="lab" id="ws3-c2-e1" data-lab
-     data-exercise="ws3-c2-e1"
+  <h2>11. Études de cas &amp; applications pratiques</h2>
+  <p class="lead">Les exercices de ce chapitre vont du plus guidé au plus autonome et se font directement dans la page. Chaque énoncé donne le contexte, la donnée, l’attendu, un exemple voisin et le critère de réussite.</p>
+  <p>La validation compare vos réponses aux attendus des cas affichés ; elle ne vérifie pas votre capacité à traiter toutes les situations. Les grilles d’analyse sont formatives : la vérification aide à apprendre, elle ne donne pas de note.</p>
+<div class="lab" id="ws3-c2-e4" data-lab
+     data-exercise="ws3-c2-e4"
      data-language="analyse"
      data-height="300"
-     data-stdin="Le partage Ventes$ (D:\Partages\Ventes) est réservé aux commerciaux :&#10;marc.dupont et eva.leroy sont membres de GG_Ventes (groupe global), lui-même membre de&#10;DL_Ventes_Lecture (groupe local de domaine), qui porte l'autorisation NTFS « Lecture ».&#10;&#10;1) Les comptes sont placés dans GG_Ventes.&#10;2) Type : global.&#10;3) L'autorisation est portée par DL_Ventes_Lecture.&#10;4) Type : local de domaine.&#10;5) Droit effectif de marc.dupont : Lecture.&#10;6) Méthode : AGDLP.">
-  <script type="text/plain" data-lab-starter># Exercice — Le partage Compta$ du groupe Marnier
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Questions 1 à 4 et 6 : noms exacts ou type. Question 5 : le droit.
+     data-stdin="L’attribut listant les groupes d’un compte → memberOf (NON VÉRIFIÉ).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e4) — Objets AD, attributs ADUC et RBAC
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Groupe recevant les comptes]
+[Cas 1 — Associer chaque définition à son objet Active Directory (p. 3)]
+# Données : Reliez chaque rôle de gauche à l’objet AD exact à droite.
+# @widget:assoc {"left":["Représente un employé dans l’annuaire","Regroupe logiquement plusieurs utilisateurs","Représente une machine intégrée au domaine","Conteneur servant à organiser et appliquer des GPO"],"right":["Computer","OU (Unité Organisationnelle)","User","Group"]}
 A_COMPLETER
 
-[Question 2 — Type de ce groupe]
+[Cas 2 — Associer chaque rôle à son champ ou attribut ADUC (p. 4, 12, NON VÉRIFIÉ)]
+# Données : Reliez chaque besoin à son attribut exact dans Attribute Editor / ADUC.
+# @widget:assoc {"left":["Identifiant de connexion du compte","Chemin du script d’ouverture de session","Date d’expiration du compte","Lecteur ou dossier personnel de l’utilisateur"],"right":["accountExpires","homeDrive / homeDirectory","sAMAccountName","scriptPath"]}
 A_COMPLETER
 
-[Question 3 — Groupe portant l'autorisation NTFS]
-A_COMPLETER
-
-[Question 4 — Type de ce groupe]
-A_COMPLETER
-
-[Question 5 — Droit effectif de léa.martin]
-A_COMPLETER
-
-[Question 6 — Acronyme de la méthode]
+[Cas 3 — Protocole d’authentification et règle d’attribution des droits (p. 3–4, 8)]
+# Données : Quelle combinaison respecte le modèle ADDS du support ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Authentification NTLM par défaut et permissions attribuées directement à chaque User","Authentification Kerberos par défaut (NTLM legacy) et droits via des groupes (RBAC)","Authentification sans contrôleur de domaine et suppression réversible dans ADUC"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 1 — Le partage Compta$ du groupe Marnier</h3>
+    <h3 class="lab__title">Exercice 1 — Identifier les objets Active Directory, les attributs ADUC et le modèle RBAC</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -207,61 +489,109 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c2-e1-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Lire une imbrication de groupes conforme à AGDLP et en déduire le droit effectif d'un utilisateur.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Le groupe Marnier (fonderie, 350 salariés) gère l'annuaire du domaine <strong>marnier.local</strong>. L'arborescence du siège est la suivante : sous le domaine, l'OU <strong>Siège</strong> contient les OU <strong>Comptabilité</strong>, <strong>Ventes</strong> et <strong>Production</strong>. Le serveur SRV-FICHIER héberge le dossier D:\Partages\Compta, partagé en <strong>Compta$</strong> pour les cinq comptables. L'administrateur applique la méthode AGDLP :</p><table><tr><th>Objet</th><th>Nature</th><th>Appartenance / autorisation</th></tr><tr><th>léa.martin, hugo.bernard, sara.dubois (comptables)</th><td>comptes utilisateurs</td><td>membres de GG_Compta</td></tr><tr><th>GG_Compta</th><td>groupe global</td><td>membre de DL_Compta_Modif</td></tr><tr><th>DL_Compta_Modif</th><td>groupe local de domaine</td><td>autorisation NTFS « Modifier » sur D:\Partages\Compta</td></tr></table><p>Répondez de façon courte ; la question 5 appelle un niveau de droit.</p><ol><li>Dans quel groupe les comptes des comptables sont-ils placés ?</li><li>Quel est le type de ce groupe ?</li><li>Quel groupe reçoit l'autorisation NTFS sur le dossier ?</li><li>Quel est le type de ce groupe ?</li><li>Quel est le droit effectif de léa.martin sur le dossier ?</li><li>Quel acronyme du cours résume cette chaîne d'imbrication ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c2-e4-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Associez chaque description à son objet ou attribut exact aux cas 1 et 2, puis choisissez la règle exacte au cas 3.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous intégrez l’équipe d’administration AD DS d’une PME et devez maîtriser les objets de l’annuaire et les champs critiques d’ADUC (p. 3–5, 8, 12–13).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre définitions d’objets Active Directory (p. 3).</p>
+<pre>Cas 2 : quatre propriétés utilisateur issues d’ADUC / Attribute Editor (p. 4, 12, NON VÉRIFIÉ).
+Cas 3 : protocole d’authentification par défaut dans AD et logique d’attribution des droits (p. 3–4, 8).</pre>
+<p><strong>Attendu.</strong> Associez chaque description à son objet ou attribut exact aux cas 1 et 2, puis choisissez la règle exacte au cas 3.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : l’onglet Environment dans ADUC permet de configurer le démarrage automatique d’applications (p. 13).</p>
+<p><strong>Réussite.</strong> Huit appariements justes (4 + 4) et choix exact au cas 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Le partage Ventes$ (D:\Partages\Ventes) est réservé aux commerciaux :
-marc.dupont et eva.leroy sont membres de GG_Ventes (groupe global), lui-même membre de
-DL_Ventes_Lecture (groupe local de domaine), qui porte l'autorisation NTFS « Lecture ».
-
-1) Les comptes sont placés dans GG_Ventes.
-2) Type : global.
-3) L'autorisation est portée par DL_Ventes_Lecture.
-4) Type : local de domaine.
-5) Droit effectif de marc.dupont : Lecture.
-6) Méthode : AGDLP.</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>L’attribut listant les groupes d’un compte → memberOf (NON VÉRIFIÉ).</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>En AGDLP, les comptes (A) entrent dans des groupes globaux (G) qui regroupent un service.</li>
-        <li>Les groupes globaux entrent dans des groupes locaux de domaine (L) ; seuls ces derniers portent les autorisations sur les ressources (P).</li>
-        <li>Le droit effectif d'un utilisateur suit toute la chaîne : comptes, puis global, puis local de domaine, puis autorisation sur la ressource.</li>
+        <li>Relisez la liste des quatre objets AD en section 1.2 (p. 3) : employé, ensemble d’utilisateurs, machine et conteneur à GPO.</li>
+        <li>Consultez la liste des 11 attributs de la section 9.1 (p. 12) et les paramètres de création de la section 2.1 (p. 4).</li>
+        <li>En page 8, quel protocole est par défaut face à NTLM, et quelle règle s’applique en page 4 ?</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="ws3-c2-e2" data-lab
-     data-exercise="ws3-c2-e2"
+<div class="lab" id="ws3-c2-e5" data-lab
+     data-exercise="ws3-c2-e5"
      data-language="analyse"
      data-height="300"
-     data-stdin="Le cabinet Alizeo gère deux contrôleurs :&#10;DC-A : Schema Master, Domain Naming Master ; DC-B : PDC Emulator, RID Master, Infrastructure Master.&#10;DC-A tombe hors service pour une semaine.&#10;&#10;1) Cinq rôles FSMO au total.&#10;2) DC-A hébergeait Schema Master et Domain Naming Master.&#10;3) Le traitement des mots de passe (PDC Emulator sur DC-B) reste possible : Oui.&#10;4) La création de comptes (RID Master sur DC-B) reste possible : Oui.&#10;5) Le schéma ne peut plus être modifié.&#10;6) Récupération : la saisie de rôle (seize).">
-  <script type="text/plain" data-lab-starter># Exercice — La panne du contrôleur DC-01 chez Marnier
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Questions 3 et 4 : Oui ou Non. Question 6 : le nom de l'opération.
+     data-stdin="Sous Entreprise.local, Direction/RH/IT/Comptabilité sont regroupées sous l’OU → Utilisateurs.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e5) — Règles d’OU et délégation
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Nombre total de rôles FSMO]
+[Cas 1 — Associer chaque règle ou composant d’OU à son terme exact (p. 6, 18)]
+# Données : Reliez chaque description à sa notion exacte.
+# @widget:assoc {"left":["Conteneurs AD par défaut auxquels il ne faut jamais toucher","Emplacement à utiliser pour ranger les groupes au lieu d’une OU","Assistant permettant de confier une OU à un technicien","Règle de nommage recommandée pour toute nouvelle OU"],"right":["Dossier logique","Delegate Control Wizard","Built-in et Users","Noms clairs, courts et normalisés"]}
 A_COMPLETER
 
-[Question 2 — Rôles hébergés par DC-01]
+[Cas 2 — Les trois utilités d’une Unité Organisationnelle (p. 5)]
+# Données : Pourquoi crée-t-on des OU dans Active Directory selon le § 4.1 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Organiser logiquement utilisateurs/machines, appliquer des GPO spécifiques et déléguer la gestion","Remplacer les Domain Controllers, désactiver Kerberos et n’autoriser que NTLM","Créer une OU distincte pour chaque groupe et renommer le conteneur Built-in"]}
 A_COMPLETER
 
-[Question 3 — Changement de mot de passe possible ?]
-A_COMPLETER
-
-[Question 4 — Création de compte possible ?]
-A_COMPLETER
-
-[Question 5 — Contrôleur du schéma]
-A_COMPLETER
-
-[Question 6 — Opération de récupération des rôles]
+[Cas 3 — Effet d’une délégation sur une OU (p. 18)]
+# Données : Quelles actions la délégation permet-elle à un technicien sans le rendre administrateur du domaine ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Accès illimité aux conteneurs Built-in pour supprimer toute la forêt AD","Contournement complet de toutes les GPO sur l’ensemble des sites AD","Réinitialiser des mots de passe ou créer/déplacer des objets dans l’OU"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 2 — La panne du contrôleur DC-01 chez Marnier</h3>
+    <h3 class="lab__title">Exercice 2 — Appliquer les règles d’OU, leurs usages et la délégation de contrôle</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n1">Niveau 1 — Acquisition</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c2-e5-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque règle ou outil à son terme exact. Cas 2 et Cas 3 : choisissez les réponses exactes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Lors de la structuration de l’arborescence Entreprise.local (p. 6), vous vérifiez les règles des Unités Organisationnelles, leurs finalités et la délégation aux techniciens (p. 5–6, 18).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre règles et outils d’organisation d’OU (p. 6, 18).</p>
+<pre>Cas 2 : les trois raisons d’utiliser des OU dans le support (p. 5).
+Cas 3 : périmètre exact de la délégation via Delegate Control Wizard (p. 18, NON VÉRIFIÉ).</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque règle ou outil à son terme exact. Cas 2 et Cas 3 : choisissez les réponses exactes.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : dans l’arborescence Entreprise.local de la page 6, les sous-OU Bureaux, Laptops et Serveurs sont rangées sous Ordinateurs.</p>
+<p><strong>Réussite.</strong> Quatre appariements justes au cas 1 et deux choix exacts aux cas 2 et 3.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Sous Entreprise.local, Direction/RH/IT/Comptabilité sont regroupées sous l’OU → Utilisateurs.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez les trois règles importantes du § 4.3 (p. 6) concernant Built-in/Users, les groupes et le nommage.</li>
+        <li>La section 4.1 (p. 5) énumère exactement trois utilités d’une Unité Organisationnelle.</li>
+        <li>Relisez la section 15 (p. 18) : quelles tâches le technicien délégué peut-il accomplir sans être administrateur du domaine ?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c2-e6" data-lab
+     data-exercise="ws3-c2-e6"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="DL_Acces_Imprimante_RH → Domain Local Group configuré pour la ressource.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e6) — Portées de groupes et AGDLP/AGUDLP
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Ordonner les quatre maillons du modèle AGDLP (p. 8, 11)]
+# Données : Placez les maillons du modèle standard dans l’ordre (du compte utilisateur vers la ressource).
+# @widget:order {"items":["Domain Local Group (DL) sur le serveur de ressources","Accounts (A) : comptes utilisateurs individuels","Permissions (P) accordées sur le dossier ou l’imprimante","Global Group (GG) regroupant le métier/service"]}
+A_COMPLETER
+
+[Cas 2 — Associer chaque usage à la portée ou catégorie de groupe (p. 9–10)]
+# Données : Reliez chaque rôle de gauche au type de groupe exact à droite.
+# @widget:assoc {"left":["Regrouper des utilisateurs du même domaine par service (ex. GG_IT)","Donner la permission sur un serveur hébergeant la ressource","Attribuer des droits inter-domaines répliqués dans le Global Catalog","Envoyer des listes de diffusion Exchange sans droit de sécurité"],"right":["Universal Group (UG)","Distribution Group","Domain Local Group (DL)","Global Group (GG)"]}
+A_COMPLETER
+
+[Cas 3 — Passage à AGUDLP en forêt multi-domaines (p. 10–12)]
+# Données : Comment adapte-t-on AGDLP en forêt multi-domaines et quelle précaution faut-il garder ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Placer le groupe universel après les permissions (A → G → DL → P → U) sans aucune réplication","Insérer U entre G et DL (A → G → U → DL → P) et ne pas abuser des UG (forte réplication en forêt)","Remplacer les Security Groups par des Distribution Groups dans tout le domaine racine"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 3 — Ordonner AGDLP, classer les portées de groupes et arbitrer AGUDLP</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -269,61 +599,176 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c2-e2-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Localiser les rôles FSMO, mesurer l'impact d'une panne de contrôleur et connaître la récupération par saisie.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Le domaine <strong>marnier.local</strong> s'appuie sur deux contrôleurs de domaine. La répartition des cinq rôles FSMO est la suivante :</p><ul><li><strong>DC-01</strong> : PDC Emulator, RID Master ;</li><li><strong>DC-02</strong> : Schema Master, Domain Naming Master, Infrastructure Master.</li></ul><p>Samedi matin, DC-01 tombe en panne matérielle ; le fournisseur annonce plusieurs jours de réparation. Ce week-end, l'équipe doit traiter des changements de mot de passe et prépare la rentrée des nouveaux salariés (créations de comptes). Répondez de façon courte ; les questions 3 et 4 appellent « Oui » ou « Non ».</p><ol><li>Combien de rôles FSMO l'infrastructure compte-t-elle au total ?</li><li>Quels rôles DC-01 hébergeait-il ?</li><li>Le traitement d'un changement de mot de passe est-il possible pendant la panne ?</li><li>La création d'un nouveau compte est-elle possible pendant la panne ?</li><li>Sur quel contrôleur peut-on encore modifier le schéma ?</li><li>Quelle opération attribue les rôles de DC-01 à DC-02 sans attendre sa remise en service ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c2-e6-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : remettez les quatre étapes AGDLP dans l’ordre. Cas 2 : associez chaque usage à son type de groupe. Cas 3 : choisissez la règle exacte.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous devez harmoniser les groupes de sécurité sur une entreprise passée d’un domaine unique à une forêt multi-domaines (p. 8–12).</p>
+<p><strong>Donnée.</strong> Cas 1 : les quatre maillons du modèle AGDLP à ordonner de l’utilisateur jusqu’à la ressource (p. 8, 11).</p>
+<pre>Cas 2 : quatre usages à associer aux portées/types de groupes (GG, DL, UG, Distribution, p. 9–10).
+Cas 3 : adaptation en forêt multi-domaines (AGUDLP) et précaution sur la réplication (p. 10–12).</pre>
+<p><strong>Attendu.</strong> Cas 1 : remettez les quatre étapes AGDLP dans l’ordre. Cas 2 : associez chaque usage à son type de groupe. Cas 3 : choisissez la règle exacte.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : GG_RH regroupe par fonction les utilisateurs du service RH d’un même domaine (p. 9).</p>
+<p><strong>Réussite.</strong> Ordre AGDLP exact, quatre appariements justes au cas 2 et choix conforme au cas 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Le cabinet Alizeo gère deux contrôleurs :
-DC-A : Schema Master, Domain Naming Master ; DC-B : PDC Emulator, RID Master, Infrastructure Master.
-DC-A tombe hors service pour une semaine.
-
-1) Cinq rôles FSMO au total.
-2) DC-A hébergeait Schema Master et Domain Naming Master.
-3) Le traitement des mots de passe (PDC Emulator sur DC-B) reste possible : Oui.
-4) La création de comptes (RID Master sur DC-B) reste possible : Oui.
-5) Le schéma ne peut plus être modifié.
-6) Récupération : la saisie de rôle (seize).</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>DL_Acces_Imprimante_RH → Domain Local Group configuré pour la ressource.</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>Le PDC Emulator traite les changements de mot de passe ; le RID Master distribue les pools d'identifiants nécessaires aux créations de comptes.</li>
-        <li>Un rôle FSMO indisponible bloque l'opération qui en dépend : identifiez le contrôleur propriétaire, puis son état.</li>
-        <li>Lorsqu'un contrôleur ne reviendra pas à temps, la saisie de rôle (seize) transfère le rôle de force, contrairement au transfert simple.</li>
+        <li>Suivez les lettres de l’acronyme A-G-DL-P dans l’ordre (p. 8, 11).</li>
+        <li>Relisez la section 7 (p. 9–10) : quel groupe porte la permission sur la ressource, quel groupe regroupe un service, lequel utilise le Global Catalog et lequel vise Exchange ?</li>
+        <li>Repérez la mise en garde en bas du § 7.1.3 (p. 10) à propos de la réplication dans la forêt.</li>
       </ol>
     </details>
   </div>
 </div>
 
-<div class="lab" id="ws3-c2-e3" data-lab
-     data-exercise="ws3-c2-e3"
+<div class="lab" id="ws3-c2-e7" data-lab
+     data-exercise="ws3-c2-e7"
      data-language="analyse"
      data-height="300"
-     data-stdin="Journal du domaine fil-nord.local :&#10;08:15 4720 création de jdoe par admin01 ; 08:40 4728 jdoe ajouté à Domain Admins par admin01 ;&#10;09:00 4720 création de stewart par admin02 ; 09:30 4726 suppression de stewart par admin02.&#10;&#10;1) Création : 4720.&#10;2) Ajout dans un groupe : 4728.&#10;3) Un seul ajout figure au journal.&#10;4) Groupe à haut privilège : Domain Admins.&#10;5) Oui : stewart avait bien été créé à 09:00 avant sa suppression.&#10;6) Comptes créés actifs : 1 (jdoe).">
-  <script type="text/plain" data-lab-starter># Exercice — L'audit du journal de sécurité après l'alerte svc-backup
-# Lisez l'énoncé complet ci-dessus, puis répondez à chaque question dans son bloc.
-# Question 5 : Oui ou Non. Les autres : valeurs courtes.
+     data-stdin="Partage = Full Control et NTFS = Modify → Modify.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e7) — Permissions NTFS, Partage et ACL
+# Complétez la réponse demandée sous chaque cas ci-dessous :
 
-[Question 1 — Event ID de création de compte]
+[Cas 1 — Partage = Full Control et NTFS = Read (accès réseau, p. 14)]
+# Données : Quelle est la permission finale effective de l’utilisateur via le réseau ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Full Control","Modify","Read"]}
 A_COMPLETER
 
-[Question 2 — Event ID d'ajout dans un groupe]
+[Cas 2 — Partage = Read et NTFS = Modify (accès réseau, p. 14)]
+# Données : Quelle est la permission finale effective de l’utilisateur via le réseau ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Read","Modify","Full Control"]}
 A_COMPLETER
 
-[Question 3 — Nombre d'ajouts dans un groupe]
+[Cas 3 — Règles d’héritage et de ciblage des droits NTFS (p. 13–14)]
+# Données : Quelle proposition résume exactement les règles fondamentales du § 10 ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Les permissions s’héritent automatiquement sauf si désactivé et visent toujours des groupes","Les permissions NTFS doivent viser directement des utilisateurs sans passer par des groupes","L’héritage NTFS n’existe jamais et le partage réseau écrase toujours la règle NTFS"]}
 A_COMPLETER
 
-[Question 4 — Groupe à haut privilège visé]
-A_COMPLETER
-
-[Question 5 — Suppression de stage-temp cohérente ?]
-A_COMPLETER
-
-[Question 6 — Comptes créés encore actifs]
+[Cas 4 — Rôle respectif de la DACL et de la SACL dans une ACL (p. 8)]
+# Données : Quelle proposition décrit exactement les deux composants d’une Access Control List ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["La DACL porte les permissions (Read, Write, Modify…) et la SACL porte l’audit","La DACL réplique les Domain Controllers et la SACL désactive l’héritage NTFS","La DACL sert à la messagerie Exchange et la SACL stocke les sauvegardes"]}
 A_COMPLETER
 </script>
   <div class="lab__head">
-    <h3 class="lab__title">Exercice 3 — L'audit du journal de sécurité après l'alerte svc-backup</h3>
+    <h3 class="lab__title">Exercice 4 — Calculer les permissions effectives entre Partage et NTFS et distinguer DACL / SACL</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c2-e7-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Déterminez la permission effective résultante pour les cas 1 et 2, puis identifiez la règle NTFS exacte au cas 3 et le rôle DACL/SACL au cas 4.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> À la suite du TP4 (p. 19), plusieurs utilisateurs se plaignent de ne pas pouvoir enregistrer de modifications sur un dossier partagé. Vous vérifiez les ACL et le cumul Partage + NTFS (p. 8, 13–14).</p>
+<p><strong>Donnée.</strong> Cas 1 : Partage réseau = Full Control ; NTFS = Read (accès via le réseau).</p>
+<pre>Cas 2 : Partage réseau = Read ; NTFS = Modify (accès via le réseau).
+Cas 3 : Règles d’héritage et d’attribution des permissions NTFS (p. 13–14).
+Cas 4 : Rôle respectif de la DACL et de la SACL dans une ACL (p. 8).</pre>
+<p><strong>Attendu.</strong> Déterminez la permission effective résultante pour les cas 1 et 2, puis identifiez la règle NTFS exacte au cas 3 et le rôle DACL/SACL au cas 4.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : si Partage = Modify et NTFS = Modify, la permission effective reste Modify ; si NTFS autorise Write seul et Partage Read seul, l’écriture via le réseau est bloquée (p. 14).</p>
+<p><strong>Réussite.</strong> Quatre analyses exactes conformes à la règle du plus restrictif et au modèle ACL.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Partage = Full Control et NTFS = Modify → Modify.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Relisez la règle encadrée en page 14 : « Permission effective = la plus restrictive des deux ».</li>
+        <li>Vérifiez les trois règles fondamentales listées en page 14 sur les groupes et l’héritage.</li>
+        <li>Au § 6.2 (p. 8), une ACL sépare une liste dédiée aux droits d’accès et une autre dédiée à la journalisation d’audit.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c2-e8" data-lab
+     data-exercise="ws3-c2-e8"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Gérer les mises à jour Windows et scripts au démarrage → Computer Configuration.">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e8) — GPO : L-S-D-O, portées, filtrage et environnements
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Ordonner l’application L-S-D-O du premier au dernier (p. 7, 15)]
+# Données : Rangez les quatre niveaux du tout premier appliqué jusqu’au dernier appliqué.
+# @widget:order {"items":["OU (Unité Organisationnelle)","Domaine","Local","Site"]}
+A_COMPLETER
+
+[Cas 2 — Classer quatre paramètres GPO dans GPMC (p. 14–15, NON VÉRIFIÉ)]
+# Données : Associez chaque paramètre à sa section de configuration GPO.
+# @widget:assoc {"left":["Désactivation des ports USB sur la machine","Désactivation du Panneau de configuration pour le compte","Installation automatique de logiciels (GPO MSI)","Redirection de Documents et Bureau pour la session"],"right":["Computer Configuration (Paramètres ordinateur)","User Configuration (Paramètres utilisateur)"]}
+A_COMPLETER
+
+[Cas 3 — Résolution de conflit et filtrage WMI (p. 7, 15–16)]
+# Données : Quelle analyse reflète exactement le fonctionnement des GPO dans le support ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["La GPO Locale gagne toujours par défaut, sans exception No Override, et WMI ne cible qu’un seul groupe AD","La dernière gagne sauf No Override / Block Inheritance / Enforced ; WMI cible OS, RAM > 4 GB ou portable","Une GPO s’applique automatiquement sans aucune liaison à un site, un domaine ou une OU du domaine AD"]}
+A_COMPLETER
+
+[Cas 4 — Logon Scripts et Folder Redirection (p. 16–17, NON VÉRIFIÉ)]
+# Données : Comment combiner scripts d’ouverture de session et redirection de dossiers selon le support ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Limiter les scripts logon au format texte .TXT sans aucun serveur centralisé pour stocker Documents et Bureau","Script (.BAT/.CMD/.VBS/.ps1) pour lecteurs/imprimantes et redirection Documents, Bureau, Images, AppData","Supprimer tous les scripts d’ouverture de session pour imposer le filtrage de sécurité sur les profils locaux"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 5 — Arbitrer l’ordre L-S-D-O des GPO, le filtrage WMI et les environnements logon</h3>
+    <div class="lab__meta">
+      <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
+      <span class="lab__formative">Formative</span>
+      <span class="badge badge--n2">Niveau 2 — Application</span>
+    </div>
+  </div>
+  <div class="lab__body">
+    <p class="lab__formative-notice" id="ws3-c2-e8-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : ordonnez les quatre niveaux. Cas 2 : associez chaque réglage à sa section GPMC. Cas 3 et Cas 4 : choisissez les analyses exactes.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Dans la console GPMC, plusieurs stratégies de groupe se superposent entre domaine, site et OU ; vous devez prévoir leur résolution, répartir les paramètres et préparer scripts logon et redirection de dossiers (p. 6–7, 14–17).</p>
+<p><strong>Donnée.</strong> Cas 1 : les quatre niveaux d’application L-S-D-O à ranger du premier exécuté au dernier (p. 7, 15).</p>
+<pre>Cas 2 : quatre réglages GPO à classer entre Computer Configuration et User Configuration (p. 14–15, NON VÉRIFIÉ).
+Cas 3 : règle de conflit, exceptions d’application et filtrage WMI (p. 7, 15–16).
+Cas 4 : articulation entre Logon Scripts et Folder Redirection (p. 16–17, NON VÉRIFIÉ).</pre>
+<p><strong>Attendu.</strong> Cas 1 : ordonnez les quatre niveaux. Cas 2 : associez chaque réglage à sa section GPMC. Cas 3 et Cas 4 : choisissez les analyses exactes.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : interdire l’accès aux applications appartient à User Configuration, tandis que le pare-feu Windows relève de Computer Configuration (p. 15).</p>
+<p><strong>Réussite.</strong> Ordre L-S-D-O exact, quatre classifications GPMC justes, règle de conflit/WMI exacte et combinaison logon script / Folder Redirection conforme.</p></div>
+    <div class="lab__sample">
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Gérer les mises à jour Windows et scripts au démarrage → Computer Configuration.</pre></div>
+    </div>
+    <details class="lab__hints">
+      <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
+      <ol>
+        <li>Développez l’acronyme L-S-D-O cité aux pages 7 et 15.</li>
+        <li>Distinguez les réglages qui agissent sur le matériel ou le démarrage du PC de ceux liés à la session utilisateur (pare-feu et mises à jour côté machine ; menu Démarrer côté session).</li>
+        <li>Relisez les sections 11.2–11.3, 12 et 13 (p. 15–17) pour les exceptions GPO, les extensions de logon scripts et les quatre dossiers redirigés.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<div class="lab" id="ws3-c2-e9" data-lab
+     data-exercise="ws3-c2-e9"
+     data-language="analyse"
+     data-height="300"
+     data-stdin="Tracer une connexion échouée ou un accès à un fichier sensible → audit Active Directory (NON VÉRIFIÉ).">
+  <script type="text/plain" data-lab-starter># Grille d’analyse (ws3-c2-e9) — Environnements utilisateurs et audit AD
+# Complétez la réponse demandée sous chaque cas ci-dessous :
+
+[Cas 1 — Associer mécanismes d’environnement et audit AD (p. 16–18)]
+# Données : Reliez chaque description de gauche au mécanisme exact à droite.
+# @widget:assoc {"left":["Profil qui suit l’utilisateur sur chaque poste mais peut créer des lenteurs","Redirige Documents, Bureau, Images et AppData vers un serveur centralisé","Exécute un fichier .BAT, .CMD, .VBS ou .ps1 à l’ouverture de session","Journal de Event Viewer où vérifier création et suppression de comptes AD"],"right":["Folder Redirection","Security Log","Roaming Profile","Logon Scripts"]}
+A_COMPLETER
+
+[Cas 2 — Bénéfices de Folder Redirection face au Roaming Profile (p. 17)]
+# Données : Quels trois avantages explicites le § 13 associe-t-il à Folder Redirection ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Chiffrement matériel automatique, suppression des serveurs de fichiers et suppression des GPO","Accès centralisé aux fichiers, compatibilité avec les sauvegardes et réduction de taille du profil roaming","Exécution exclusive de scripts .BAT sans passer par un serveur centralisé"]}
+A_COMPLETER
+
+[Cas 3 — Événements audités dans Active Directory (p. 18, NON VÉRIFIÉ)]
+# Données : Quels événements Active Directory peut-il tracer dans Event Viewer → Security Log ?
+# @widget:select {"value":"index","placeholder":"Choisir…","options":["Uniquement les pannes matérielles de disque dur local, les erreurs RAM et l’état des cartes réseau physiques","Création/suppression d’utilisateurs, modification de groupe, connexions et accès aux fichiers sensibles","Uniquement l’historique de navigation web externe des postes clients hors du contrôleur de domaine"]}
+A_COMPLETER
+</script>
+  <div class="lab__head">
+    <h3 class="lab__title">Exercice 6 — Orchestrer profils itinérants, Folder Redirection, Logon Scripts et audit AD</h3>
     <div class="lab__meta">
       <span class="lab__lang"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-book"></use></svg> Étude de cas</span>
       <span class="lab__formative">Formative</span>
@@ -331,212 +776,71 @@ A_COMPLETER
     </div>
   </div>
   <div class="lab__body">
-    <p class="lab__formative-notice" id="ws3-c2-e3-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
-    <p class="lab__goal"><strong>Objectif :</strong> Lire un journal de sécurité Active Directory, repérer les ajouts à haut privilège et les suppressions orphelines.</p>
-    <div class="lab__brief"><p><strong>Énoncé.</strong> Chez Marnier, l'audit des comptes est activé sur le contrôleur de domaine. À la suite d'une alerte, l'équipe relève le journal de sécurité du 12 mars :</p><table><tr><th>Heure</th><th>Event ID</th><th>Détail</th><th>Auteur</th></tr><tr><th>09:12</th><td>4720</td><td>création du compte svc-backup</td><td>admin.sys</td></tr><tr><th>09:40</th><td>4728</td><td>svc-backup ajouté au groupe Domain Admins</td><td>admin.sys</td></tr><tr><th>10:05</th><td>4726</td><td>suppression du compte stage-temp</td><td>admin.sys</td></tr><tr><th>10:30</th><td>4728</td><td>martine.l ajoutée au groupe Salaires</td><td>rh.admin</td></tr></table><p>Groupes considérés à haut privilège : Domain Admins, Enterprise Admins, Schema Admins, Administrators. Aucun événement 4720 ne concerne stage-temp dans la période couverte par le journal. Répondez de façon courte ; la question 5 appelle « Oui » ou « Non ».</p><ol><li>Quel Event ID correspond à la création d'un compte ?</li><li>Quel Event ID correspond à l'ajout d'un membre dans un groupe ?</li><li>Combien d'événements d'ajout dans un groupe figurent au journal ?</li><li>Dans quel groupe à haut privilège svc-backup a-t-il été ajouté ?</li><li>La suppression de stage-temp est-elle cohérente avec le journal ?</li><li>Combien de comptes créés restent actifs à la fin de la période ?</li></ol></div>
+    <p class="lab__formative-notice" id="ws3-c2-e9-formative-notice">Cette vérification est une aide à l’apprentissage : elle ne donne pas de note et ne valide pas les acquis.</p>
+    <p class="lab__goal"><strong>Objectif :</strong> Cas 1 : associez chaque mécanisme à sa description. Cas 2 et Cas 3 : choisissez les réponses conformes au support.</p>
+    <div class="lab__brief"><p><strong>Contexte.</strong> Vous finalisez l’environnement des postes clients et mettez en place l’audit de conformité demandé au TP4 (p. 16–20).</p>
+<p><strong>Donnée.</strong> Cas 1 : quatre mécanismes d’environnement et d’audit (p. 16–18).</p>
+<pre>Cas 2 : avantages de la Folder Redirection face au Roaming Profile seul (p. 17).
+Cas 3 : événements audités par Active Directory dans Security Log (p. 18, NON VÉRIFIÉ).</pre>
+<p><strong>Attendu.</strong> Cas 1 : associez chaque mécanisme à sa description. Cas 2 et Cas 3 : choisissez les réponses conformes au support.</p>
+<p><strong>Exemple.</strong> Exemple voisin (non évalué) : mapper un lecteur réseau ou nettoyer un dossier temp automatise la tâche dès l’ouverture de session (p. 16, NON VÉRIFIÉ).</p>
+<p><strong>Réussite.</strong> Quatre appariements justes au cas 1 et deux sélections exactes aux cas 2 et 3.</p></div>
     <div class="lab__sample">
-      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Journal du domaine fil-nord.local :
-08:15 4720 création de jdoe par admin01 ; 08:40 4728 jdoe ajouté à Domain Admins par admin01 ;
-09:00 4720 création de stewart par admin02 ; 09:30 4726 suppression de stewart par admin02.
-
-1) Création : 4720.
-2) Ajout dans un groupe : 4728.
-3) Un seul ajout figure au journal.
-4) Groupe à haut privilège : Domain Admins.
-5) Oui : stewart avait bien été créé à 09:00 avant sa suppression.
-6) Comptes créés actifs : 1 (jdoe).</pre></div>
+      <div class="lab__sample-part"><b>Cas d’exemple</b><pre>Tracer une connexion échouée ou un accès à un fichier sensible → audit Active Directory (NON VÉRIFIÉ).</pre></div>
     </div>
     <details class="lab__hints">
       <summary><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-lightbulb"></use></svg> Trois indices, rédigés en mots</summary>
       <ol>
-        <li>4720 = création, 4726 = suppression, 4728 = ajout dans un groupe : mémorisez cette correspondance avant de compter.</li>
-        <li>Un ajout dans un groupe à haut privilège constitue une alerte ; un ajout dans un groupe métier non.</li>
-        <li>Une suppression cohérente suppose une création préalable dans le journal ; sans création, il s'agit d'une anomalie orpheline.</li>
+        <li>Relisez les sections 12, 13 et 14 (p. 16–18) : extensions de scripts, inconvénient du roaming profile, 4 dossiers redirigés et nom exact du journal.</li>
+        <li>En page 17, listez les trois bénéfices explicites de Folder Redirection.</li>
+        <li>En page 18, repérez les quatre catégories d’actions tracées par l’audit AD.</li>
       </ol>
     </details>
   </div>
 </div>
   </div>
   <!-- code-labs:end -->
-  <h2>5. QCM — niveau examen</h2>
+<!-- labs-anchor -->
 
-  <div class="qcm">
-    <div class="q">
-      <p class="q__stem">Quelle est la frontière ultime de sécurité dans l’architecture logique Microsoft Active Directory ?</p>
-      <div class="opts">
-        <button class="opt">L’Unité Organisationnelle (OU)</button>
-        <button class="opt">Le Domaine local</button>
-        <button class="opt" data-correct="1">La Forêt Active Directory</button>
-        <button class="opt">Le groupe de travail Workgroup</button>
-      </div>
-      <div class="q__exp">La Forêt représente la limite de sécurité absolue : les administrateurs de la racine de la forêt peuvent contrôler l’ensemble des domaines de celle-ci.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel rôle FSMO est chargé de délivrer des blocs d’identifiants pour la création de nouveaux objets ?</p>
-      <div class="opts">
-        <button class="opt">Le Schema Master</button>
-        <button class="opt">L’Infrastructure Master</button>
-        <button class="opt">Le Domain Naming Master</button>
-        <button class="opt" data-correct="1">Le RID Master</button>
-      </div>
-      <div class="q__exp">Le RID Master distribue des blocs de 500 RIDs à chaque DC pour composer les SIDs uniques des nouveaux utilisateurs, groupes et ordinateurs.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans la méthodologie AGDLP, à quel type de groupe accorde-t-on directement les permissions (ACLs) sur les fichiers ?</p>
-      <div class="opts">
-        <button class="opt">Aux groupes Globaux (GG)</button>
-        <button class="opt" data-correct="1">Aux groupes Locaux de Domaine (DL)</button>
-        <button class="opt">Aux groupes Universels (UG)</button>
-        <button class="opt">Directement aux comptes d’utilisateurs</button>
-      </div>
-      <div class="q__exp">Les permissions sont toujours affectées exclusivement aux groupes Locaux de Domaine (DL), qui accueillent ensuite les groupes globaux métier.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel rôle FSMO fait office d’horloge de référence NTP pour tous les ordinateurs et serveurs du domaine ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Le PDC Emulator</button>
-        <button class="opt">Le Schema Master</button>
-        <button class="opt">L’Infrastructure Master</button>
-        <button class="opt">Le Global Catalog</button>
-      </div>
-      <div class="q__exp">Le PDC Emulator est la source de temps faisant autorité dans le domaine pour respecter la tolérance de synchronisation Kerberos (5 min).</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel événement du journal de sécurité correspond à l’ajout d’un membre dans un groupe Active Directory ?</p>
-      <div class="opts">
-        <button class="opt">Event ID 4624</button>
-        <button class="opt">Event ID 4720</button>
-        <button class="opt">Event ID 7036</button>
-        <button class="opt" data-correct="1">Event ID 4728</button>
-      </div>
-      <div class="q__exp">L’Event ID 4728 enregistre spécifiquement l’ajout d’un compte dans un groupe de sécurité avec le nom de l’acteur ayant effectué l’action.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Que doit-on impérativement faire d’un contrôleur dont le rôle FSMO a été saisi de force (seize) après un crash ?</p>
-      <div class="opts">
-        <button class="opt">Le redémarrer simplement en mode sans échec pour restaurer les rôles</button>
-        <button class="opt">Le promouvoir contrôleur secondaire dans une nouvelle branche</button>
-        <button class="opt" data-correct="1">Le formater et ne JAMAIS le reconnecter au réseau Active Directory</button>
-        <button class="opt">Changer son adresse IP pour éviter tout conflit d’identification</button>
-      </div>
-      <div class="q__exp">Un contrôleur dont les rôles ont été saisis de force ne doit jamais réapparaître dans l’annuaire car il contiendrait des métadonnées obsolètes créant des conflits USN.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Dans le modèle AGUDLP multi-domaines, que représente la lettre « U » ?</p>
-      <div class="opts">
-        <button class="opt">Unités Organisationnelles</button>
-        <button class="opt" data-correct="1">Groupes Universels</button>
-        <button class="opt">Utilisateurs privilégiés</button>
-        <button class="opt">Mises à jour automatiques</button>
-      </div>
-      <div class="q__exp">Le U correspond aux Universal Groups (groupes universels), qui permettent de consolider des groupes globaux issus de différents domaines de la forêt.</div>
-    </div>
-    <div class="q">
-      <p class="q__stem">Quel événement du journal de sécurité Windows trace la suppression d’un compte utilisateur dans l’annuaire ?</p>
-      <div class="opts">
-        <button class="opt" data-correct="1">Event ID 4726</button>
-        <button class="opt">Event ID 4720</button>
-        <button class="opt">Event ID 4738</button>
-        <button class="opt">Event ID 4768</button>
-      </div>
-      <div class="q__exp">L’Event ID 4726 consigne la suppression définitive d’un objet compte d’utilisateur dans Active Directory.</div>
-    </div>
-  </div>
-
-  </section>
-
-<section class="sec">
-
-<h2>6. Erreurs classiques — récapitulatif</h2>
-
-  <div class="box box--pitfall">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-warning"></use></svg> À reconnaître en examen</div>
-    <ul>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-      <li>[object Object]</li>
-    </ul>
-  </div>
-
+<section class="sec tpl-matrix-section" id="matrice">
+<h2>12. Matrice Notion du chapitre</h2>
+<div class="tpl-matrix" role="region" tabindex="0" aria-label="Matrice Notion du chapitre">
+  <table class="tpl-matrix__table">
+    <caption>Matrice Notion du chapitre : état de chaque notion</caption>
+    <thead>
+      <tr><th scope="col">Notion</th><th scope="col">Introduite</th><th scope="col">Expliquée</th><th scope="col">Illustrée</th><th scope="col">Pratiquée</th><th scope="col">Évaluée</th></tr>
+    </thead>
+    <tbody>
+        <tr><th scope="row">concept.identites-adds-objets</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.ou-delegation</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.groupes-agdlp</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.acl-ntfs-partage</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.gpo-lsdou</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+        <tr><th scope="row">concept.environnements-audit-ad</th><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td><td class="tpl-yes">oui</td></tr>
+    </tbody>
+  </table>
+</div>
 </section>
 
-<section class="sec">
-
-<h2>7. Méthodologie de résolution</h2>
-
-  <div class="box box--method">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-compass"></use></svg> Démarche d’ingénierie pas à pas</div>
-    <ol>
-      <li>Concevoir une arborescence d’Unités Organisationnelles (OU) par découpage géographique ou fonctionnel étanche (jamais par type d’objet pur).</li>
-      <li>Placer systématiquement les utilisateurs dans des groupes globaux métier (GG) décrivant leur fonction professionnelle.</li>
-      <li>Créer pour chaque ressource partagée des groupes locaux de domaine (DL) reflétant les niveaux de privilèges (Lecture, Modification, Contrôle total).</li>
-      <li>Imbriquer les groupes globaux (GG) dans les groupes locaux de domaine (DL) appropriés sans jamais affecter directement un compte utilisateur sur une ressource.</li>
-      <li>Répartir les 5 rôles FSMO stratégiquement sur au moins deux contrôleurs de domaine distincts (isoler le PDC Emulator du Master RID).</li>
-      <li>Surveiller les événements d’audit de sécurité (Event IDs 4720, 4726, 4728) pour bloquer toute intégration illégitime dans les groupes Domain Admins.</li>
-    </ol>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>8. Révision active</h2>
-
-  <div class="box box--revision">
-    <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-pin"></use></svg> Résumé essentiel</div>
-    <ul>
-      <li>La forêt est la frontière de sécurité ultime d’Active Directory, unifiée par un schéma commun et une partition de configuration globale.</li>
-      <li>Cinq rôles FSMO régissent les opérations à maître unique : Schema Master et Domain Naming (forêt), PDC Emulator, RID Master et Infrastructure Master (domaine).</li>
-      <li>Le PDC Emulator est le rôle de domaine le plus critique : synchronisation horaire NTP, réplication immédiate des mots de passe et gestion des GPOs.</li>
-      <li>Le standard AGDLP garantit une gestion propre et pérenne : Accounts -&gt; Global Groups -&gt; Domain Local Groups -&gt; Permissions.</li>
-      <li>Les groupes universels (modèle AGUDLP) permettent d’agréger des groupes globaux de plusieurs domaines au sein du Catalogue Global.</li>
-      <li>Les Event IDs 4720 (création), 4726 (suppression) et 4728 (adhésion groupe) constituent la base de la surveillance de la compromission d’annuaire.</li>
-    </ul>
-    <h3>Checklist de maîtrise</h3>
-    <ul class="check">
-      <li>L’arborescence des OUs sépare-t-elle clairement les comptes utilisateurs, les postes clients, les serveurs membres et les comptes d’administration ?</li>
-      <li>Les 5 rôles FSMO sont-ils localisés et documentés à l’aide de la commande netdom query fsmo ?</li>
-      <li>Aucun compte utilisateur n’est-il directement assigné dans une ACL NTFS sans passer par un groupe Local de Domaine (DL) ?</li>
-      <li>Les groupes globaux contiennent-ils exclusivement des comptes du même domaine ?</li>
-      <li>La procédure de secours en cas de perte définitive d’un contrôleur FSMO (saisie de rôle ntdsutil / PowerShell) est-elle éprouvée ?</li>
-      <li>L’audit de gestion des comptes et de modification des groupes de sécurité est-il activé dans les stratégies de groupe du domaine ?</li>
-    </ul>
-    <h3>Les 8 notions à connaître absolument</h3>
-    <ol>
-      <li><strong> :</strong> Ensemble d’un ou plusieurs arbres de domaines Active Directory partageant le même schéma logique et constituant la limite de sécurité absolue.</li><li><strong> :</strong> Cinq rôles d’opérations à maître unique attribués à des contrôleurs de domaine spécifiques pour prévenir les conflits de données.</li><li><strong> :</strong> Rôle FSMO de domaine assurant la synchronisation horaire NTP, l’émulation de contrôleur principal et la cohérence immédiate des mots de passe.</li><li><strong> :</strong> Rôle FSMO allouant des pools d’identifiants relatifs (RID) aux contrôleurs de domaine pour la création d’identifiants de sécurité (SID) uniques.</li><li><strong> :</strong> Méthodologie officielle Microsoft structurant l’attribution des permissions : Accounts -&gt; Global Groups -&gt; Domain Local Groups -&gt; Permissions.</li><li><strong> :</strong> Portée de groupe Active Directory conçue pour regrouper des comptes d’un même domaine partageant une même fonction métier.</li><li><strong> :</strong> Portée de groupe Active Directory destinée à être assignée directement sur les listes de contrôle d’accès (ACLs) d’une ressource.</li><li><strong> :</strong> Événement d’audit Windows Security généré chaque fois qu’un membre est ajouté à un groupe de sécurité Active Directory.</li>
-    </ol>
-    <p><a class="btn" href="cartes.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-cards"></use></svg> Réviser avec les flashcards</a>
-       <a class="btn" href="formules.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-file"></use></svg> Mémo syntaxe</a></p>
-  </div>
-
-</section>
-
-<section class="sec">
-
-<h2>9. Test de maîtrise</h2>
-
+<section class="sec tpl-mastery" id="maitrise">
+<h2>13. Test de maîtrise</h2>
   <div class="box box--tech">
     <div class="box__title"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-chart"></use></svg> Comment vous auto-évaluer</div>
     <p>Le QCM ci-dessus est un test de maîtrise. Lisez votre pourcentage :</p>
     <div class="bands">
-      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Confusion entre rôles de forêt et rôles de domaine, ou non-respect de la chaîne de permissions AGDLP.</div>
-      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Compréhension partielle : reprenez les sections où une erreur subsiste et refaites les exercices des niveaux 1 et 2.</div>
-      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Bonne modélisation d’annuaire, gestion rigoureuse des groupes AGDLP et compréhension des responsabilités de chaque rôle FSMO.</div>
-      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Expertise d’architecte d’annuaire : gouvernance AGUDLP multi-domaines, gestion de crise FSMO et audit temps réel des élévations de privilèges.</div>
+      <div class="bandrow bandrow--low"><strong>&lt; 50 % — </strong>Reprenez le modèle AD DS, la règle d’or RBAC, les règles sur les OU et Delegate Control Wizard (p. 3–6, 18), puis refaites e4 et e5.</div>
+      <div class="bandrow bandrow--mid"><strong>50–69 % — </strong>Revoyez la différence entre GG, DL et UG, les chaînes AGDLP / AGUDLP et le cumul Partage + NTFS (p. 8–14).</div>
+      <div class="bandrow bandrow--good"><strong>70–94 % — </strong>Solide : vérifiez l’ordre L-S-D-O des GPO, le filtrage WMI/sécurité, les scripts logon, Folder Redirection et l’audit Security Log (p. 14–18).</div>
+      <div class="bandrow bandrow--top"><strong>≥ 95 % — </strong>Maîtrise acquise — passez au chapitre 3 « Virtualisation avec Hyper-V ».</div>
     </div>
     <p style="margin-top:12px"><label class="checkbox"><input type="checkbox" data-mark-done> <span>Je considère ce chapitre maîtrisé (≥ 95 % au test de maîtrise).</span></label></p>
   </div>
-
 </section>
 
-  <div class="chnav">
-    <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
-    <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Stratégies de Groupe (GPO), Modèle LSDOU &amp; Gouvernance de Parc <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
-  </div>
-
-  <p class="disclaimer">Objectif de maîtrise 19/20 — votre note réelle dépend aussi de votre travail.
-  Sources : Documentation officielle Microsoft Learn Windows Server 2022/2025, Standards RFC 2131 (DHCP), RFC 2782 (DNS SRV), Guide d’administration L3-IT (Caleb AGOUTOCO-POKO, Collège de Paris).</p>
+<div class="chnav">
+  <a class="btn" href="../sommaire.html"><svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-left"></use></svg> Sommaire</a>
+  <a class="btn btn--primary" href="chapitre3.html">Chapitre 3 — Virtualisation avec Hyper-V <svg class="ic" aria-hidden="true" focusable="false"><use href="/assets/img/ui-icons.svg#i-arrow-right"></use></svg></a>
+</div>
 </main>
 
 <footer class="cfoot">
