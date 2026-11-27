@@ -11,8 +11,8 @@ Sources vérifiées par script : `server/courses.js` (71 cours : 24 B1, 24 B2, 2
 |---|---:|---:|---:|---:|---:|---:|
 | **B1** | 24 | 24 | 0 | 0 | 0 | **4** (`b1-linux`, `b1-algo`, `b1-python`, `b1-droit`) |
 | **B2** | 24 | 6 (`admin-vm`, `droit`, `rd_winserver`, `uml`, `Cyber securite B2` via ZIP, `epreuves` via `root_clutter`) | 4 (`assembleur`, `php`, `probabilites`, `RD-RO`) | 0 | **14** (dont `docker`) | **0** |
-| **B3** | 23 | 19 | 0 | 2 (`b3-devops` : CC étudiant ; `b3-agile` : révisions/examens sans diapos) | **2** (`b3-github`, `b3-pfsense` dédié — pfSense mentionné dans `firwall/`) | **1** (`b3-linux`) |
-| **Total** | **71** | **49** | **4** | **2** | **16** | **5** |
+| **B3** | 23 | 19 | 0 | 2 (`b3-devops` : CC étudiant ; `b3-agile` : révisions/examens sans diapos) | **2** (`b3-github`, `b3-pfsense` dédié — pfSense mentionné dans `firwall/`) | **3** (`b3-linux`, `b3-veille`, `b3-windows-server`) |
+| **Total** | **71** | **49** | **4** | **2** | **16** | **7** |
 
 ---
 
@@ -98,14 +98,14 @@ Légende :
 | 58 | `b3-pfsense` | **aucun** dossier dédié *(pfSense est traité dans `COURS_B3/SEMESTRE I/firwall/Support de cours Module 1 .pdf` et `Module 3 .pdf`)* | 0 dédié (partagé avec `firwall/`) | 6 | Texte structuré (+ Terminal) | à faire |
 | 59 | `b3-reseau-lan` | `COURS_B3/SEMESTRE I/Reseau_Lan/CDP_COURS Réseaux Informatiques  Réseaux LAN-WAN et Interconnexion.pptx` (86 diapos) | 1 présentation (86 diapos) | 6 | Terminal simulé (IOS) + Saisie num. | à faire |
 | 60 | `b3-sql` | `COURS_B3/SEMESTRE I/SQL/sql/sql/` (`Cours BDR SQL et Structures de donnees CDP 2025 Part 1.pdf` 65p, TD1, exercice, Projets) | 6 chapitres (`Part 1`) | 6 | Éditeur langage (SQL PostgreSQL — à arbitrer) | à faire |
-| 61 | `b3-veille` | `COURS_B3/SEMESTRE I/veille technologique/VEILLE TECHNOLOGIQUE.pdf` (27p, Yan NYAKU) | 1 support (27p) | 6 | Texte structuré | à faire |
-| 62 | `b3-windows-server` | `COURS_B3/SEMESTRE I/Windows_server/` (`Support de cours Module 1 .pdf` 16p, `Module 2.pdf` 20p, `Module 3.pdf` 15p) | 3 modules | 6 | Texte structuré (+ PowerShell) | à faire |
+| 61 | `b3-veille` | `COURS_B3/SEMESTRE I/veille technologique/VEILLE TECHNOLOGIQUE.pdf` (27p, Yan NYAKU) | 1 support (27p) | 3 | Analyse (widgets fermés) | **livré** |
+| 62 | `b3-windows-server` | `COURS_B3/SEMESTRE I/Windows_server/` (`Support de cours Module 1 .pdf` 16p, `Module 2.pdf` 20p, `Module 3.pdf` 15p) | 3 modules | 3 | Analyse (widgets fermés) | **livré** |
 | 63 | `b3-anglais` | `COURS_B3/Semestre II/Anglais/` (`Session 1 - B3 IT.pdf` 52p, `Session 2 - B3 IT.pdf` 44p) | 2 sessions | 6 | Texte structuré | à faire |
 | 64 | `b3-cloud-azure` | `COURS_B3/Semestre II/Cloud Azure/` (`Support de cours Module 1..3.pdf`, 32p) | 3 modules | 6 | Texte structuré | à faire |
 | 65 | `b3-cryptographie` | `COURS_B3/Semestre II/Cryptographie/` (`PolyCrypto2010.pdf` 216p/13 ch., `crypto.pdf` 836p, `ch_crypto.pdf` 23p, `CRYPTOGRAPHIE.docx`, TD, TP) | 13 chapitres (`PolyCrypto2010`) + polycopiés/TD/TP | 6 | Saisie numérique (+ Texte structuré) | à faire |
 | 66 | `b3-google-cloud` | `COURS_B3/Semestre II/Google Cloud/` (`Support de cours Module 1..4.pdf`, 50p) | 4 modules | 6 | Texte structuré | à faire |
 | 67 | `b3-hacking` | `COURS_B3/Semestre II/hacking/Cours CEH.pdf` (94p) | 1 support CEH (94p) | 6 | Terminal simulé + Texte structuré | à faire |
-| 68 | `b3-cloud-aws` | `COURS_B3/Semestre II/Services Cloud AWS/` (`Support de cours Module 1.pdf` 19p, `Module 2.doc.pdf` 16p) | 2 modules | 6 | Texte structuré | à faire |
+| 68 | `b3-cloud-aws` | `COURS_B3/Semestre II/Services Cloud AWS/` (`Support de cours Module 1.pdf` 19p, `Support de cours Module 2.doc.pdf` 16p) | 2 modules | 6 | Texte structuré | à faire |
 | 69 | `b3-supervision` | `COURS_B3/Semestre II/Supervision/` (`UPDATE_CDP_COURS_Supervision...pdf` 26p, `..._UPDATE.pdf` 20p, `.pptx` 14 diapos, 2 procédures Nagios) | 3 parties + 2 procédures Nagios | 6 | Texte structuré (+ Saisie num.) | à faire |
 | 70 | `b3-voip` | `COURS_B3/Semestre II/Telephonie_voix_IP/` (`Pratique ToIP VoIP.pdf` 16p, `Reseaux Locaux.pdf` 44p, `Topologie réseaux.pdf` 15p) | 3 documents (dont 1 spécifique VoIP/ToIP) | 6 | Texte structuré (+ Saisie num.) | à faire |
 | 71 | `b3-virtualisation` | `COURS_B3/Semestre II/virtulisation/` (`Support de cours Module 1..4.pdf`, 41p) | 4 modules | 6 | Saisie numérique (+ Texte structuré) | à faire |
